@@ -1452,6 +1452,18 @@ const GAMES = [
   { name: "犬鳴トンネル", kana: "いぬなきとんねる", aliases: ["Inunaki Tunnel"], series: "" },
   { name: "マッチングアプリで出会い厨してみた", kana: "まっちんぐあぷりでであいちゅうしてみた", series: "" },
   { name: "Quest Rooms", kana: "くえすとるーむず", series: "" },
+  { name: "ソードアート・オンライン Last Recollection", kana: "そーどあーとおんらいんらすとりこれくしょん", aliases: ["ソードアート・オンライン ラスト リコレクション", "SAOLR"], series: "" },
+  { name: "ソードアート・オンライン ヴァリアント・ショウダウン", kana: "そーどあーとおんらいんヴぁりあんとしょうだうん", aliases: ["SAOVS"], series: "" },
+  { name: "Little Witch Nobeta", kana: "りとるうぃっちのべた", aliases: ["リトルウィッチノベタ"], series: "" },
+  { name: "休むな！8分音符ちゃん", kana: "やすむなはちぶおんぷちゃん", aliases: ["休むな！8分音符ちゃん♪", "やすはち"], series: "" },
+  { name: "幽霊列車", kana: "ゆうれいれっしゃ", aliases: ["The Ghost Train"], series: "" },
+  { name: "ママにゲーム隠された", kana: "ままにげーむかくされた", series: "" },
+  { name: "Call of Duty: Modern Warfare", kana: "こーるおぶでゅーてぃもだんうぉーふぇあ", aliases: ["CoD:MW", "コール オブ デューティ モダン・ウォーフェア"], series: "" },
+  { name: "邪神ころね", kana: "じゃしんころね", series: "" },
+  { name: "おじさんと遊ぼう", kana: "おじさんとあそぼう", series: "" },
+  { name: "夜間警備", kana: "やかんけいび", aliases: ["Night Security"], series: "" },
+  { name: "新幹線 0号", kana: "しんかんせんぜろごう", aliases: ["新幹線0号", "Shinkansen 0"], series: "" },
+  { name: "Nintendo World Championships ファミコン世界大会", kana: "にんてんどーわーるどちゃんぴおんしっぷすふぁみこんせかいたいかい", aliases: ["ファミコン世界大会"], series: "" },
 ];
 
 /**

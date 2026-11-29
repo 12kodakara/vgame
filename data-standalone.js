@@ -6739,5 +6739,1821 @@ const STANDALONE_PLAYS = [
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
+  },
+  {
+    id: "single-465",
+    title: "マリオカート8 デラックス 配信まとめ",
+    streamer: "湊あくあ",
+    game: "マリオカート8 デラックス",
+    genre: "racing",
+    format: "multi",
+    videos: [
+      { title: "【鬼畜】キノコが出るたびにテンションが上がるマリオカート8 with えーちゃん", url: "https://www.youtube.com/watch?v=mj9-GDUwDuk", publishedDate: "2018-12-30" },
+      { title: "【耐久】マリオカート8DXで『２連続１位』取れるまで終われない！【湊あくあ/絶対優勝卍】", url: "https://www.youtube.com/watch?v=GW_-YuCQCDE", publishedDate: "2019-11-09" },
+      { title: "【 #ホロライブ杯 】目指すは『優勝』、ただそれだけ！【湊あくあ/絶対優勝卍】", url: "https://www.youtube.com/watch?v=23y5h8kQsv8", publishedDate: "2019-11-10" },
+      { title: "【神回？】１位の時以外しゃべれないマリオカート8DX【湊あくあ/卍解】", url: "https://www.youtube.com/watch?v=uEZUH76Y32s", publishedDate: "2019-12-08" },
+      { title: "【決戦】行くぞ！一位の時以外しゃべれないマリオカート８DXだ！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=bRSiYWNsdpk", publishedDate: "2020-04-02" },
+      { title: "【マリオカート8DX】湊あくあ杯開催！私に勝てる人おるうう？？（）【視聴者参加型】", url: "https://www.youtube.com/watch?v=PuCcwoQIM-I", publishedDate: "2020-08-06" },
+      { title: "【マリオカート8DX】一位以外だと・・顔が・・おっきくなってしまうらしいッ・・！", url: "https://www.youtube.com/watch?v=EH2ng9Hxsqc", publishedDate: "2020-09-30" },
+      { title: "【マリオカート8DX】第一回湊あくあコソ練選手権会場【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pxzwceVuLk4", publishedDate: "2022-01-04" },
+      { title: "【#ホロお正月CUP2022】予選Bブロック！つよ杯いくぞ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=T0W2zNs8-Ns", publishedDate: "2022-01-06" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-466",
+    title: "【 #ムングラ 】帰ってきた幻の四人組！今度はオフコラボで暴れまくる！【マリオパーティー】",
+    streamer: "湊あくあ",
+    game: "スーパー マリオパーティ",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【 #ムングラ 】帰ってきた幻の四人組！今度はオフコラボで暴れまくる！【マリオパーティー】", url: "https://www.youtube.com/watch?v=ssc5UsitGQo", publishedDate: "2020-01-07" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-467",
+    title: "【夜勤事件】クリア耐久！流行りに乗り遅れたメイド、それでも見てくれますか・・？【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "夜勤事件",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【夜勤事件】クリア耐久！流行りに乗り遅れたメイド、それでも見てくれますか・・？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qFOafAWSrSw", publishedDate: "2020-03-05" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-468",
+    title: "あつまれ どうぶつの森 配信まとめ(魚図鑑コンプ耐久)",
+    streamer: "湊あくあ",
+    game: "あつまれ どうぶつの森",
+    genre: "sim",
+    format: "multi",
+    videos: [
+      { title: "【あつ森🌲】徹夜確定？魚図鑑🐡全種類コンプリートするまで眠れない生放送！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=o7i-07_wQpI", publishedDate: "2020-03-21" },
+      { title: "【あつ森🌲】12時間確定☆魚図鑑🐡全種類コンプリートするまで眠れない生放送！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=_ejOOQ-Tbnk", publishedDate: "2020-03-21" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-469",
+    title: "あつまれ どうぶつの森 配信まとめ(リスナーの島訪問)",
+    streamer: "湊あくあ",
+    game: "あつまれ どうぶつの森",
+    genre: "sim",
+    format: "multi",
+    videos: [
+      { title: "【企画】島求む！リスナーさんの自慢の島に遊びにいく生放送！！！", url: "https://www.youtube.com/watch?v=C1Mp0SKSmj0", publishedDate: "2020-03-28" },
+      { title: "【視聴者参加型】あつ森🌳リスナーさんの島に遊びにいっちゃうぞ☆【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PmKonidlvlQ", publishedDate: "2020-03-31" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-470",
+    title: "大乱闘スマッシュブラザーズ SPECIAL 配信まとめ",
+    streamer: "湊あくあ",
+    game: "大乱闘スマッシュブラザーズ SPECIAL",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【復活のスマブラSP】VS視聴者『40連戦』全員まとめてかかってこい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Ajnxmj0GcoM", publishedDate: "2020-05-23" },
+      { title: "【スマブラSP】地 獄 の １ ０ ０ 人 組 手 【かかってこい】", url: "https://www.youtube.com/watch?v=sNY_e8_u-nk", publishedDate: "2020-08-04" },
+      { title: "【負けたら即終了】スマブラ！修行してきたので絶対に負けません。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=I5ohnxw-hnk", publishedDate: "2020-10-02" },
+      { title: "【スマブラSP】スティーブ参戦！緊急！湊あくあ杯開催だああ！！【視聴者参加型】", url: "https://www.youtube.com/watch?v=c3D4CHDd5Yo", publishedDate: "2020-10-14" },
+      { title: "【スマブラSP】視聴者参加型！強くなった私に勝てる人おる～？？？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=rxRfGL7lAro", publishedDate: "2020-11-07" },
+      { title: "【Super Smash Bros】視聴者参加型！『VIP』の私にかかってこい！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=LgXrX_TgQ2k", publishedDate: "2020-12-11" },
+      { title: "【スマブラSP】ついに来た！新キャラ『セフィロス』でVIP目指すっ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Go2JRGbhlE0", publishedDate: "2020-12-18" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-471",
+    title: "【放送事故】ぴえん【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "PIEN",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【放送事故】ぴえん【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=sIZZdz0F2Gw", publishedDate: "2020-06-26" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-472",
+    title: "【 #あくあマリンの絆 】負けるたびに体が消えていく・・！？『真・闇のゲーム』開戦！【どうぶつタワーバトル】",
+    streamer: "湊あくあ",
+    game: "どうぶつタワーバトル",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【 #あくあマリンの絆 】負けるたびに体が消えていく・・！？『真・闇のゲーム』開戦！【どうぶつタワーバトル】", url: "https://www.youtube.com/watch?v=O0YlcpHc6bU", publishedDate: "2020-07-02" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-473",
+    title: "【負けない】今話題の！ロリダークソウルをクリアまで！！【Little Witch Nobeta/湊あくあ】",
+    streamer: "湊あくあ",
+    game: "Little Witch Nobeta",
+    genre: "action",
+    format: "single",
+    videos: [
+      { title: "【負けない】今話題の！ロリダークソウルをクリアまで！！【Little Witch Nobeta/湊あくあ】", url: "https://www.youtube.com/watch?v=J-qsc-0_aUQ", publishedDate: "2020-07-05" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-474",
+    title: "【 #ホロARK探検隊 】 復 活 の A R K 【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "ARK: Survival Evolved",
+    genre: "sandbox",
+    format: "single",
+    videos: [
+      { title: "【 #ホロARK探検隊 】 復 活 の A R K 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=3ileSPonDXI", publishedDate: "2020-07-05" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-475",
+    title: "Getting Over It 配信まとめ",
+    streamer: "湊あくあ",
+    game: "Getting Over It",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【壺男RTA】１０分でクリアしたい人生だった【一日目】", url: "https://www.youtube.com/watch?v=0I4GalfuhDo", publishedDate: "2020-07-19" },
+      { title: "【#壺男RTAちゃれんじっ】私の山登りを見てほしい。【​Day 2】", url: "https://www.youtube.com/watch?v=Rp0RXltfPgA", publishedDate: "2020-07-20" },
+      { title: "【#壺男RTAちゃれんじっ】 覚 醒 の 日【​Day 3】", url: "https://www.youtube.com/watch?v=EOuSsjNs7ko", publishedDate: "2020-07-21" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-476",
+    title: "slither.io 配信まとめ",
+    streamer: "湊あくあ",
+    game: "slither.io",
+    genre: "other",
+    format: "multi",
+    videos: [
+      { title: "【Slither.io】世界一位です。（予言）", url: "https://www.youtube.com/watch?v=bj7AUQGm0D8", publishedDate: "2020-07-19" },
+      { title: "【世界一位】このゲームには必勝法がある【Slither.io】", url: "https://www.youtube.com/watch?v=ug-J1RPVK6k", publishedDate: "2020-07-30" },
+      { title: "【slither.io】深夜ゲリラ！みてみて！私がミミズ界のNo.1！！（願望）【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=16-RbPbKruw", publishedDate: "2020-11-09" },
+      { title: "【slither.io】I AM MIMIZU!!!!No.1になる!!!!!!!!!!【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=fCJPjgYH0V0", publishedDate: "2020-11-11" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-477",
+    title: "【雀魂】『人生初役満』or『+15万点』するまで終われない麻雀部",
+    streamer: "湊あくあ",
+    game: "雀魂",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【雀魂】『人生初役満』or『+15万点』するまで終われない麻雀部", url: "https://www.youtube.com/watch?v=dI_ND573rKM", publishedDate: "2020-07-20" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-478",
+    title: "【報告】隠しごとを叫びきったら即終了【休むな！８分音符ちゃん】",
+    streamer: "湊あくあ",
+    game: "休むな！8分音符ちゃん",
+    genre: "action",
+    format: "single",
+    videos: [
+      { title: "【報告】隠しごとを叫びきったら即終了【休むな！８分音符ちゃん】", url: "https://www.youtube.com/watch?v=UVZH-x8jpyQ", publishedDate: "2020-07-22" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-479",
+    title: "影廊 配信まとめ",
+    streamer: "湊あくあ",
+    game: "影廊",
+    genre: "horror",
+    format: "multi",
+    videos: [
+      { title: "感謝と涙のホラーゲーム", url: "https://www.youtube.com/watch?v=7kGw1NU9a58", publishedDate: "2020-07-23" },
+      { title: "【#湊あくあ24h最終回】極限状態…。突発ホラーでラストまで走り抜ける！", url: "https://www.youtube.com/watch?v=kmdHuz0fu08", publishedDate: "2020-08-09" },
+      { title: "【耐久】影廊クリアするまで終われない【湊あくあ/紫咲シオン】", url: "https://www.youtube.com/watch?v=C_GoaHrPVWc", publishedDate: "2020-09-10" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-480",
+    title: "【幽霊列車】う゛あ゛あ゛あ゛あ゛あ゛【in本社スタジオ】",
+    streamer: "湊あくあ",
+    game: "幽霊列車",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【幽霊列車】う゛あ゛あ゛あ゛あ゛あ゛【in本社スタジオ】", url: "https://www.youtube.com/watch?v=I5sAMerT5to", publishedDate: "2020-07-27" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-481",
+    title: "【The Elder Scrolls V: Skyrim】完全初見！メイド、冒険の旅に出る！",
+    streamer: "湊あくあ",
+    game: "The Elder Scrolls V: Skyrim",
+    genre: "rpg",
+    format: "single",
+    videos: [
+      { title: "【The Elder Scrolls V: Skyrim】完全初見！メイド、冒険の旅に出る！", url: "https://www.youtube.com/watch?v=hcu8HMk-Zro", publishedDate: "2020-07-30" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-482",
+    title: "Jump King 配信まとめ",
+    streamer: "湊あくあ",
+    game: "Jump King",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【Jump King】ク リ ア 耐 久 ｜最 強 の 鬼 畜 ゲ ー ム", url: "https://www.youtube.com/watch?v=qFcisTLgkMY", publishedDate: "2020-07-31" },
+      { title: "【Jump King】ク リ ア 耐 久 ｜最 強 の 鬼 畜 ゲ ー ム 【二枠目】", url: "https://www.youtube.com/watch?v=E0ptngGsd04", publishedDate: "2020-07-31" },
+      { title: "【Jump King】執 念 で ク リ ア を 目 指 す ", url: "https://www.youtube.com/watch?v=vnvny8RdU6U", publishedDate: "2020-08-01" },
+      { title: "【耐久】Jump King｜今日こそ絶対にクリアしてみせる！", url: "https://www.youtube.com/watch?v=It9gNijCFWM", publishedDate: "2020-08-01" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-483",
+    title: "【空気読み】Japanese 空気めっちゃ読める陰キャ 【湊あくあ】",
+    streamer: "湊あくあ",
+    game: "空気読み。",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【空気読み】Japanese 空気めっちゃ読める陰キャ 【湊あくあ】", url: "https://www.youtube.com/watch?v=OCS2aYnErMo", publishedDate: "2020-08-02" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-484",
+    title: "世界のアソビ大全51 配信まとめ",
+    streamer: "湊あくあ",
+    game: "世界のアソビ大全51",
+    genre: "other",
+    format: "multi",
+    videos: [
+      { title: "【アソビ大全】はしゃげ！深夜、それは私たち『大人』の時間・・・・。【#湊あくあ24h】", url: "https://www.youtube.com/watch?v=PF5BjcnHrJU", publishedDate: "2020-08-08" },
+      { title: "【闇のゲーム】負ける度に体が消えていく地獄のアソビ大全【負けない】", url: "https://www.youtube.com/watch?v=RwNZbBbGM50", publishedDate: "2020-08-11" },
+      { title: "【突発コラボ】あくあマリンの絆？アソビ大全にそんなものはないんだよ！！【湊あくあ/宝鐘マリン】", url: "https://www.youtube.com/watch?v=dADPFSV_f-k", publishedDate: "2020-08-13" },
+      { title: "【#あくおか真剣勝負】デートをかけた本気の戦い【湊あくあ/猫又おかゆ】", url: "https://www.youtube.com/watch?v=4cWokwztucQ", publishedDate: "2023-04-26" },
+      { title: "【五目並べ】全CPUに勝つまで終われないアソビ大全【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=E7u-PRMlZV8", publishedDate: "2024-06-18" },
+      { title: "【凸待ち】あの～・・・こんちは～・・・アソビ大全しませんか・・・？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ojb5M_S77vY", publishedDate: "2024-08-21" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-485",
+    title: "ゼルダの伝説 時のオカリナ 配信まとめ",
+    streamer: "湊あくあ",
+    game: "ゼルダの伝説 時のオカリナ",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【ゼルダの伝説 時のオカリナ】完全初見！失われた世界を救う！この剣で！【お盆特別企画】", url: "https://www.youtube.com/watch?v=Fmn3VdPdzR4", publishedDate: "2020-08-13" },
+      { title: "【ゼルダの伝説 時のオカリナ】完全初見！どこまでも行こう！この世界を救うんだ！", url: "https://www.youtube.com/watch?v=cmhIABgimTs", publishedDate: "2020-08-14" },
+      { title: "【ゼルダの伝説 時のオカリナ】完全初見！ついに時の神殿へ！今日、世界救います。", url: "https://www.youtube.com/watch?v=dvNJcR2Ow6A", publishedDate: "2020-08-15" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-486",
+    title: "Fall Guys 配信まとめ",
+    streamer: "湊あくあ",
+    game: "Fall Guys",
+    genre: "other",
+    format: "multi",
+    videos: [
+      { title: "【Fall Guys】絶対に一位になる！！超最新ふにゃふにゃバトロワ！！【湊あくあ】", url: "https://www.youtube.com/watch?v=hvez5OoZ_FA", publishedDate: "2020-08-13" },
+      { title: "【FallGuys】大乱闘！？一位になるまで終わらない！負けない！！【湊あくあ】", url: "https://www.youtube.com/watch?v=G78DLSUPG_M", publishedDate: "2020-08-17" },
+      { title: "【FallGuys】制限時間は３時間！チャンピオン取りまくるぞおおお！！", url: "https://www.youtube.com/watch?v=snh4iou-dfM", publishedDate: "2020-08-18" },
+      { title: "【FallGuys】負けたら即罰ゲーム！？自らを追い込んで強くなれ！地獄の激辛バトル🔥", url: "https://www.youtube.com/watch?v=tpPlNHgfUdk", publishedDate: "2020-09-03" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-487",
+    title: "【夏の終わり】新居とうちゃーーく！……え？ここ…事故物件…？【恐怖の始まり】",
+    streamer: "湊あくあ",
+    game: "事故物件",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【夏の終わり】新居とうちゃーーく！……え？ここ…事故物件…？【恐怖の始まり】", url: "https://www.youtube.com/watch?v=8KZwT1JOkJ4", publishedDate: "2020-08-27" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-488",
+    title: "リングフィットアドベンチャー 配信まとめ",
+    streamer: "湊あくあ",
+    game: "リングフィットアドベンチャー",
+    genre: "sports",
+    format: "multi",
+    videos: [
+      { title: "【3Dコラボ】初コラボでガチバトル！？真の筋肉マスターはこの私だ！【白銀ノエル/湊あくあ/リングフィットアドベンチャー】", url: "https://www.youtube.com/watch?v=hOleS05Au9c", publishedDate: "2020-01-06" },
+      { title: "【 #走れあくあ 】チャンネル５０万人達成を目指して１時間っ！走り続けるんだ！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=o41aBPpm8nQ", publishedDate: "2020-05-30" },
+      { title: "【リングフィット】べ、別に…。運動とか？全然？よゆうですけど…っ！？", url: "https://www.youtube.com/watch?v=_nMtyqzdqkY", publishedDate: "2020-09-02" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-489",
+    title: "【オフコラボ】笑ったら即終了するMr.President!【湊あくあ/紫咲シオン】",
+    streamer: "湊あくあ",
+    game: "Mr.President!",
+    genre: "action",
+    format: "single",
+    videos: [
+      { title: "【オフコラボ】笑ったら即終了するMr.President!【湊あくあ/紫咲シオン】", url: "https://www.youtube.com/watch?v=L5QeVNaER_E", publishedDate: "2020-09-09" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-490",
+    title: "【Dark Deception】ゲリラっ！逃げきれっ！！追いかけてくる恐怖からっ・・！！【湊あくあ】",
+    streamer: "湊あくあ",
+    game: "Dark Deception",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【Dark Deception】ゲリラっ！逃げきれっ！！追いかけてくる恐怖からっ・・！！【湊あくあ】", url: "https://www.youtube.com/watch?v=8kxthB-jp_Y", publishedDate: "2020-09-25" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-491",
+    title: "スーパーマリオブラザーズ35 配信まとめ",
+    streamer: "湊あくあ",
+    game: "スーパーマリオブラザーズ35",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【SUPER MARIO BROS. 35】新作マリオはまさかのバトロワ！？目指すのは一位のみ！！【Sランクの女】", url: "https://www.youtube.com/watch?v=GGS4USXd8Ag", publishedDate: "2020-10-01" },
+      { title: "【SUPER MARIO BROS.35】「一位」以外で即終了！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=gcA2KNNYt5g", publishedDate: "2020-10-13" },
+      { title: "【SUPER MARIO BROS.35】超ゲリラ！「一位」以外で即終了！【#湊あくあ生放送】", url: "https://www.youtube.com/watch?v=gv-jqlJ6UUI", publishedDate: "2020-10-14" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-492",
+    title: "大乱闘スマッシュブラザーズ SPECIAL 配信まとめ(VIPちゃれんじ)",
+    streamer: "湊あくあ",
+    game: "大乱闘スマッシュブラザーズ SPECIAL",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【スマブラSP】私と！マイクラと！人生初のVIPの景色！！【目指して一日目】", url: "https://www.youtube.com/watch?v=hn0zlzVoGJk", publishedDate: "2020-10-15" },
+      { title: "【スマブラSP】修行してきた！心も体もエンダーマン！！【VIPちゃれんじ2日目】", url: "https://www.youtube.com/watch?v=Mo6aKZrIeuI", publishedDate: "2020-10-26" },
+      { title: "【スマブラSP】あくあクラウドで本気でVIPいく！【VIPちゃれんじ3日目】", url: "https://www.youtube.com/watch?v=78_zDeMaz7w", publishedDate: "2020-11-02" },
+      { title: "【スマブラSP】ガチ耐久！『VIP』になるまでおわらないいいい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=w5XB0tXLsng", publishedDate: "2020-11-14" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-493",
+    title: "【ママにゲーム隠された】おかあさーーん！？ママ～～！？！ママ～～～！！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "ママにゲーム隠された",
+    genre: "puzzle",
+    format: "single",
+    videos: [
+      { title: "【ママにゲーム隠された】おかあさーーん！？ママ～～！？！ママ～～～！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=HEltoOx5Y3U", publishedDate: "2020-10-17" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-494",
+    title: "Among Us 配信まとめ",
+    streamer: "湊あくあ",
+    game: "Among Us",
+    genre: "other",
+    format: "multi",
+    videos: [
+      { title: "【#雑ホロAmongUs】最強はこの私！宇 宙 人 狼 開 催 !!【湊あくあ視点/ホロライブ】", url: "https://www.youtube.com/watch?v=1PkWVn_p4TQ", publishedDate: "2020-10-27" },
+      { title: "【#ポンホロAmongUs】IQ5000！これが陰キャの底力！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=JkZOXpGdzCw", publishedDate: "2020-11-04" },
+      { title: "【#ホロハロウィンAmongUs】あの～・・・天気いいですね・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=T2Z_07i2LsE", publishedDate: "2021-10-31" },
+      { title: "【#ホロAmongUs】ｱｯﾄﾞﾓｯｺﾝﾁﾊ･･･！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1aC8sy9DjOI", publishedDate: "2024-06-04" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-495",
+    title: "スーパーマリオメーカー2 配信まとめ",
+    streamer: "湊あくあ",
+    game: "スーパーマリオメーカー2",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【マリオメーカー2】残機は77！世界の人気コース『77』を制覇する！【湊あくあ】", url: "https://www.youtube.com/watch?v=BOGnLoa6FNQ", publishedDate: "2020-10-28" },
+      { title: "【マリオメーカー２】５億年ぶりのマリメでホロメンコースやる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=XxbvU1jreUo", publishedDate: "2024-07-09" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-496",
+    title: "【Ib】ねえ！この美術館なんかおかしいよ！？【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Ib",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【Ib】ねえ！この美術館なんかおかしいよ！？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=NAaORCjdrCo", publishedDate: "2020-11-03" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-497",
+    title: "【PLUG&PLAY】なんだこれ…なんなんだこれ…！？【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Plug & Play",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【PLUG&PLAY】なんだこれ…なんなんだこれ…！？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=v7fEJyG9Z6w", publishedDate: "2020-11-07" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-498",
+    title: "【CoD:MW】わっくわく！初めてのCampaignでうひょひょい！！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Call of Duty: Modern Warfare",
+    genre: "fps",
+    format: "single",
+    videos: [
+      { title: "【CoD:MW】わっくわく！初めてのCampaignでうひょひょい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=WYVHM_3S22c", publishedDate: "2020-11-10" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-499",
+    title: "【VISAGE】この屋敷…なんかおかしいよ…！？【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Visage",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【VISAGE】この屋敷…なんかおかしいよ…！？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=noTHD1YlKLM", publishedDate: "2020-11-11" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-500",
+    title: "【Papers, Please】あてぃし、入国審査官になる！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Papers, Please",
+    genre: "sim",
+    format: "single",
+    videos: [
+      { title: "【Papers, Please】あてぃし、入国審査官になる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=_E6_EDLq8IA", publishedDate: "2020-11-18" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-501",
+    title: "【Cooking Simulator】あなたの胃袋つかんじゃうぞ☆【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Cooking Simulator",
+    genre: "sim",
+    format: "single",
+    videos: [
+      { title: "【Cooking Simulator】あなたの胃袋つかんじゃうぞ☆【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=mUCmIkyjnsw", publishedDate: "2020-11-26" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-502",
+    title: "桃太郎電鉄 配信まとめ(おかころvsあくあマリン)",
+    streamer: "湊あくあ",
+    game: "桃太郎電鉄",
+    genre: "other",
+    format: "multi",
+    videos: [
+      { title: "【#おかころvsあくあマリン 】今宵は戦争だあああああ！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=NPHGv7uX3P0", publishedDate: "2020-12-02" },
+      { title: "【#おかころvsあくあマリン 】今宵は戦争だあああああ！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=n-R2FTtO1fk", publishedDate: "2020-12-02" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-503",
+    title: "【マリオ64】完全初見！懐かしのマリオを一気にクリアする！！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "スーパーマリオ64",
+    genre: "action",
+    format: "single",
+    videos: [
+      { title: "【マリオ64】完全初見！懐かしのマリオを一気にクリアする！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=dgLnduZt_oo", publishedDate: "2020-12-19" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-504",
+    title: "マリオカート8 デラックス 配信まとめ(大会・大会練習 2020年12月〜2021年1月)",
+    streamer: "湊あくあ",
+    game: "マリオカート8 デラックス",
+    genre: "racing",
+    format: "multi",
+    videos: [
+      { title: "【深夜】95万人まで終わらない！本気のマリカ大会練習＾～＾【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=4_w_8mx3-3o", publishedDate: "2020-12-29" },
+      { title: "【マリカ8DX】あてぃし、しんや、がち、れんしゅう、！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=aUSGY1X6OA8", publishedDate: "2021-01-04" },
+      { title: "【マリオカート8DX】修行【視聴者参加型】", url: "https://www.youtube.com/watch?v=-cCwhOW6sWo", publishedDate: "2021-01-07" },
+      { title: "【マリオカート8DX】本気の本気のガチ練習【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=agoz7sd1nGk", publishedDate: "2021-01-09" },
+      { title: "【#雑ホロ杯】大会前夜【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=oo56_BzlO3w", publishedDate: "2021-01-10" },
+      { title: "【大会前日】深夜の合同練習！#おかあくすば 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=jAQNkXzEgP0", publishedDate: "2021-01-10" },
+      { title: "【#ホロお正月CUP】予選【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=enMnSVOBAeE", publishedDate: "2021-01-11" },
+      { title: "【#ホロお正月CUP】優勝祈願：決勝【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=cJVjD5Voh9k", publishedDate: "2021-01-11" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-505",
+    title: "桃太郎電鉄 配信まとめ(ひとりぼっち100年耐久)",
+    streamer: "湊あくあ",
+    game: "桃太郎電鉄",
+    genre: "other",
+    format: "multi",
+    videos: [
+      { title: "【桃鉄耐久】目標は全国統一！？ひとりぼっちの100年戦争！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=oiBVIqhn034", publishedDate: "2021-01-02" },
+      { title: "【桃鉄耐久】目標は全国制覇！？ひとりぼっちの100年戦争…！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Tf3t9oVHrB4", publishedDate: "2021-01-03" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-506",
+    title: "【Penguin/獄門ペンギン】なんかこのペンギン...ヤバくない！？！！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "獄門ペンギン",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【Penguin/獄門ペンギン】なんかこのペンギン...ヤバくない！？！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=76ykVW5fiK8", publishedDate: "2021-01-19" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-507",
+    title: "ウマ娘 プリティーダービー 配信まとめ",
+    streamer: "湊あくあ",
+    game: "ウマ娘 プリティーダービー",
+    genre: "sim",
+    format: "multi",
+    videos: [
+      { title: "【ウマ娘 プリティーダービー】はじめてのウマ娘！やるよおおおおお！！【湊あくあ/馬】", url: "https://www.youtube.com/watch?v=xIxTMQNgQ3U", publishedDate: "2021-03-03" },
+      { title: "【ウマ娘】Aランク目指して！ゴルシとうまぴょい！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=4lAZUuNY7VQ", publishedDate: "2021-04-29" },
+      { title: "【ウマ娘】セイウンスカイとらぶらぶ温泉旅行♡【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Sywgq3l7ruk", publishedDate: "2021-06-11" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-508",
+    title: "はじめてのグランブルーファンタジー【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "グランブルーファンタジー",
+    genre: "rpg",
+    format: "single",
+    videos: [
+      { title: "はじめてのグランブルーファンタジー【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=DPS0ariCGBU", publishedDate: "2021-03-11" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-509",
+    title: "【空気読み。３】なるほど！あはは！それな～！わかる！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "みんなで空気読み。3",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【空気読み。３】なるほど！あはは！それな～！わかる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=eIi8zCPFyng", publishedDate: "2021-03-24" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-510",
+    title: "モンスターハンターライズ 配信まとめ",
+    streamer: "湊あくあ",
+    game: "モンスターハンターライズ",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【MONSTER HUNTER RISE】最新作｜冒険の始まりだあああ！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=wtJj3CO_YR0", publishedDate: "2021-03-25" },
+      { title: "【MONSTER HUNTER RISE】プロハンターへの道｜目標：上位【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=97DWg8tqo4M", publishedDate: "2021-03-27" },
+      { title: "【MONSTER HUNTER RISE】プロハンターへの道｜上位到達編【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=sXnTgUkXqEE", publishedDate: "2021-03-28" },
+      { title: "【 MONSTER HUNTER RISE 】行くぞ上位！出てこい！まだ見ぬモンスター！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=TDXBiMKQZpI", publishedDate: "2021-04-02" },
+      { title: "【 MONSTER HUNTER RISE 】初の視聴者参加型！いっしょに装備つくろおおおお！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=8QEhoC-DOjM", publishedDate: "2021-04-03" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-511",
+    title: "【例外配達/Night Delivery】あくたんイーツはじめました。【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "例外配達",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【例外配達/Night Delivery】あくたんイーツはじめました。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=BIPh0cYfd8I", publishedDate: "2021-06-08" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-512",
+    title: "バイオハザード7 レジデント イービル 配信まとめ(本編)",
+    streamer: "湊あくあ",
+    game: "バイオハザード7 レジデント イービル",
+    genre: "horror",
+    format: "multi",
+    videos: [
+      { title: "【BIOHAZARD 7】びびびびびび、びびってないし・・・？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=I3ryUDAz7kM", publishedDate: "2021-06-19" },
+      { title: "【BIOHAZARD 7】完全初見！絶対に叫ばない！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PiqfrGp8bQ8", publishedDate: "2021-06-20" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-513",
+    title: "バイオハザード7 レジデント イービル 配信まとめ(DLC「21」)",
+    streamer: "湊あくあ",
+    game: "バイオハザード7 レジデント イービル",
+    genre: "horror",
+    format: "multi",
+    videos: [
+      { title: "【BIOHAZARD 7】狂気のブラックジャック！？『21』【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=JO4QYfe4PI8", publishedDate: "2021-06-26" },
+      { title: "【耐久】本気で10人抜きする魂のブラックジャック『21 Survival+』", url: "https://www.youtube.com/watch?v=WEejHne5L6s", publishedDate: "2021-07-03" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-514",
+    title: "バイオハザード ヴィレッジ 配信まとめ",
+    streamer: "湊あくあ",
+    game: "バイオハザード ヴィレッジ",
+    genre: "horror",
+    format: "multi",
+    videos: [
+      { title: "【完全初見】バイオハザードヴィレッジ：Resident Evil Village【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=eRZbt1K3iXE", publishedDate: "2021-07-24" },
+      { title: "【完全初見】バイオハザードヴィレッジ：Resident Evil Village【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=-hes2FlWUVM", publishedDate: "2021-07-25" },
+      { title: "【クリア耐久】バイオハザードヴィレッジ：Resident Evil Village【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=yqN97IcVpbA", publishedDate: "2021-08-01" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-515",
+    title: "NieR:Automata 配信まとめ",
+    streamer: "湊あくあ",
+    game: "NieR:Automata",
+    genre: "rpg",
+    format: "multi",
+    videos: [
+      { title: "【NieR：Automata】これは呪いか。それとも罰か。※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=vYHFGPHUchU", publishedDate: "2021-08-28" },
+      { title: "【NieR：Automata】人類に、栄光あれ。※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=hc8RC9qF8ak", publishedDate: "2021-08-29" },
+      { title: "【NieR：Automata】Part 1：Weight of the World…※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=b58S2Y_YcQo", publishedDate: "2021-09-04" },
+      { title: "【NieR：Automata】今度こそ最終回！続きからクリアまでやる！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=lNs19dEP1SE", publishedDate: "2021-09-04" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-516",
+    title: "つぐのひ 配信まとめ",
+    streamer: "湊あくあ",
+    game: "つぐのひ",
+    genre: "horror",
+    format: "multi",
+    videos: [
+      { title: "【つぐのひ】びびびび、びびビビッてないよ・・・？！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=-zGFrAnsezQ", publishedDate: "2021-09-02" },
+      { title: "【つぐのひ】船長がホラゲーになったらしいけど一体これは・・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=zkgsBYenpGA", publishedDate: "2023-08-12" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-517",
+    title: "【Gartic Phone】マウスでいきます【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Gartic Phone",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【Gartic Phone】マウスでいきます【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Wvpkjkn1yqw", publishedDate: "2021-09-13" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-518",
+    title: "バンドリ！ ガールズバンドパーティ！ 配信まとめ",
+    streamer: "湊あくあ",
+    game: "バンドリ！ ガールズバンドパーティ！",
+    genre: "other",
+    format: "multi",
+    videos: [
+      { title: "【ガルパ】湊あくあがガルパとコラボってマ！？【#湊あくあガルパ配信中day1】", url: "https://www.youtube.com/watch?v=ZRORXVf4ers", publishedDate: "2021-10-22" },
+      { title: "【ガルパ】リズム音痴でもよゆうだよね・・・・？【#湊あくあガルパ配信中day2】", url: "https://www.youtube.com/watch?v=X3cGbCqErEg", publishedDate: "2021-10-30" },
+      { title: "【ガルパ】視聴者参加型あり！ホロライブコラボ第二弾！！！！！【#ガルパコラボ記念湊あくあ配信中】", url: "https://www.youtube.com/watch?v=CmteyOYDj-g", publishedDate: "2023-12-06" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-519",
+    title: "【邪神ころね】ｽｩｰｰｰｰｰ・・・・ゆびゆび・・・・【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "邪神ころね",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【邪神ころね】ｽｩｰｰｰｰｰ・・・・ゆびゆび・・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=oTuDC4fgE9M", publishedDate: "2021-11-29" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-520",
+    title: "【おじさんと遊ぼう】変な人からリプライがきて困っています。【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "おじさんと遊ぼう",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【おじさんと遊ぼう】変な人からリプライがきて困っています。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=81EYhdvNMms", publishedDate: "2022-06-14" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-521",
+    title: "ソードアート・オンライン ヴァリアント・ショウダウン 配信まとめ",
+    streamer: "湊あくあ",
+    game: "ソードアート・オンライン ヴァリアント・ショウダウン",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【#SAOVS】これは、ゲームであっても遊びではない。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qWqoW4yW2NU", publishedDate: "2022-06-19" },
+      { title: "【SAOVS】言っとくが、わたしはソロだ。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=osH8YZxFu0U", publishedDate: "2022-10-24" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-522",
+    title: "【あくありうむ。】本人が本人を攻略するゲームやるってまじ？【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "あくありうむ。",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【あくありうむ。】本人が本人を攻略するゲームやるってまじ？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=gVP3vlN0D8o", publishedDate: "2022-08-27" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-523",
+    title: "【地獄銭湯】ひとりでおふろはいれるもん・・・・【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "地獄銭湯",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【地獄銭湯】ひとりでおふろはいれるもん・・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=i-rvC08NHCA", publishedDate: "2022-10-02" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-524",
+    title: "ポケットモンスター スカーレット・バイオレット 配信まとめ(ストーリー)",
+    streamer: "湊あくあ",
+    game: "ポケットモンスター スカーレット・バイオレット",
+    genre: "rpg",
+    format: "multi",
+    videos: [
+      { title: "【ポケモンSV】最新作！五億年ぶりにポケモンやってみる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=14-BZnF9aao", publishedDate: "2022-11-17" },
+      { title: "【ポケモンSV】最新作！五億年ぶりにポケモンやってみる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=U2N0sUYPNyA", publishedDate: "2022-11-17" },
+      { title: "【ポケモンSV】最新作！ポケモンが辞められなくなった女の末路【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=btgB01tyMmQ", publishedDate: "2022-11-18" },
+      { title: "【ポケモンSV】最新作！リーグ優勝目指して！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=-9FX-_ETv7Q", publishedDate: "2022-11-19" },
+      { title: "【ポケモンSV】最終回！ありがとう、ポケモン。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=X0VQvXkF1jA", publishedDate: "2022-11-21" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-525",
+    title: "ポケットモンスター スカーレット・バイオレット 配信まとめ(交換・対戦)",
+    streamer: "湊あくあ",
+    game: "ポケットモンスター スカーレット・バイオレット",
+    genre: "rpg",
+    format: "multi",
+    videos: [
+      { title: "【ポケモンSV】ねえねえ、ポケモン交換しよ？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=aIM32qM9ZBE", publishedDate: "2022-12-24" },
+      { title: "【ポケモンSV】はじめてのレート戦！やるぞおお！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=0zJQeFyt7mo", publishedDate: "2023-01-27" },
+      { title: "【ポケモンSV】マスターボール級いくまで！やるぞおおお！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=g3bRW0CxHJ0", publishedDate: "2023-01-29" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-526",
+    title: "【HoloCure】は　じ　め　て　の　ほ　ろ　き　ゅ　あ【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "HoloCure",
+    genre: "action",
+    format: "single",
+    videos: [
+      { title: "【HoloCure】は　じ　め　て　の　ほ　ろ　き　ゅ　あ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=smE_AseOJg0", publishedDate: "2023-02-11" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-527",
+    title: "【Q REMASTERED】超難問？？？IQ５０００だしよ、、、余裕だよね？【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Q REMASTERED",
+    genre: "puzzle",
+    format: "single",
+    videos: [
+      { title: "【Q REMASTERED】超難問？？？IQ５０００だしよ、、、余裕だよね？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Fr1dzS2N9M0", publishedDate: "2023-04-17" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-528",
+    title: "【Golf It!】打ち上げゴルフじゃ！！！！！！！#STAWIN 【湊あくあ/星街すいせい/常闇トワ】",
+    streamer: "湊あくあ",
+    game: "Golf It!",
+    genre: "sports",
+    format: "single",
+    videos: [
+      { title: "【Golf It!】打ち上げゴルフじゃ！！！！！！！#STAWIN 【湊あくあ/星街すいせい/常闇トワ】", url: "https://www.youtube.com/watch?v=g1dEsxMggEM", publishedDate: "2023-06-10" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-529",
+    title: "【夜間警備】あの・・・・はやく・・・・・帰らせて・・・・【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "夜間警備",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【夜間警備】あの・・・・はやく・・・・・帰らせて・・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=DuMQTnfqhOM", publishedDate: "2023-06-18" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-530",
+    title: "ソードアート・オンライン Last Recollection 配信まとめ",
+    streamer: "湊あくあ",
+    game: "ソードアート・オンライン Last Recollection",
+    genre: "rpg",
+    format: "multi",
+    videos: [
+      { title: "【SAOLR】先行プレイ！SAOの最新作ゲームでキリトになる。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=UMmUzRJDSoo", publishedDate: "2023-08-18" },
+      { title: "【#SAOLR】最新作！遂に発売したSAOのゲームをプレイする！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=MZbvP2-Q6pI", publishedDate: "2023-10-06" },
+      { title: "【#SAOLR】湊あくあがSAOゲームの世界に！？！？コラボ実装されたってマジ！？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=4v5OKpIPfgg", publishedDate: "2024-03-08" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-531",
+    title: "【漢字でGO】ネ○リーグ風漢字クイズ！クリアするまでやる！？【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "漢字でGO!",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【漢字でGO】ネ○リーグ風漢字クイズ！クリアするまでやる！？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=wTM-u1QAoRk", publishedDate: "2023-08-31" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-532",
+    title: "スイカゲーム 配信まとめ",
+    streamer: "湊あくあ",
+    game: "スイカゲーム",
+    genre: "puzzle",
+    format: "multi",
+    videos: [
+      { title: "【スイカゲーム】３０００点以上取るまで終われないスイカゲーム【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=_iHaS6lBSgc", publishedDate: "2023-09-30" },
+      { title: "【スイカゲーム】怪獣とオフコラボでスイカやる【湊あくあ/神楽めあ/ホロライブ】", url: "https://www.youtube.com/watch?v=stcM1jIS8us", publishedDate: "2024-04-05" },
+      { title: "【凸待ち】絶対に負けられない地獄のスイカゲーム凸待ち【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Cgd3L1UFvXw", publishedDate: "2024-05-30" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-533",
+    title: "人生ゲーム for Nintendo Switch 配信まとめ",
+    streamer: "湊あくあ",
+    game: "人生ゲーム for Nintendo Switch",
+    genre: "other",
+    format: "multi",
+    videos: [
+      { title: "【#あくしおみこめっと 】わちゃわちゃ人生ゲームコラボ！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=5K2NnusLYzs", publishedDate: "2023-11-20" },
+      { title: "【 #チームNASS 】新年！五億年ぶりに集まったからゲームする！やよ～【人生ゲーム for Nintendo Switch】", url: "https://www.youtube.com/watch?v=kXjZvS2XBpA", publishedDate: "2024-01-15" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-534",
+    title: "【８番出口】無　限　地　下【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "8番出口",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【８番出口】無　限　地　下【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=iPqNo_raztk", publishedDate: "2023-12-08" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-535",
+    title: "Poppy Playtime 配信まとめ",
+    streamer: "湊あくあ",
+    game: "Poppy Playtime",
+    genre: "horror",
+    format: "multi",
+    videos: [
+      { title: "【Poppy Playtime】かわいい・・・・？ぬいぐるみ・・・・・・？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ADCckZ1bWFQ", publishedDate: "2024-02-07" },
+      { title: "【Poppy Playtime2】負けない！泣かない！あきらめない！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=wVuMxIz-DOw", publishedDate: "2024-02-08" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-536",
+    title: "【Lethal Company】#ホロカンパニー 初出勤・・・・！！【ホロライブ / 湊あくあ / AZKi / 白上フブキ / 兎田ぺこら】",
+    streamer: "湊あくあ",
+    game: "Lethal Company",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【Lethal Company】#ホロカンパニー 初出勤・・・・！！【ホロライブ / 湊あくあ / AZKi / 白上フブキ / 兎田ぺこら】", url: "https://www.youtube.com/watch?v=UAvBOyK5Bhg", publishedDate: "2024-04-04" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-537",
+    title: "【学園アイドルマスター】新作アイマスでアイドルをプロデュースする！※ネタバレあり【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "学園アイドルマスター",
+    genre: "sim",
+    format: "single",
+    videos: [
+      { title: "【学園アイドルマスター】新作アイマスでアイドルをプロデュースする！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=6bduhc-6CKY", publishedDate: "2024-05-18" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-538",
+    title: "#1【FCマリオ】残機０で即終了スーパーマリオブラザーズ【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "スーパーマリオブラザーズ",
+    genre: "action",
+    format: "single",
+    videos: [
+      { title: "#1【FCマリオ】残機０で即終了スーパーマリオブラザーズ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=boA5wq6x2KA", publishedDate: "2024-05-21" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-539",
+    title: "【DON'T SCREAM】叫んだら終了するホラゲークリアするまでやる！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "DON'T SCREAM",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【DON'T SCREAM】叫んだら終了するホラゲークリアするまでやる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=No9In7eJgv4", publishedDate: "2024-05-22" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-540",
+    title: "スーパーマリオブラザーズ3 配信まとめ",
+    streamer: "湊あくあ",
+    game: "スーパーマリオブラザーズ3",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "#2【FCマリオ3】残機０で即終了スーパーマリオブラザーズ3【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=lI4q0N5Ai74", publishedDate: "2024-05-24" },
+      { title: "#3【FCマリオ3】残機０で即終了スーパーマリオブラザーズ3 完結編【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=JNpyR3IUg2I", publishedDate: "2024-05-25" },
+      { title: "#4【FCマリオ3】残機０で即終了スーパーマリオブラザーズ3 完結編FINAL【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1w50DQrXDiA", publishedDate: "2024-05-26" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-541",
+    title: "【 新幹線０号】この新幹線・・・なにかがおかしい・・・【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "新幹線 0号",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【 新幹線０号】この新幹線・・・なにかがおかしい・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=8gOsOOGTva4", publishedDate: "2024-05-27" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-542",
+    title: "ストリートファイター6 配信まとめ",
+    streamer: "湊あくあ",
+    game: "ストリートファイター6",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【スト６】はじめてのストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=jJA0-XBnNJk", publishedDate: "2024-05-31" },
+      { title: "【スト6】ぺこちゃんと10本先取勝負！！！！！！！！あく！【ホロライブ/湊あくあ】", url: "https://www.youtube.com/watch?v=iyFueWk5qEs", publishedDate: "2024-06-03" },
+      { title: "【スト６】プラチナ目指して！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=K8Pe3uLaZ3M", publishedDate: "2024-06-11" },
+      { title: "【スト６】プラチナの魔境へ。ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=16uQSh4v5Kw", publishedDate: "2024-06-19" },
+      { title: "【スト６】ダイヤ目指して！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=LGrcDjiOI-U", publishedDate: "2024-06-22" },
+      { title: "【スト６】ダイヤ行くまで！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=87vm_Tr7Yj0", publishedDate: "2024-07-12" },
+      { title: "【スト６】ダイヤ帯ランク！！！！！！！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=6vh15KtlzlY", publishedDate: "2024-07-17" },
+      { title: "【スト６】ダイヤ４目指して！！！！！！！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=MVFB9L4zf90", publishedDate: "2024-08-05" },
+      { title: "【スト６】ダイヤ５から！！！！！！！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=x9uBdJV-M4c", publishedDate: "2024-08-09" },
+      { title: "【スト６】マスターいくまで！！！！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Lcw7J2s9n2Y", publishedDate: "2024-08-11" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-543",
+    title: "【８番のりば】はじめてのおつかい～電車編～【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "8番のりば",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【８番のりば】はじめてのおつかい～電車編～【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=dqMNybgxiWg", publishedDate: "2024-06-06" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-544",
+    title: "Chained Together 配信まとめ",
+    streamer: "湊あくあ",
+    game: "Chained Together",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "#1【Chained Together】誰かが落ちたら連帯責任の鬼畜登りゲーｗｗｗ【湊あくあ/兎田ぺこら/宝鐘マリン/常闇トワ】", url: "https://www.youtube.com/watch?v=izswJArUBkA", publishedDate: "2024-06-24" },
+      { title: "#2【Chained Together】誰かが落ちたら連帯責任の鬼畜登りゲーでクリア目指す【湊あくあ/兎田ぺこら/宝鐘マリン/常闇トワ】", url: "https://www.youtube.com/watch?v=1Tnkvq8UcQ8", publishedDate: "2024-06-29" },
+      { title: "#3【最終回】Chained Together４人でクリア目指す！！！！！【湊あくあ/兎田ぺこら/宝鐘マリン/常闇トワ】", url: "https://www.youtube.com/watch?v=lVjxDWyGlwU", publishedDate: "2024-07-06" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-545",
+    title: "【トロッコ問題】究極の選択！！平和な選択はどこですか？【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "トロッコ問題 of アルマゲドン",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【トロッコ問題】究極の選択！！平和な選択はどこですか？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Ba1F7a1D2dM", publishedDate: "2024-06-26" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-546",
+    title: "【FNAF】Five Nights at Freddy'sビビりながらやってみる・・・・・・・【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Five Nights at Freddy's",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【FNAF】Five Nights at Freddy'sビビりながらやってみる・・・・・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=hqCk9yZSQSk", publishedDate: "2024-07-01" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-547",
+    title: "【僕、アルバイトォォ！！】バイト未経験でもがんばるんだ！！！！！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "僕、アルバイトォォ！！",
+    genre: "sim",
+    format: "single",
+    videos: [
+      { title: "【僕、アルバイトォォ！！】バイト未経験でもがんばるんだ！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=AdN8bWF97bk", publishedDate: "2024-07-05" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-548",
+    title: "【ウツロマユ】怖すぎる和風ホラーゲームをクリアまでやる！！！！！！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "ウツロマユ",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【ウツロマユ】怖すぎる和風ホラーゲームをクリアまでやる！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Ot5nptRAIGk", publishedDate: "2024-07-07" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-549",
+    title: "ドラゴンクエストXI S 過ぎ去りし時を求めて 配信まとめ",
+    streamer: "湊あくあ",
+    game: "ドラゴンクエストXI S 過ぎ去りし時を求めて",
+    genre: "rpg",
+    format: "multi",
+    videos: [
+      { title: "#1【ドラクエⅪ】完全初見！！！！！！ドラゴンクエストXI 過ぎ去りし時を求めてS！！！！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=BmxKZNEjplU", publishedDate: "2024-07-13" },
+      { title: "#2【ドラクエⅪ】完全初見！！！！！！ドラゴンクエストXI 過ぎ去りし時を求めてS！！！！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=vxkk2xnXijc", publishedDate: "2024-07-14" },
+      { title: "#3【ドラクエⅪ】人生初！！！！！！ドラゴンクエストXI 過ぎ去りし時を求めてS！！！！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ufReVxCwJ0E", publishedDate: "2024-07-15" },
+      { title: "【ドラクエⅪ】カジノきたああああああああああああああああ！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=wVPDJTbMTGk", publishedDate: "2024-07-16" },
+      { title: "#4【ドラクエⅪ】人生初！！！！！！ドラゴンクエストXI 過ぎ去りし時を求めてS！！！！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=G1tfPKen3DM", publishedDate: "2024-07-20" },
+      { title: "#5【ドラクエⅪ】人生初！！！！！！ドラゴンクエストXI 過ぎ去りし時を求めてS！！！！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=8CMJanyrzwc", publishedDate: "2024-07-27" },
+      { title: "#6【ドラクエⅪ】人生初！！！！！！ドラゴンクエストXI 過ぎ去りし時を求めてS！！！！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=6zPkgi817A4", publishedDate: "2024-07-28" },
+      { title: "#7【ドラクエⅪ】人生初！！！！！！ドラゴンクエストXI 過ぎ去りし時を求めてS！！！！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=KTcsozGaCJs", publishedDate: "2024-08-03" },
+      { title: "#8【ドラクエⅪ】人生初！！！！！！ドラゴンクエストXI 過ぎ去りし時を求めてS！！！！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=GNZ6A9-SD4U", publishedDate: "2024-08-04" },
+      { title: "#9【ドラクエⅪ】人生初！！！！！！ドラゴンクエストXI 過ぎ去りし時を求めてS！！！！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=BGTRhzXs6p4", publishedDate: "2024-08-10" },
+      { title: "#10【ドラクエⅪ】人生初！！！！！！ドラゴンクエストXI 過ぎ去りし時を求めてS！！！！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=BAXEH-gleZI", publishedDate: "2024-08-11" },
+      { title: "#11【ドラクエⅪ】！！！！！！ドラゴンクエストXI 過ぎ去りし時を求めてS！！！！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=BSSevGZ3W_g", publishedDate: "2024-08-12" },
+      { title: "#12【ドラクエⅪ】最終回！ドラゴンクエストXI 過ぎ去りし時を求めてS！！！！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=GbUPDU8Qoj8", publishedDate: "2024-08-17" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-550",
+    title: "【ファミコン世界大会】世界のアクキン、RTAいきます！！！！！！！！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Nintendo World Championships ファミコン世界大会",
+    genre: "action",
+    format: "single",
+    videos: [
+      { title: "【ファミコン世界大会】世界のアクキン、RTAいきます！！！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=bzKigEpdEKM", publishedDate: "2024-07-19" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-551",
+    title: "【Euro Truck Simulator 2】無　免　許　運　転【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Euro Truck Simulator 2",
+    genre: "sim",
+    format: "single",
+    videos: [
+      { title: "【Euro Truck Simulator 2】無　免　許　運　転【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PSndTjBn228", publishedDate: "2024-07-22" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-552",
+    title: "ARK: Survival Evolved 配信まとめ(ホロライブARK 2024)",
+    streamer: "湊あくあ",
+    game: "ARK: Survival Evolved",
+    genre: "sandbox",
+    format: "multi",
+    videos: [
+      { title: "#1【＃ホロARK】ついにやってきた！！！！ホロライブARK開幕！！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ViEgji7Iq_w", publishedDate: "2024-07-23" },
+      { title: "#2【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！２日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=VwwqmjSHYac", publishedDate: "2024-07-24" },
+      { title: "#3【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！３日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=_HrHXQDgIig", publishedDate: "2024-07-25" },
+      { title: "#4【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！４日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=vF72ShQ1yUk", publishedDate: "2024-07-26" },
+      { title: "#5【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！６日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=tbmayzv37f8", publishedDate: "2024-07-28" },
+      { title: "#6【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！７日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=w_9sY1a0J7c", publishedDate: "2024-07-29" },
+      { title: "#7【＃ホロARK】ホロライブARK最終日！！！！！みんなで共同生活だ！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=_aTnUA7eiZM", publishedDate: "2024-07-31" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-553",
+    title: "【RE：地獄銭湯】発売中止になった怖すぎるホラーゲームやる【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "地獄銭湯 RE:",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【RE：地獄銭湯】発売中止になった怖すぎるホラーゲームやる【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=uluaa937Cq8", publishedDate: "2024-08-14" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-554",
+    title: "VALORANT 配信まとめ",
+    streamer: "湊あくあ",
+    game: "VALORANT",
+    genre: "fps",
+    format: "multi",
+    videos: [
+      { title: "【VALORANT】はじめてのVALORANT！ソロランク認定戦！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=29o7gd8kgoc", publishedDate: "2024-08-18" },
+      { title: "【#女子VALOカスタム】みんなでVALORANTやるぞおおおお！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PIoVY8xcGyY", publishedDate: "2024-08-26" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-555",
+    title: "【お宝マウンテン】巷で噂のホロライブお宝マウンテンやってみる！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "お宝マウンテン",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【お宝マウンテン】巷で噂のホロライブお宝マウンテンやってみる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=OCm3YTKz7r4", publishedDate: "2024-08-20" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-556",
+    title: "【#湊あくあ3D】運動音痴でもちゃんと踊れるもん！【リズム天国で9万人記念枠】",
+    streamer: "湊あくあ",
+    game: "みんなのリズム天国",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【#湊あくあ3D】運動音痴でもちゃんと踊れるもん！【リズム天国で9万人記念枠】", url: "https://www.youtube.com/watch?v=YB9JeE0KK5k", publishedDate: "2019-05-28" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-557",
+    title: "【女王のイキリ】上位安定の最強戦術『打開』の力に溺れた結果…【マリオカート8DX】",
+    streamer: "湊あくあ",
+    game: "マリオカート8 デラックス",
+    genre: "racing",
+    format: "single",
+    videos: [
+      { title: "【女王のイキリ】上位安定の最強戦術『打開』の力に溺れた結果…【マリオカート8DX】", url: "https://www.youtube.com/watch?v=Ru7DkI-5Z0Y", publishedDate: "2019-12-19" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-558",
+    title: "【#湊あくあVRホラー】恐怖度Max!?あのVRホラーに初挑戦……！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Emily Wants To Play",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【#湊あくあVRホラー】恐怖度Max!?あのVRホラーに初挑戦……！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=oOqJqusup04", publishedDate: "2020-12-03" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-559",
+    title: "【不審者情報】緊急ゲリラ！！！！！不審者がいる！！！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "不審者情報",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【不審者情報】緊急ゲリラ！！！！！不審者がいる！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=3Zvzq-_RHg8", publishedDate: "2024-02-05" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-560",
+    title: "The Game of Sisyphus 配信まとめ",
+    streamer: "湊あくあ",
+    game: "The Game of Sisyphus",
+    genre: "puzzle",
+    format: "multi",
+    videos: [
+      { title: "【#あくぺこ並走対決】岩を転がして頂上目指すゲームで勝負！！！！！！！！！！あく！【ホロライブ/湊あくあ】", url: "https://www.youtube.com/watch?v=gDheU2cwCpQ", publishedDate: "2024-05-07" },
+      { title: "【#あくぺこ並走対決】岩を転がして頂上目指すゲームで勝負！！！！！！！！！！あく！【ホロライブ/湊あくあ】", url: "https://www.youtube.com/watch?v=PJAHkIBg3p0", publishedDate: "2024-05-08" },
+      { title: "【耐久】岩を転がすゲームで頂上目指す！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=dpwYtITrJv8", publishedDate: "2024-05-10" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-561",
+    title: "【#あくあず】湊県あてぃ市【湊あくあ/AZKi/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "GeoGuessr",
+    genre: "other",
+    format: "single",
+    videos: [
+      { title: "【#あくあず】湊県あてぃ市【湊あくあ/AZKi/ホロライブ】", url: "https://www.youtube.com/watch?v=tdMauXNMe40", publishedDate: "2024-06-13" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-562",
+    title: "【#あくしおマリオ並走】絶対に負けられない戦い【湊あくあ/紫咲シオン/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "スーパーマリオブラザーズ",
+    genre: "action",
+    format: "single",
+    videos: [
+      { title: "【#あくしおマリオ並走】絶対に負けられない戦い【湊あくあ/紫咲シオン/ホロライブ】", url: "https://www.youtube.com/watch?v=eix4JkS3kw8", publishedDate: "2024-08-18" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-11-29"
+  },
+  {
+    id: "single-563",
+    title: "Minecraft 配信まとめ(ホロ鯖生活ほか)",
+    streamer: "湊あくあ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "multi",
+    videos: [
+      { title: "【Vtuber】ホロライブレジスタンス出陣【悲しみを乗り越えて】", url: "https://www.youtube.com/watch?v=2oVs_gxR8Wg", publishedDate: "2019-01-11" },
+      { title: "【反省】ホロライブ鯖へ、今までありがとう・・・【Minecraft】", url: "https://www.youtube.com/watch?v=1-CbtYkvrjA", publishedDate: "2019-02-01" },
+      { title: "【Vtuber】超ハイスペックPCでホロライブ本社爆破してみたｗｗｗｗｗｗｗ【Minecraft】", url: "https://www.youtube.com/watch?v=49bm_Zxck2k", publishedDate: "2019-03-04" },
+      { title: "【耐久配信】ダイヤのクワが壊れるまで地面を耕すだけの生放送【Minecraft】", url: "https://www.youtube.com/watch?v=fNArtBpLho8", publishedDate: "2019-06-07" },
+      { title: "【チームNASS】今日の夜ご飯は茄子そうめん！【Minecraft】", url: "https://www.youtube.com/watch?v=uXYXC0jaN74", publishedDate: "2019-08-03" },
+      { title: "【混ぜるな危険】陰キャ×陽キャ!?交じりあう危険物コラボ！【Minecraft】", url: "https://www.youtube.com/watch?v=c5epucj2uGU", publishedDate: "2019-09-03" },
+      { title: "【新モデル耐久】ゼロからエンドラ初討伐するまで眠らない！【Minecraft】", url: "https://www.youtube.com/watch?v=BjZecMBGx2k", publishedDate: "2019-09-14" },
+      { title: "【涙の最終回】ホロライブ鯖へ、今までありがとう・・・【#湊あくあ生放送】", url: "https://www.youtube.com/watch?v=2OI5ZZoVEBc", publishedDate: "2019-10-11" },
+      { title: "【Minecraft】知らぬ間に共有鯖がすごい発展してるってマ？【湊あくあ/浦島あく太郎】", url: "https://www.youtube.com/watch?v=N99L2ALq2LI", publishedDate: "2019-11-02" },
+      { title: "【Minecraft】全ロスに負けずにトライデント耐久準備・・・！【湊あくあ/瀕死】", url: "https://www.youtube.com/watch?v=E_1lhnRLtww", publishedDate: "2019-11-02" },
+      { title: "【地獄耐久】激レア武器『トライデント』手に入れるまで終われない！【Minecraft/湊あくあ】", url: "https://www.youtube.com/watch?v=wreRY3R064k", publishedDate: "2019-11-03" },
+      { title: "【（視聴者が）耐久】湊あくあが釣りするところを１時間見守る配信【湊あくあ】", url: "https://www.youtube.com/watch?v=MzgvKiKYGHM", publishedDate: "2019-11-14" },
+      { title: "【Minecraft】ホロ鯖で一人きり…？そうだ！いたずらしよう！【湊あくあ】", url: "https://www.youtube.com/watch?v=NECjE0zNko0", publishedDate: "2019-11-16" },
+      { title: "【Minecraft】自動収穫機で世界のじゃがいもを食べ尽くす！【湊あくあ/ソラニン中毒】", url: "https://www.youtube.com/watch?v=jwZ5fDJ_XnU", publishedDate: "2019-11-23" },
+      { title: "【Minecraft】クリスマスツリーの上に住みたい！！！【湊あくあ】", url: "https://www.youtube.com/watch?v=et4afyloaDM", publishedDate: "2019-12-18" },
+      { title: "【Minecraft】あくあサンタとクリスマス準備しよっ！！！【湊あくあ】", url: "https://www.youtube.com/watch?v=qg-RM8Y2fLM", publishedDate: "2019-12-23" },
+      { title: "【Minecraft】おかゆがレジスタンス面接にやってきた！【湊あくあ/猫又おかゆ】", url: "https://www.youtube.com/watch?v=oKzDuDVxcgU", publishedDate: "2019-12-27" },
+      { title: "【Minecraft】ホロライブメンバーに爆破ドッキリ仕掛けるぞ！準備編【湊あくあ/ホロライブレジスタンス】", url: "https://www.youtube.com/watch?v=ezzSnXQoSh8", publishedDate: "2019-12-27" },
+      { title: "【リベンジ】ホロライブメンバーに爆破ドッキリしたら絶対に面白い説【Minecraft/湊あくあ】", url: "https://www.youtube.com/watch?v=fdvuyvXTNEs", publishedDate: "2019-12-29" },
+      { title: "【Minecraft】▼和服メイドは新衣装を貰ってウキウキ気分なようです。【湊あくあ/あげぽよ】", url: "https://www.youtube.com/watch?v=TB06WTVuDFk", publishedDate: "2020-01-02" },
+      { title: "【Minecraft】ホロ鯖を秘密の地下通路で繋げたら影の支配者になれるのだ？【湊あくあ/IQ400】", url: "https://www.youtube.com/watch?v=HxRCOOKTvsQ", publishedDate: "2020-01-05" },
+      { title: "【Minecraft】ホロ鯖全土に私のトラップ付き地下帝国を張り巡らせるのだ！【湊あくあ/IQ11111】", url: "https://www.youtube.com/watch?v=tXP-KzZrFj0", publishedDate: "2020-01-11" },
+      { title: "【Minecraft】地下アジトドッキリ計画でメンバーを舎弟にしてみせるのだ！【湊あくあ/しんだ世界戦線】", url: "https://www.youtube.com/watch?v=eCVkaWF7W2U", publishedDate: "2020-01-13" },
+      { title: "【極秘任務】猫又おかゆに爆破ドッキリを仕掛けてやるのだ！！【湊あくあ/芸術は爆発】", url: "https://www.youtube.com/watch?v=yn0qEFUzux4", publishedDate: "2020-01-15" },
+      { title: "【Minecraft】次のドッキリ対象は誰だ・・！？秘密のトラップを張り巡らせるのだ！【反省会/湊あくあ】", url: "https://www.youtube.com/watch?v=KsHfyEsJP9s", publishedDate: "2020-01-16" },
+      { title: "【Minecraft】秘密の地下アジトがバレてきた？これは『秘策』の出番かな・・！！【湊あくあ】", url: "https://www.youtube.com/watch?v=O6_2PqwYBC0", publishedDate: "2020-01-20" },
+      { title: "【Minecraft】雲より高いガラスの道！？地上５０００ｍに天空あくあロードつくるのだ！【湊あくあ/だいてんし】", url: "https://www.youtube.com/watch?v=x0Y_yoYivnM", publishedDate: "2020-01-21" },
+      { title: "【耐久】裏ボス『ウィザー』の討伐報酬を天空拠点に飾るまで終わらないのだ！【湊あくあ】", url: "https://www.youtube.com/watch?v=DIcVCnvqwgA", publishedDate: "2020-01-26" },
+      { title: "【Minecraft】ホ ロ 鯖 に 舞 い 降 り た 天 使 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PksApsNDfB8", publishedDate: "2020-05-20" },
+      { title: "【Minecraft】 ホ ロ 鯖 天 空 爆 破 ド ッ キ リ 計 画  【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=JC54FFRk-jw", publishedDate: "2020-05-22" },
+      { title: "【#あくシオ隣人戦争 】ホ ロ 鯖 爆 破 ド ッ キ リ 計 画 本 番 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=2J7erW4AtGg", publishedDate: "2020-05-27" },
+      { title: "【Minecraft】ホ ロ 鯖 復 興 大 作 戦  第 一 話  【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=TPtVUCi1AMI", publishedDate: "2020-06-03" },
+      { title: "【Minecraft】深夜くらふと！ホロ鯖に新しいビーコンたてたああい作戦！！【湊あくあ】", url: "https://www.youtube.com/watch?v=BTJFY0F6B4g", publishedDate: "2020-09-24" },
+      { title: "【Minecraft】夜のホロ鯖と愛のいたずら大作戦！with建築【湊あくあ】", url: "https://www.youtube.com/watch?v=TxY6zQbUYs8", publishedDate: "2020-09-29" },
+      { title: "【Minecraft】深夜ホロ鯖！へ～。あなた、私に無断で引っ越したんだ？？【湊あくあ】", url: "https://www.youtube.com/watch?v=tgjyGcJVkvU", publishedDate: "2020-09-30" },
+      { title: "【Minecraft】ドキドキッ！深夜のホロ鯖Newドッキリ計画！！+α【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qelypSy-9wQ", publishedDate: "2020-10-02" },
+      { title: "【Minecraft】ただいま！深夜のゆるゆるホロ鯖～！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=B5ifs6_bVNU", publishedDate: "2020-10-12" },
+      { title: "【Minecraft】Halloween！ホラーハウス計画！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=r-kUBHFW5YM", publishedDate: "2020-10-24" },
+      { title: "【Minecraft】お昼のホロ鯖！ドッキリびっくりハロウィン施設だじょ～～！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=7vdop_hHaLE", publishedDate: "2020-10-25" },
+      { title: "【Minecraft】げりらくらふと！旅立ちの準備！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=iTFHrA-nO4Y", publishedDate: "2020-11-04" },
+      { title: "【Minecraft】深夜！ホロ鯖エンドワールドに潜入しちゃうよん！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=10hitoSpG_A", publishedDate: "2020-11-07" },
+      { title: "【Minecraft】求むエリトラ！真・エンドワールド攻略作戦！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pPDEYs4gbWE", publishedDate: "2020-11-09" },
+      { title: "【Minecraft】85万人めざして！ひたむきな地下生活！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=XQiaiv-M0iQ", publishedDate: "2020-11-24" },
+      { title: "【Minecraft】海底5000ｍ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=KwGKOBSZf7s", publishedDate: "2020-11-29" },
+      { title: "【Minecraft】#あくシオにゃんにゃん ドット絵づくり！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=7LCF8kRMDvI", publishedDate: "2020-12-08" },
+      { title: "【Minecraft】Kawaii !! 幸せのあてぃしハウス！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1Lov6P5iss4", publishedDate: "2020-12-17" },
+      { title: "【Minecraft】ホロ鯖さん・・・一年間ありがとう・・・；；【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=SV8p1RoCD3M", publishedDate: "2020-12-28" },
+      { title: "【Minecraft】Ver1.16！ついにきた！アップデート後の世界へ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=sXaoj4JZ8zI", publishedDate: "2020-12-29" },
+      { title: "【Minecraft】全ロスの、その先へ。魂のネザライト耐久。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=TzC5Hg17KMo", publishedDate: "2020-12-30" },
+      { title: "【Minecraft】OCEAN MONUMENT! 4人で神殿攻略！ 🌊 #UMISEA", url: "https://www.youtube.com/watch?v=WIwVn-jByvw", publishedDate: "2021-09-17" },
+      { title: "【Minecraft】ゲリラあああああああああああああああああ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1OrAfIm7W4E", publishedDate: "2021-10-10" },
+      { title: "【Minecraft】EN鯖へ！！さいとしーいんぐ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=yQq3KLXypwQ", publishedDate: "2021-10-15" },
+      { title: "【ゲリラ】とつぜんすぎるお昼のゆるすぎマイクラ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=SYzi3uZaodY", publishedDate: "2022-01-13" },
+      { title: "【Minecraft】た　だ　い　ま　ホ　ロ　鯖【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pgvWMKIdbpY", publishedDate: "2023-03-12" },
+      { title: "【Minecraft】どなたか家の地下に住まわせてもらえませんか？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pZIMAI-Rnuw", publishedDate: "2023-03-24" },
+      { title: "【Minecraft】地　下　帝　国　拡　大【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Sdx8kCr9DvQ", publishedDate: "2023-03-30" },
+      { title: "【Minecraft】いっちょ地下もぐりますか！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=U12gD0IQBII", publishedDate: "2023-04-29" },
+      { title: "【Minecraft】おひさしぶりホロ鯖。観光、そして地下帝国へ―・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Qyym-6eo1hI", publishedDate: "2023-06-11" },
+      { title: "【Minecraft】ホロ鯖！観光したりふりかえるぞ！！！！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ZxN7raRF_24", publishedDate: "2024-08-22" },
+      { title: "【Minecraft】ホロメンへ最後のお手紙をかく！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=izMrbcgKVtY", publishedDate: "2024-08-27" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-02",
+    separateSeriesReason: "登録再生リスト「ホロ鯖ハードコアマイクラ」(8本)に含まれない実況。ホロ鯖の日常企画ほか",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-564",
+    title: "Apex Legends 配信まとめ(ソロダイア挑戦)",
+    streamer: "湊あくあ",
+    game: "Apex Legends",
+    genre: "fps",
+    format: "multi",
+    videos: [
+      { title: "【APEX】ソロダイアモンドちゃれんじっ！一日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=aU_T6zGk7eE", publishedDate: "2020-04-28" },
+      { title: "【APEX】最終回！ソロダイアモンドになるまでおわらない！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=vRizsX9i57g", publishedDate: "2020-05-10" },
+      { title: "【APEX】ソロダイアモンド達成の瞬間！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pN6OIBfvIls", publishedDate: "2020-05-10" },
+      { title: "【APEX/ソロ】シルバー⇒ダイアモンド ちゃれんじっ！【１日目】", url: "https://www.youtube.com/watch?v=Q9yLd9yXiTA", publishedDate: "2020-07-11" },
+      { title: "【APEX】プラチナまで！シルバー⇒ダイアモンド ちゃれんじっ！【４日目】", url: "https://www.youtube.com/watch?v=WdaV_mOeuOE", publishedDate: "2020-07-21" },
+      { title: "【APEX】脱魔境！シルバー⇒ダイアモンド ちゃれんじっ！", url: "https://www.youtube.com/watch?v=abP9iH3I0bY", publishedDate: "2020-07-23" },
+      { title: "【APEX】残り７日！滑り込みソロダイヤモンドちゃれんじっ！", url: "https://www.youtube.com/watch?v=zSamSwAIFvE", publishedDate: "2020-08-11" },
+      { title: "【APEX】残り５日！滑り込みソロダイヤモンドちゃれんじっ！", url: "https://www.youtube.com/watch?v=Zt9UpXmGiR8", publishedDate: "2020-08-13" },
+      { title: "【APEX】残り２日！？行けるのか？ソロダイアモンドっ・・！", url: "https://www.youtube.com/watch?v=-0m8oAgEkWM", publishedDate: "2020-08-15" },
+      { title: "【APEX耐久】ダイアモンドになるまで終わらないラストバトル！！【湊あくあ】", url: "https://www.youtube.com/watch?v=Mm0KCzYpMhQ", publishedDate: "2020-08-16" },
+      { title: "【APEX】シーズン７ソロダイアちゃれんじっ！１日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=T33DtKaz-oU", publishedDate: "2020-11-14" },
+      { title: "【APEX】シーズン７ソロダイアちゃれんじっ！２日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=2DC4YLfPgJ0", publishedDate: "2020-11-15" },
+      { title: "【APEX】ダイアモンドに私はなる！！！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=vGYbP-f_wqA", publishedDate: "2020-11-23" },
+      { title: "【APEX】ソロダイアモンドになりたいんだ！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=63tZVtraFSk", publishedDate: "2020-11-28" },
+      { title: "【APEX】今日は寝ない！ソロダイア本気で目指す！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=VTVn8HvvSq4", publishedDate: "2020-12-05" },
+      { title: "【APEX】SOLO！ダイアモンド！ちゃれんじっ！！！絶対！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ozdYdMjLNP4", publishedDate: "2020-12-09" },
+      { title: "【APEX】SOLO！ダイアモンド！ちゃれんじっ！！！絶対！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=DW3G7Tj4Rr8", publishedDate: "2020-12-09" },
+      { title: "【APEX】耐久！SOLO！ダイアモンドまで！終わらない！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=gOEnxFFgIX0", publishedDate: "2020-12-12" },
+      { title: "【APEX】シーズン最終日！人生初のD3！ぜったい行く！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=h2Pcsejpme8", publishedDate: "2020-12-14" },
+      { title: "【APEX】ソロダイアモンドⅢになりたい！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pos2Q5OVilo", publishedDate: "2021-01-16" },
+      { title: "【APEX】行くぞソロダイア！げりらああえぺ！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=x2k0FCEHNqM", publishedDate: "2021-01-22" },
+      { title: "【APEX】行くぞ！今日で！ソロダイアモンドに！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ZKjwAwsEpDM", publishedDate: "2021-01-23" },
+      { title: "【APEX】ソロダイアモンド耐久！行くまでホントに終わらない！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=YSLj7ETWMMM", publishedDate: "2021-01-28" },
+      { title: "【APEX】緊急！ゲリラ！人生初のソロｄ３へ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=WTuTPpx68DA", publishedDate: "2021-02-01" },
+      { title: "【APEX】行くぞダイアモンド！行くぞキルムーブ！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=9y_h_L0l5e4", publishedDate: "2021-02-28" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-03,holo-minatoaqua-04,holo-minatoaqua-06",
+    separateSeriesReason: "登録再生リスト3件(ソロマスS11・S18、V最協Startend)に含まれない実況。ソロダイア挑戦",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-565",
+    title: "Apex Legends 配信まとめ(ランク・単発企画)",
+    streamer: "湊あくあ",
+    game: "Apex Legends",
+    genre: "fps",
+    format: "multi",
+    videos: [
+      { title: "【APEX】超耐久！１００キルするまでおわらない・・・！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=LDb02sw5bSk", publishedDate: "2020-05-16" },
+      { title: "【APEX】潜入！新シーズン！リハビリStarBurst Stream!!!!!!!!【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=yCPu9t2l4_0", publishedDate: "2020-11-05" },
+      { title: "【APEX】行くぞランク戦！新スプリットに潜入だあああああ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=aQk7m-0eWNQ", publishedDate: "2020-12-26" },
+      { title: "【APEX】アプデきたー！ランク行くぞおおお！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=UvbkmwwRuBo", publishedDate: "2021-01-07" },
+      { title: "【APEX】バグに負けない【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=raXwo_K8vd0", publishedDate: "2021-01-09" },
+      { title: "【APEX】突撃！新シーズン初チャンピオン取るまで終わらない！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=R1c0FMLNuhA", publishedDate: "2021-02-03" },
+      { title: "【APEX】最強環境！はじめての2PCでランクする！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=taIGVZoKNzk", publishedDate: "2021-02-23" },
+      { title: "【APEX】魔境D4の世界【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=AczcfXLz3GI", publishedDate: "2021-03-05" },
+      { title: "【APEX】５億年ぶりのリハビリじゃああああ！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=JNz4eQAvFUg", publishedDate: "2023-06-05" },
+      { title: "【APEX】はじめまして新シーズン！手元ありでやってみる！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=bFRfneWsbHs", publishedDate: "2023-09-01" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-03,holo-minatoaqua-04,holo-minatoaqua-06",
+    separateSeriesReason: "登録再生リスト3件(ソロマスS11・S18、V最協Startend)に含まれない実況。単発のランク戦など",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-566",
+    title: "Apex Legends 配信まとめ(ハイライト動画)",
+    streamer: "湊あくあ",
+    game: "Apex Legends",
+    genre: "fps",
+    format: "multi",
+    videos: [
+      { title: "【湊あくあ】世界一ド派手なデコイトラップに騙されたんだけど・・？【APEX Stream HighLights①】", url: "https://www.youtube.com/watch?v=9pHkss5g6os", publishedDate: "2020-07-14" },
+      { title: "【 #週間APEX 】私の金アーマー盗まないでぇ・・・(つд⊂)【APEX LEGENDS Stream Highlights】", url: "https://www.youtube.com/watch?v=CTixPfOAtD4", publishedDate: "2020-07-24" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-03,holo-minatoaqua-04,holo-minatoaqua-06",
+    separateSeriesReason: "登録再生リスト3件(ソロマスS11・S18、V最協Startend)に含まれない実況。編集ハイライト",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-567",
+    title: "Minecraft 配信まとめ(湊あくあ24h)",
+    streamer: "湊あくあ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "multi",
+    videos: [
+      { title: "【#湊あくあ24h】みんな寝ちゃった・・。特別な時間・・？？", url: "https://www.youtube.com/watch?v=qXMvd0_dCXw", publishedDate: "2020-08-08" },
+      { title: "【最後の挑戦】もはや限界ギリギリ…。でもエンドラ倒すまで終わらない！！【#湊あくあ24h】", url: "https://www.youtube.com/watch?v=1B7aL_25eRc", publishedDate: "2020-08-09" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-02",
+    separateSeriesReason: "登録再生リスト「ホロ鯖ハードコアマイクラ」(8本)に含まれない実況。24時間配信企画",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-568",
+    title: "Minecraft 配信まとめ(あくあマリンGO建設計画)",
+    streamer: "湊あくあ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "multi",
+    videos: [
+      { title: "【Minecraft】ホ ロ 鯖 深 夜 徘 徊 【#あくあマリンGO建設計画】", url: "https://www.youtube.com/watch?v=Zb2MlIS8lc8", publishedDate: "2020-09-15" },
+      { title: "【Minecraft】深夜のLOVELOVEあくあマリンGO！！！【つくるよ】", url: "https://www.youtube.com/watch?v=ofh2NXKaDqs", publishedDate: "2020-09-16" },
+      { title: "【Minecraft】重大発表！そして深夜のあくあマリン号！大作戦！！【湊あくあ】", url: "https://www.youtube.com/watch?v=YGQ1iZsvQVE", publishedDate: "2020-09-22" },
+      { title: "【Minecraft】深夜くらふとっ！あくあマリンLOVE☆LOVE☆GOをこの手に・・！【湊あくあ】", url: "https://www.youtube.com/watch?v=_bfuue-luq0", publishedDate: "2020-09-25" },
+      { title: "【Minecraft】夜のホロ鯖ぱーてぃーないと！！vs AQUAMARINGO!", url: "https://www.youtube.com/watch?v=N6H1udXvuRE", publishedDate: "2020-09-28" },
+      { title: "【Minecraft】ついに！あくあマリン号完結編【湊あくあ/宝鐘マリン】", url: "https://www.youtube.com/watch?v=mqwBMDIsRJQ", publishedDate: "2020-10-04" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-02",
+    separateSeriesReason: "登録再生リスト「ホロ鯖ハードコアマイクラ」(8本)に含まれない実況。あくあマリンGO建設計画",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-569",
+    title: "Minecraft 配信まとめ(AKUKIN建設)",
+    streamer: "湊あくあ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "multi",
+    videos: [
+      { title: "【AKUKIN建設】Emergency！第1回株主総会【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=F-qrv79PRao", publishedDate: "2020-10-27" },
+      { title: "【AKUKIN建設】AKUKIN～BUNBUN~AKUKIN～【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=5tRTKC--p_M", publishedDate: "2020-10-29" },
+      { title: "【Minecraft】AKUKIN建設！ホロ鯖Halloween night！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=HnUsWAok_Lk", publishedDate: "2020-10-31" },
+      { title: "【AKUKIN建設】電車で街をぶんぶんぶん〜！したい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=5vZqrFOPG8k", publishedDate: "2020-11-13" },
+      { title: "【Minecraft】AKUKIN建設は今日も行く！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=i4-l-dIkYww", publishedDate: "2020-11-16" },
+      { title: "【AKUKIN建設】ついに始動！地下帝国プロジェクト！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PPXybL1bJb0", publishedDate: "2020-11-17" },
+      { title: "【Minecraft】AKUKIN建設ぶんぶんぶん！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=egq_q7KCIIw", publishedDate: "2020-11-19" },
+      { title: "【Minecraft】AKUKIN建設！時代は自動化ぶんぶん！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=eciK6t1dKKU", publishedDate: "2020-11-27" },
+      { title: "【Minecraft】夜ふかしいいい！AKUKIN建設クラフト！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=yWiZBcMr_5Q", publishedDate: "2020-11-28" },
+      { title: "【Minecraft】深夜のAKUKIN建設！今日もげんきいいいいい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=jQd8NrsR-dA", publishedDate: "2020-12-07" },
+      { title: "【#AKUKIN面接】求む！新入社員！面接会場はこちらです。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=8Jkb48Ioj_E", publishedDate: "2020-12-26" },
+      { title: "【Minecraft】AKUKIN建設ううう！！れっつごー！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=az3YDI9eWVk", publishedDate: "2021-01-15" },
+      { title: "【#AKUKIN建設株主総会】綺麗な！本社が！欲しい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=SECC3_aiZWc", publishedDate: "2021-01-24" },
+      { title: "【#AKUKIN本社建設リレー】素敵な！本社を！みんなで作る！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1E8uHA5r3uE", publishedDate: "2021-01-25" },
+      { title: "【#AKUKIN本社建設リレー】ついに！本社完成！お披露目だあああ！！ 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=YICTdOYB5qM", publishedDate: "2021-01-25" },
+      { title: "【AKUKIN建設】新時代の給料システム－TARA GACHA－【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=bRYYJU88q6Y", publishedDate: "2021-02-02" },
+      { title: "【Minecraft】AKUKIN社長のホロ鯖お忍び計画【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PAVE5ykNRBs", publishedDate: "2021-08-07" },
+      { title: "【ゲリラ】AKUKINは何度でも蘇る―・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=iXY7m84ZEYw", publishedDate: "2022-02-17" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-02",
+    separateSeriesReason: "登録再生リスト「ホロ鯖ハードコアマイクラ」(8本)に含まれない実況。継続企画AKUKIN建設",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-570",
+    title: "ホロライブ秋の大運動会！白Aチーム視点【#ホロライブ運動会 / Minecraft】",
+    streamer: "湊あくあ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "single",
+    videos: [
+      { title: "ホロライブ秋の大運動会！白Aチーム視点【#ホロライブ運動会 / Minecraft】", url: "https://www.youtube.com/watch?v=qqXNceOPq5I", publishedDate: "2020-11-21" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-02",
+    separateSeriesReason: "登録再生リスト「ホロ鯖ハードコアマイクラ」(8本)に含まれない実況。2020年の大運動会",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-571",
+    title: "Minecraft 配信まとめ(エンドラRTA)",
+    streamer: "湊あくあ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "multi",
+    videos: [
+      { title: "【Minecraft】あくあとエンダードラゴンRTA：練習編【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=2rJwMl0VUpM", publishedDate: "2020-12-23" },
+      { title: "【Minecraft】ついに本番！聖夜のエンダードラゴンRTA！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=S5V8z-785M4", publishedDate: "2020-12-24" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-02",
+    separateSeriesReason: "登録再生リスト「ホロ鯖ハードコアマイクラ」(8本)に含まれない実況。エンドラRTA企画",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-572",
+    title: "Apex Legends 配信まとめ(ソロマスターちゃれんじ 2021年3〜4月)",
+    streamer: "湊あくあ",
+    game: "Apex Legends",
+    genre: "fps",
+    format: "multi",
+    videos: [
+      { title: "【APEX】ソロマスターちゃれんじ！一日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=sQ-1o5Nm88s", publishedDate: "2021-03-09" },
+      { title: "【APEX】ソロマスターちゃれんじ！二日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=_uJPzev14y4", publishedDate: "2021-03-10" },
+      { title: "【APEX】ソロマスターちゃれんじ！三日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=wfwg4Lhj79Y", publishedDate: "2021-03-12" },
+      { title: "【APEX】ソロマスターちゃれんじ！四日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=StcHBb4AS3I", publishedDate: "2021-03-13" },
+      { title: "【APEX】ソロマスターちゃれんじっ！涙のD3脱出編【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=42Q5M2Cqalw", publishedDate: "2021-03-14" },
+      { title: "【APEX】目指せD2！ソロマスターちゃれんじっ！６日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pXqUHGkp7xM", publishedDate: "2021-03-15" },
+      { title: "【APEX】D1目指して！ソロマスターちゃれんじっ！七日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qO8Ld-qLjb0", publishedDate: "2021-03-17" },
+      { title: "【APEX】行くぞD1！ソロマスターちゃれんじっ！八日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=k3Nzow_OqQY", publishedDate: "2021-03-19" },
+      { title: "【APEX】絶対行くぞ！ソロマスターちゃれんじっ！九日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=y3DCfZmX8iA", publishedDate: "2021-03-20" },
+      { title: "【APEX】絶対行くんだ！ソロマスターちゃれんじっ！十日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qHZwDxea7fQ", publishedDate: "2021-03-21" },
+      { title: "【APEX】絶対にあきらめない！ソロマスターちゃれんじっ！十一日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=cibdBr9TkEo", publishedDate: "2021-03-22" },
+      { title: "【APEX】くじけない！ソロマスターちゃれんじっ！最終日【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=rW8jSXVsW2E", publishedDate: "2021-03-23" },
+      { title: "【APEX】復活のソロマスターちゃれんじっ！一日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=fkWB_8Yyt0A", publishedDate: "2021-04-03" },
+      { title: "【APEX】行くよ！ソロマスターちゃれんじっ！新章：二日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1kxCz6tt2MU", publishedDate: "2021-04-05" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-03,holo-minatoaqua-04,holo-minatoaqua-06",
+    separateSeriesReason: "登録再生リスト3件(ソロマスS11・S18、V最協Startend)に含まれない実況。2021年春のソロマス挑戦",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-573",
+    title: "Minecraft 配信まとめ(ハードコアちゃれんじ2021)",
+    streamer: "湊あくあ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "multi",
+    videos: [
+      { title: "【Minecraft】ハードコアちゃれんじ！一日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=7Lt-b2Eq99Y", publishedDate: "2021-08-17" },
+      { title: "【Minecraft】遂にネザーへ！ハードコアちゃれんじ２日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=e3yn9O7Pv84", publishedDate: "2021-08-30" },
+      { title: "【最終回】エンドラ討伐する！ハードコアちゃれんじ３日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=q2mmOwuhQRc", publishedDate: "2021-08-31" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-02",
+    separateSeriesReason: "登録再生リスト「ホロ鯖ハードコアマイクラ」(8本)に含まれない実況。2021年の別企画",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-574",
+    title: "【本番】白組しか勝たん！！！！！！！！【#ホロライブ大運動会2021 】",
+    streamer: "湊あくあ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "single",
+    videos: [
+      { title: "【本番】白組しか勝たん！！！！！！！！【#ホロライブ大運動会2021 】", url: "https://www.youtube.com/watch?v=GLAUrRYIpag", publishedDate: "2021-11-06" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-02",
+    separateSeriesReason: "登録再生リスト「ホロ鯖ハードコアマイクラ」(8本)に含まれない実況。2021年の大運動会",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-575",
+    title: "【運動会練習】白組！優勝！しか勝たん！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "single",
+    videos: [
+      { title: "【運動会練習】白組！優勝！しか勝たん！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=fCSYzsbZbyM", publishedDate: "2022-10-31" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-02",
+    separateSeriesReason: "登録再生リスト「ホロ鯖ハードコアマイクラ」(8本)に含まれない実況。2022年の運動会練習",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-576",
+    title: "【APEX】全レジェンドチャンピオン取るまで終われないStartend！【湊あくあ/星街すいせい/常闇トワ】",
+    streamer: "湊あくあ",
+    game: "Apex Legends",
+    genre: "fps",
+    format: "single",
+    videos: [
+      { title: "【APEX】全レジェンドチャンピオン取るまで終われないStartend！【湊あくあ/星街すいせい/常闇トワ】", url: "https://www.youtube.com/watch?v=upWym-nEjiA", publishedDate: "2023-06-10" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-03,holo-minatoaqua-04,holo-minatoaqua-06",
+    separateSeriesReason: "登録再生リスト3件(ソロマスS11・S18、V最協Startend)に含まれない実況。2023年の別企画",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-577",
+    title: "【#あくトワ１ブロック】あくトワてぇてぇするまで出られない部屋withすいせい【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "single",
+    videos: [
+      { title: "【#あくトワ１ブロック】あくトワてぇてぇするまで出られない部屋withすいせい【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=0tAX8zKK6Qk", publishedDate: "2023-07-18" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-02",
+    separateSeriesReason: "登録再生リスト「ホロ鯖ハードコアマイクラ」(8本)に含まれない実況。1ブロック企画",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-578",
+    title: "【ELDEN RING】打倒裏ボス！？エルデンリングやるよおおおおおお！！！！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "ELDEN RING",
+    genre: "action",
+    format: "single",
+    videos: [
+      { title: "【ELDEN RING】打倒裏ボス！？エルデンリングやるよおおおおおお！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=O3QEdfbbdJU", publishedDate: "2024-05-11" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-09",
+    separateSeriesReason: "登録再生リスト「ELDEN RING」(#1〜#7)に含まれない実況。本編完結後の単発",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-579",
+    title: "ELDEN RING 配信まとめ(残機0チャレンジ)",
+    streamer: "湊あくあ",
+    game: "ELDEN RING",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "#1【ELDEN RING】残機０で即終了エルデンリングでクリア目指す！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=mDXRa9xiSbw", publishedDate: "2024-06-17" },
+      { title: "#2【ELDEN RING】残機０で即終了エルデンリングでクリア目指す！１．５日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=NM5wBYbFuN0", publishedDate: "2024-06-17" },
+      { title: "#3【ELDEN RING】残機０で即終了エルデンリングでクリア目指す！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=VueywPLwGl0", publishedDate: "2024-06-22" },
+      { title: "#4【ELDEN RING】〇んだら即終了エルデンリングでクリア目指す！涙の最終回！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=G_LLskc8ZP0", publishedDate: "2024-06-25" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-09",
+    separateSeriesReason: "登録再生リスト「ELDEN RING」(#1〜#7)に含まれない実況。残機0の別企画",
+    playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-580",
+    title: "【 #ホロマイクラ人狼RPG 】マイクラで人狼ゲームやる！！！！！！！！！！【湊あくあ/ホロライブ】",
+    streamer: "湊あくあ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "single",
+    videos: [
+      { title: "【 #ホロマイクラ人狼RPG 】マイクラで人狼ゲームやる！！！！！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=xRQjXfm5kT4", publishedDate: "2024-08-04" }
+    ],
+    note: "再生リスト未収録分の補完",
+    addedDate: "2026-11-29",
+    separateSeriesFrom: "holo-minatoaqua-02",
+    separateSeriesReason: "登録再生リスト「ホロ鯖ハードコアマイクラ」(8本)に含まれない実況。人狼RPGイベント",
+    playlistCheckedAt: "2026-11-29"
   }
 ];
