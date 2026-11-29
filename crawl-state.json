@@ -1,17 +1,17 @@
 {
-  "nextIndex": 300,
+  "nextIndex": 0,
   "maxChannels": 75,
-  "updatedAt": "2026-11-28T12:12:40",
+  "updatedAt": "2026-11-29T10:55:22",
   "note": "RSS 自動巡回の次の開始位置(streamer-channel-ids.json の並び順、0 始まり)。GitHub Actions が更新する",
   "retryChannelIds": [],
   "retryCounts": {},
   "lastRun": {
     "source": "api",
-    "startIndex": 225,
+    "startIndex": 300,
     "crawlTotal": 301,
-    "fetched": 75,
+    "fetched": 1,
     "fetchFailed": 0,
-    "apiCalls": 75,
-    "runId": "46101506765"
+    "apiCalls": 1,
+    "runId": "46213346976"
   }
 }
