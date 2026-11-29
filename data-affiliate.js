@@ -69,4 +69,16 @@ const GAME_AFFILIATE = {
     { label: "ELDEN RING（PS5版）", url: "https://hb.afl.rakuten.co.jp/ichiba/59cae608.450475ce.59cae609.4c700fba/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F16949448%2F&link_type=pict&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0Iiwic2l6ZSI6IjQwMHg0MDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9",
       imageUrl: "https://hbb.afl.rakuten.co.jp/hgb/59cae608.450475ce.59cae609.4c700fba/?me_id=1213310&item_id=20515667&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fbook%2Fcabinet%2F1019%2F4949776471019.jpg%3F_ex%3D400x400&s=400x400&t=pict" },
   ],
+  "魔法少女ノ魔女裁判": [
+    { label: "魔法少女ノ魔女裁判（Nintendo Switch版）", url: "https://hb.afl.rakuten.co.jp/ichiba/59cae608.450475ce.59cae609.4c700fba/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F18557551%2F&link_type=pict&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0Iiwic2l6ZSI6IjQwMHg0MDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MSwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9",
+      imageUrl: "https://hbb.afl.rakuten.co.jp/hgb/59cae608.450475ce.59cae609.4c700fba/?me_id=1213310&item_id=21894173&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fbook%2Fcabinet%2F0621%2F4595559810621.jpg%3F_ex%3D400x400&s=400x400&t=pict" },
+  ],
+  "ドラゴンボールZ カカロット": [
+    { label: "ドラゴンボールZ KAKAROT + 新たなる覚醒セット（Nintendo Switch版）", url: "https://hb.afl.rakuten.co.jp/ichiba/59cae608.450475ce.59cae609.4c700fba/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F16779619%2F&link_type=pict&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0Iiwic2l6ZSI6IjQwMHg0MDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9",
+      imageUrl: "https://hbb.afl.rakuten.co.jp/hgb/59cae608.450475ce.59cae609.4c700fba/?me_id=1213310&item_id=20387688&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fbook%2Fcabinet%2F3574%2F4582528473574.jpg%3F_ex%3D400x400&s=400x400&t=pict" },
+  ],
+  "ペルソナ5 ザ・ロイヤル": [
+    { label: "ペルソナ5 ザ・ロイヤル（Nintendo Switch版）", url: "https://hb.afl.rakuten.co.jp/ichiba/59cae608.450475ce.59cae609.4c700fba/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbook%2F17206234%2F&link_type=pict&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0Iiwic2l6ZSI6IjQwMHg0MDAiLCJuYW0iOjEsIm5hbXAiOiJyaWdodCIsImNvbSI6MSwiY29tcCI6ImRvd24iLCJwcmljZSI6MCwiYm9yIjoxLCJjb2wiOjEsImJidG4iOjEsInByb2QiOjAsImFtcCI6ZmFsc2V9",
+      imageUrl: "https://hbb.afl.rakuten.co.jp/hgb/59cae608.450475ce.59cae609.4c700fba/?me_id=1213310&item_id=20709745&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fbook%2Fcabinet%2F5648%2F4984995905648.jpg%3F_ex%3D400x400&s=400x400&t=pict" },
+  ],
 };
