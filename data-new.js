@@ -15,7 +15,7 @@ const NEW_LIST = {
    "thumbnailUrl": "https://i.ytimg.com/vi/2epU-nZRAro/mqdefault.jpg",
    "videoCount": 29,
    "addedDate": "2026-11-21",
-   "updatedDate": "2026-11-11"
+   "updatedDate": "2026-11-28"
   },
   {
    "id": "niji-shiinayuika-02",

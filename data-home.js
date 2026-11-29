@@ -32,64 +32,64 @@ const HOME_SUMMARY = {
   ],
   "recentUpdated": [
     {
-      "id": "vspo-emaaizawa-10",
-      "title": "スト6",
-      "streamer": "藍沢エマ",
-      "game": "ストリートファイター6",
-      "genre": "action",
-      "playlistId": "PLyqh3naVl78Gi4C504n43RNBJGjdx1lP9",
-      "thumbnailUrl": "https://i.ytimg.com/vi/2m9N5_KnRDE/mqdefault.jpg",
-      "videoCount": 188,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-11-28"
-    },
-    {
-      "id": "vspo-hanabichoya-19",
-      "title": "⟡APEX⟡",
-      "streamer": "蝶屋はなび",
-      "game": "Apex Legends",
-      "genre": "fps",
-      "playlistId": "PLku7p0RAD_yvm8ajQLfLG3KaxCkFawDDe",
-      "thumbnailUrl": "https://i.ytimg.com/vi/YyzRchn253U/mqdefault.jpg",
-      "videoCount": 54,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-11-28"
-    },
-    {
-      "id": "vspo-saineginjo-01",
-      "title": "STREET FIGHTER6",
-      "streamer": "銀城サイネ",
-      "game": "ストリートファイター6",
-      "genre": "action",
-      "playlistId": "PLftZSTc8m3qY",
-      "thumbnailUrl": "https://i.ytimg.com/vi/vfnRpqEugO8/mqdefault.jpg",
-      "videoCount": 14,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-11-28"
-    },
-    {
-      "id": "vspo-totokogara-21",
-      "title": "DBD",
-      "streamer": "小雀とと",
-      "game": "Dead by Daylight",
-      "genre": "horror",
-      "playlistId": "PLuXZStCIRGE32i_dmwvRlmUQ2eDfVG8t4",
-      "thumbnailUrl": "https://i.ytimg.com/vi/3TcHQx5ivPw/mqdefault.jpg",
-      "videoCount": 38,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-11-27"
-    },
-    {
-      "id": "vspo-mimitosaki-09",
+      "id": "vspo-lisahanabusa-11",
       "title": "APEX",
-      "streamer": "兎咲ミミ",
+      "streamer": "英リサ",
       "game": "Apex Legends",
       "genre": "fps",
-      "playlistId": "PLrZeo6egs0S58nURtU_2if7FkTYlrEaD1",
-      "thumbnailUrl": "https://i.ytimg.com/vi/hGqHSYZ3-Bw/mqdefault.jpg",
-      "videoCount": 186,
+      "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
+      "thumbnailUrl": "https://i.ytimg.com/vi/VpDqGHG17GU/mqdefault.jpg",
+      "videoCount": 351,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-11-27"
+      "updatedDate": "2026-11-29"
+    },
+    {
+      "id": "vspo-kokagetsumug-08",
+      "title": "APEX",
+      "streamer": "紡木こかげ",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLsYH4NvRwnM04Ad-Oab8o8JQDCcvIqnx1",
+      "thumbnailUrl": "https://i.ytimg.com/vi/BnyBHWPNXJk/mqdefault.jpg",
+      "videoCount": 41,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-11-29"
+    },
+    {
+      "id": "niji-yotsuhaumise-14",
+      "title": "スプラ3(と２が一回)",
+      "streamer": "海妹四葉",
+      "game": "スプラトゥーン3",
+      "genre": "fps",
+      "playlistId": "PLnHcRQJMltplGR-jqRsQA0E7AN9GtpnSC",
+      "thumbnailUrl": "https://i.ytimg.com/vi/OKqOqmDUVrg/mqdefault.jpg",
+      "videoCount": 12,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-11-29"
+    },
+    {
+      "id": "gap957",
+      "title": "🎮【ドラゴンクエスト シリーズ】",
+      "streamer": "Rei7",
+      "game": "ドラゴンクエストモンスターズ テリーのワンダーランドRETRO",
+      "genre": "rpg",
+      "playlistId": "PLKTfrB9_BK5U",
+      "thumbnailUrl": "https://i.ytimg.com/vi/G8HIjXre6Uw/mqdefault.jpg",
+      "videoCount": 2,
+      "addedDate": "2026-10-12",
+      "updatedDate": "2026-11-29"
+    },
+    {
+      "id": "niji-069",
+      "title": "スプラ🖌",
+      "streamer": "空星きらめ",
+      "game": "スプラトゥーン",
+      "genre": "fps",
+      "playlistId": "PLcEj_AhpEQ3kPgpVUJoz5b-TaJlP0a0mv",
+      "thumbnailUrl": "https://i.ytimg.com/vi/Xc7PSLZg_Qo/mqdefault.jpg",
+      "videoCount": 59,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-11-28"
     }
   ],
   "streamerPicks": [

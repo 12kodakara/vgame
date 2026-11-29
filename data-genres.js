@@ -1488,6 +1488,18 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "gap787",
+     "title": "凛LIVE --- R.E.P.O.",
+     "streamer": "静凛",
+     "game": "R.E.P.O.",
+     "genre": "horror",
+     "playlistId": "PL0EE7SG9o_r9j9fmgjtbA7Pe6Nv3S_9TG",
+     "thumbnailUrl": "https://i.ytimg.com/vi/40TcCBOlnw0/mqdefault.jpg",
+     "videoCount": 13,
+     "addedDate": "2026-09-19",
+     "updatedDate": "2026-11-28"
+    },
+    {
      "id": "vspo-totokogara-21",
      "title": "DBD",
      "streamer": "小雀とと",
@@ -1534,18 +1546,6 @@ const GENRE_PAGES = {
      "videoCount": 5,
      "addedDate": "2026-09-08",
      "updatedDate": "2026-11-23"
-    },
-    {
-     "id": "gap787",
-     "title": "凛LIVE --- R.E.P.O.",
-     "streamer": "静凛",
-     "game": "R.E.P.O.",
-     "genre": "horror",
-     "playlistId": "PL0EE7SG9o_r9j9fmgjtbA7Pe6Nv3S_9TG",
-     "thumbnailUrl": "https://i.ytimg.com/vi/40TcCBOlnw0/mqdefault.jpg",
-     "videoCount": 13,
-     "addedDate": "2026-09-19",
-     "updatedDate": "2026-11-22"
     },
     {
      "id": "hd-0613",

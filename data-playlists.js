@@ -2362,7 +2362,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/Xc7PSLZg_Qo/mqdefault.jpg",
     videoCount: 59,
     addedDate: "2026-09-06",
-    updatedDate: "2026-11-21",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-072",
@@ -3442,7 +3442,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/A3swesi691c/mqdefault.jpg",
     videoCount: 19,
     addedDate: "2026-09-06",
-    updatedDate: "2026-11-21",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-405",
@@ -3982,7 +3982,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/90Hzi-PGNzQ/mqdefault.jpg",
     videoCount: 22,
     addedDate: "2026-09-06",
-    updatedDate: "2026-01-29",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-615",
@@ -5442,7 +5442,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/3LOtvIiNFVs/mqdefault.jpg",
     videoCount: 34,
     addedDate: "2026-09-07",
-    updatedDate: "2026-08-19",
+    updatedDate: "2026-11-28",
   },
   {
     id: "hd-0019",
@@ -23311,7 +23311,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
     videoCount: 178,
     addedDate: "2026-09-07",
-    updatedDate: "2026-11-27",
+    updatedDate: "2026-11-28",
   },
   {
     id: "vspo-lisahanabusa-01",
@@ -23443,7 +23443,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/VpDqGHG17GU/mqdefault.jpg",
     videoCount: 351,
     addedDate: "2026-09-07",
-    updatedDate: "2026-11-27",
+    updatedDate: "2026-11-29",
   },
   {
     id: "vspo-beniyakumo-01",
@@ -25471,7 +25471,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/BnyBHWPNXJk/mqdefault.jpg",
     videoCount: 41,
     addedDate: "2026-09-07",
-    updatedDate: "2026-11-16",
+    updatedDate: "2026-11-29",
   },
   {
     id: "vspo-kokagetsumug-09",
@@ -25531,7 +25531,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
     videoCount: 347,
     addedDate: "2026-09-07",
-    updatedDate: "2026-11-26",
+    updatedDate: "2026-11-28",
   },
   {
     id: "vspo-yuuhisendo-01",
@@ -25939,7 +25939,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/MgopQQWE05o/mqdefault.jpg",
     videoCount: 414,
     addedDate: "2026-09-07",
-    updatedDate: "2026-11-23",
+    updatedDate: "2026-11-28",
   },
   {
     id: "vspo-yuuhisendo-37",
@@ -28231,7 +28231,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/YJoqu4RQDtY/mqdefault.jpg",
     videoCount: 20,
     addedDate: "2026-09-08",
-    updatedDate: "2026-11-12",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-yuuhiriri-04",
@@ -34711,7 +34711,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/Zz8p3cWg7qY/mqdefault.jpg",
     videoCount: 161,
     addedDate: "2026-09-08",
-    updatedDate: "2026-11-24",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-kandashoichi-31",
@@ -34819,7 +34819,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/Zo6q92W0FJY/mqdefault.jpg",
     videoCount: 1,
     addedDate: "2026-09-08",
-    updatedDate: "2026-11-24",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-harusakiair2-03",
@@ -46015,7 +46015,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/3WLw_nCYX-U/mqdefault.jpg",
     videoCount: 80,
     addedDate: "2026-09-08",
-    updatedDate: "2026-11-07",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-karutayamaga-21",
@@ -51559,7 +51559,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/2DQLoR2kd_s/mqdefault.jpg",
     videoCount: 63,
     addedDate: "2026-09-08",
-    updatedDate: "2026-11-24",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-oliverd23-11",
@@ -51979,7 +51979,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/Eha_YQG3NCY/mqdefault.jpg",
     videoCount: 43,
     addedDate: "2026-09-08",
-    updatedDate: "2026-11-20",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-lainpaterson-19",
@@ -52291,7 +52291,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/OKqOqmDUVrg/mqdefault.jpg",
     videoCount: 12,
     addedDate: "2026-09-08",
-    updatedDate: "2026-11-08",
+    updatedDate: "2026-11-29",
   },
   {
     id: "niji-yotsuhaumise-15",
@@ -54631,7 +54631,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/PkM5dGARr5w/mqdefault.jpg",
     videoCount: 31,
     addedDate: "2026-09-08",
-    updatedDate: "2026-11-27",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-seraphdazz-31",
@@ -58195,7 +58195,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/OKBSJZe8ha0/mqdefault.jpg",
     videoCount: 68,
     addedDate: "2026-09-08",
-    updatedDate: "2026-11-19",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-sophiav214-07",
@@ -60259,7 +60259,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/BO86JLPSYz8/mqdefault.jpg",
     videoCount: 142,
     addedDate: "2026-09-08",
-    updatedDate: "2026-11-27",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-rou2434-08",
@@ -62611,7 +62611,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/EG44-1meQic/mqdefault.jpg",
     videoCount: 54,
     addedDate: "2026-09-08",
-    updatedDate: "2026-10-21",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-kisara2434-06",
@@ -64015,7 +64015,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/KkdamNw5_JA/mqdefault.jpg",
     videoCount: 71,
     addedDate: "2026-09-08",
-    updatedDate: "2026-11-17",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-itsukisakyo-01",
@@ -64087,7 +64087,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/SGGqRfGRMT0/mqdefault.jpg",
     videoCount: 3,
     addedDate: "2026-09-08",
-    updatedDate: "2026-03-14",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-itsukisakyo-07",
@@ -78109,7 +78109,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/40TcCBOlnw0/mqdefault.jpg",
     videoCount: 13,
     addedDate: "2026-09-19",
-    updatedDate: "2026-11-22",
+    updatedDate: "2026-11-28",
   },
   {
     id: "gap788",
@@ -80245,7 +80245,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/G8HIjXre6Uw/mqdefault.jpg",
     videoCount: 2,
     addedDate: "2026-10-12",
-    updatedDate: "2026-11-13",
+    updatedDate: "2026-11-29",
   },
   {
     id: "gap958",
@@ -81469,7 +81469,7 @@ const PLAYLISTS = [
     thumbnailUrl: "https://i.ytimg.com/vi/2epU-nZRAro/mqdefault.jpg",
     videoCount: 29,
     addedDate: "2026-11-21",
-    updatedDate: "2026-11-11",
+    updatedDate: "2026-11-28",
   },
   {
     id: "niji-shiinayuika-04",
