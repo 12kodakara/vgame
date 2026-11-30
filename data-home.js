@@ -32,51 +32,27 @@ const HOME_SUMMARY = {
   ],
   "recentUpdated": [
     {
-      "id": "vspo-lisahanabusa-11",
-      "title": "APEX",
-      "streamer": "英リサ",
-      "game": "Apex Legends",
-      "genre": "fps",
-      "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
-      "thumbnailUrl": "https://i.ytimg.com/vi/VpDqGHG17GU/mqdefault.jpg",
-      "videoCount": 351,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-11-29"
-    },
-    {
-      "id": "vspo-kokagetsumug-08",
-      "title": "APEX",
-      "streamer": "紡木こかげ",
-      "game": "Apex Legends",
-      "genre": "fps",
-      "playlistId": "PLsYH4NvRwnM04Ad-Oab8o8JQDCcvIqnx1",
-      "thumbnailUrl": "https://i.ytimg.com/vi/BnyBHWPNXJk/mqdefault.jpg",
-      "videoCount": 41,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-11-29"
-    },
-    {
-      "id": "niji-yotsuhaumise-14",
-      "title": "スプラ3(と２が一回)",
-      "streamer": "海妹四葉",
-      "game": "スプラトゥーン3",
-      "genre": "fps",
-      "playlistId": "PLnHcRQJMltplGR-jqRsQA0E7AN9GtpnSC",
-      "thumbnailUrl": "https://i.ytimg.com/vi/OKqOqmDUVrg/mqdefault.jpg",
-      "videoCount": 12,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-11-29"
-    },
-    {
-      "id": "gap957",
-      "title": "🎮【ドラゴンクエスト シリーズ】",
-      "streamer": "Rei7",
-      "game": "ドラゴンクエストモンスターズ テリーのワンダーランドRETRO",
+      "id": "holo-118",
+      "title": "鳴潮 Wuthering Waves",
+      "streamer": "姫森ルーナ",
+      "game": "鳴潮",
       "genre": "rpg",
-      "playlistId": "PLKTfrB9_BK5U",
-      "thumbnailUrl": "https://i.ytimg.com/vi/G8HIjXre6Uw/mqdefault.jpg",
-      "videoCount": 2,
-      "addedDate": "2026-10-12",
+      "playlistId": "PL6gUpTCMieF5tt-S0Yty858pGwr-JUz_0",
+      "thumbnailUrl": "https://i.ytimg.com/vi/lJublvlWNNw/mqdefault.jpg",
+      "videoCount": 26,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-11-30"
+    },
+    {
+      "id": "holo-034",
+      "title": "GeoGuessr",
+      "streamer": "AZKi",
+      "game": "GeoGuessr",
+      "genre": "other",
+      "playlistId": "PLpt61bADOMwXCKw30oxhMaI7iWGzJduIg",
+      "thumbnailUrl": "https://i.ytimg.com/vi/NJXScv8V0ls/mqdefault.jpg",
+      "videoCount": 77,
+      "addedDate": "2026-09-06",
       "updatedDate": "2026-11-29"
     },
     {
@@ -89,7 +65,31 @@ const HOME_SUMMARY = {
       "thumbnailUrl": "https://i.ytimg.com/vi/Xc7PSLZg_Qo/mqdefault.jpg",
       "videoCount": 59,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-11-28"
+      "updatedDate": "2026-11-29"
+    },
+    {
+      "id": "niji-072",
+      "title": "スプラ🦑",
+      "streamer": "東堂コハク",
+      "game": "スプラトゥーン",
+      "genre": "fps",
+      "playlistId": "PL7ALL1Q2z-BC0eVnVfQJuA2t8RJ-K63Vy",
+      "thumbnailUrl": "https://i.ytimg.com/vi/4B1Ot3EEkHY/mqdefault.jpg",
+      "videoCount": 105,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-11-29"
+    },
+    {
+      "id": "vspo-hinanotachib-42",
+      "title": "APEX",
+      "streamer": "橘ひなの",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
+      "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
+      "videoCount": 178,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-11-29"
     }
   ],
   "streamerPicks": [
