@@ -119,7 +119,13 @@ check('5b. ゲーム2件は「AとB」', d2 === '二人のゲーム実況をま�
 const d3 = ctx.buildStreamerDescription('三人', [{ game: 'A', videoCount: 3 }, { game: 'B', videoCount: 2 }, { game: 'C', videoCount: 1 }], []);
 check('5c. ゲーム3件は全件を列挙(「など」なし)', d3 === '三人のゲーム実況をまとめたページです。A、B、Cの再生リスト3件(動画6本)を掲載しています。', d3);
 const many = withGames.slice().sort((a, b) => b.games.size - a.games.size)[0];
-check('5d. ゲーム多数(' + many.name + ' ' + many.games.size + '種類)は3件 + 「など' + many.games.size + '種類のゲーム」', many.d.includes('など' + many.games.size + '種類のゲーム') && pick(many.name).slice(0, 3).every((g) => many.d.includes(g)), many.d);
+// 上位3件のうち、ゲーム名の合計40字に収まる分だけを挙げる(動画本数の自動更新で順位が入れ替わるため、常に3件とは限らない)
+const manyNamed = [];
+for (const label of pick(many.name).slice(0, 3).map((g) => ctx.gameDisplayName(g))) {
+  if (manyNamed.length && manyNamed.join('').length + label.length > 40) break;
+  manyNamed.push(label);
+}
+check('5d. ゲーム多数(' + many.name + ' ' + many.games.size + '種類)は上位' + manyNamed.length + '件(最大3件・合計40字まで)+ 「など' + many.games.size + '種類のゲーム」', many.d.includes('ページです。' + manyNamed.join('、') + 'など' + many.games.size + '種類のゲーム'), many.d);
 const d0v = ctx.buildStreamerDescription('本数なし', [{ game: 'A' }], []);
 check('5e. 動画本数が不明なら本数を書かない', d0v === '本数なしのゲーム実況をまとめたページです。Aの再生リスト1件を掲載しています。', d0v);
 const special = rows.filter((r) => /['"&<>]/.test(r.d));

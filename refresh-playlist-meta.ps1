@@ -1,7 +1,7 @@
 ﻿<#
 .SYNOPSIS
-  data-playlists.js の updatedDate(最近更新の日付)と、欠けている thumbnailUrl を
-  YouTube Data API v3 で「変化があった再生リストだけ」差分更新します。
+  data-playlists.js の videoCount(動画数)・updatedDate(最近更新の日付)・欠けている
+  thumbnailUrl を YouTube Data API v3 で「変化があった再生リストだけ」差分更新します。
 
 .DESCRIPTION
   update-dates.ps1 は一度キャッシュした再生リストを -Force なしでは再取得しないため、
@@ -22,7 +22,17 @@
        画像が無いので自然に除外される)のものを使います。
     3. 反映フェーズ: updatedDate を書き換え/追加し、thumbnailUrl は
        「無い、または no_thumbnail のもの」だけを 固有サムネイル → 代表動画サムネイル の順で
-       補います。表示中の正常なサムネイル・videoCount・その他の項目には触れません。
+       補います。表示中の正常なサムネイル・その他の項目には触れません。
+       videoCount は、今回の概要フェーズで取得した itemCount(登録時の videoCount と同じ
+       contentDetails.itemCount)が異なる場合に書き換えます(増加・減少とも。追加の API 消費なし)。
+       次の場合は既存の値を残します。
+         - 取得できなかった(レスポンスに無い)再生リスト
+         - itemCount が無い・null・整数でない・負数(取得失敗とみなし、明細フェーズの対象にもしない)
+         - itemCount が 0(正常に取得できても書き換えず、該当IDをログに出して人が確認する)
+         - 明細フェーズの対象なのに明細取得が終わっていない(失敗・上限・クォータ超過。次回に反映)
+         - videoCount の行が無いエントリ(行は追加しない)
+       -ApplyOnly(キャッシュのみ)と -ThumbOnly では videoCount を変更しません。
+       videoCount の変化だけでは updatedDate は変えません。
 
   -MaxUnits を超えそうになったら明細フェーズを打ち切り、残りは次回実行に回します
   (キャッシュは保存済みなので続きから再開します)。APIキーはファイル・ログに出力しません。
@@ -198,8 +208,22 @@ function ConvertTo-JstDate($value) {
   return $utc.AddHours(9).ToString("yyyy-MM-dd")
 }
 
+# contentDetails.itemCount が「正常に取得できた本数」かを判定する。0以上の整数だけを返し、
+# 欠落・null・文字列・小数・負数は $null(取得できていない扱い。0 と混同しない)。
+function Get-ValidItemCount($contentDetails) {
+  if ($null -eq $contentDetails) { return $null }
+  $v = $contentDetails.itemCount
+  if (-not (($v -is [int]) -or ($v -is [long]))) { return $null }
+  if ($v -lt 0 -or $v -gt [int]::MaxValue) { return $null }
+  return [int]$v
+}
+
 $units = 0
 $today = (Get-Date).ToString("yyyy-MM-dd")
+
+# videoCount の反映に使う「今回の API 取得で確認できた本数」(再生リストIDは大文字小文字を区別する)。
+# キャッシュの itemCount は過去の値の可能性があるため反映には使わない。
+$freshCounts = New-Object 'System.Collections.Generic.Dictionary[string,int]' ([System.StringComparer]::Ordinal)
 
 if (-not $ApplyOnly) {
   if (-not $ApiKey) { throw "APIキーがありません。-ApiKey か環境変数 YOUTUBE_API_KEY を設定してください。" }
@@ -235,11 +259,14 @@ if (-not $ApplyOnly) {
       throw "playlists.list が HTTP $($r.status) で失敗しました。data-playlists.js は変更していません。"
     }
     foreach ($it in $r.resp.items) {
-      $info[$it.id] = @{ itemCount = [int]$it.contentDetails.itemCount; thumb = (Select-Thumb $it.snippet.thumbnails) }
+      $count = Get-ValidItemCount $it.contentDetails
+      $info[$it.id] = @{ itemCount = $count; thumb = (Select-Thumb $it.snippet.thumbnails) }
+      if ($null -ne $count -and -not $ThumbOnly) { $freshCounts[[string]$it.id] = $count }
     }
   }
   $notFound = @($ids | Where-Object { -not $info.ContainsKey($_) })
-  Write-Output "概要フェーズ完了: $($info.Count) 件取得 / 見つからない $($notFound.Count) 件 / $units unit"
+  $invalidCount = @($info.Keys | Where-Object { $null -eq $info[$_].itemCount }).Count
+  Write-Output "概要フェーズ完了: $($info.Count) 件取得 / 見つからない $($notFound.Count) 件 / 本数を取得できない $invalidCount 件 / $units unit"
 
   # ---- 明細フェーズの対象を決める ----
   $targets = New-Object System.Collections.ArrayList
@@ -252,6 +279,8 @@ if (-not $ApplyOnly) {
     if ($inf.thumb) { $c["playlistThumb"] = $inf.thumb }
     # ThumbOnly: 明細フェーズの対象にせず、itemCount も記録しない(日次更新の動画数変化の検知を妨げないため)
     if ($ThumbOnly) { continue }
+    # 本数を取得できていない応答は正常取得とみなさない(0 として比較・記録しない)
+    if ($null -eq $inf.itemCount) { continue }
     $baseline = if ($null -ne $c["itemCount"]) { [int]$c["itemCount"] } else { $e.VideoCount }
     $reasons = @()
     if (-not $e.UpdatedDate -and -not $c["date"]) { $reasons += "noDate" }
@@ -277,6 +306,7 @@ if (-not $ApplyOnly) {
 
   # ---- 2. 明細フェーズ ----
   $done = 0; $failed = 0; $stopped = $false
+  $doneIds = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
   foreach ($t in $targets) {
     $need = [Math]::Max(1, [Math]::Ceiling($t.ItemCount / 50))
     if ($units + $need -gt $MaxUnits) { $stopped = $true; break }
@@ -308,8 +338,14 @@ if (-not $ApplyOnly) {
     if ($rep) { $c["videoThumb"] = $rep }
     # サムネイルを埋められなかった再生リストは、30日間は再試行しない(上の Test-ThumbRetryDue)
     if (-not $rep -and -not $c["playlistThumb"]) { $c["thumbTriedAt"] = $today }
+    [void]$doneIds.Add([string]$t.PlaylistId)
     $done++
     if ($done % 50 -eq 0) { Save-Cache; Write-Output "  $done/$($targets.Count) 件  $units unit" }
+  }
+  # 明細取得が終わっていない再生リストは videoCount も既存のまま残し、次回まとめて反映する
+  # (キャッシュが無い場合の変化検知は data-playlists.js の videoCount が基準になるため、先に書き換えない)
+  foreach ($t in $targets) {
+    if (-not $doneIds.Contains([string]$t.PlaylistId)) { [void]$freshCounts.Remove([string]$t.PlaylistId) }
   }
   Save-Cache
   Write-Output "明細フェーズ: 完了 $done 件 / 失敗 $failed 件 / 残り $($targets.Count - $done - $failed) 件(次回実行で再開) / 合計 $units unit"
@@ -318,11 +354,25 @@ if (-not $ApplyOnly) {
 # ---- 3. 反映フェーズ ----
 $sb = New-Object System.Text.StringBuilder
 $prevEnd = 0
-$stat = @{ dateChanged = 0; dateAdded = 0; thumbReplaced = 0; thumbAdded = 0; thumbFromVideo = 0 }
+$stat = @{ dateChanged = 0; dateAdded = 0; thumbReplaced = 0; thumbAdded = 0; thumbFromVideo = 0; countUp = 0; countDown = 0 }
+$zeroIds = New-Object System.Collections.Generic.List[string]
 foreach ($m in $objectMatches) {
   [void]$sb.Append($arrayInner.Substring($prevEnd, $m.Index - $prevEnd))
   $block = $m.Value
   $pid_ = Get-Field $block "playlistId"
+  if ($pid_ -and $freshCounts.ContainsKey($pid_)) {
+    $new = $freshCounts[$pid_]
+    $vm_ = [regex]::Match($block, '(?m)^\s*videoCount:\s*(\d+)')
+    if ($vm_.Success -and [long]$vm_.Groups[1].Value -ne $new) {
+      if ($new -eq 0) {
+        if (-not $zeroIds.Contains($pid_)) { $zeroIds.Add($pid_) }
+      } else {
+        $g = $vm_.Groups[1]
+        if ($new -gt [long]$g.Value) { $stat.countUp++ } else { $stat.countDown++ }
+        $block = $block.Substring(0, $g.Index) + $new + $block.Substring($g.Index + $g.Length)
+      }
+    }
+  }
   $c = $cache[$pid_]
   if ($c) {
     if ($c["date"] -and -not $ThumbOnly) {
@@ -370,3 +420,5 @@ if ($newFull -ne $full) {
   [System.IO.File]::WriteAllText($DataPath, $newFull, $utf8NoBom)
 }
 Write-Output ("反映: updatedDate 更新 {0} / 追加 {1}、thumbnailUrl 置換 {2} / 追加 {3}(うち代表動画 {4})" -f $stat.dateChanged, $stat.dateAdded, $stat.thumbReplaced, $stat.thumbAdded, $stat.thumbFromVideo)
+Write-Output ("反映: videoCount 増加 {0} / 減少 {1} / 0本のため保留 {2}" -f $stat.countUp, $stat.countDown, $zeroIds.Count)
+if ($zeroIds.Count -gt 0) { Write-Warning "0本と取得された再生リスト(videoCount は変更していません。要確認): $($zeroIds -join ', ')" }
