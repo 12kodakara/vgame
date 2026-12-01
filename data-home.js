@@ -26,70 +26,70 @@ const HOME_SUMMARY = {
       "count": 203
     },
     {
-      "key": "ARK: Survival Evolved",
-      "count": 111
+      "key": "スプラトゥーン3",
+      "count": 96
     }
   ],
   "recentUpdated": [
     {
-      "id": "holo-118",
-      "title": "鳴潮 Wuthering Waves",
+      "id": "holo-141",
+      "title": "マリオカート",
+      "streamer": "水宮枢",
+      "game": "マリオカート8 デラックス",
+      "genre": "racing",
+      "playlistId": "PL4iqAdch7qU-jO3s-8Zh3ZkzrnDwD7e2c",
+      "thumbnailUrl": "https://i.ytimg.com/vi/f-d0CYHnBAY/mqdefault.jpg",
+      "videoCount": 27,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-12-01"
+    },
+    {
+      "id": "hd-0750",
+      "title": "R.E.P.O.",
       "streamer": "姫森ルーナ",
-      "game": "鳴潮",
-      "genre": "rpg",
-      "playlistId": "PL6gUpTCMieF5tt-S0Yty858pGwr-JUz_0",
-      "thumbnailUrl": "https://i.ytimg.com/vi/lJublvlWNNw/mqdefault.jpg",
-      "videoCount": 26,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-11-30"
+      "game": "R.E.P.O.",
+      "genre": "horror",
+      "playlistId": "PL6gUpTCMieF6qdubl2dleg83DKPOXINNO",
+      "thumbnailUrl": "https://i.ytimg.com/vi/fi8hjxILdR4/mqdefault.jpg",
+      "videoCount": 10,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-01"
     },
     {
-      "id": "holo-034",
-      "title": "GeoGuessr",
-      "streamer": "AZKi",
-      "game": "GeoGuessr",
-      "genre": "other",
-      "playlistId": "PLpt61bADOMwXCKw30oxhMaI7iWGzJduIg",
-      "thumbnailUrl": "https://i.ytimg.com/vi/NJXScv8V0ls/mqdefault.jpg",
-      "videoCount": 77,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-11-29"
+      "id": "vspo-emaaizawa-10",
+      "title": "スト6",
+      "streamer": "藍沢エマ",
+      "game": "ストリートファイター6",
+      "genre": "action",
+      "playlistId": "PLyqh3naVl78Gi4C504n43RNBJGjdx1lP9",
+      "thumbnailUrl": "https://i.ytimg.com/vi/2m9N5_KnRDE/mqdefault.jpg",
+      "videoCount": 225,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-01"
     },
     {
-      "id": "niji-069",
-      "title": "スプラ🖌",
-      "streamer": "空星きらめ",
-      "game": "スプラトゥーン",
+      "id": "vspo-kokagetsumug-13",
+      "title": "VALORANT",
+      "streamer": "紡木こかげ",
+      "game": "VALORANT",
       "genre": "fps",
-      "playlistId": "PLcEj_AhpEQ3kPgpVUJoz5b-TaJlP0a0mv",
-      "thumbnailUrl": "https://i.ytimg.com/vi/Xc7PSLZg_Qo/mqdefault.jpg",
-      "videoCount": 59,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-11-29"
+      "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
+      "thumbnailUrl": "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
+      "videoCount": 403,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-01"
     },
     {
-      "id": "niji-072",
-      "title": "スプラ🦑",
-      "streamer": "東堂コハク",
-      "game": "スプラトゥーン",
-      "genre": "fps",
-      "playlistId": "PL7ALL1Q2z-BC0eVnVfQJuA2t8RJ-K63Vy",
-      "thumbnailUrl": "https://i.ytimg.com/vi/4B1Ot3EEkHY/mqdefault.jpg",
-      "videoCount": 105,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-11-29"
-    },
-    {
-      "id": "vspo-hinanotachib-42",
-      "title": "APEX",
-      "streamer": "橘ひなの",
+      "id": "vspo-hanabichoya-19",
+      "title": "⟡APEX⟡",
+      "streamer": "蝶屋はなび",
       "game": "Apex Legends",
       "genre": "fps",
-      "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
-      "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
-      "videoCount": 178,
+      "playlistId": "PLku7p0RAD_yvm8ajQLfLG3KaxCkFawDDe",
+      "thumbnailUrl": "https://i.ytimg.com/vi/YyzRchn253U/mqdefault.jpg",
+      "videoCount": 62,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-11-29"
+      "updatedDate": "2026-12-01"
     }
   ],
   "streamerPicks": [

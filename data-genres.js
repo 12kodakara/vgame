@@ -10,7 +10,7 @@ const GENRE_PAGES = {
     "games": 123,
     "streamers": 171,
     "playlists": 654,
-    "videos": 4133
+    "videos": 4251
    },
    "games": [
     [
@@ -1488,6 +1488,18 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "hd-0750",
+     "title": "R.E.P.O.",
+     "streamer": "姫森ルーナ",
+     "game": "R.E.P.O.",
+     "genre": "horror",
+     "playlistId": "PL6gUpTCMieF6qdubl2dleg83DKPOXINNO",
+     "thumbnailUrl": "https://i.ytimg.com/vi/fi8hjxILdR4/mqdefault.jpg",
+     "videoCount": 10,
+     "addedDate": "2026-09-07",
+     "updatedDate": "2026-12-01"
+    },
+    {
      "id": "gap787",
      "title": "凛LIVE --- R.E.P.O.",
      "streamer": "静凛",
@@ -1495,7 +1507,7 @@ const GENRE_PAGES = {
      "genre": "horror",
      "playlistId": "PL0EE7SG9o_r9j9fmgjtbA7Pe6Nv3S_9TG",
      "thumbnailUrl": "https://i.ytimg.com/vi/40TcCBOlnw0/mqdefault.jpg",
-     "videoCount": 13,
+     "videoCount": 25,
      "addedDate": "2026-09-19",
      "updatedDate": "2026-11-28"
     },
@@ -1507,7 +1519,7 @@ const GENRE_PAGES = {
      "genre": "horror",
      "playlistId": "PLuXZStCIRGE32i_dmwvRlmUQ2eDfVG8t4",
      "thumbnailUrl": "https://i.ytimg.com/vi/3TcHQx5ivPw/mqdefault.jpg",
-     "videoCount": 38,
+     "videoCount": 45,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-11-27"
     },
@@ -1519,7 +1531,7 @@ const GENRE_PAGES = {
      "genre": "horror",
      "playlistId": "PLBoFNGFmekcOCZrdDMt2FfhIcNfIflyF2",
      "thumbnailUrl": "https://i.ytimg.com/vi/j4AvE2ucY8Y/mqdefault.jpg",
-     "videoCount": 25,
+     "videoCount": 29,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-11-26"
     },
@@ -1531,7 +1543,7 @@ const GENRE_PAGES = {
      "genre": "horror",
      "playlistId": "PLQGuvrqdUwkg",
      "thumbnailUrl": "https://i.ytimg.com/vi/ixNSSOodC8E/mqdefault.jpg",
-     "videoCount": 1,
+     "videoCount": 5,
      "addedDate": "2026-09-08",
      "updatedDate": "2026-11-23"
     },
@@ -1543,7 +1555,7 @@ const GENRE_PAGES = {
      "genre": "horror",
      "playlistId": "PLpqGQe-iRfDS4qvq5PnTTsDbD4ykzyo0V",
      "thumbnailUrl": "https://i.ytimg.com/vi/Jwlm9qAFrrc/mqdefault.jpg",
-     "videoCount": 5,
+     "videoCount": 18,
      "addedDate": "2026-09-08",
      "updatedDate": "2026-11-23"
     },
@@ -1555,7 +1567,7 @@ const GENRE_PAGES = {
      "genre": "horror",
      "playlistId": "PLfPP-p3bNRP4",
      "thumbnailUrl": "https://i.ytimg.com/vi/fdqaPJFMO3E/mqdefault.jpg",
-     "videoCount": 4,
+     "videoCount": 7,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-11-22"
     },
@@ -1567,7 +1579,7 @@ const GENRE_PAGES = {
      "genre": "horror",
      "playlistId": "PLBoFNGFmekcPNiGwcgEFFVaf0FoLeVpa2",
      "thumbnailUrl": "https://i.ytimg.com/vi/QKWeYynwbkE/mqdefault_live.jpg",
-     "videoCount": 46,
+     "videoCount": 49,
      "addedDate": "2026-09-06",
      "updatedDate": "2026-11-22"
     },
@@ -1579,7 +1591,7 @@ const GENRE_PAGES = {
      "genre": "horror",
      "playlistId": "PLz9E_XhmAFEEfhIlBj_MWrA0Zcf1DtQwb",
      "thumbnailUrl": "https://i.ytimg.com/vi/S5XFlBJQYoo/mqdefault.jpg",
-     "videoCount": 106,
+     "videoCount": 111,
      "addedDate": "2026-09-08",
      "updatedDate": "2026-11-18"
     },
@@ -1591,20 +1603,8 @@ const GENRE_PAGES = {
      "genre": "horror",
      "playlistId": "PLF74GEJMvXC8",
      "thumbnailUrl": "https://i.ytimg.com/vi/naA9AkJ9OWM/mqdefault.jpg",
-     "videoCount": 8,
+     "videoCount": 11,
      "addedDate": "2026-10-26",
-     "updatedDate": "2026-11-17"
-    },
-    {
-     "id": "hd-0127",
-     "title": "R.E.P.O.",
-     "streamer": "白上フブキ",
-     "game": "R.E.P.O.",
-     "genre": "horror",
-     "playlistId": "PL7LdRPp7xCkOXRU8NyFuB9WXdAZ9pVizi",
-     "thumbnailUrl": "https://i.ytimg.com/vi/5pQ10AsYS38/mqdefault.jpg",
-     "videoCount": 51,
-     "addedDate": "2026-09-07",
      "updatedDate": "2026-11-17"
     }
    ]

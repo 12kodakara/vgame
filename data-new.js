@@ -13,7 +13,7 @@ const NEW_LIST = {
    "genre": "rpg",
    "playlistId": "PLVoZJbKDD3TA",
    "thumbnailUrl": "https://i.ytimg.com/vi/2epU-nZRAro/mqdefault.jpg",
-   "videoCount": 29,
+   "videoCount": 30,
    "addedDate": "2026-11-21",
    "updatedDate": "2026-11-28"
   },

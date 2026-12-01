@@ -13,7 +13,7 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLlKNHmvM5HaDMrL9Sw6leAojcpVW4laDa",
    "thumbnailUrl": "https://i.ytimg.com/vi/UhFs645qxXE/mqdefault.jpg",
-   "videoCount": 1036,
+   "videoCount": 1045,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-11-13",
    "_rank": 1
@@ -26,7 +26,7 @@ const RANKING_LIST = {
    "genre": "sandbox",
    "playlistId": "PLocKfGhRosWTZ7nv3ozx8tyWfaVldXc9N",
    "thumbnailUrl": "https://i.ytimg.com/vi/rz28BeiEuTc/mqdefault.jpg",
-   "videoCount": 793,
+   "videoCount": 810,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-10-31",
    "_rank": 2
@@ -52,9 +52,9 @@ const RANKING_LIST = {
    "genre": "sandbox",
    "playlistId": "PLVkryDuTSzpNSJg88R_P_9B5azNoS85zR",
    "thumbnailUrl": "https://i.ytimg.com/vi/fi_8JLjdQb8/mqdefault.jpg",
-   "videoCount": 494,
+   "videoCount": 511,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-11-27",
+   "updatedDate": "2026-11-30",
    "_rank": 4
   },
   {
@@ -65,10 +65,23 @@ const RANKING_LIST = {
    "genre": "other",
    "playlistId": "PL7rBIMrt1ue5OQr1HncWbkvhepX-6_bIr",
    "thumbnailUrl": "https://i.ytimg.com/vi/MgopQQWE05o/mqdefault.jpg",
-   "videoCount": 414,
+   "videoCount": 466,
    "addedDate": "2026-09-07",
    "updatedDate": "2026-11-29",
    "_rank": 5
+  },
+  {
+   "id": "vspo-kokagetsumug-13",
+   "title": "VALORANT",
+   "streamer": "紡木こかげ",
+   "game": "VALORANT",
+   "genre": "fps",
+   "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
+   "thumbnailUrl": "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
+   "videoCount": 403,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-12-01",
+   "_rank": 6
   },
   {
    "id": "niji-belmondb2434-59",
@@ -81,7 +94,20 @@ const RANKING_LIST = {
    "videoCount": 402,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-08-15",
-   "_rank": 6
+   "_rank": 7
+  },
+  {
+   "id": "niji-sukosukosuko-06",
+   "title": "ストグラ",
+   "streamer": "健屋花那",
+   "game": "Grand Theft Auto V",
+   "genre": "action",
+   "playlistId": "PL0SNK9gKZgKu3hETMrIDJJijAaQpozZV9",
+   "thumbnailUrl": "https://i.ytimg.com/vi/zB2h7kUTFTY/mqdefault.jpg",
+   "videoCount": 392,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-10-18",
+   "_rank": 8
   },
   {
    "id": "vspo-hinanotachib-39",
@@ -94,20 +120,20 @@ const RANKING_LIST = {
    "videoCount": 391,
    "addedDate": "2026-09-07",
    "updatedDate": "2025-08-17",
-   "_rank": 7
+   "_rank": 9
   },
   {
-   "id": "niji-sukosukosuko-06",
-   "title": "ストグラ",
-   "streamer": "健屋花那",
-   "game": "Grand Theft Auto V",
-   "genre": "action",
-   "playlistId": "PL0SNK9gKZgKu3hETMrIDJJijAaQpozZV9",
-   "thumbnailUrl": "https://i.ytimg.com/vi/zB2h7kUTFTY/mqdefault.jpg",
-   "videoCount": 387,
-   "addedDate": "2026-09-08",
-   "updatedDate": "2026-10-18",
-   "_rank": 8
+   "id": "vspo-lisahanabusa-11",
+   "title": "APEX",
+   "streamer": "英リサ",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
+   "thumbnailUrl": "https://i.ytimg.com/vi/VpDqGHG17GU/mqdefault.jpg",
+   "videoCount": 389,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-11-29",
+   "_rank": 10
   },
   {
    "id": "vspo-beniyakumo-26",
@@ -120,20 +146,7 @@ const RANKING_LIST = {
    "videoCount": 359,
    "addedDate": "2026-09-07",
    "updatedDate": "2026-08-30",
-   "_rank": 9
-  },
-  {
-   "id": "vspo-lisahanabusa-11",
-   "title": "APEX",
-   "streamer": "英リサ",
-   "game": "Apex Legends",
-   "genre": "fps",
-   "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
-   "thumbnailUrl": "https://i.ytimg.com/vi/VpDqGHG17GU/mqdefault.jpg",
-   "videoCount": 351,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-29",
-   "_rank": 10
+   "_rank": 11
   },
   {
    "id": "vspo-lisahanabusa-06",
@@ -143,22 +156,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLMbPsuw36kChBG5HS1cSNb_zpK8JX9Ht_",
    "thumbnailUrl": "https://i.ytimg.com/vi/7xClVATmdQM/mqdefault.jpg",
-   "videoCount": 348,
+   "videoCount": 355,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-10",
-   "_rank": 11
-  },
-  {
-   "id": "vspo-kokagetsumug-13",
-   "title": "VALORANT",
-   "streamer": "紡木こかげ",
-   "game": "VALORANT",
-   "genre": "fps",
-   "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
-   "thumbnailUrl": "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
-   "videoCount": 347,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-28",
+   "updatedDate": "2026-11-30",
    "_rank": 12
   },
   {
@@ -175,19 +175,6 @@ const RANKING_LIST = {
    "_rank": 13
   },
   {
-   "id": "vspo-tsunanekota-29",
-   "title": "VALORANT",
-   "streamer": "猫汰つな",
-   "game": "VALORANT",
-   "genre": "fps",
-   "playlistId": "PLAu9d4ZNkEX4jJFf4wy9t5GLMMhjRiA5Q",
-   "thumbnailUrl": "https://i.ytimg.com/vi/K0WXMm_Ai_M/mqdefault.jpg",
-   "videoCount": 337,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-09-20",
-   "_rank": 14
-  },
-  {
    "id": "niji-kanae2434-07",
    "title": "ストグラ〚 無馬かな 〛",
    "streamer": "叶",
@@ -195,9 +182,22 @@ const RANKING_LIST = {
    "genre": "action",
    "playlistId": "PLXKMRoeWMiAlWoLdsh0K_Lhlv2I7D8vyP",
    "thumbnailUrl": "https://i.ytimg.com/vi/6dmPIUpB3ys/mqdefault.jpg",
-   "videoCount": 333,
+   "videoCount": 341,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-07-28",
+   "updatedDate": "2026-11-30",
+   "_rank": 14
+  },
+  {
+   "id": "vspo-tsunanekota-29",
+   "title": "VALORANT",
+   "streamer": "猫汰つな",
+   "game": "VALORANT",
+   "genre": "fps",
+   "playlistId": "PLAu9d4ZNkEX4jJFf4wy9t5GLMMhjRiA5Q",
+   "thumbnailUrl": "https://i.ytimg.com/vi/K0WXMm_Ai_M/mqdefault.jpg",
+   "videoCount": 338,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-09-20",
    "_rank": 15
   },
   {
@@ -221,23 +221,10 @@ const RANKING_LIST = {
    "genre": "action",
    "playlistId": "PLCfMG0B3GdeaRcBL8ok3CcAAgEXphXAmG",
    "thumbnailUrl": "https://i.ytimg.com/vi/7uO5y3pyiS8/mqdefault.jpg",
-   "videoCount": 288,
+   "videoCount": 311,
    "addedDate": "2026-09-07",
    "updatedDate": "2026-11-21",
    "_rank": 17
-  },
-  {
-   "id": "holo-074",
-   "title": "マインクラフト🐏",
-   "streamer": "角巻わため",
-   "game": "Minecraft",
-   "genre": "sandbox",
-   "playlistId": "PLZ34fLWik_iBPCTi4beXGLxeMYKQZRTqd",
-   "thumbnailUrl": "https://i.ytimg.com/vi/PwINloYDiv4/mqdefault.jpg",
-   "videoCount": 279,
-   "addedDate": "2026-09-06",
-   "updatedDate": "2026-11-08",
-   "_rank": 18
   },
   {
    "id": "vspo-mimitosaki-04",
@@ -247,9 +234,22 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLrZeo6egs0S4A7TRW_2tnb3P_1HIUPneB",
    "thumbnailUrl": "https://i.ytimg.com/vi/288wCC5EPpU/mqdefault.jpg",
-   "videoCount": 279,
+   "videoCount": 297,
    "addedDate": "2026-09-07",
    "updatedDate": "2026-11-26",
+   "_rank": 18
+  },
+  {
+   "id": "vspo-tsunanekota-32",
+   "title": "APEX",
+   "streamer": "猫汰つな",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PLAu9d4ZNkEX52vmwihd9CGubDazFNgbKv",
+   "thumbnailUrl": "https://i.ytimg.com/vi/mMYdlv-D2hc/mqdefault.jpg",
+   "videoCount": 293,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-10-27",
    "_rank": 19
   },
   {
@@ -260,22 +260,22 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLieuRaHLhA2-SoDhe2YpsfcXGnnnlwwqi",
    "thumbnailUrl": "https://i.ytimg.com/vi/B2NboYPr96Y/mqdefault.jpg",
-   "videoCount": 272,
+   "videoCount": 291,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-11-24",
+   "updatedDate": "2026-11-30",
    "_rank": 20
   },
   {
-   "id": "vspo-tsunanekota-32",
-   "title": "APEX",
-   "streamer": "猫汰つな",
-   "game": "Apex Legends",
-   "genre": "fps",
-   "playlistId": "PLAu9d4ZNkEX52vmwihd9CGubDazFNgbKv",
-   "thumbnailUrl": "https://i.ytimg.com/vi/mMYdlv-D2hc/mqdefault.jpg",
-   "videoCount": 264,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-10-27",
+   "id": "holo-074",
+   "title": "マインクラフト🐏",
+   "streamer": "角巻わため",
+   "game": "Minecraft",
+   "genre": "sandbox",
+   "playlistId": "PLZ34fLWik_iBPCTi4beXGLxeMYKQZRTqd",
+   "thumbnailUrl": "https://i.ytimg.com/vi/PwINloYDiv4/mqdefault.jpg",
+   "videoCount": 286,
+   "addedDate": "2026-09-06",
+   "updatedDate": "2026-11-08",
    "_rank": 21
   },
   {
@@ -286,7 +286,7 @@ const RANKING_LIST = {
    "genre": "sandbox",
    "playlistId": "PLBoFNGFmekcNR8kWdLUFPHoagiuUDmdch",
    "thumbnailUrl": "https://i.ytimg.com/vi/EdrSjHMQOHk/mqdefault.jpg",
-   "videoCount": 263,
+   "videoCount": 268,
    "addedDate": "2026-09-06",
    "updatedDate": "2026-10-01",
    "_rank": 22
@@ -299,7 +299,7 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLXVn5n2jQV_ADOooJWtCXN_c_Uogl1p8A",
    "thumbnailUrl": "https://i.ytimg.com/vi/Z-fvQmwnsK0/mqdefault.jpg",
-   "videoCount": 251,
+   "videoCount": 261,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-10-04",
    "_rank": 23
@@ -325,7 +325,7 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLuXZStCIRGE3W7JVT7FRbe7JG1lxAziIW",
    "thumbnailUrl": "https://i.ytimg.com/vi/84Rzt5_YwtA/mqdefault.jpg",
-   "videoCount": 239,
+   "videoCount": 241,
    "addedDate": "2026-09-07",
    "updatedDate": "2026-09-25",
    "_rank": 25
@@ -364,10 +364,36 @@ const RANKING_LIST = {
    "genre": "other",
    "playlistId": "PLcEj_AhpEQ3nQ7ETwU85spL0wJlhaNBDa",
    "thumbnailUrl": "https://i.ytimg.com/vi/rLu4zEvad4Q/mqdefault.jpg",
-   "videoCount": 225,
+   "videoCount": 232,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-11-24",
    "_rank": 28
+  },
+  {
+   "id": "vspo-emaaizawa-10",
+   "title": "スト6",
+   "streamer": "藍沢エマ",
+   "game": "ストリートファイター6",
+   "genre": "action",
+   "playlistId": "PLyqh3naVl78Gi4C504n43RNBJGjdx1lP9",
+   "thumbnailUrl": "https://i.ytimg.com/vi/2m9N5_KnRDE/mqdefault.jpg",
+   "videoCount": 225,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-12-01",
+   "_rank": 29
+  },
+  {
+   "id": "vspo-hanabichoya-20",
+   "title": "︎︎⟡スト６︎︎⟡",
+   "streamer": "蝶屋はなび",
+   "game": "ストリートファイター6",
+   "genre": "action",
+   "playlistId": "PLku7p0RAD_ysOCNWBElvNEw5396XSS5fw",
+   "thumbnailUrl": "https://i.ytimg.com/vi/sppiv-cbDXQ/mqdefault.jpg",
+   "videoCount": 218,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-11-27",
+   "_rank": 30
   },
   {
    "id": "niji-597",
@@ -380,7 +406,33 @@ const RANKING_LIST = {
    "videoCount": 216,
    "addedDate": "2026-09-06",
    "updatedDate": "2026-06-29",
-   "_rank": 29
+   "_rank": 31
+  },
+  {
+   "id": "niji-fuwaminato-22",
+   "title": "APEX",
+   "streamer": "不破湊",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PL2uMwjy4y2Z5e1h9vOaerBvXEQ3hWnvhY",
+   "thumbnailUrl": "https://i.ytimg.com/vi/XF2FkOWJDHE/mqdefault.jpg",
+   "videoCount": 216,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-10-04",
+   "_rank": 32
+  },
+  {
+   "id": "niji-chigusa24zon-13",
+   "title": "⟡ 原神",
+   "streamer": "西園チグサ",
+   "game": "原神",
+   "genre": "rpg",
+   "playlistId": "PLYqQxMpsjrWsACCzSgFfJJG-T1BKbuuMl",
+   "thumbnailUrl": "https://i.ytimg.com/vi/AtXswQOokxQ/mqdefault.jpg",
+   "videoCount": 215,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-11-29",
+   "_rank": 33
   },
   {
    "id": "niji-shizurin23-41",
@@ -390,23 +442,10 @@ const RANKING_LIST = {
    "genre": "rpg",
    "playlistId": "PL0EE7SG9o_r9jWx7TQJ7rhRW7HFa-KH4G",
    "thumbnailUrl": "https://i.ytimg.com/vi/zpkuuTzBNmo/mqdefault.jpg",
-   "videoCount": 210,
+   "videoCount": 213,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-10-31",
-   "_rank": 30
-  },
-  {
-   "id": "vspo-hanabichoya-20",
-   "title": "︎︎⟡スト６︎︎⟡",
-   "streamer": "蝶屋はなび",
-   "game": "ストリートファイター6",
-   "genre": "action",
-   "playlistId": "PLku7p0RAD_ysOCNWBElvNEw5396XSS5fw",
-   "thumbnailUrl": "https://i.ytimg.com/vi/sppiv-cbDXQ/mqdefault.jpg",
-   "videoCount": 208,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-27",
-   "_rank": 31
+   "_rank": 34
   },
   {
    "id": "holo-001",
@@ -419,20 +458,33 @@ const RANKING_LIST = {
    "videoCount": 207,
    "addedDate": "2026-09-06",
    "updatedDate": "2026-06-05",
-   "_rank": 32
+   "_rank": 35
   },
   {
-   "id": "niji-fuwaminato-22",
+   "id": "vspo-beniyakumo-25",
    "title": "APEX",
-   "streamer": "不破湊",
+   "streamer": "八雲べに",
    "game": "Apex Legends",
    "genre": "fps",
-   "playlistId": "PL2uMwjy4y2Z5e1h9vOaerBvXEQ3hWnvhY",
-   "thumbnailUrl": "https://i.ytimg.com/vi/XF2FkOWJDHE/mqdefault.jpg",
-   "videoCount": 205,
-   "addedDate": "2026-09-08",
-   "updatedDate": "2026-10-04",
-   "_rank": 33
+   "playlistId": "PLcIUhxw5ceRDRhZNUiz4XWvsLN-ufcs3q",
+   "thumbnailUrl": "https://i.ytimg.com/vi/wbwaiLeTrsY/mqdefault.jpg",
+   "videoCount": 207,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-11-19",
+   "_rank": 36
+  },
+  {
+   "id": "vspo-hinanotachib-42",
+   "title": "APEX",
+   "streamer": "橘ひなの",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
+   "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
+   "videoCount": 202,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-11-29",
+   "_rank": 37
   },
   {
    "id": "niji-shizurin23-28",
@@ -445,7 +497,20 @@ const RANKING_LIST = {
    "videoCount": 201,
    "addedDate": "2026-09-08",
    "updatedDate": "2024-10-27",
-   "_rank": 34
+   "_rank": 38
+  },
+  {
+   "id": "niji-nuisociere-41",
+   "title": "🥕ウマ娘プリティダービー🥕",
+   "streamer": "ニュイ・ソシエール",
+   "game": "ウマ娘 プリティーダービー",
+   "genre": "sim",
+   "playlistId": "PLCkTosaqp5q1LuMrzHMEmkA_B2K1sjVBZ",
+   "thumbnailUrl": "https://i.ytimg.com/vi/sM-ej41LYNA/mqdefault.jpg",
+   "videoCount": 201,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-11-16",
+   "_rank": 39
   },
   {
    "id": "niji-459",
@@ -458,33 +523,46 @@ const RANKING_LIST = {
    "videoCount": 199,
    "addedDate": "2026-09-06",
    "updatedDate": "2026-01-30",
-   "_rank": 35
+   "_rank": 40
   },
   {
-   "id": "niji-chigusa24zon-13",
-   "title": "⟡ 原神",
-   "streamer": "西園チグサ",
-   "game": "原神",
-   "genre": "rpg",
-   "playlistId": "PLYqQxMpsjrWsACCzSgFfJJG-T1BKbuuMl",
-   "thumbnailUrl": "https://i.ytimg.com/vi/AtXswQOokxQ/mqdefault.jpg",
-   "videoCount": 199,
-   "addedDate": "2026-09-08",
-   "updatedDate": "2026-11-29",
-   "_rank": 36
-  },
-  {
-   "id": "niji-nuisociere-41",
-   "title": "🥕ウマ娘プリティダービー🥕",
-   "streamer": "ニュイ・ソシエール",
-   "game": "ウマ娘 プリティーダービー",
-   "genre": "sim",
-   "playlistId": "PLCkTosaqp5q1LuMrzHMEmkA_B2K1sjVBZ",
-   "thumbnailUrl": "https://i.ytimg.com/vi/sM-ej41LYNA/mqdefault.jpg",
-   "videoCount": 196,
-   "addedDate": "2026-09-08",
+   "id": "vspo-emaaizawa-05",
+   "title": "Apex Legends",
+   "streamer": "藍沢エマ",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PLHxtjnqjYjiI",
+   "thumbnailUrl": "https://i.ytimg.com/vi/bCnRk6HMoEw/mqdefault.jpg",
+   "videoCount": 194,
+   "addedDate": "2026-09-07",
    "updatedDate": "2026-11-16",
-   "_rank": 37
+   "_rank": 41
+  },
+  {
+   "id": "niji-fumivirtual-09",
+   "title": "遊戯王マスターデュエル",
+   "streamer": "フミ",
+   "game": "遊戯王マスターデュエル",
+   "genre": "other",
+   "playlistId": "PLWRt-KFHLtpdw-d19RIsq0dKRQqre09nl",
+   "thumbnailUrl": "https://i.ytimg.com/vi/8lBLmn7W7CA/mqdefault.jpg",
+   "videoCount": 194,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-11-27",
+   "_rank": 42
+  },
+  {
+   "id": "niji-tr0ut2434-02",
+   "title": "マインクラフト全て",
+   "streamer": "渚トラウト",
+   "game": "Minecraft",
+   "genre": "sandbox",
+   "playlistId": "PL8_jKJuJUx8o9pxZG8sEuHCrfybT4P_ZE",
+   "thumbnailUrl": "https://i.ytimg.com/vi/_IBTOKVI030/mqdefault.jpg",
+   "videoCount": 194,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-11-24",
+   "_rank": 43
   },
   {
    "id": "vspo-ramuneshiran-13",
@@ -497,33 +575,20 @@ const RANKING_LIST = {
    "videoCount": 193,
    "addedDate": "2026-09-07",
    "updatedDate": "2024-03-25",
-   "_rank": 38
+   "_rank": 44
   },
   {
-   "id": "vspo-beniyakumo-25",
+   "id": "vspo-mimitosaki-09",
    "title": "APEX",
-   "streamer": "八雲べに",
+   "streamer": "兎咲ミミ",
    "game": "Apex Legends",
    "genre": "fps",
-   "playlistId": "PLcIUhxw5ceRDRhZNUiz4XWvsLN-ufcs3q",
-   "thumbnailUrl": "https://i.ytimg.com/vi/wbwaiLeTrsY/mqdefault.jpg",
-   "videoCount": 188,
+   "playlistId": "PLrZeo6egs0S58nURtU_2if7FkTYlrEaD1",
+   "thumbnailUrl": "https://i.ytimg.com/vi/hGqHSYZ3-Bw/mqdefault.jpg",
+   "videoCount": 191,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-19",
-   "_rank": 39
-  },
-  {
-   "id": "vspo-emaaizawa-10",
-   "title": "スト6",
-   "streamer": "藍沢エマ",
-   "game": "ストリートファイター6",
-   "genre": "action",
-   "playlistId": "PLyqh3naVl78Gi4C504n43RNBJGjdx1lP9",
-   "thumbnailUrl": "https://i.ytimg.com/vi/2m9N5_KnRDE/mqdefault.jpg",
-   "videoCount": 188,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-28",
-   "_rank": 40
+   "updatedDate": "2026-11-27",
+   "_rank": 45
   },
   {
    "id": "niji-yuuhiriri-49",
@@ -536,20 +601,7 @@ const RANKING_LIST = {
    "videoCount": 188,
    "addedDate": "2026-09-08",
    "updatedDate": "2025-09-20",
-   "_rank": 41
-  },
-  {
-   "id": "vspo-emaaizawa-05",
-   "title": "Apex Legends",
-   "streamer": "藍沢エマ",
-   "game": "Apex Legends",
-   "genre": "fps",
-   "playlistId": "PLHxtjnqjYjiI",
-   "thumbnailUrl": "https://i.ytimg.com/vi/bCnRk6HMoEw/mqdefault.jpg",
-   "videoCount": 187,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-16",
-   "_rank": 42
+   "_rank": 46
   },
   {
    "id": "niji-toru2434-57",
@@ -562,46 +614,20 @@ const RANKING_LIST = {
    "videoCount": 187,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-07-29",
-   "_rank": 43
+   "_rank": 47
   },
   {
-   "id": "vspo-mimitosaki-09",
+   "id": "niji-rou2434-07",
    "title": "APEX",
-   "streamer": "兎咲ミミ",
+   "streamer": "小柳ロウ",
    "game": "Apex Legends",
    "genre": "fps",
-   "playlistId": "PLrZeo6egs0S58nURtU_2if7FkTYlrEaD1",
-   "thumbnailUrl": "https://i.ytimg.com/vi/hGqHSYZ3-Bw/mqdefault.jpg",
-   "videoCount": 186,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-27",
-   "_rank": 44
-  },
-  {
-   "id": "niji-tr0ut2434-02",
-   "title": "マインクラフト全て",
-   "streamer": "渚トラウト",
-   "game": "Minecraft",
-   "genre": "sandbox",
-   "playlistId": "PL8_jKJuJUx8o9pxZG8sEuHCrfybT4P_ZE",
-   "thumbnailUrl": "https://i.ytimg.com/vi/_IBTOKVI030/mqdefault.jpg",
-   "videoCount": 180,
+   "playlistId": "PLrRI9wx_gxFPIkIICkqFPB0SJD6l6Fe4b",
+   "thumbnailUrl": "https://i.ytimg.com/vi/BO86JLPSYz8/mqdefault.jpg",
+   "videoCount": 184,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-11-24",
-   "_rank": 45
-  },
-  {
-   "id": "vspo-hinanotachib-42",
-   "title": "APEX",
-   "streamer": "橘ひなの",
-   "game": "Apex Legends",
-   "genre": "fps",
-   "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
-   "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
-   "videoCount": 178,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-29",
-   "_rank": 46
+   "updatedDate": "2026-11-30",
+   "_rank": 48
   },
   {
    "id": "niji-429",
@@ -614,7 +640,7 @@ const RANKING_LIST = {
    "videoCount": 177,
    "addedDate": "2026-09-06",
    "updatedDate": "2026-06-10",
-   "_rank": 47
+   "_rank": 49
   },
   {
    "id": "niji-kurusu72me-14",
@@ -627,32 +653,6 @@ const RANKING_LIST = {
    "videoCount": 175,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-09-05",
-   "_rank": 48
-  },
-  {
-   "id": "vspo-nazunakaga-11",
-   "title": "PUBGアーカイブ",
-   "streamer": "花芽なずな",
-   "game": "PUBG: BATTLEGROUNDS",
-   "genre": "fps",
-   "playlistId": "PL_tHdrZUlaGnP1e_KzVZ1X26H_W8rSHHo",
-   "thumbnailUrl": "https://i.ytimg.com/vi/OaMMzbO2G5M/mqdefault.jpg",
-   "videoCount": 174,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2020-09-09",
-   "_rank": 49
-  },
-  {
-   "id": "niji-amamiyakokor-42",
-   "title": "✧雀魂 / 麻雀 │ 天宮こころ",
-   "streamer": "天宮こころ",
-   "game": "雀魂",
-   "genre": "other",
-   "playlistId": "PLf_iCnxqBv4iXKd3wOEXOS7xyZ5EsDY73",
-   "thumbnailUrl": "https://i.ytimg.com/vi/D-hXsv1Wv88/mqdefault.jpg",
-   "videoCount": 166,
-   "addedDate": "2026-09-08",
-   "updatedDate": "2026-08-11",
    "_rank": 50
   }
  ]
