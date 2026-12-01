@@ -54,6 +54,14 @@
   新しく再生リストを data-playlists.js に追記した直後は、これを実行してください
   (付け忘れると「最近更新された再生リスト」に、実際の更新日ではなく
   サイト追加日で並んだ項目が出てしまいます)。
+.PARAMETER ReportPath
+  指定すると、取得できなかった・保留した再生リストと件数の集計を JSON で書き出します(省略時は書きません)。
+  成功した再生リストは件数だけを数え、IDごとの記録は残しません。APIキー・URL・応答本文・例外メッセージは書きません。
+  途中で異常終了した場合も、その時点までの内容を status = "aborted" で残します
+  (強制終了された場合は status = "running" の途中経過が残ります)。書き込みに失敗しても更新処理は続けます。
+  追加の API 呼び出しはありません。
+.PARAMETER CommitSha
+  記録に残す対象 commit。省略時は環境変数 GITHUB_SHA。
 .PARAMETER ApplyOnly
   API通信をせず、キャッシュの内容だけを data-playlists.js に反映します。
 .PARAMETER ThumbOnly
@@ -78,12 +86,102 @@ param(
   [switch]$PlanOnly,
   [switch]$OnlyMissing,
   [switch]$ApplyOnly,
-  [switch]$ThumbOnly
+  [switch]$ThumbOnly,
+  [string]$ReportPath,
+  [string]$CommitSha = $env:GITHUB_SHA
 )
 
 $ErrorActionPreference = "Stop"
 $placeholderRe = '^https?://i\.ytimg\.com/img/no_thumbnail\.jpg$'
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+# ---- 取得結果の記録(-ReportPath を指定したときだけファイルに書く) ----
+# 記録は再生リストID単位。同じIDの問題は1件の records にまとめ、issues に積む。
+function Get-UtcNow { return (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", [System.Globalization.CultureInfo]::InvariantCulture) }
+function New-IdSet { return , (New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)) }
+$report = @{
+  startedAt = (Get-UtcNow); phase = "load"; abortReason = $null; dataWritten = $false; writeFailed = $false
+  records = (New-Object 'System.Collections.Generic.Dictionary[string,object]' ([System.StringComparer]::Ordinal))
+  existing = (New-Object 'System.Collections.Generic.Dictionary[string,object]' ([System.StringComparer]::Ordinal))
+  applied = (New-IdSet)
+  entries = 0; overviewTarget = 0; detailTarget = 0
+  overviewOk = (New-IdSet); overviewNg = (New-IdSet)
+  detailOk = (New-IdSet); detailNg = (New-IdSet); detailDeferred = (New-IdSet)
+  httpAttempts = 0; recoveredByRetry = 0; units = 0; countUp = 0; countDown = 0
+}
+function Add-Issue([string]$id, [string]$stage, [string]$category, $httpStatus = $null, $attempts = $null, $fetched = $null) {
+  $rec = $null
+  if (-not $report.records.TryGetValue($id, [ref]$rec)) {
+    $rec = @{ fetched = $null; issues = (New-Object System.Collections.ArrayList) }
+    $report.records[$id] = $rec
+  }
+  if ($null -ne $fetched) { $rec.fetched = $fetched }
+  foreach ($i in $rec.issues) { if ($i.stage -eq $stage -and $i.category -eq $category) { return } }
+  $retries = if ($null -ne $attempts) { $attempts - 1 } else { $null }
+  [void]$rec.issues.Add([ordered]@{ stage = $stage; category = $category; httpStatus = $httpStatus; attempts = $attempts; retries = $retries; occurredAt = (Get-UtcNow) })
+}
+function Save-Report([string]$status) {
+  if (-not $ReportPath) { return }
+  try {
+    $list = New-Object System.Collections.ArrayList
+    $count = @{ zero_count = 0; count_invalid = 0; count_missing = 0; missing_in_response = 0 }
+    $ids_ = [string[]]@($report.records.Keys)
+    [Array]::Sort($ids_, [System.StringComparer]::Ordinal)
+    foreach ($id in $ids_) {
+      $rec = $report.records[$id]
+      $cats = @($rec.issues | ForEach-Object { $_.category } | Select-Object -Unique)
+      foreach ($k in $cats) { $count[$k] = 1 + [int]$count[$k] }
+      # failed: 通信・API・応答の失敗 / deferred: 上限・クォータで未着手 / held_zero: 0本を保留 / unavailable: 応答は得たが本数を使えない
+      $result = if ($report.detailNg.Contains($id)) { "failed" }
+        elseif ($report.detailDeferred.Contains($id)) { "deferred" }
+        elseif (@($cats | Where-Object { "network_error", "timeout", "api_error", "quota_exceeded", "invalid_response" -contains $_ }).Count) { "failed" }
+        elseif ($cats -contains "zero_count") { "held_zero" }
+        else { "unavailable" }
+      $old = $null; [void]$report.existing.TryGetValue($id, [ref]$old)
+      [void]$list.Add([ordered]@{
+          playlistId = $id; existingVideoCount = $old; fetchedVideoCount = $rec.fetched
+          existingValueKept = (-not ($report.dataWritten -and $report.applied.Contains($id)))
+          retryNextRun = ($report.detailNg.Contains($id) -or $report.detailDeferred.Contains($id))
+          finalResult = $result; issues = @($rec.issues.ToArray())
+        })
+    }
+    $notAttempted = [Math]::Max(0, $report.overviewTarget - $report.overviewOk.Count - $report.overviewNg.Count)
+    $mode = if ($ApplyOnly) { "applyOnly" } elseif ($ThumbOnly) { "thumbOnly" } elseif ($PlanOnly) { "planOnly" } elseif ($OnlyMissing) { "onlyMissing" } else { "full" }
+    $obj = [ordered]@{
+      schemaVersion = 1
+      run = [ordered]@{
+        runId = $env:GITHUB_RUN_ID; runAttempt = $env:GITHUB_RUN_ATTEMPT; commit = $(if ($CommitSha) { $CommitSha } else { $null })
+        mode = $mode; startedAt = $report.startedAt; updatedAt = (Get-UtcNow); status = $status; phase = $report.phase; abortReason = $report.abortReason
+        maxUnits = $MaxUnits; dataWritten = $report.dataWritten
+      }
+      summary = [ordered]@{
+        registeredEntries = $report.entries; uniquePlaylistIds = $report.existing.Count
+        overview = [ordered]@{ targetIds = $report.overviewTarget; succeededIds = $report.overviewOk.Count; failedIds = $report.overviewNg.Count; notAttemptedIds = $notAttempted }
+        detail = [ordered]@{ targetIds = $report.detailTarget; succeededIds = $report.detailOk.Count; failedIds = $report.detailNg.Count; deferredIds = $report.detailDeferred.Count }
+        zeroCountIds = $count["zero_count"]; invalidCountIds = ($count["count_invalid"] + $count["count_missing"]); missingInResponseIds = $count["missing_in_response"]
+        recoveredByRetryRequests = $report.recoveredByRetry; httpAttempts = $report.httpAttempts; apiUnits = $report.units
+        videoCountEntries = [ordered]@{ increased = $report.countUp; decreased = $report.countDown }
+        recordedIds = $list.Count
+      }
+      records = @($list.ToArray())
+    }
+    $json = $obj | ConvertTo-Json -Depth 8 -Compress
+    if ($ApiKey -and $json.Contains($ApiKey)) { throw "記録にAPIキーが含まれるため書き出しません。" }
+    $path_ = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ReportPath)
+    [System.IO.File]::WriteAllText("$path_.part", $json, $utf8NoBom)
+    Move-Item -LiteralPath "$path_.part" -Destination $path_ -Force
+  } catch {
+    $report.writeFailed = $true
+    Write-Warning "取得結果の記録を書き出せませんでした($($_.Exception.GetType().Name))。更新処理は続けます。"
+  }
+}
+# 途中で異常終了しても、その時点までの記録を残す(例外メッセージはURLを含み得るので記録しない)
+trap {
+  if (-not $report.abortReason) { $report.abortReason = "unexpected_error" }
+  Save-Report "aborted"
+  break
+}
+Save-Report "running"
 
 # ---- data-playlists.js を読み込み、PLAYLISTS 配列の各オブジェクトを抽出(update-dates.ps1 と同じ方式) ----
 $full = [System.IO.File]::ReadAllText($DataPath, [System.Text.Encoding]::UTF8)
@@ -105,6 +203,7 @@ if ($objectMatches.Count -ne $idLineCount) {
   throw "再生リストの抽出件数($($objectMatches.Count))と id 行の数($idLineCount)が一致しません。中断します。"
 }
 Write-Output "検出したプレイリスト件数: $($objectMatches.Count)"
+$report.entries = $objectMatches.Count
 
 function Get-Field([string]$block, [string]$name) {
   $m = [regex]::Match($block, "(?m)^\s*$($name):\s*`"([^`"]*)`"")
@@ -118,6 +217,11 @@ $entries = foreach ($m in $objectMatches) {
     UpdatedDate  = Get-Field $m.Value "updatedDate"
     ThumbnailUrl = Get-Field $m.Value "thumbnailUrl"
     VideoCount   = if ($vc.Success) { [int]$vc.Groups[1].Value } else { -1 }
+  }
+}
+foreach ($e in $entries) {
+  if ($e.PlaylistId -and -not $report.existing.ContainsKey($e.PlaylistId)) {
+    $report.existing[$e.PlaylistId] = $(if ($e.VideoCount -ge 0) { $e.VideoCount } else { $null })
   }
 }
 
@@ -159,6 +263,22 @@ function Save-Cache {
   ($cache | ConvertTo-Json -Depth 5 -Compress) | Set-Content -Path $CachePath -Encoding UTF8
 }
 
+# タイムアウトかどうか(5.1 は WebException の Status、7 は TaskCanceledException など)
+function Test-TimeoutError($ex) {
+  while ($ex) {
+    if ($ex -is [System.OperationCanceledException] -or $ex -is [System.TimeoutException]) { return $true }
+    if ($ex -is [System.Net.WebException] -and $ex.Status -eq [System.Net.WebExceptionStatus]::Timeout) { return $true }
+    $ex = $ex.InnerException
+  }
+  return $false
+}
+
+# YouTube の一覧応答の形をしているか(items も kind も無い応答は取得できていない扱い)
+function Test-ListResponse($resp) {
+  if ($resp -isnot [System.Management.Automation.PSCustomObject]) { return $false }
+  return [bool]($resp.PSObject.Properties["items"] -or $resp.PSObject.Properties["kind"])
+}
+
 # API呼び出し。例外メッセージにはURL(APIキー入り)が含まれ得るため、外へは
 # HTTPステータスだけを返す。429 / 5xx / タイムアウト / ネットワーク障害のような
 # 一時的な失敗のみ、間隔を空けて最大3回試す(400/403/404は再試行しない)。
@@ -167,8 +287,11 @@ function Invoke-YouTube([string]$url) {
   $attempt = 0
   while ($true) {
     $attempt++
+    $report.httpAttempts++
     try {
-      return @{ ok = $true; resp = (Invoke-RestMethod -Uri $url -Method Get -TimeoutSec 60) }
+      $got = Invoke-RestMethod -Uri $url -Method Get -TimeoutSec 60
+      if ($attempt -gt 1) { $report.recoveredByRetry++ }
+      return @{ ok = $true; resp = $got; attempts = $attempt }
     } catch {
       $status = $null; $body = ""
       $resp = $_.Exception.Response
@@ -189,7 +312,8 @@ function Invoke-YouTube([string]$url) {
         Start-Sleep -Seconds (5 * $attempt)
         continue
       }
-      return @{ ok = $false; status = $status; quota = $quota; retryable = $retryable }
+      $category = if ($quota) { "quota_exceeded" } elseif ($null -ne $status) { "api_error" } elseif (Test-TimeoutError $_.Exception) { "timeout" } else { "network_error" }
+      return @{ ok = $false; status = $status; quota = $quota; retryable = $retryable; attempts = $attempt; category = $category }
     }
   }
 }
@@ -226,7 +350,8 @@ $today = (Get-Date).ToString("yyyy-MM-dd")
 $freshCounts = New-Object 'System.Collections.Generic.Dictionary[string,int]' ([System.StringComparer]::Ordinal)
 
 if (-not $ApplyOnly) {
-  if (-not $ApiKey) { throw "APIキーがありません。-ApiKey か環境変数 YOUTUBE_API_KEY を設定してください。" }
+  $report.phase = "overview"
+  if (-not $ApiKey) { $report.abortReason = "missing_api_key"; throw "APIキーがありません。-ApiKey か環境変数 YOUTUBE_API_KEY を設定してください。" }
 
   # ---- 1. 概要フェーズ ----
   # 既定は全件(132 unit)。-OnlyMissing のときは updatedDate 未設定 / サムネイル欠落の
@@ -237,6 +362,7 @@ if (-not $ApplyOnly) {
     Write-Output "[ThumbOnly] サムネイル欠落の $($ids.Count) 件だけを対象にします(明細フェーズなし・updatedDate は変更しません)。"
     if ($ids.Count -eq 0) {
       Write-Output "対象がありません。APIを呼ばずに終了します(data-playlists.js は変更していません)。"
+      Save-Report "completed"
       exit 0
     }
   } elseif ($OnlyMissing) {
@@ -244,25 +370,58 @@ if (-not $ApplyOnly) {
     Write-Output "[OnlyMissing] updatedDate 未設定 / サムネイル欠落の $($ids.Count) 件だけを対象にします。"
     if ($ids.Count -eq 0) {
       Write-Output "対象がありません。APIを呼ばずに終了します(data-playlists.js は変更していません)。"
+      Save-Report "completed"
       exit 0
     }
   } else {
     $ids = @($entries | ForEach-Object { $_.PlaylistId } | Select-Object -Unique)
   }
+  $report.overviewTarget = $ids.Count
+  $validBatches = 0
   for ($i = 0; $i -lt $ids.Count; $i += 50) {
-    $batch = $ids[$i..([Math]::Min($i + 49, $ids.Count - 1))]
+    $batch = @($ids[$i..([Math]::Min($i + 49, $ids.Count - 1))])
     $url = "https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&maxResults=50&id=$($batch -join ',')&key=$ApiKey"
     $r = Invoke-YouTube $url
     $units++
+    $report.units = $units
     if (-not $r.ok) {
+      foreach ($id in $batch) { [void]$report.overviewNg.Add([string]$id); Add-Issue $id "overview" $r.category $r.status $r.attempts }
+      $report.abortReason = if ($r.quota) { "overview_quota" } else { "overview_failed" }
       if ($r.quota) { throw "APIクォータ上限のため中断しました(概要フェーズ)。data-playlists.js は変更していません。" }
       throw "playlists.list が HTTP $($r.status) で失敗しました。data-playlists.js は変更していません。"
     }
+    $valid = Test-ListResponse $r.resp
+    if ($valid) { $validBatches++ }
+    $returned = New-Object 'System.Collections.Generic.Dictionary[string,object]' ([System.StringComparer]::Ordinal)
     foreach ($it in $r.resp.items) {
       $count = Get-ValidItemCount $it.contentDetails
       $info[$it.id] = @{ itemCount = $count; thumb = (Select-Thumb $it.snippet.thumbnails) }
       if ($null -ne $count -and -not $ThumbOnly) { $freshCounts[[string]$it.id] = $count }
+      if ($it.id) { $returned[[string]$it.id] = $it }
     }
+    # このバッチで要求したIDごとの結果を分類する(応答に無いだけでは非公開・削除と判断しない)
+    foreach ($id in $batch) {
+      $id = [string]$id
+      $it = $null
+      if (-not $returned.TryGetValue($id, [ref]$it)) {
+        [void]$report.overviewNg.Add($id)
+        Add-Issue $id "overview" $(if ($valid) { "missing_in_response" } else { "invalid_response" }) $null $r.attempts
+        continue
+      }
+      $count = Get-ValidItemCount $it.contentDetails
+      if ($null -eq $count) {
+        [void]$report.overviewNg.Add($id)
+        $absent = ($null -eq $it.contentDetails) -or (-not $it.contentDetails.PSObject.Properties["itemCount"])
+        Add-Issue $id "overview" $(if ($absent) { "count_missing" } else { "count_invalid" }) $null $r.attempts
+      } else {
+        [void]$report.overviewOk.Add($id)
+        if ($count -eq 0 -and -not $ThumbOnly) { Add-Issue $id "overview" "zero_count" $null $r.attempts 0 }
+      }
+    }
+  }
+  if ($validBatches -eq 0) {
+    $report.abortReason = "invalid_response"
+    throw "playlists.list の応答がすべて想定外の形式でした。data-playlists.js は変更していません。"
   }
   $notFound = @($ids | Where-Object { -not $info.ContainsKey($_) })
   $invalidCount = @($info.Keys | Where-Object { $null -eq $info[$_].itemCount }).Count
@@ -299,7 +458,10 @@ if (-not $ApplyOnly) {
   $byReason = $targets | Group-Object Reasons | ForEach-Object { "$($_.Name)=$($_.Count)" }
   Write-Output "明細フェーズ対象: $($targets.Count) 件 ($($byReason -join ' ')) / 予定 $planned unit / 上限 $MaxUnits unit"
 
+  $report.detailTarget = @($targets | ForEach-Object { $_.PlaylistId } | Select-Object -Unique).Count
+
   if ($PlanOnly) {
+    Save-Report "completed"
     Write-Output "[PlanOnly] ここで終了します。ファイルは変更していません。使用 $units unit"
     exit 0
   }
@@ -307,6 +469,9 @@ if (-not $ApplyOnly) {
   # ---- 2. 明細フェーズ ----
   $done = 0; $failed = 0; $stopped = $false
   $doneIds = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+  $report.phase = "detail"
+  $stopReason = "carried_over_limit"
+  Save-Report "running"
   foreach ($t in $targets) {
     $need = [Math]::Max(1, [Math]::Ceiling($t.ItemCount / 50))
     if ($units + $need -gt $MaxUnits) { $stopped = $true; break }
@@ -316,9 +481,13 @@ if (-not $ApplyOnly) {
       if ($pageToken) { $url += "&pageToken=$([uri]::EscapeDataString($pageToken))" }
       $r = Invoke-YouTube $url
       $units++
+      $report.units = $units
+      if ($r.ok -and -not (Test-ListResponse $r.resp)) { $r = @{ ok = $false; status = $null; quota = $false; attempts = $r.attempts; category = "invalid_response" } }
       if (-not $r.ok) {
         $ok = $false
-        if ($r.quota) { $stopped = $true }
+        [void]$report.detailNg.Add([string]$t.PlaylistId)
+        Add-Issue $t.PlaylistId "detail" $r.category $r.status $r.attempts $t.ItemCount
+        if ($r.quota) { $stopped = $true; $stopReason = "carried_over_quota" }
         Write-Warning "$($t.PlaylistId) の明細取得に失敗 (HTTP $($r.status))"
         break
       }
@@ -339,8 +508,17 @@ if (-not $ApplyOnly) {
     # サムネイルを埋められなかった再生リストは、30日間は再試行しない(上の Test-ThumbRetryDue)
     if (-not $rep -and -not $c["playlistThumb"]) { $c["thumbTriedAt"] = $today }
     [void]$doneIds.Add([string]$t.PlaylistId)
+    [void]$report.detailOk.Add([string]$t.PlaylistId)
     $done++
-    if ($done % 50 -eq 0) { Save-Cache; Write-Output "  $done/$($targets.Count) 件  $units unit" }
+    if ($done % 50 -eq 0) { Save-Cache; Save-Report "running"; Write-Output "  $done/$($targets.Count) 件  $units unit" }
+  }
+  # 上限・クォータで打ち切ったため試していない対象は「持ち越し」(取得失敗とは区別する)
+  foreach ($t in $targets) {
+    $id = [string]$t.PlaylistId
+    if ($report.detailOk.Contains($id)) { [void]$report.detailNg.Remove($id); continue }
+    if ($report.detailNg.Contains($id)) { continue }
+    [void]$report.detailDeferred.Add($id)
+    Add-Issue $id "detail" $stopReason $null $null $t.ItemCount
   }
   # 明細取得が終わっていない再生リストは videoCount も既存のまま残し、次回まとめて反映する
   # (キャッシュが無い場合の変化検知は data-playlists.js の videoCount が基準になるため、先に書き換えない)
@@ -352,6 +530,7 @@ if (-not $ApplyOnly) {
 }
 
 # ---- 3. 反映フェーズ ----
+$report.phase = "apply"
 $sb = New-Object System.Text.StringBuilder
 $prevEnd = 0
 $stat = @{ dateChanged = 0; dateAdded = 0; thumbReplaced = 0; thumbAdded = 0; thumbFromVideo = 0; countUp = 0; countDown = 0 }
@@ -370,6 +549,7 @@ foreach ($m in $objectMatches) {
         $g = $vm_.Groups[1]
         if ($new -gt [long]$g.Value) { $stat.countUp++ } else { $stat.countDown++ }
         $block = $block.Substring(0, $g.Index) + $new + $block.Substring($g.Index + $g.Length)
+        [void]$report.applied.Add([string]$pid_)
       }
     }
   }
@@ -418,7 +598,16 @@ foreach ($m in $objectMatches) {
 $newFull = $header + $sb.ToString() + $footer
 if ($newFull -ne $full) {
   [System.IO.File]::WriteAllText($DataPath, $newFull, $utf8NoBom)
+  $report.dataWritten = $true
 }
+$report.countUp = $stat.countUp; $report.countDown = $stat.countDown
 Write-Output ("反映: updatedDate 更新 {0} / 追加 {1}、thumbnailUrl 置換 {2} / 追加 {3}(うち代表動画 {4})" -f $stat.dateChanged, $stat.dateAdded, $stat.thumbReplaced, $stat.thumbAdded, $stat.thumbFromVideo)
 Write-Output ("反映: videoCount 増加 {0} / 減少 {1} / 0本のため保留 {2}" -f $stat.countUp, $stat.countDown, $zeroIds.Count)
 if ($zeroIds.Count -gt 0) { Write-Warning "0本と取得された再生リスト(videoCount は変更していません。要確認): $($zeroIds -join ', ')" }
+$report.phase = "done"
+$status = if ($report.records.Count -gt 0) { "completed_with_issues" } else { "completed" }
+Save-Report $status
+if ($ReportPath) {
+  if ($report.writeFailed) { Write-Warning "取得結果の記録に失敗しました。" }
+  else { Write-Output "取得結果の記録: $status / 記録した再生リスト $($report.records.Count) 件" }
+}

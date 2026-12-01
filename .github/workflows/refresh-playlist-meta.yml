@@ -46,12 +46,14 @@ jobs:
             echo "has_key=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # 復元と保存を分ける。保存は commit の後・取得結果の記録より前に行い、記録の保存に失敗してもキャッシュは残す。
       - name: 差分取得キャッシュを復元
         if: steps.secret.outputs.has_key == 'true'
-        uses: actions/cache@v4
+        id: cache
+        uses: actions/cache/restore@v4
         with:
           path: playlist-meta-cache.json
-          key: playlist-meta-cache-${{ github.run_id }}
+          key: playlist-meta-cache-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: playlist-meta-cache-
 
       - name: 更新前の再生リスト件数を記録
@@ -62,10 +64,11 @@ jobs:
 
       - name: 再生リスト情報を更新
         if: steps.secret.outputs.has_key == 'true'
+        id: refresh
         shell: pwsh
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: ./refresh-playlist-meta.ps1 -MaxUnits 2000
+        run: ./refresh-playlist-meta.ps1 -MaxUnits 2000 -ReportPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-report.json") -CommitSha (git rev-parse HEAD)
 
       - name: 差分を検査
         if: steps.secret.outputs.has_key == 'true'
@@ -111,6 +114,7 @@ jobs:
       # 動画数・更新日・サムネイルが変わったら同じ commit で必ず作り直す。
       - name: 派生データ(トップ・詳細・ランキング・新着)を再生成
         if: steps.diff.outputs.changed == 'true'
+        id: generate
         run: |
           node generate-home-data.js
           node generate-detail-data.js
@@ -123,6 +127,7 @@ jobs:
 
       - name: 差分があれば commit して push
         if: steps.diff.outputs.changed == 'true'
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -130,6 +135,16 @@ jobs:
           git commit -m "data: refresh playlist metadata" \
             -m "GitHub Actions (${{ github.workflow }} #${{ github.run_number }}) による自動更新。videoCount ${{ steps.diff.outputs.counts }} 行 / updatedDate ${{ steps.diff.outputs.dates }} 行 / thumbnailUrl ${{ steps.diff.outputs.thumbs }} 行。変更したのはこの3項目と、それに伴う派生データ(data-home.js / data-ranking.js / data-new.js / data/)のみ。"
           git push origin HEAD:main
+
+      # ここまでのステップがすべて成功したときだけ保存する(取得の中断・差分検査や push の失敗では保存しない)。
+      # 保存に失敗した場合はジョブを失敗にせず、このアクションが「Cache save failed」の警告を出す。
+      - name: 差分取得キャッシュを保存
+        if: success() && steps.secret.outputs.has_key == 'true'
+        id: cache_save
+        uses: actions/cache/save@v4
+        with:
+          path: playlist-meta-cache.json
+          key: ${{ steps.cache.outputs.cache-primary-key }}
 
       - name: GitHub Pages のビルドを要求
         if: steps.diff.outputs.changed == 'true'
@@ -145,3 +160,74 @@ jobs:
           if [ "${code}" != "201" ]; then
             echo "::warning::Pages のビルド要求が HTTP ${code} を返しました。push は完了しているため、通常の pages-build-deployment が動いていないか確認してください。"
           fi
+
+      # 取得結果の記録: 件数はジョブサマリーと注釈に、再生リストIDごとの内容は artifact に残す(サイトには公開しない)。
+      # commit・キャッシュ保存・Pages のビルドの後に置くため、ここで失敗しても反映済みの更新とキャッシュは変わらない。
+      - name: 取得結果の記録を保存
+        if: always() && steps.secret.outputs.has_key == 'true'
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: playlist-refresh-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/playlist-refresh-report.json
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: 取得結果を要約
+        if: always() && steps.secret.outputs.has_key == 'true'
+        id: summary
+        shell: pwsh
+        run: |
+          $path = Join-Path $env:RUNNER_TEMP "playlist-refresh-report.json"
+          if (-not (Test-Path $path)) {
+            Write-Output "::error title=playlist refresh report::取得結果の記録がありません。"
+            exit 1
+          }
+          try { $r = Get-Content -Raw -Encoding utf8 $path | ConvertFrom-Json } catch {
+            Write-Output "::error title=playlist refresh report::取得結果の記録を読み込めません。"
+            exit 1
+          }
+          $s = $r.summary
+          $cats = @($r.records | ForEach-Object { $_.issues } | Group-Object { "$($_.stage)/$($_.category)" } | Sort-Object Name)
+          $line = "status=$($r.run.status)" +
+            " | 概要 対象$($s.overview.targetIds) 成功$($s.overview.succeededIds) 失敗$($s.overview.failedIds) 未実施$($s.overview.notAttemptedIds)" +
+            " | 詳細 対象$($s.detail.targetIds) 成功$($s.detail.succeededIds) 失敗$($s.detail.failedIds) 持ち越し$($s.detail.deferredIds)" +
+            " | 0本$($s.zeroCountIds) 不正値$($s.invalidCountIds) 応答に無いID$($s.missingInResponseIds)" +
+            " | 再試行で復旧$($s.recoveredByRetryRequests) | API $($s.apiUnits)unit(HTTP $($s.httpAttempts)回)" +
+            " | 本数 増$($s.videoCountEntries.increased) 減$($s.videoCountEntries.decreased)"
+          if ($r.run.abortReason) { $line += " | 中断理由 $($r.run.abortReason)" }
+          $md = @("### 再生リスト取得結果", "", $line, "")
+          if ($cats.Count) {
+            $md += @("| 段階/分類 | 件数 |", "| --- | ---: |") + @($cats | ForEach-Object { "| $($_.Name) | $($_.Count) |" })
+            $md += @("", "再生リストIDごとの内容は、この実行の Artifacts にある記録(90日保存・ダウンロードには GitHub へのログインが必要)を参照してください。")
+          }
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $md -Encoding utf8
+          $detail = if ($cats.Count) { " | " + (($cats | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join " ") } else { "" }
+          $level = switch ($r.run.status) { "completed" { "notice" } "completed_with_issues" { "warning" } default { "error" } }
+          Write-Output "::$level title=playlist refresh report::$line$detail"
+          if ($level -eq "error") { exit 1 }
+
+      # ジョブが失敗表示でもデータが反映済みかを判別できるように、結果を分けて表示する(このステップ自体は失敗にしない)。
+      - name: データ更新と記録保存の結果を表示
+        if: always() && steps.secret.outputs.has_key == 'true'
+        env:
+          REFRESH: ${{ steps.refresh.outcome }}
+          DIFF: ${{ steps.diff.outcome }}
+          CHANGED: ${{ steps.diff.outputs.changed }}
+          COMMIT: ${{ steps.commit.outcome }}
+          CACHE: ${{ steps.cache_save.outcome }}
+          UPLOAD: ${{ steps.upload.outcome }}
+          SUMMARY: ${{ steps.summary.outcome }}
+        run: |
+          if [ "${REFRESH}" = "success" ] && [ "${DIFF}" = "success" ] && [ "${CHANGED}" = "false" ]; then
+            data="変更なし"
+          elif [ "${COMMIT}" = "success" ]; then
+            data="反映済み(commit・push 成功)"
+          else
+            data="未反映"
+          fi
+          level="notice"
+          if [ "${data}" = "未反映" ] || [ "${UPLOAD}" != "success" ] || [ "${SUMMARY}" != "success" ]; then level="error"; fi
+          line="データ更新=${data} | キャッシュ保存ステップ=${CACHE} | 記録のアップロード=${UPLOAD} | 記録の確認=${SUMMARY}"
+          echo "::${level} title=playlist refresh result::${line}"
+          printf '%s\n\n%s\n' "${line}" "キャッシュ保存ステップが success でも「Cache save failed」の警告があれば保存できていません。" >> "$GITHUB_STEP_SUMMARY"

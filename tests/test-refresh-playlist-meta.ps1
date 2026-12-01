@@ -1,5 +1,5 @@
 ﻿<#
-  refresh-playlist-meta.ps1 の videoCount 反映と、取得失敗・異常値のときの保護を確かめるオフラインテスト。
+  refresh-playlist-meta.ps1 の videoCount 反映、取得失敗・異常値のときの保護、取得結果の記録を確かめるオフラインテスト。
   - YouTube Data API は呼ばない(Invoke-RestMethod をテスト内の関数に置き換える。キーはダミー)
   - データ・キャッシュは一時フォルダに作り、終わったら消す。リポジトリの data-*.js は変更しない
   使い方: powershell -ExecutionPolicy Bypass -File tests/test-refresh-playlist-meta.ps1
@@ -33,16 +33,21 @@ function global:Invoke-RestMethod {
   $kind = if ($isList) { "playlists" } else { "playlistItems" }
   $key = if ($isList) { [regex]::Match($Uri, "[?&]id=([^&]*)").Groups[1].Value } else { [regex]::Match($Uri, "[?&]playlistId=([^&]*)").Groups[1].Value }
   $global:RM.calls.Add("$kind $key")
+  [void]$global:RM.urls.Add([string]$Uri)
   $queue = $global:RM.errors[$(if ($isList) { "playlists" } else { $key })]
+  if ($global:RM.failBatch -and $key.StartsWith($global:RM.failBatch)) { $queue = [System.Collections.ArrayList]@(404) }
   if ($queue -and $queue.Count -gt 0) {
     $status = $queue[0]; $queue.RemoveAt(0)
-    $ex = New-Object System.Exception "mock error"
+    if ($status -eq "badshape") { return "<html>unexpected</html>" }
+    if ($status -eq "timeout") { throw (New-Object System.Threading.Tasks.TaskCanceledException "mock error") }
+    $ex = New-Object System.Exception ("mock error " + $global:RM.noise)
     if ($status -ne "network") {
       $code = if ($status -eq "quota") { 403 } else { [int]$status }
       $ex | Add-Member -NotePropertyName Response -NotePropertyValue ([pscustomobject]@{ StatusCode = $code })
     }
     $er = New-Object System.Management.Automation.ErrorRecord($ex, "mock", [System.Management.Automation.ErrorCategory]::NotSpecified, $null)
-    if ($status -eq "quota") { $er.ErrorDetails = New-Object System.Management.Automation.ErrorDetails('{"error":{"errors":[{"reason":"quotaExceeded"}]}}') }
+    if ($status -eq "quota") { $er.ErrorDetails = New-Object System.Management.Automation.ErrorDetails('{"error":{"errors":[{"reason":"quotaExceeded"}],"message":"' + $global:RM.noise + '"}}') }
+    elseif ($global:RM.noise) { $er.ErrorDetails = New-Object System.Management.Automation.ErrorDetails($global:RM.noise) }
     throw $er
   }
   if ($isList) {
@@ -59,7 +64,7 @@ function global:Invoke-RestMethod {
   return (('{"items":[{"snippet":{"publishedAt":"' + $date + '","thumbnails":{"medium":{"url":"https://i.ytimg.com/vi/rep00000000/mqdefault.jpg"}}}}]}') | ConvertFrom-Json)
 }
 function Reset-Mock($lists) {
-  $global:RM = @{ lists = $lists; dates = @{}; errors = @{}; calls = (New-Object System.Collections.Generic.List[string]); listThumb = "{}" }
+  $global:RM = @{ lists = $lists; dates = @{}; errors = @{}; calls = (New-Object System.Collections.Generic.List[string]); urls = (New-Object System.Collections.ArrayList); listThumb = "{}" }
 }
 function New-Detail($count) { return ',"contentDetails":{"itemCount":' + $count + '}' }   # count は JSON の値そのもの
 
@@ -83,7 +88,8 @@ function New-Case([string[]]$entries) {
 function Invoke-Refresh($case, [string]$name, [hashtable]$extra = @{}) {
   $global:RM.calls.Clear()
   $out = @(); $err = $null
-  try { $out = & $ScriptPath -ApiKey "DUMMY" -DataPath $case.data -CachePath $case.cache @extra 3>&1 } catch { $err = $_.Exception.Message }
+  $params = @{ ApiKey = "DUMMY"; DataPath = $case.data; CachePath = $case.cache }; foreach ($k in $extra.Keys) { $params[$k] = $extra[$k] }
+  try { $out = & $ScriptPath @params 3>&1 } catch { $err = $_.Exception.Message }
   $callLog[$name] = @($global:RM.calls)
   return @{ out = ($out | Out-String); err = $err; text = [IO.File]::ReadAllText($case.data); calls = @($global:RM.calls) }
 }
@@ -200,6 +206,160 @@ try {
   $c = New-Case $many; Reset-Mock $lists
   $r = Invoke-Refresh $c "batch"
   Check "5d. 120件は50件ずつ3回(追加の呼び出しなし)" ($r.calls.Count -eq 3 -and ($r.text -ceq $c.before)) "calls=$($r.calls.Count)"
+
+  Write-Output "6. 取得結果の記録(-ReportPath)"
+  function Invoke-Reported($case, [string]$name, [hashtable]$extra = @{}) {
+    $rp = Join-Path (Split-Path $case.data -Parent) "report.json"
+    Remove-Item $rp -ErrorAction SilentlyContinue
+    $p = @{ ReportPath = $rp }; foreach ($k in $extra.Keys) { $p[$k] = $extra[$k] }
+    $r = Invoke-Refresh $case $name $p
+    $r.raw = if (Test-Path $p.ReportPath) { [IO.File]::ReadAllText($p.ReportPath) } else { $null }
+    $r.report = if ($r.raw) { $r.raw | ConvertFrom-Json } else { $null }
+    return $r
+  }
+  function Rec($r, [string]$pl) { return , @($r.report.records | Where-Object { $_.playlistId -ceq $pl }) }   # 5.1 でも常に配列
+  function Cats($rec) { return (@($rec.issues | ForEach-Object { "$($_.stage)/$($_.category)" }) -join ",") }
+
+  $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 9)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 9) }
+  $env:GITHUB_RUN_ID = "12345"; $env:GITHUB_RUN_ATTEMPT = "2"
+  try { $r = Invoke-Reported $c "rep-ok" @{ CommitSha = "abc123" } } finally { Remove-Item Env:GITHUB_RUN_ID, Env:GITHUB_RUN_ATTEMPT -ErrorAction SilentlyContinue }
+  $s = $r.report.summary
+  Check "6a. 全件正常: completed・記録0件・失敗0件と判別できる" ($r.report.run.status -eq "completed" -and $r.raw -match '"records":\[\]' -and $s.recordedIds -eq 0 -and $s.overview.targetIds -eq 2 -and $s.overview.succeededIds -eq 2 -and $s.overview.failedIds -eq 0 -and $s.overview.notAttemptedIds -eq 0 -and $s.detail.succeededIds -eq 1 -and $s.detail.failedIds -eq 0) $r.raw
+  Check "6b. 実行ID・commit・UTC日時・反映件数・API回数" ($r.report.run.runId -eq "12345" -and $r.report.run.runAttempt -eq "2" -and $r.report.run.commit -eq "abc123" -and $r.raw -match '"startedAt":"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ"' -and $s.videoCountEntries.increased -eq 1 -and $s.apiUnits -eq 2 -and $s.httpAttempts -eq 2 -and $r.report.run.dataWritten) $r.raw
+  $withCalls = $r.calls -join "|"
+  $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 9)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 9) }
+  $plain = Invoke-Refresh $c "rep-off"
+  Check "6c. 記録の有無で API 呼び出しと出力データが同じ・省略時はファイルを作らない" (($plain.calls -join "|") -eq $withCalls -and $plain.text -ceq $r.text -and @(Get-ChildItem (Split-Path $c.data -Parent) -Filter "report*").Count -eq 0)
+
+  $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 5)); Reset-Mock @{ PLa = (New-Detail 8) }
+  $r = Invoke-Reported $c "rep-missing"; $x = Rec $r "PLb"
+  Check "6d. 応答に無いID: missing_in_response・既存値保持・他は更新" ((Counts $r.text) -eq "8,5" -and $x.Count -eq 1 -and (Cats $x[0]) -eq "overview/missing_in_response" -and $x[0].finalResult -eq "unavailable" -and $x[0].existingVideoCount -eq 5 -and $null -eq $x[0].fetchedVideoCount -and $x[0].existingValueKept -and -not $x[0].retryNextRun -and (Rec $r "PLa").Count -eq 0 -and $r.report.run.status -eq "completed_with_issues" -and $r.report.summary.missingInResponseIds -eq 1) $r.raw
+
+  $kinds = [ordered]@{ "itemCount欠落" = @(',"contentDetails":{}', "count_missing"); "contentDetails欠落" = @('', "count_missing"); "null" = @((New-Detail 'null'), "count_invalid"); "負数" = @((New-Detail -3), "count_invalid"); "文字列" = @((New-Detail '"22"'), "count_invalid"); "小数" = @((New-Detail 2.5), "count_invalid") }
+  foreach ($k in $kinds.Keys) {
+    $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = $kinds[$k][0] }
+    $r = Invoke-Reported $c "rep-bad-$k"; $x = Rec $r "PLa"
+    Check "6e. $k : $($kinds[$k][1])・取得本数は null・保持" (($r.text -ceq $c.before) -and (Cats $x[0]) -eq "overview/$($kinds[$k][1])" -and $null -eq $x[0].fetchedVideoCount -and $x[0].finalResult -eq "unavailable" -and $r.report.summary.invalidCountIds -eq 1) $r.raw
+  }
+  $c = New-Case @((Entry "a" "PLa" 5), (Entry "a2" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 0) }
+  $r = Invoke-Reported $c "rep-zero"; $x = Rec $r "PLa"
+  Check "6f. 0本: held_zero・取得0・既存5を保持・同一IDは1件に整理" (($r.text -ceq $c.before -or (Counts $r.text) -eq "5,5") -and $x.Count -eq 1 -and $x[0].finalResult -eq "held_zero" -and $x[0].fetchedVideoCount -eq 0 -and $x[0].existingVideoCount -eq 5 -and $x[0].existingValueKept -and $r.report.summary.zeroCountIds -eq 1 -and $r.report.summary.registeredEntries -eq 2 -and $r.report.summary.uniquePlaylistIds -eq 1 -and $r.report.summary.overview.succeededIds -eq 1) $r.raw
+
+  foreach ($s_ in @(@{ n = "network"; q = @("network", "network", "network"); cat = "network_error"; http = $null; att = 3; why = "overview_failed" }, @{ n = "timeout"; q = @("timeout", "timeout", "timeout"); cat = "timeout"; http = $null; att = 3; why = "overview_failed" }, @{ n = "api404"; q = @(404); cat = "api_error"; http = 404; att = 1; why = "overview_failed" }, @{ n = "api503"; q = @(503, 503, 503); cat = "api_error"; http = 503; att = 3; why = "overview_failed" }, @{ n = "quota"; q = @("quota"); cat = "quota_exceeded"; http = 403; att = 1; why = "overview_quota" })) {
+    $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
+    $global:RM.errors["playlists"] = [System.Collections.ArrayList]@($s_.q)
+    $r = Invoke-Reported $c "rep-overview-$($s_.n)"; $x = Rec $r "PLa"; $i = $x[0].issues[0]
+    Check "6g. 概要 $($s_.n): 失敗終了のまま記録(aborted)・$($s_.cat)" ($r.err -and ($r.text -ceq $c.before) -and $r.report.run.status -eq "aborted" -and $r.report.run.abortReason -eq $s_.why -and $r.report.run.phase -eq "overview" -and -not $r.report.run.dataWritten -and $i.category -eq $s_.cat -and $i.httpStatus -eq $s_.http -and $i.attempts -eq $s_.att -and $i.retries -eq ($s_.att - 1) -and $x[0].finalResult -eq "failed" -and $x[0].existingValueKept) "$($r.err) $($r.raw)"
+  }
+  $lists = @{}; 1..120 | ForEach-Object { $lists["PLm$_"] = (New-Detail 2) }
+  $c = New-Case (1..120 | ForEach-Object { Entry "m$_" "PLm$_" 2 }); Reset-Mock $lists
+  $second = (51..100 | ForEach-Object { "PLm$_" }) -join ","
+  $global:RM.errors["playlists"] = [System.Collections.ArrayList]@()
+  $global:RM.failBatch = "PLm51,"
+  $r = Invoke-Reported $c "rep-batch-fail"; $global:RM.failBatch = $null
+  $s = $r.report.summary
+  Check "6h. 2番目のバッチが失敗: 成功50・失敗50・未実施20を区別" ($r.err -and $s.overview.targetIds -eq 120 -and $s.overview.succeededIds -eq 50 -and $s.overview.failedIds -eq 50 -and $s.overview.notAttemptedIds -eq 20 -and $s.recordedIds -eq 50) "$($r.err) $($s | ConvertTo-Json -Depth 4 -Compress)"
+
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
+  $global:RM.errors["playlists"] = [System.Collections.ArrayList]@("network"); $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(500, "timeout")
+  $r = Invoke-Reported $c "rep-recover"
+  Check "6i. 再試行で復旧: 失敗に数えず復旧件数だけ" ((Counts $r.text) -eq "22" -and $r.report.run.status -eq "completed" -and $r.report.summary.recordedIds -eq 0 -and $r.report.summary.recoveredByRetryRequests -eq 2 -and $r.report.summary.apiUnits -eq 2 -and $r.report.summary.httpAttempts -eq 5) $r.raw
+
+  $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 5)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 9) }
+  $global:RM.errors["PLb"] = [System.Collections.ArrayList]@(500, 500, 500)
+  $r = Invoke-Reported $c "rep-detail-fail"; $x = Rec $r "PLb"
+  Check "6j. 明細失敗: failed・次回再試行・取得9は未反映。成功分は更新" ((Counts $r.text) -eq "22,5" -and (Cats $x[0]) -eq "detail/api_error" -and $x[0].finalResult -eq "failed" -and $x[0].retryNextRun -and $x[0].fetchedVideoCount -eq 9 -and $x[0].existingValueKept -and $r.report.summary.detail.succeededIds -eq 1 -and $r.report.summary.detail.failedIds -eq 1 -and $r.report.summary.detail.deferredIds -eq 0 -and (Rec $r "PLa").Count -eq 0) $r.raw
+
+  $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 5)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 9) }
+  $global:RM.errors["PLa"] = [System.Collections.ArrayList]@("quota"); $global:RM.errors["PLb"] = [System.Collections.ArrayList]@("quota")
+  $r = Invoke-Reported $c "rep-detail-quota"; $s = $r.report.summary
+  $all = (@($r.report.records | ForEach-Object { Cats $_ }) | Sort-Object) -join ";"
+  Check "6k. 明細クォータ超過: 失敗1と持ち越し1を区別" ((-not $r.err) -and $s.detail.failedIds -eq 1 -and $s.detail.deferredIds -eq 1 -and $all -eq "detail/carried_over_quota;detail/quota_exceeded" -and @($r.report.records | Where-Object { $_.retryNextRun }).Count -eq 2) $r.raw
+
+  $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 5)); Reset-Mock @{ PLa = (New-Detail 120); PLb = (New-Detail 130) }
+  $r = Invoke-Reported $c "rep-budget" @{ MaxUnits = 1 }; $s = $r.report.summary
+  Check "6l. 上限で持ち越し: deferred(失敗ではない)・応答の取得は発生しない" ($s.detail.targetIds -eq 2 -and $s.detail.deferredIds -eq 2 -and $s.detail.failedIds -eq 0 -and @($r.report.records | Where-Object { $_.finalResult -eq "deferred" -and (Cats $_) -eq "detail/carried_over_limit" -and $null -eq $_.issues[0].attempts }).Count -eq 2 -and (Detail $r) -eq 0) $r.raw
+
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
+  $global:RM.errors["PLa"] = [System.Collections.ArrayList]@("badshape")
+  $r = Invoke-Reported $c "rep-detail-shape"; $x = Rec $r "PLa"
+  Check "6m. 明細の応答が想定外の形式: invalid_response・本数は反映しない" ((Counts $r.text) -eq "5" -and (Cats $x[0]) -eq "detail/invalid_response" -and $x[0].finalResult -eq "failed") $r.raw
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
+  $global:RM.errors["playlists"] = [System.Collections.ArrayList]@("badshape")
+  $r = Invoke-Reported $c "rep-overview-shape"
+  Check "6n. 概要の応答がすべて想定外の形式: 正常終了にしない" ($r.err -and ($r.text -ceq $c.before) -and $r.report.run.status -eq "aborted" -and $r.report.run.abortReason -eq "invalid_response" -and (Cats (Rec $r "PLa")[0]) -eq "overview/invalid_response") "$($r.err) $($r.raw)"
+
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 0) }
+  $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(404)
+  $r = Invoke-Reported $c "rep-multi-issue"; $x = Rec $r "PLa"
+  Check "6o. 同一IDの複数の問題は1件にまとめる" ($x.Count -eq 1 -and (Cats $x[0]) -eq "overview/zero_count,detail/api_error" -and $x[0].finalResult -eq "failed" -and $x[0].fetchedVideoCount -eq 0) $r.raw
+
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
+  $r = Invoke-Refresh $c "rep-unwritable" @{ ReportPath = (Join-Path $tmp "no-such-dir\report.json") }
+  Check "6p. 記録を書けなくても更新は完了し、警告を出す" ((-not $r.err) -and (Counts $r.text) -eq "22" -and $r.out -match "取得結果の記録を書き出せませんでした" -and $r.out -match "記録に失敗しました") "$($r.err) $($r.out)"
+
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
+  [IO.File]::WriteAllText($c.cache, "{ broken", $utf8)
+  $r = Invoke-Reported $c "rep-crash-cache"
+  Check "6q. 異常終了(キャッシュ破損): aborted・データ不変" ($r.err -and ($r.text -ceq $c.before) -and $r.report.run.status -eq "aborted" -and $r.report.run.abortReason -eq "unexpected_error" -and $r.report.run.phase -eq "load") "$($r.err) $($r.raw)"
+  $broken = (Entry "a" "PLa" 5 "") -replace 'addedDate', 'xxxDate'
+  $c = New-Case @($broken); Reset-Mock @{ PLa = (New-Detail 22) }
+  $r = Invoke-Reported $c "rep-crash-apply"; $s = $r.report.summary
+  Check "6r. 反映中の異常終了: aborted(apply)・データ不変" ($r.err -and ($r.text -ceq $c.before) -and $r.report.run.status -eq "aborted" -and $r.report.run.phase -eq "apply" -and -not $r.report.run.dataWritten -and $s.overview.succeededIds -eq 1) "$($r.err) $($r.raw)"
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{}
+  $r = Invoke-Reported $c "rep-nokey" @{ ApiKey = "" }
+  Check "6s. APIキーなし: aborted(missing_api_key)・API 0回" ($r.err -and $r.report.run.abortReason -eq "missing_api_key" -and $r.calls.Count -eq 0) "$($r.err) $($r.raw)"
+
+  $leak = @()
+  foreach ($q in @(@("network", "network", "network"), @(403))) {
+    $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
+    $global:RM.errors["playlists"] = [System.Collections.ArrayList]@($q)
+    $r = Invoke-Reported $c "rep-secret" @{ ApiKey = "SECRETKEY0123456789" }
+    $leak += $r.raw
+  }
+  Check "6t0. 指定したキーが実際に API の呼び出しに使われている(検査の前提)" (($global:RM.urls -join "") -match "key=SECRETKEY0123456789")
+  Check "6t. 記録にAPIキー・URL・例外メッセージ・応答本文が無い" ($leak.Count -eq 2 -and ($leak -join "") -notmatch "SECRETKEY|googleapis|https?://|key=|mock error|quotaExceeded")
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
+  $r = Invoke-Reported $c "rep-planonly" @{ PlanOnly = $true }
+  Check "6u. -PlanOnly も記録でき、データは不変" (($r.text -ceq $c.before) -and $r.report.run.mode -eq "planOnly" -and $r.report.run.status -eq "completed" -and $r.report.summary.detail.targetIds -eq 1) $r.raw
+
+  Write-Output "7. 公開する記録の安全性とワークフローの順序・条件"
+  # すべて架空の値(実際の秘密情報は使わない)
+  $fakes = @("FAKEAPIKEY_AIzaSy000000000000", "ghp_FAKE0000000000000000", "Authorization: Bearer FAKEBEARER123", "https://user:FAKEPASS@example.invalid/x?key=FAKEURLKEY", "C:/Users/fakeuser/secret.txt", "fake.person@example.invalid", "FAKE_UNPUBLISHED_PLcandidate")
+  $noise = $fakes -join " "
+  $texts = @(); $recorded = @()
+  foreach ($q in @("network", "timeout", "403", "quota", "badshape", "fields")) {
+    $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 9))
+    Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail ('"' + $noise + '"')); PLunregistered = (New-Detail 3) }
+    $global:RM.noise = $noise
+    if ($q -ne "fields") { $global:RM.errors["PLa"] = [System.Collections.ArrayList]@($q, $q, $q) }
+    $r = Invoke-Reported $c "rep-noise-$q" @{ ApiKey = $fakes[0] }
+    $texts += $r.raw; $texts += $r.out
+    $recorded += @($r.report.records | ForEach-Object { $_.playlistId })
+    $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }; $global:RM.noise = $noise
+    $global:RM.errors["playlists"] = [System.Collections.ArrayList]@($(if ($q -eq "fields") { "badshape" } else { $q }), "403", "403")
+    if ($q -eq "network" -or $q -eq "timeout") { $global:RM.errors["playlists"] = [System.Collections.ArrayList]@($q, $q, $q) }
+    $r = Invoke-Reported $c "rep-noise-ov-$q" @{ ApiKey = $fakes[0] }
+    $texts += $r.raw; $texts += $r.out
+    $recorded += @($r.report.records | ForEach-Object { $_.playlistId })
+  }
+  $all = $texts -join "`n"
+  $hit = @($fakes + @("FAKE", "ghp_", "Bearer", "https?://", "key=", "mock error", $tmp) | Where-Object { $all -match $(if ($_ -eq "https?://") { $_ } else { [regex]::Escape($_) }) })
+  Check "7a. 記録と出力に架空のキー・トークン・認証ヘッダー・URL・パス・メール・例外/応答本文が無い" ($hit.Count -eq 0 -and $texts.Count -ge 12) ($hit -join ",")
+  Check "7b. 記録されるIDは登録データにある再生リストだけ" (@($recorded).Count -gt 0 -and @($recorded | Where-Object { "PLa", "PLb" -cnotcontains $_ }).Count -eq 0) (($recorded | Select-Object -Unique) -join ",")
+  Check "7c. 記録の項目名が決められた範囲だけ" ((@($texts | Where-Object { $_ -like '{*' } | ForEach-Object { [regex]::Matches($_, '"([A-Za-z_]+)":') | ForEach-Object { $_.Groups[1].Value } } | Sort-Object -Unique) | Where-Object { "abortReason apiUnits attempts category commit dataWritten deferredIds detail decreased existingValueKept existingVideoCount failedIds fetchedVideoCount finalResult httpAttempts httpStatus increased invalidCountIds issues maxUnits missingInResponseIds mode notAttemptedIds occurredAt overview phase playlistId recordedIds records recoveredByRetryRequests registeredEntries retries retryNextRun run runAttempt runId schemaVersion stage startedAt status succeededIds summary targetIds uniquePlaylistIds updatedAt videoCountEntries zeroCountIds".Split(" ") -cnotcontains $_ }).Count -eq 0)
+
+  $wf = [IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) ".github/workflows/refresh-playlist-meta.yml")) -replace "`r", ""
+  $steps = @{}; $order = @()
+  foreach ($part in ($wf -split "(?m)^      - name: " | Select-Object -Skip 1)) { $name = ($part -split "`n")[0].Trim(); $steps[$name] = ($part -replace "(?m)^\s*#.*$", ""); $order += $name }
+  function At([string]$name) { return [array]::IndexOf($order, $name) }
+  $save = $steps["差分取得キャッシュを保存"]; $restore = $steps["差分取得キャッシュを復元"]; $up = $steps["取得結果の記録を保存"]; $res = $steps["データ更新と記録保存の結果を表示"]
+  Check "7d. キャッシュ保存は commit の後・記録の保存と要約より前" ((At "差分があれば commit して push") -ge 0 -and (At "差分取得キャッシュを保存") -gt (At "差分があれば commit して push") -and (At "取得結果の記録を保存") -gt (At "差分取得キャッシュを保存") -and (At "取得結果を要約") -gt (At "取得結果の記録を保存")) ($order -join " / ")
+  Check "7e. キャッシュは前の手順がすべて成功したときだけ保存(always を使わない)" ($save -match "if: success\(\) && steps\.secret\.outputs\.has_key == 'true'" -and $save -notmatch "always\(\)|failure\(\)" -and $save -match "actions/cache/save@v4" -and $save -match "steps\.cache\.outputs\.cache-primary-key" -and $wf -notmatch "uses: actions/cache@")
+  Check "7f. 復元キーは実行ID+再実行番号、同じ接頭辞で過去分を復元" ($restore -match "actions/cache/restore@v4" -and $restore -match 'key: playlist-meta-cache-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}' -and $restore -match "restore-keys: playlist-meta-cache-")
+  Check "7g. 記録は90日・実行ID+再実行番号の名前・失敗時も保存" ($up -match "if: always\(\)" -and $up -match "retention-days: 90" -and $up -match 'name: playlist-refresh-report-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}' -and $up -match 'path: \$\{\{ runner\.temp \}\}/playlist-refresh-report\.json')
+  Check "7h. 失敗を隠す設定が無く、結果の区別を表示する" ($wf -notmatch "continue-on-error" -and (At "データ更新と記録保存の結果を表示") -eq ($order.Count - 1) -and $res -match "steps\.upload\.outcome" -and $res -match "steps\.commit\.outcome")
+  Check "7i. 実行時刻・権限は従来のまま、commit と再生成は差分があるときだけ" ($wf -match 'cron: "0 19 \* \* \*"' -and $wf -match "permissions:\n  contents: write\n  pages: write\n\n" -and $steps["差分があれば commit して push"] -match "if: steps\.diff\.outputs\.changed == 'true'" -and $steps["GitHub Pages のビルドを要求"] -match "if: steps\.diff\.outputs\.changed == 'true'" -and $steps["差分があれば commit して push"] -notmatch "report")
 
   Check "9. リポジトリの data-playlists.js は変更していない" ((Get-FileHash $repoData).Hash -eq $repoHash)
 }
