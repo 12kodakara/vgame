@@ -26,9 +26,9 @@ const RANKING_LIST = {
    "genre": "sandbox",
    "playlistId": "PLocKfGhRosWTZ7nv3ozx8tyWfaVldXc9N",
    "thumbnailUrl": "https://i.ytimg.com/vi/rz28BeiEuTc/mqdefault.jpg",
-   "videoCount": 810,
+   "videoCount": 811,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-10-31",
+   "updatedDate": "2026-12-02",
    "_rank": 2
   },
   {
@@ -52,9 +52,9 @@ const RANKING_LIST = {
    "genre": "sandbox",
    "playlistId": "PLVkryDuTSzpNSJg88R_P_9B5azNoS85zR",
    "thumbnailUrl": "https://i.ytimg.com/vi/fi_8JLjdQb8/mqdefault.jpg",
-   "videoCount": 511,
+   "videoCount": 512,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-11-30",
+   "updatedDate": "2026-12-02",
    "_rank": 4
   },
   {
@@ -65,9 +65,9 @@ const RANKING_LIST = {
    "genre": "other",
    "playlistId": "PL7rBIMrt1ue5OQr1HncWbkvhepX-6_bIr",
    "thumbnailUrl": "https://i.ytimg.com/vi/MgopQQWE05o/mqdefault.jpg",
-   "videoCount": 466,
+   "videoCount": 467,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-29",
+   "updatedDate": "2026-12-02",
    "_rank": 5
   },
   {
@@ -78,9 +78,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
    "thumbnailUrl": "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
-   "videoCount": 403,
+   "videoCount": 405,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-01",
+   "updatedDate": "2026-12-02",
    "_rank": 6
   },
   {
@@ -130,9 +130,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
    "thumbnailUrl": "https://i.ytimg.com/vi/VpDqGHG17GU/mqdefault.jpg",
-   "videoCount": 389,
+   "videoCount": 390,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-29",
+   "updatedDate": "2026-12-02",
    "_rank": 10
   },
   {
@@ -247,9 +247,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLAu9d4ZNkEX52vmwihd9CGubDazFNgbKv",
    "thumbnailUrl": "https://i.ytimg.com/vi/mMYdlv-D2hc/mqdefault.jpg",
-   "videoCount": 293,
+   "videoCount": 294,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-10-27",
+   "updatedDate": "2026-12-02",
    "_rank": 19
   },
   {
@@ -429,9 +429,9 @@ const RANKING_LIST = {
    "genre": "rpg",
    "playlistId": "PLYqQxMpsjrWsACCzSgFfJJG-T1BKbuuMl",
    "thumbnailUrl": "https://i.ytimg.com/vi/AtXswQOokxQ/mqdefault.jpg",
-   "videoCount": 215,
+   "videoCount": 216,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-11-29",
+   "updatedDate": "2026-12-02",
    "_rank": 33
   },
   {
@@ -448,6 +448,19 @@ const RANKING_LIST = {
    "_rank": 34
   },
   {
+   "id": "vspo-beniyakumo-25",
+   "title": "APEX",
+   "streamer": "八雲べに",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PLcIUhxw5ceRDRhZNUiz4XWvsLN-ufcs3q",
+   "thumbnailUrl": "https://i.ytimg.com/vi/wbwaiLeTrsY/mqdefault.jpg",
+   "videoCount": 208,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-12-01",
+   "_rank": 35
+  },
+  {
    "id": "holo-001",
    "title": "マインクラフト",
    "streamer": "ときのそら",
@@ -458,19 +471,6 @@ const RANKING_LIST = {
    "videoCount": 207,
    "addedDate": "2026-09-06",
    "updatedDate": "2026-06-05",
-   "_rank": 35
-  },
-  {
-   "id": "vspo-beniyakumo-25",
-   "title": "APEX",
-   "streamer": "八雲べに",
-   "game": "Apex Legends",
-   "genre": "fps",
-   "playlistId": "PLcIUhxw5ceRDRhZNUiz4XWvsLN-ufcs3q",
-   "thumbnailUrl": "https://i.ytimg.com/vi/wbwaiLeTrsY/mqdefault.jpg",
-   "videoCount": 207,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-19",
    "_rank": 36
   },
   {
@@ -481,10 +481,23 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
    "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
-   "videoCount": 202,
+   "videoCount": 204,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-29",
+   "updatedDate": "2026-12-02",
    "_rank": 37
+  },
+  {
+   "id": "niji-nuisociere-41",
+   "title": "🥕ウマ娘プリティダービー🥕",
+   "streamer": "ニュイ・ソシエール",
+   "game": "ウマ娘 プリティーダービー",
+   "genre": "sim",
+   "playlistId": "PLCkTosaqp5q1LuMrzHMEmkA_B2K1sjVBZ",
+   "thumbnailUrl": "https://i.ytimg.com/vi/sM-ej41LYNA/mqdefault.jpg",
+   "videoCount": 202,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-12-01",
+   "_rank": 38
   },
   {
    "id": "niji-shizurin23-28",
@@ -497,19 +510,6 @@ const RANKING_LIST = {
    "videoCount": 201,
    "addedDate": "2026-09-08",
    "updatedDate": "2024-10-27",
-   "_rank": 38
-  },
-  {
-   "id": "niji-nuisociere-41",
-   "title": "🥕ウマ娘プリティダービー🥕",
-   "streamer": "ニュイ・ソシエール",
-   "game": "ウマ娘 プリティーダービー",
-   "genre": "sim",
-   "playlistId": "PLCkTosaqp5q1LuMrzHMEmkA_B2K1sjVBZ",
-   "thumbnailUrl": "https://i.ytimg.com/vi/sM-ej41LYNA/mqdefault.jpg",
-   "videoCount": 201,
-   "addedDate": "2026-09-08",
-   "updatedDate": "2026-11-16",
    "_rank": 39
   },
   {
@@ -526,6 +526,19 @@ const RANKING_LIST = {
    "_rank": 40
   },
   {
+   "id": "niji-tr0ut2434-02",
+   "title": "マインクラフト全て",
+   "streamer": "渚トラウト",
+   "game": "Minecraft",
+   "genre": "sandbox",
+   "playlistId": "PL8_jKJuJUx8o9pxZG8sEuHCrfybT4P_ZE",
+   "thumbnailUrl": "https://i.ytimg.com/vi/_IBTOKVI030/mqdefault.jpg",
+   "videoCount": 195,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-12-02",
+   "_rank": 41
+  },
+  {
    "id": "vspo-emaaizawa-05",
    "title": "Apex Legends",
    "streamer": "藍沢エマ",
@@ -536,7 +549,7 @@ const RANKING_LIST = {
    "videoCount": 194,
    "addedDate": "2026-09-07",
    "updatedDate": "2026-11-16",
-   "_rank": 41
+   "_rank": 42
   },
   {
    "id": "niji-fumivirtual-09",
@@ -549,19 +562,6 @@ const RANKING_LIST = {
    "videoCount": 194,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-11-27",
-   "_rank": 42
-  },
-  {
-   "id": "niji-tr0ut2434-02",
-   "title": "マインクラフト全て",
-   "streamer": "渚トラウト",
-   "game": "Minecraft",
-   "genre": "sandbox",
-   "playlistId": "PL8_jKJuJUx8o9pxZG8sEuHCrfybT4P_ZE",
-   "thumbnailUrl": "https://i.ytimg.com/vi/_IBTOKVI030/mqdefault.jpg",
-   "videoCount": 194,
-   "addedDate": "2026-09-08",
-   "updatedDate": "2026-11-24",
    "_rank": 43
   },
   {

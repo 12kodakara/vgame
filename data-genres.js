@@ -10,7 +10,7 @@ const GENRE_PAGES = {
     "games": 123,
     "streamers": 171,
     "playlists": 654,
-    "videos": 4251
+    "videos": 4252
    },
    "games": [
     [
@@ -1488,6 +1488,18 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "gap787",
+     "title": "凛LIVE --- R.E.P.O.",
+     "streamer": "静凛",
+     "game": "R.E.P.O.",
+     "genre": "horror",
+     "playlistId": "PL0EE7SG9o_r9j9fmgjtbA7Pe6Nv3S_9TG",
+     "thumbnailUrl": "https://i.ytimg.com/vi/40TcCBOlnw0/mqdefault.jpg",
+     "videoCount": 26,
+     "addedDate": "2026-09-19",
+     "updatedDate": "2026-12-01"
+    },
+    {
      "id": "hd-0750",
      "title": "R.E.P.O.",
      "streamer": "姫森ルーナ",
@@ -1498,18 +1510,6 @@ const GENRE_PAGES = {
      "videoCount": 10,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-12-01"
-    },
-    {
-     "id": "gap787",
-     "title": "凛LIVE --- R.E.P.O.",
-     "streamer": "静凛",
-     "game": "R.E.P.O.",
-     "genre": "horror",
-     "playlistId": "PL0EE7SG9o_r9j9fmgjtbA7Pe6Nv3S_9TG",
-     "thumbnailUrl": "https://i.ytimg.com/vi/40TcCBOlnw0/mqdefault.jpg",
-     "videoCount": 25,
-     "addedDate": "2026-09-19",
-     "updatedDate": "2026-11-28"
     },
     {
      "id": "vspo-totokogara-21",

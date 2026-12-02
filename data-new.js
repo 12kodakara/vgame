@@ -6,6 +6,18 @@ const NEW_LIST = {
  "version": 1,
  "items": [
   {
+   "id": "niji-shiinayuika-16",
+   "title": "LOL",
+   "streamer": "椎名唯華",
+   "game": "League of Legends",
+   "genre": "other",
+   "playlistId": "PLgmRzcZ_EstdM0mQCxAQMHgkaUPtRR6gU",
+   "thumbnailUrl": "https://i.ytimg.com/vi/c9y-KuyccYI/mqdefault.jpg",
+   "videoCount": 14,
+   "addedDate": "2026-11-21",
+   "updatedDate": "2026-12-02"
+  },
+  {
    "id": "niji-shiinayuika-03",
    "title": "ペルソナ５",
    "streamer": "椎名唯華",
@@ -100,18 +112,6 @@ const NEW_LIST = {
    "videoCount": 6,
    "addedDate": "2026-11-21",
    "updatedDate": "2026-01-13"
-  },
-  {
-   "id": "niji-shiinayuika-16",
-   "title": "LOL",
-   "streamer": "椎名唯華",
-   "game": "League of Legends",
-   "genre": "other",
-   "playlistId": "PLgmRzcZ_EstdM0mQCxAQMHgkaUPtRR6gU",
-   "thumbnailUrl": "https://i.ytimg.com/vi/c9y-KuyccYI/mqdefault.jpg",
-   "videoCount": 13,
-   "addedDate": "2026-11-21",
-   "updatedDate": "2026-01-01"
   },
   {
    "id": "holo-amanekanata-01",
