@@ -13,9 +13,9 @@ const NEW_LIST = {
    "genre": "other",
    "playlistId": "PLgmRzcZ_EstdM0mQCxAQMHgkaUPtRR6gU",
    "thumbnailUrl": "https://i.ytimg.com/vi/c9y-KuyccYI/mqdefault.jpg",
-   "videoCount": 14,
+   "videoCount": 15,
    "addedDate": "2026-11-21",
-   "updatedDate": "2026-12-02"
+   "updatedDate": "2026-12-03"
   },
   {
    "id": "niji-shiinayuika-03",

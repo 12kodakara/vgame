@@ -10,7 +10,7 @@ const GENRE_PAGES = {
     "games": 123,
     "streamers": 171,
     "playlists": 654,
-    "videos": 4252
+    "videos": 4253
    },
    "games": [
     [
@@ -1488,6 +1488,18 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "holo-026",
+     "title": "Dead by Daylight",
+     "streamer": "癒月ちょこ",
+     "game": "Dead by Daylight",
+     "genre": "horror",
+     "playlistId": "PLbk25bH74T5aULeHeWg2n-4NeG5265gH-",
+     "thumbnailUrl": "https://i.ytimg.com/vi/bgJSh1ykE_Q/mqdefault.jpg",
+     "videoCount": 56,
+     "addedDate": "2026-09-06",
+     "updatedDate": "2026-12-03"
+    },
+    {
      "id": "gap787",
      "title": "凛LIVE --- R.E.P.O.",
      "streamer": "静凛",
@@ -1594,18 +1606,6 @@ const GENRE_PAGES = {
      "videoCount": 111,
      "addedDate": "2026-09-08",
      "updatedDate": "2026-11-18"
-    },
-    {
-     "id": "gap1006",
-     "title": "魔法少女ノ魔女裁判",
-     "streamer": "白砂あやね",
-     "game": "魔法少女ノ魔女裁判",
-     "genre": "horror",
-     "playlistId": "PLF74GEJMvXC8",
-     "thumbnailUrl": "https://i.ytimg.com/vi/naA9AkJ9OWM/mqdefault.jpg",
-     "videoCount": 11,
-     "addedDate": "2026-10-26",
-     "updatedDate": "2026-11-17"
     }
    ]
   }

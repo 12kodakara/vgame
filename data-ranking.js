@@ -52,9 +52,9 @@ const RANKING_LIST = {
    "genre": "sandbox",
    "playlistId": "PLVkryDuTSzpNSJg88R_P_9B5azNoS85zR",
    "thumbnailUrl": "https://i.ytimg.com/vi/fi_8JLjdQb8/mqdefault.jpg",
-   "videoCount": 512,
+   "videoCount": 513,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-02",
+   "updatedDate": "2026-12-03",
    "_rank": 4
   },
   {
@@ -78,9 +78,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
    "thumbnailUrl": "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
-   "videoCount": 405,
+   "videoCount": 408,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-02",
+   "updatedDate": "2026-12-04",
    "_rank": 6
   },
   {
@@ -130,9 +130,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
    "thumbnailUrl": "https://i.ytimg.com/vi/VpDqGHG17GU/mqdefault.jpg",
-   "videoCount": 390,
+   "videoCount": 391,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-02",
+   "updatedDate": "2026-12-03",
    "_rank": 10
   },
   {
@@ -247,9 +247,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLAu9d4ZNkEX52vmwihd9CGubDazFNgbKv",
    "thumbnailUrl": "https://i.ytimg.com/vi/mMYdlv-D2hc/mqdefault.jpg",
-   "videoCount": 294,
+   "videoCount": 295,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-02",
+   "updatedDate": "2026-12-03",
    "_rank": 19
   },
   {
@@ -377,9 +377,9 @@ const RANKING_LIST = {
    "genre": "action",
    "playlistId": "PLyqh3naVl78Gi4C504n43RNBJGjdx1lP9",
    "thumbnailUrl": "https://i.ytimg.com/vi/2m9N5_KnRDE/mqdefault.jpg",
-   "videoCount": 225,
+   "videoCount": 226,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-01",
+   "updatedDate": "2026-12-03",
    "_rank": 29
   },
   {
@@ -396,6 +396,19 @@ const RANKING_LIST = {
    "_rank": 30
   },
   {
+   "id": "niji-fuwaminato-22",
+   "title": "APEX",
+   "streamer": "不破湊",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PL2uMwjy4y2Z5e1h9vOaerBvXEQ3hWnvhY",
+   "thumbnailUrl": "https://i.ytimg.com/vi/XF2FkOWJDHE/mqdefault.jpg",
+   "videoCount": 217,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-12-03",
+   "_rank": 31
+  },
+  {
    "id": "niji-597",
    "title": "アークナイツ",
    "streamer": "ドーラ",
@@ -406,19 +419,6 @@ const RANKING_LIST = {
    "videoCount": 216,
    "addedDate": "2026-09-06",
    "updatedDate": "2026-06-29",
-   "_rank": 31
-  },
-  {
-   "id": "niji-fuwaminato-22",
-   "title": "APEX",
-   "streamer": "不破湊",
-   "game": "Apex Legends",
-   "genre": "fps",
-   "playlistId": "PL2uMwjy4y2Z5e1h9vOaerBvXEQ3hWnvhY",
-   "thumbnailUrl": "https://i.ytimg.com/vi/XF2FkOWJDHE/mqdefault.jpg",
-   "videoCount": 216,
-   "addedDate": "2026-09-08",
-   "updatedDate": "2026-10-04",
    "_rank": 32
   },
   {
@@ -455,9 +455,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLcIUhxw5ceRDRhZNUiz4XWvsLN-ufcs3q",
    "thumbnailUrl": "https://i.ytimg.com/vi/wbwaiLeTrsY/mqdefault.jpg",
-   "videoCount": 208,
+   "videoCount": 209,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-01",
+   "updatedDate": "2026-12-03",
    "_rank": 35
   },
   {
@@ -481,9 +481,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
    "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
-   "videoCount": 204,
+   "videoCount": 206,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-02",
+   "updatedDate": "2026-12-03",
    "_rank": 37
   },
   {
@@ -624,9 +624,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLrRI9wx_gxFPIkIICkqFPB0SJD6l6Fe4b",
    "thumbnailUrl": "https://i.ytimg.com/vi/BO86JLPSYz8/mqdefault.jpg",
-   "videoCount": 184,
+   "videoCount": 185,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-11-30",
+   "updatedDate": "2026-12-03",
    "_rank": 48
   },
   {
