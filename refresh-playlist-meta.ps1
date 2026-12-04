@@ -62,6 +62,9 @@
   追加の API 呼び出しはありません。
 .PARAMETER CommitSha
   記録に残す対象 commit。省略時は環境変数 GITHUB_SHA。
+.PARAMETER ResultPath
+  指定すると、再生リストIDごとの今回の取得結果(取得状態の更新用・成功分を含む)を JSON で書き出します(省略時は書きません)。
+  update-playlist-state.js の入力にする一時ファイルで、artifact やサイトには公開しません。追加の API 呼び出しはありません。
 .PARAMETER ApplyOnly
   API通信をせず、キャッシュの内容だけを data-playlists.js に反映します。
 .PARAMETER ThumbOnly
@@ -88,6 +91,7 @@ param(
   [switch]$ApplyOnly,
   [switch]$ThumbOnly,
   [string]$ReportPath,
+  [string]$ResultPath,
   [string]$CommitSha = $env:GITHUB_SHA
 )
 
@@ -107,6 +111,7 @@ $report = @{
   entries = 0; overviewTarget = 0; detailTarget = 0
   overviewOk = (New-IdSet); overviewNg = (New-IdSet)
   detailOk = (New-IdSet); detailNg = (New-IdSet); detailDeferred = (New-IdSet)
+  okCounts = (New-Object 'System.Collections.Generic.Dictionary[string,int]' ([System.StringComparer]::Ordinal))
   httpAttempts = 0; recoveredByRetry = 0; units = 0; countUp = 0; countDown = 0
 }
 function Add-Issue([string]$id, [string]$stage, [string]$category, $httpStatus = $null, $attempts = $null, $fetched = $null) {
@@ -120,7 +125,34 @@ function Add-Issue([string]$id, [string]$stage, [string]$category, $httpStatus =
   $retries = if ($null -ne $attempts) { $attempts - 1 } else { $null }
   [void]$rec.issues.Add([ordered]@{ stage = $stage; category = $category; httpStatus = $httpStatus; attempts = $attempts; retries = $retries; occurredAt = (Get-UtcNow) })
 }
+# 取得状態(update-playlist-state.js)の入力。ID と分類・本数だけを書き、APIキー・URL・応答本文は書かない。
+function Save-Result([string]$status) {
+  if (-not $ResultPath) { return }
+  try {
+    $problems = New-Object System.Collections.ArrayList
+    foreach ($id in $report.records.Keys) {
+      foreach ($i in $report.records[$id].issues) { [void]$problems.Add([ordered]@{ playlistId = $id; stage = $i.stage; category = $i.category; httpStatus = $i.httpStatus }) }
+    }
+    $obj = [ordered]@{
+      schemaVersion = 1
+      run = [ordered]@{
+        runId = $env:GITHUB_RUN_ID; runAttempt = $env:GITHUB_RUN_ATTEMPT; startedAt = $report.startedAt; updatedAt = (Get-UtcNow)
+        status = $status; abortReason = $report.abortReason; mode = $(if ($ApplyOnly) { "applyOnly" } elseif ($ThumbOnly) { "thumbOnly" } elseif ($PlanOnly) { "planOnly" } elseif ($OnlyMissing) { "onlyMissing" } else { "full" })
+      }
+      registeredIds = [string[]]@($report.existing.Keys)
+      overviewOk = @(foreach ($k in $report.okCounts.Keys) { , @($k, $report.okCounts[$k]) })
+      detailOk = [string[]]@($report.detailOk)
+      problems = @($problems.ToArray())
+    }
+    $path_ = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ResultPath)
+    [System.IO.File]::WriteAllText("$path_.part", ($obj | ConvertTo-Json -Depth 5 -Compress), $utf8NoBom)
+    Move-Item -LiteralPath "$path_.part" -Destination $path_ -Force
+  } catch {
+    Write-Warning "取得状態の入力を書き出せませんでした($($_.Exception.GetType().Name))。更新処理は続けます。"
+  }
+}
 function Save-Report([string]$status) {
+  Save-Result $status
   if (-not $ReportPath) { return }
   try {
     $list = New-Object System.Collections.ArrayList
@@ -415,6 +447,7 @@ if (-not $ApplyOnly) {
         Add-Issue $id "overview" $(if ($absent) { "count_missing" } else { "count_invalid" }) $null $r.attempts
       } else {
         [void]$report.overviewOk.Add($id)
+        $report.okCounts[$id] = $count
         if ($count -eq 0 -and -not $ThumbOnly) { Add-Issue $id "overview" "zero_count" $null $r.attempts 0 }
       }
     }

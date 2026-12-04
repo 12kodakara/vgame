@@ -361,6 +361,23 @@ try {
   Check "7h. 失敗を隠す設定が無く、結果の区別を表示する" ($wf -notmatch "continue-on-error" -and (At "データ更新と記録保存の結果を表示") -eq ($order.Count - 1) -and $res -match "steps\.upload\.outcome" -and $res -match "steps\.commit\.outcome")
   Check "7i. 実行時刻・権限は従来のまま、commit と再生成は差分があるときだけ" ($wf -match 'cron: "0 19 \* \* \*"' -and $wf -match "permissions:\n  contents: write\n  pages: write\n\n" -and $steps["差分があれば commit して push"] -match "if: steps\.diff\.outputs\.changed == 'true'" -and $steps["GitHub Pages のビルドを要求"] -match "if: steps\.diff\.outputs\.changed == 'true'" -and $steps["差分があれば commit して push"] -notmatch "report")
 
+  Write-Output "8. 取得状態の入力(-ResultPath)"
+  $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 9), (Entry "z" "PLz" 3)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 0) }
+  $res = Join-Path (Split-Path $c.data -Parent) "result.json"
+  $r = Invoke-Refresh $c "result" @{ ResultPath = $res; ApiKey = "SECRETKEY0123456789" }
+  $raw = [IO.File]::ReadAllText($res); $o = $raw | ConvertFrom-Json
+  $ok = @{}; foreach ($p in $o.overviewOk) { $ok[$p[0]] = $p[1] }
+  Check "8a. 成功ID・本数・明細成功・問題を ID 別に書き出す" ($ok.Count -eq 2 -and $ok["PLa"] -eq 22 -and $ok["PLb"] -eq 0 -and @($o.registeredIds).Count -eq 3 -and @($o.detailOk) -contains "PLa" -and @($o.problems | Where-Object { $_.playlistId -ceq "PLz" -and $_.category -eq "missing_in_response" }).Count -eq 1 -and $o.run.status -eq "completed_with_issues" -and $o.run.mode -eq "full") $raw
+  Check "8b. キー・URLを含まない" ($raw -notmatch "SECRETKEY|googleapis|https?://|key=")
+  $c2 = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 9), (Entry "z" "PLz" 3)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 0) }
+  $r2 = Invoke-Refresh $c2 "result-off"
+  Check "8c. 指定の有無で API 呼び出しと出力データが同じ" (($r2.calls -join "|") -eq ($r.calls -join "|") -and $r2.text -ceq $r.text)
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }; $res = Join-Path (Split-Path $c.data -Parent) "result.json"
+  $global:RM.errors["playlists"] = [System.Collections.ArrayList]@("quota")
+  $r = Invoke-Refresh $c "result-quota" @{ ResultPath = $res }
+  $o = Get-Content -Raw -Encoding UTF8 $res | ConvertFrom-Json
+  Check "8d. 中断した実行も aborted として書き出す" ($r.err -and $o.run.status -eq "aborted" -and @($o.overviewOk).Count -eq 0 -and $o.problems[0].category -eq "quota_exceeded") "$($r.err)"
+
   Check "9. リポジトリの data-playlists.js は変更していない" ((Get-FileHash $repoData).Hash -eq $repoHash)
 }
 finally {

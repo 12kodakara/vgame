@@ -62,13 +62,23 @@ jobs:
         run: |
           echo "count=$(grep -c 'playlistId: "' data-playlists.js)" >> "$GITHUB_OUTPUT"
 
+      # 再生リストごとの取得状態(最終取得日時・連続失敗回数)。差分取得キャッシュとは別のキャッシュに置き、commit もサイト公開もしない。
+      - name: 取得状態のキャッシュを復元
+        if: steps.secret.outputs.has_key == 'true'
+        id: state_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: playlist-state-cache.json
+          key: playlist-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: playlist-state-
+
       - name: 再生リスト情報を更新
         if: steps.secret.outputs.has_key == 'true'
         id: refresh
         shell: pwsh
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: ./refresh-playlist-meta.ps1 -MaxUnits 2000 -ReportPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-report.json") -CommitSha (git rev-parse HEAD)
+        run: ./refresh-playlist-meta.ps1 -MaxUnits 2000 -ReportPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-report.json") -CommitSha (git rev-parse HEAD) -ResultPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-result.json")
 
       - name: 差分を検査
         if: steps.secret.outputs.has_key == 'true'
@@ -161,6 +171,20 @@ jobs:
             echo "::warning::Pages のビルド要求が HTTP ${code} を返しました。push は完了しているため、通常の pages-build-deployment が動いていないか確認してください。"
           fi
 
+      # 取得が途中で失敗した実行も状態に反映する。取得結果が無ければ何もしない。失敗しても反映済みの更新とキャッシュは変わらない。
+      - name: 取得状態を更新
+        if: always() && steps.secret.outputs.has_key == 'true'
+        id: state
+        run: node update-playlist-state.js --result "${RUNNER_TEMP}/playlist-refresh-result.json" --state playlist-state-cache.json
+
+      - name: 取得状態のキャッシュを保存
+        if: always() && steps.state.outcome == 'success'
+        id: state_save
+        uses: actions/cache/save@v4
+        with:
+          path: playlist-state-cache.json
+          key: ${{ steps.state_cache.outputs.cache-primary-key }}
+
       # 取得結果の記録: 件数はジョブサマリーと注釈に、再生リストIDごとの内容は artifact に残す(サイトには公開しない)。
       # commit・キャッシュ保存・Pages のビルドの後に置くため、ここで失敗しても反映済みの更新とキャッシュは変わらない。
       - name: 取得結果の記録を保存
@@ -218,6 +242,8 @@ jobs:
           CACHE: ${{ steps.cache_save.outcome }}
           UPLOAD: ${{ steps.upload.outcome }}
           SUMMARY: ${{ steps.summary.outcome }}
+          STATE: ${{ steps.state.outcome }}
+          STATE_SAVE: ${{ steps.state_save.outcome }}
         run: |
           if [ "${REFRESH}" = "success" ] && [ "${DIFF}" = "success" ] && [ "${CHANGED}" = "false" ]; then
             data="変更なし"
@@ -228,6 +254,7 @@ jobs:
           fi
           level="notice"
           if [ "${data}" = "未反映" ] || [ "${UPLOAD}" != "success" ] || [ "${SUMMARY}" != "success" ]; then level="error"; fi
-          line="データ更新=${data} | キャッシュ保存ステップ=${CACHE} | 記録のアップロード=${UPLOAD} | 記録の確認=${SUMMARY}"
+          line="データ更新=${data} | キャッシュ保存ステップ=${CACHE} | 記録のアップロード=${UPLOAD} | 記録の確認=${SUMMARY} | 取得状態の更新=${STATE} | 取得状態の保存=${STATE_SAVE}"
+          if [ "${level}" = "notice" ] && { [ "${STATE}" != "success" ] || [ "${STATE_SAVE}" != "success" ]; }; then level="warning"; fi
           echo "::${level} title=playlist refresh result::${line}"
           printf '%s\n\n%s\n' "${line}" "キャッシュ保存ステップが success でも「Cache save failed」の警告があれば保存できていません。" >> "$GITHUB_STEP_SUMMARY"
