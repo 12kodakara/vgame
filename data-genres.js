@@ -10,7 +10,7 @@ const GENRE_PAGES = {
     "games": 123,
     "streamers": 171,
     "playlists": 654,
-    "videos": 4253
+    "videos": 4255
    },
    "games": [
     [
@@ -1488,6 +1488,30 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "gap047",
+     "title": "Dead By Daylight",
+     "streamer": "Finana Ryugu",
+     "game": "Dead by Daylight",
+     "genre": "horror",
+     "playlistId": "PL5XBGPMUTVBSKT2urLG6tTQs4Jdr3P_K3",
+     "thumbnailUrl": "https://i.ytimg.com/vi/PIxBRTRR5Bg/mqdefault.jpg",
+     "videoCount": 23,
+     "addedDate": "2026-09-08",
+     "updatedDate": "2026-12-04"
+    },
+    {
+     "id": "gap1006",
+     "title": "魔法少女ノ魔女裁判",
+     "streamer": "白砂あやね",
+     "game": "魔法少女ノ魔女裁判",
+     "genre": "horror",
+     "playlistId": "PLF74GEJMvXC8",
+     "thumbnailUrl": "https://i.ytimg.com/vi/naA9AkJ9OWM/mqdefault.jpg",
+     "videoCount": 12,
+     "addedDate": "2026-10-26",
+     "updatedDate": "2026-12-04"
+    },
+    {
      "id": "holo-026",
      "title": "Dead by Daylight",
      "streamer": "癒月ちょこ",
@@ -1582,30 +1606,6 @@ const GENRE_PAGES = {
      "videoCount": 7,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-11-22"
-    },
-    {
-     "id": "holo-063",
-     "title": "BIOHAZARDシリーズ",
-     "streamer": "不知火フレア",
-     "game": "バイオハザード6",
-     "genre": "horror",
-     "playlistId": "PLBoFNGFmekcPNiGwcgEFFVaf0FoLeVpa2",
-     "thumbnailUrl": "https://i.ytimg.com/vi/QKWeYynwbkE/mqdefault_live.jpg",
-     "videoCount": 49,
-     "addedDate": "2026-09-06",
-     "updatedDate": "2026-11-22"
-    },
-    {
-     "id": "niji-chimamachita-02",
-     "title": "黒夢町",
-     "streamer": "町田ちま",
-     "game": "黒夢町",
-     "genre": "horror",
-     "playlistId": "PLz9E_XhmAFEEfhIlBj_MWrA0Zcf1DtQwb",
-     "thumbnailUrl": "https://i.ytimg.com/vi/S5XFlBJQYoo/mqdefault.jpg",
-     "videoCount": 111,
-     "addedDate": "2026-09-08",
-     "updatedDate": "2026-11-18"
     }
    ]
   }

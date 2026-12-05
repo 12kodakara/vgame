@@ -78,9 +78,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
    "thumbnailUrl": "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
-   "videoCount": 408,
+   "videoCount": 411,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-04",
+   "updatedDate": "2026-12-05",
    "_rank": 6
   },
   {
@@ -260,9 +260,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLieuRaHLhA2-SoDhe2YpsfcXGnnnlwwqi",
    "thumbnailUrl": "https://i.ytimg.com/vi/B2NboYPr96Y/mqdefault.jpg",
-   "videoCount": 291,
+   "videoCount": 292,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-11-30",
+   "updatedDate": "2026-12-04",
    "_rank": 20
   },
   {
@@ -409,6 +409,19 @@ const RANKING_LIST = {
    "_rank": 31
   },
   {
+   "id": "niji-chigusa24zon-13",
+   "title": "⟡ 原神",
+   "streamer": "西園チグサ",
+   "game": "原神",
+   "genre": "rpg",
+   "playlistId": "PLYqQxMpsjrWsACCzSgFfJJG-T1BKbuuMl",
+   "thumbnailUrl": "https://i.ytimg.com/vi/AtXswQOokxQ/mqdefault.jpg",
+   "videoCount": 217,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-12-04",
+   "_rank": 32
+  },
+  {
    "id": "niji-597",
    "title": "アークナイツ",
    "streamer": "ドーラ",
@@ -419,19 +432,6 @@ const RANKING_LIST = {
    "videoCount": 216,
    "addedDate": "2026-09-06",
    "updatedDate": "2026-06-29",
-   "_rank": 32
-  },
-  {
-   "id": "niji-chigusa24zon-13",
-   "title": "⟡ 原神",
-   "streamer": "西園チグサ",
-   "game": "原神",
-   "genre": "rpg",
-   "playlistId": "PLYqQxMpsjrWsACCzSgFfJJG-T1BKbuuMl",
-   "thumbnailUrl": "https://i.ytimg.com/vi/AtXswQOokxQ/mqdefault.jpg",
-   "videoCount": 216,
-   "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-02",
    "_rank": 33
   },
   {
@@ -481,9 +481,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
    "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
-   "videoCount": 206,
+   "videoCount": 207,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-03",
+   "updatedDate": "2026-12-04",
    "_rank": 37
   },
   {
@@ -526,6 +526,19 @@ const RANKING_LIST = {
    "_rank": 40
   },
   {
+   "id": "niji-fumivirtual-09",
+   "title": "遊戯王マスターデュエル",
+   "streamer": "フミ",
+   "game": "遊戯王マスターデュエル",
+   "genre": "other",
+   "playlistId": "PLWRt-KFHLtpdw-d19RIsq0dKRQqre09nl",
+   "thumbnailUrl": "https://i.ytimg.com/vi/8lBLmn7W7CA/mqdefault.jpg",
+   "videoCount": 195,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-12-04",
+   "_rank": 41
+  },
+  {
    "id": "niji-tr0ut2434-02",
    "title": "マインクラフト全て",
    "streamer": "渚トラウト",
@@ -536,7 +549,7 @@ const RANKING_LIST = {
    "videoCount": 195,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-12-02",
-   "_rank": 41
+   "_rank": 42
   },
   {
    "id": "vspo-emaaizawa-05",
@@ -549,19 +562,6 @@ const RANKING_LIST = {
    "videoCount": 194,
    "addedDate": "2026-09-07",
    "updatedDate": "2026-11-16",
-   "_rank": 42
-  },
-  {
-   "id": "niji-fumivirtual-09",
-   "title": "遊戯王マスターデュエル",
-   "streamer": "フミ",
-   "game": "遊戯王マスターデュエル",
-   "genre": "other",
-   "playlistId": "PLWRt-KFHLtpdw-d19RIsq0dKRQqre09nl",
-   "thumbnailUrl": "https://i.ytimg.com/vi/8lBLmn7W7CA/mqdefault.jpg",
-   "videoCount": 194,
-   "addedDate": "2026-09-08",
-   "updatedDate": "2026-11-27",
    "_rank": 43
   },
   {
