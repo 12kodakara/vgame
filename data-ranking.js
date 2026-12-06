@@ -52,9 +52,9 @@ const RANKING_LIST = {
    "genre": "sandbox",
    "playlistId": "PLVkryDuTSzpNSJg88R_P_9B5azNoS85zR",
    "thumbnailUrl": "https://i.ytimg.com/vi/fi_8JLjdQb8/mqdefault.jpg",
-   "videoCount": 513,
+   "videoCount": 514,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-03",
+   "updatedDate": "2026-12-06",
    "_rank": 4
   },
   {
@@ -65,9 +65,9 @@ const RANKING_LIST = {
    "genre": "other",
    "playlistId": "PL7rBIMrt1ue5OQr1HncWbkvhepX-6_bIr",
    "thumbnailUrl": "https://i.ytimg.com/vi/MgopQQWE05o/mqdefault.jpg",
-   "videoCount": 468,
+   "videoCount": 469,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-05",
+   "updatedDate": "2026-12-06",
    "_rank": 5
   },
   {
@@ -78,9 +78,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
    "thumbnailUrl": "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
-   "videoCount": 412,
+   "videoCount": 413,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-05",
+   "updatedDate": "2026-12-06",
    "_rank": 6
   },
   {
@@ -377,9 +377,9 @@ const RANKING_LIST = {
    "genre": "action",
    "playlistId": "PLyqh3naVl78Gi4C504n43RNBJGjdx1lP9",
    "thumbnailUrl": "https://i.ytimg.com/vi/2m9N5_KnRDE/mqdefault.jpg",
-   "videoCount": 226,
+   "videoCount": 227,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-03",
+   "updatedDate": "2026-12-06",
    "_rank": 29
   },
   {
@@ -448,6 +448,19 @@ const RANKING_LIST = {
    "_rank": 34
   },
   {
+   "id": "vspo-hinanotachib-42",
+   "title": "APEX",
+   "streamer": "橘ひなの",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
+   "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
+   "videoCount": 209,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-12-06",
+   "_rank": 35
+  },
+  {
    "id": "vspo-beniyakumo-25",
    "title": "APEX",
    "streamer": "八雲べに",
@@ -458,19 +471,6 @@ const RANKING_LIST = {
    "videoCount": 209,
    "addedDate": "2026-09-07",
    "updatedDate": "2026-12-03",
-   "_rank": 35
-  },
-  {
-   "id": "vspo-hinanotachib-42",
-   "title": "APEX",
-   "streamer": "橘ひなの",
-   "game": "Apex Legends",
-   "genre": "fps",
-   "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
-   "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
-   "videoCount": 208,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-05",
    "_rank": 36
   },
   {
@@ -533,9 +533,9 @@ const RANKING_LIST = {
    "genre": "sandbox",
    "playlistId": "PL8_jKJuJUx8o9pxZG8sEuHCrfybT4P_ZE",
    "thumbnailUrl": "https://i.ytimg.com/vi/_IBTOKVI030/mqdefault.jpg",
-   "videoCount": 196,
+   "videoCount": 197,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-05",
+   "updatedDate": "2026-12-06",
    "_rank": 41
   },
   {
@@ -624,9 +624,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLrRI9wx_gxFPIkIICkqFPB0SJD6l6Fe4b",
    "thumbnailUrl": "https://i.ytimg.com/vi/BO86JLPSYz8/mqdefault.jpg",
-   "videoCount": 185,
+   "videoCount": 186,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-03",
+   "updatedDate": "2026-12-06",
    "_rank": 48
   },
   {

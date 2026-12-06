@@ -44,6 +44,42 @@ const HOME_SUMMARY = {
       "updatedDate": "2026-12-06"
     },
     {
+      "id": "holo-085",
+      "title": "Minecraft",
+      "streamer": "尾丸ポルカ",
+      "game": "Minecraft",
+      "genre": "sandbox",
+      "playlistId": "PLWGY2acU-ZeQWRChLa3d3m8nzk3bYaKPP",
+      "thumbnailUrl": "https://i.ytimg.com/vi/u3HTYJmrvo4/mqdefault.jpg",
+      "videoCount": 163,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-12-06"
+    },
+    {
+      "id": "hd-0244",
+      "title": "マリオカート８",
+      "streamer": "白上フブキ",
+      "game": "マリオカート8 デラックス",
+      "genre": "racing",
+      "playlistId": "PL7LdRPp7xCkPJ0VYR3bJxyj5elT_D6zZ1",
+      "thumbnailUrl": "https://i.ytimg.com/vi/-pWnr8geTyc/mqdefault.jpg",
+      "videoCount": 32,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-06"
+    },
+    {
+      "id": "vspo-hinanotachib-42",
+      "title": "APEX",
+      "streamer": "橘ひなの",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
+      "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
+      "videoCount": 209,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-06"
+    },
+    {
       "id": "vspo-lisahanabusa-05",
       "title": "Minecraft",
       "streamer": "英リサ",
@@ -53,42 +89,6 @@ const HOME_SUMMARY = {
       "thumbnailUrl": "https://i.ytimg.com/vi/1KWncbj4NEg/mqdefault.jpg",
       "videoCount": 43,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-06"
-    },
-    {
-      "id": "niji-yotsuhaumise-14",
-      "title": "スプラ3(と２が一回)",
-      "streamer": "海妹四葉",
-      "game": "スプラトゥーン3",
-      "genre": "fps",
-      "playlistId": "PLnHcRQJMltplGR-jqRsQA0E7AN9GtpnSC",
-      "thumbnailUrl": "https://i.ytimg.com/vi/OKqOqmDUVrg/mqdefault.jpg",
-      "videoCount": 29,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-06"
-    },
-    {
-      "id": "niji-rou2434-08",
-      "title": "VALORANT",
-      "streamer": "小柳ロウ",
-      "game": "VALORANT",
-      "genre": "fps",
-      "playlistId": "PLrRI9wx_gxFPtu-sKTiBtuPg0mC5WBxlj",
-      "thumbnailUrl": "https://i.ytimg.com/vi/o2u1WtrIhpM/mqdefault.jpg",
-      "videoCount": 105,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-06"
-    },
-    {
-      "id": "niji-kozuemone-02",
-      "title": "遊戯王マスターデュエル👑",
-      "streamer": "梢桃音",
-      "game": "遊戯王マスターデュエル",
-      "genre": "other",
-      "playlistId": "PLnZB0mC8umaBcrwvZzwZePbKJKOP_pEmH",
-      "thumbnailUrl": "https://i.ytimg.com/vi/a31jxUgzJ4M/mqdefault.jpg",
-      "videoCount": 34,
-      "addedDate": "2026-09-08",
       "updatedDate": "2026-12-06"
     }
   ],
