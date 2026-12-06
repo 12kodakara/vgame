@@ -72,13 +72,20 @@ jobs:
           key: playlist-state-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: playlist-state-
 
+      # 変化が無い再生リストの明細も周期的に取り直すための対象選定(通信なし)。計画を作れない場合は警告を出して通常の更新だけを行う。
+      # 周期・余裕・1回の最大件数はここで変える(意味は plan-periodic-refresh.js、unit の上限は下の -PeriodicMaxUnits)。
+      - name: 定期詳細再取得の対象を選定
+        if: steps.secret.outputs.has_key == 'true'
+        id: plan
+        run: node plan-periodic-refresh.js --data data-playlists.js --state playlist-state-cache.json --out "${RUNNER_TEMP}/periodic-plan.json" --period-days 30 --headroom 1.1 --max-ids 750
+
       - name: 再生リスト情報を更新
         if: steps.secret.outputs.has_key == 'true'
         id: refresh
         shell: pwsh
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: ./refresh-playlist-meta.ps1 -MaxUnits 2000 -ReportPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-report.json") -CommitSha (git rev-parse HEAD) -ResultPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-result.json")
+        run: ./refresh-playlist-meta.ps1 -MaxUnits 2000 -ReportPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-report.json") -CommitSha (git rev-parse HEAD) -ResultPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-result.json") -PeriodicPlanPath (Join-Path $env:RUNNER_TEMP "periodic-plan.json") -PeriodicMaxUnits 900 -PeriodicReserveUnits 300
 
       - name: 差分を検査
         if: steps.secret.outputs.has_key == 'true'
@@ -218,7 +225,10 @@ jobs:
             " | 詳細 対象$($s.detail.targetIds) 成功$($s.detail.succeededIds) 失敗$($s.detail.failedIds) 持ち越し$($s.detail.deferredIds)" +
             " | 0本$($s.zeroCountIds) 不正値$($s.invalidCountIds) 応答に無いID$($s.missingInResponseIds)" +
             " | 再試行で復旧$($s.recoveredByRetryRequests) | API $($s.apiUnits)unit(HTTP $($s.httpAttempts)回)" +
-            " | 本数 増$($s.videoCountEntries.increased) 減$($s.videoCountEntries.decreased)"
+            " | 本数 増$($s.videoCountEntries.increased) 減$($s.videoCountEntries.decreased)" +
+            " | 日時不正で更新日据え置き$($s.invalidDateIds)"
+          $p = $s.periodic
+          $line += if ($p -and $p.enabled) { " | 定期再取得 対象時期$($p.due) 重複除外$($p.overlapWithNormal) 取得不能除外$($p.skippedUnavailable) 実施対象$($p.selectedIds) 成功$($p.succeededIds) 失敗$($p.failedIds) 未着手$($p.notReachedIds) $($p.units)unit" } else { " | 定期再取得 なし" }
           if ($r.run.abortReason) { $line += " | 中断理由 $($r.run.abortReason)" }
           $md = @("### 再生リスト取得結果", "", $line, "")
           if ($cats.Count) {

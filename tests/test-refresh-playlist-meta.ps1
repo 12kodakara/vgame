@@ -60,11 +60,13 @@ function global:Invoke-RestMethod {
     }
     return (('{"items":[' + ($items -join ",") + ']}') | ConvertFrom-Json)
   }
-  $date = $global:RM.dates[$key]; if (-not $date) { $date = "2026-01-10T00:00:00Z" }
-  return (('{"items":[{"snippet":{"publishedAt":"' + $date + '","thumbnails":{"medium":{"url":"https://i.ytimg.com/vi/rep00000000/mqdefault.jpg"}}}}]}') | ConvertFrom-Json)
+  $date = $global:RM.dates[$key]; if ($global:RM.pageDates) { $date = $global:RM.pageDates[[int]([regex]::Match($Uri, '[?&]pageToken=(\d+)').Groups[1].Value)] }; if (-not $date) { $date = "2026-01-10T00:00:00Z" }
+  $next = ''
+  if ($global:RM.pages[$key]) { $n = 1 + [int]([regex]::Match($Uri, '[?&]pageToken=(\d+)').Groups[1].Value); if ($n -lt $global:RM.pages[$key]) { $next = ',"nextPageToken":"' + $n + '"' } }
+  return (('{"items":[{"snippet":{"publishedAt":"' + $date + '","thumbnails":{"medium":{"url":"https://i.ytimg.com/vi/rep00000000/mqdefault.jpg"}}}}]' + $next + '}') | ConvertFrom-Json)
 }
 function Reset-Mock($lists) {
-  $global:RM = @{ lists = $lists; dates = @{}; errors = @{}; calls = (New-Object System.Collections.Generic.List[string]); urls = (New-Object System.Collections.ArrayList); listThumb = "{}" }
+  $global:RM = @{ lists = $lists; dates = @{}; errors = @{}; calls = (New-Object System.Collections.Generic.List[string]); urls = (New-Object System.Collections.ArrayList); listThumb = "{}"; pages = @{} }
 }
 function New-Detail($count) { return ',"contentDetails":{"itemCount":' + $count + '}' }   # count は JSON の値そのもの
 
@@ -347,7 +349,7 @@ try {
   $hit = @($fakes + @("FAKE", "ghp_", "Bearer", "https?://", "key=", "mock error", $tmp) | Where-Object { $all -match $(if ($_ -eq "https?://") { $_ } else { [regex]::Escape($_) }) })
   Check "7a. 記録と出力に架空のキー・トークン・認証ヘッダー・URL・パス・メール・例外/応答本文が無い" ($hit.Count -eq 0 -and $texts.Count -ge 12) ($hit -join ",")
   Check "7b. 記録されるIDは登録データにある再生リストだけ" (@($recorded).Count -gt 0 -and @($recorded | Where-Object { "PLa", "PLb" -cnotcontains $_ }).Count -eq 0) (($recorded | Select-Object -Unique) -join ",")
-  Check "7c. 記録の項目名が決められた範囲だけ" ((@($texts | Where-Object { $_ -like '{*' } | ForEach-Object { [regex]::Matches($_, '"([A-Za-z_]+)":') | ForEach-Object { $_.Groups[1].Value } } | Sort-Object -Unique) | Where-Object { "abortReason apiUnits attempts category commit dataWritten deferredIds detail decreased existingValueKept existingVideoCount failedIds fetchedVideoCount finalResult httpAttempts httpStatus increased invalidCountIds issues maxUnits missingInResponseIds mode notAttemptedIds occurredAt overview phase playlistId recordedIds records recoveredByRetryRequests registeredEntries retries retryNextRun run runAttempt runId schemaVersion stage startedAt status succeededIds summary targetIds uniquePlaylistIds updatedAt videoCountEntries zeroCountIds".Split(" ") -cnotcontains $_ }).Count -eq 0)
+  Check "7c. 記録の項目名が決められた範囲だけ" ((@($texts | Where-Object { $_ -like '{*' } | ForEach-Object { [regex]::Matches($_, '"([A-Za-z_]+)":') | ForEach-Object { $_.Groups[1].Value } } | Sort-Object -Unique) | Where-Object { "abortReason apiUnits attempts category commit dataWritten deferredIds detail decreased existingValueKept existingVideoCount failedIds fetchedVideoCount finalResult httpAttempts httpStatus increased invalidCountIds issues maxUnits missingInResponseIds mode notAttemptedIds occurredAt overview phase playlistId recordedIds records recoveredByRetryRequests registeredEntries retries retryNextRun run runAttempt runId schemaVersion stage startedAt status succeededIds summary targetIds uniquePlaylistIds updatedAt videoCountEntries zeroCountIds periodic enabled due overlapWithNormal skippedUnavailable selectedIds succeededIds failedIds notReachedIds units invalidDateIds".Split(" ") -cnotcontains $_ }).Count -eq 0)
 
   $wf = [IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) ".github/workflows/refresh-playlist-meta.yml")) -replace "`r", ""
   $steps = @{}; $order = @()
@@ -377,6 +379,102 @@ try {
   $r = Invoke-Refresh $c "result-quota" @{ ResultPath = $res }
   $o = Get-Content -Raw -Encoding UTF8 $res | ConvertFrom-Json
   Check "8d. 中断した実行も aborted として書き出す" ($r.err -and $o.run.status -eq "aborted" -and @($o.overviewOk).Count -eq 0 -and $o.problems[0].category -eq "quota_exceeded") "$($r.err)"
+
+  Write-Output "10. 定期詳細再取得(-PeriodicPlanPath)"
+  function New-Plan($case, [string[]]$order, [int]$max = 10) {
+    $p = Join-Path (Split-Path $case.data -Parent) "plan.json"
+    [IO.File]::WriteAllText($p, ([ordered]@{ schemaVersion = 1; maxIds = $max; order = $order } | ConvertTo-Json -Compress), $utf8)
+    return $p
+  }
+  function Run-Periodic($case, [string]$name, [string[]]$order, [int]$max = 10, [hashtable]$more = @{}) {
+    $d = Split-Path $case.data -Parent
+    $extra = @{ PeriodicPlanPath = (New-Plan $case $order $max); ReportPath = (Join-Path $d "rep.json"); ResultPath = (Join-Path $d "res.json") }
+    foreach ($k in $more.Keys) { $extra[$k] = $more[$k] }
+    $x = Invoke-Refresh $case $name $extra
+    $x.rep = Get-Content -Raw -Encoding UTF8 $extra.ReportPath | ConvertFrom-Json
+    $x.res = Get-Content -Raw -Encoding UTF8 $extra.ResultPath | ConvertFrom-Json
+    $x.detail = @($x.calls | Where-Object { $_ -like "playlistItems *" } | ForEach-Object { $_.Substring(14) })
+    return $x
+  }
+  $three = @((Entry "a" "PLa" 5), (Entry "b" "PLb" 5), (Entry "c" "PLc" 5))
+  function Same3 { Reset-Mock @{ PLa = (New-Detail 5); PLb = (New-Detail 5); PLc = (New-Detail 5) } }
+
+  $c = New-Case $three; Same3; $global:RM.dates["PLb"] = "2026-03-05T00:00:00Z"
+  $r = Run-Periodic $c "p-order" @("PLc", "PLb", "PLa") 2
+  Check "10a. 変化が無くても計画の順に上限件数まで取り直す" (($r.detail -join ",") -eq "PLc,PLb" -and $r.rep.summary.periodic.succeededIds -eq 2 -and @($r.res.detailOk).Count -eq 2) "$($r.detail -join ',') $($r.err) $($r.out)"
+  Check "10b. 通常の詳細件数に数えない・持ち越し記録を作らない" ($r.rep.summary.detail.targetIds -eq 0 -and $r.rep.summary.detail.succeededIds -eq 0 -and $r.rep.summary.detail.deferredIds -eq 0 -and $r.rep.run.status -eq "completed" -and @($r.res.problems).Count -eq 0)
+  Check "10c. 更新日だけを反映し、本数は変えない" ((Counts $r.text) -eq "5,5,5" -and $r.text -match '2026-03-05')
+
+  $c = New-Case $three; Reset-Mock @{ PLa = (New-Detail 8); PLb = (New-Detail 5) }
+  $r = Run-Periodic $c "p-overlap" @("PLa", "PLc", "PLb", "PLb")
+  Check "10d. 通常対象・重複指定を2回取らず、概要を取得できないIDは除く" (($r.detail -join ",") -eq "PLa,PLb" -and $r.rep.summary.periodic.overlapWithNormal -eq 2 -and $r.rep.summary.periodic.skippedUnavailable -eq 1 -and $r.rep.summary.detail.succeededIds -eq 1 -and $r.rep.summary.periodic.succeededIds -eq 1) "$($r.detail -join ',') $($r.rep.summary.periodic | ConvertTo-Json -Compress)"
+
+  $c = New-Case $three; Same3; $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(404)
+  $r = Run-Periodic $c "p-fail" @("PLa", "PLb")
+  Check "10e. 定期分の失敗: 既存値を保持して次へ進み、失敗に1件" ((($r.detail -join ",") -eq "PLa,PLb") -and $r.rep.summary.periodic.failedIds -eq 1 -and $r.rep.summary.periodic.succeededIds -eq 1 -and $r.rep.summary.detail.failedIds -eq 0 -and $r.text -ceq $c.before -and (CacheOf $c "PLa").checkedAt -eq $null) "$($r.detail -join ',') $($r.out)"
+  $c = New-Case $three; Same3; $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(500)
+  $r = Run-Periodic $c "p-retry" @("PLa")
+  Check "10f. 再試行で成功すれば成功1件(重複取得に数えない)" ($r.rep.summary.periodic.succeededIds -eq 1 -and $r.rep.summary.periodic.units -eq 1 -and $r.detail.Count -eq 2) "$($r.out)"
+  $c = New-Case $three; Same3; $global:RM.errors["PLa"] = [System.Collections.ArrayList]@("quota")
+  $r = Run-Periodic $c "p-quota" @("PLa", "PLb")
+  Check "10g. クォータ超過で止め、残りは失敗にしない" ($r.detail.Count -eq 1 -and $r.rep.summary.periodic.failedIds -eq 1 -and $r.rep.summary.periodic.notReachedIds -eq 1 -and @($r.res.problems | Where-Object { $_.playlistId -ceq "PLb" }).Count -eq 0 -and -not $r.err) "$($r.out)"
+
+  $big = @((Entry "a" "PLa" 120), (Entry "b" "PLb" 5), (Entry "c" "PLc" 5))
+  function Big3 { Reset-Mock @{ PLa = (New-Detail 120); PLb = (New-Detail 5); PLc = (New-Detail 5) }; $global:RM.pages["PLa"] = 3 }
+  $c = New-Case $big; Big3
+  $r = Run-Periodic $c "p-pages" @("PLa", "PLb")
+  Check "10h. 大きい再生リストは全ページを取り、unit に数える" ($r.detail.Count -eq 4 -and $r.rep.summary.periodic.units -eq 4 -and $r.rep.summary.apiUnits -eq 5) "$($r.detail.Count) $($r.rep.summary.apiUnits)"
+  $c = New-Case $big; Big3
+  $r = Run-Periodic $c "p-budget" @("PLb", "PLa", "PLc") 10 @{ PeriodicMaxUnits = 2 }
+  Check "10i. 定期分の unit 上限に収まらないものは飛ばして続ける" (($r.detail -join ",") -eq "PLb,PLc") ($r.detail -join ",")
+  $c = New-Case $big; Big3
+  $r = Run-Periodic $c "p-bighead" @("PLa", "PLb") 10 @{ PeriodicMaxUnits = 2 }
+  Check "10j. 先頭が定期分の上限より大きくても取得する(永久に残さない)" ($r.rep.summary.periodic.succeededIds -eq 1 -and $r.detail.Count -eq 3) "$($r.detail -join ',')"
+  $c = New-Case $big; Big3; $global:RM.pages["PLa"] = 9
+  $r = Run-Periodic $c "p-maxunits" @("PLa") 10 @{ MaxUnits = 4 }
+  Check "10k. 見積もりよりページが多くても MaxUnits を超えず、失敗にしない" ($r.rep.summary.apiUnits -eq 4 -and $r.rep.summary.periodic.failedIds -eq 0 -and $r.rep.summary.periodic.notReachedIds -eq 1 -and @($r.res.problems).Count -eq 0 -and @($r.res.detailOk).Count -eq 0 -and $r.text -ceq $c.before) "$($r.rep.summary.apiUnits) $($r.out)"
+
+  $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 5), (Entry "c" "PLc" 5), (Entry "d" "PLd" 5))
+  Reset-Mock @{ PLa = (New-Detail 6); PLb = (New-Detail 6); PLc = (New-Detail 6); PLd = (New-Detail 5) }
+  $r = Run-Periodic $c "p-reserve" @("PLd") 10 @{ MaxUnits = 4; PeriodicReserveUnits = 1 }
+  Check "10l. 通常更新が多くても定期分の枠を残し、通常の残りは持ち越し" ($r.detail.Count -eq 3 -and $r.detail[2] -ceq "PLd" -and $r.rep.summary.detail.deferredIds -eq 1 -and $r.rep.summary.periodic.succeededIds -eq 1 -and @((Counts $r.text) -split "," | Where-Object { $_ -eq "6" }).Count -eq 2) "$($r.detail -join ',') $(Counts $r.text)"
+
+  $c = New-Case $three; Same3; $bad = Join-Path (Split-Path $c.data -Parent) "bad.json"; "{ broken" | Set-Content $bad
+  $r = Invoke-Refresh $c "p-badplan" @{ PeriodicPlanPath = $bad }
+  $r2 = Invoke-Refresh $c "p-noplan" @{ PeriodicPlanPath = (Join-Path $tmp "none.json") }
+  Check "10m. 計画が壊れている・無いときは従来どおり" (-not $r.err -and -not $r2.err -and $r.calls.Count -eq 1 -and $r2.calls.Count -eq 1)
+  $c = New-Case $three; Same3
+  $r = Run-Periodic $c "p-planonly" @("PLa") 10 @{ PlanOnly = $true }
+  Check "10n. -PlanOnly は定期分も取得しない" ($r.detail.Count -eq 0 -and $r.text -ceq $c.before)
+
+  Write-Output "11. 更新日の根拠と不要な差分"
+  function Date-Of([string]$text) { return (@([regex]::Matches($text, 'updatedDate: "([^"]*)"') | ForEach-Object { $_.Groups[1].Value }) -join ",") }
+  $one = @((Entry "a" "PLa" 5 "2026-03-10"))
+  foreach ($k in @(@{ n = "older"; v = "2026-02-01T00:00:00Z"; want = "2026-02-01" }, @{ n = "jst-next-day"; v = "2026-03-10T15:00:00Z"; want = "2026-03-11" }, @{ n = "jst-same-day"; v = "2026-03-10T14:59:59Z"; want = "2026-03-10" })) {
+    $c = New-Case $one; Reset-Mock @{ PLa = (New-Detail 5) }; $global:RM.dates["PLa"] = $k.v
+    $r = Run-Periodic $c "d-$($k.n)" @("PLa")
+    Check "11a. 定期取得 $($k.n): 追加日の最大値を JST の日付で反映($($k.want))" ((Date-Of $r.text) -eq $k.want -and (Counts $r.text) -eq "5") "$(Date-Of $r.text) $($r.err)"
+  }
+  $c = New-Case $one; Reset-Mock @{ PLa = (New-Detail 5) }; $global:RM.dates["PLa"] = "2026-03-10T00:00:00Z"
+  $stamp = (Get-Item $c.data).LastWriteTimeUtc
+  $r = Run-Periodic $c "d-same" @("PLa"); $r2 = Run-Periodic $c "d-same-again" @("PLa")
+  Check "11b. 同じ更新日なら取得に成功してもデータを書き換えない(再実行も同じ・今日の日付にしない)" ($r.text -ceq $c.before -and $r2.text -ceq $c.before -and (Get-Item $c.data).LastWriteTimeUtc -eq $stamp -and @($r.res.detailOk) -contains "PLa" -and -not $r.rep.run.dataWritten)
+  foreach ($bad in @("", "not-a-date", "1970-01-01T00:00:00Z", "2999-01-01T00:00:00Z")) {
+    $c = New-Case $one; Reset-Mock @{ PLa = (New-Detail 5); PLb = (New-Detail 5) }; $global:RM.dates["PLa"] = $(if ($bad) { $bad } else { " " })
+    $r = Run-Periodic $c "d-bad-$bad" @("PLa")
+    Check "11c. 欠落・不正な日時「$bad」: 中断せず更新日を保持し、件数に数える" (-not $r.err -and $r.text -ceq $c.before -and $r.rep.summary.invalidDateIds -eq 1 -and $r.rep.run.status -eq "completed") "$($r.err) $(Date-Of $r.text)"
+  }
+  $c = New-Case @((Entry "a" "PLa" 120 "2026-03-10")); Reset-Mock @{ PLa = (New-Detail 120) }; $global:RM.pages["PLa"] = 3
+  $global:RM.pageDates = @("2026-04-01T00:00:00Z", "bad", "2026-02-01T00:00:00Z")
+  $r = Run-Periodic $c "d-onebad" @("PLa")
+  Check "11d. 一部の項目だけ不正でも、不完全な最大値は使わない" ((Date-Of $r.text) -eq "2026-03-10" -and $r.rep.summary.invalidDateIds -eq 1)
+  $c = New-Case $one; Reset-Mock @{ PLa = (New-Detail 5) }; $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(404)
+  $r = Run-Periodic $c "d-fail" @("PLa")
+  Check "11e. 取得失敗で更新日を消さない" ($r.text -ceq $c.before)
+  $c = New-Case @((Entry "a" "PLa" 120)); Reset-Mock @{ PLa = (New-Detail 120) }; $global:RM.pages["PLa"] = 3
+  $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(503, 503)
+  $r = Run-Periodic $c "u-retry" @("PLa")
+  Check "11f. 再試行は unit に数えない(HTTP 試行回数には数える)" ($r.rep.summary.apiUnits -eq 4 -and $r.rep.summary.httpAttempts -eq 6) "$($r.rep.summary.apiUnits) $($r.rep.summary.httpAttempts)"
 
   Check "9. リポジトリの data-playlists.js は変更していない" ((Get-FileHash $repoData).Hash -eq $repoHash)
 }

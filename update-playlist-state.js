@@ -37,14 +37,14 @@ function emptyState() {
 }
 
 // origin: loaded / initialized(ファイルなし) / recovered(破損。.corrupt に退避して作り直す)
-function loadState(path) {
+function loadState(path, { quarantine = true } = {}) {
   if (!fs.existsSync(path)) return { state: emptyState(), origin: 'initialized', reset: 0 };
   let raw;
   try {
     raw = JSON.parse(fs.readFileSync(path, 'utf8'));
     if (!raw || !Number.isInteger(raw.schemaVersion) || !raw.playlists || typeof raw.playlists !== 'object' || Array.isArray(raw.playlists)) throw new Error('shape');
   } catch {
-    fs.renameSync(path, path + '.corrupt');
+    if (quarantine) fs.renameSync(path, path + '.corrupt');
     return { state: emptyState(), origin: 'recovered', reset: 0 };
   }
   // 新しい形式のファイルは書き換えない
@@ -149,7 +149,7 @@ function summarize(state, now) {
   const streak = () => ({ once: 0, twice: 0, threeOrMore: 0 });
   const s = {
     tracked: 0, removed: 0, neverSucceeded: 0, overviewAge: bucket(), detailAge: bucket(),
-    overviewFailureStreak: streak(), detailFailureStreak: streak(), detailPending: 0, failingGlobal: 0, failingItem: 0,
+    overviewFailureStreak: streak(), detailFailureStreak: streak(), detailPending: 0, failingGlobal: 0, failingItem: 0, detailNeverUnavailable: 0,
   };
   const age = (b, t) => {
     if (!t) { b.unknown++; return; }
@@ -166,6 +166,8 @@ function summarize(state, now) {
     run(s.overviewFailureStreak, e.consecutiveOverviewFailures);
     run(s.detailFailureStreak, e.consecutiveDetailFailures);
     if (e.detailPending) s.detailPending++;
+    // 詳細未取得のうち、概要を取得できないため一巡の対象にできないもの
+    if (!e.lastDetailSuccessAt && e.consecutiveOverviewFailures) s.detailNeverUnavailable++;
     if (e.consecutiveOverviewFailures || e.consecutiveDetailFailures) s[e.lastFailureScope === 'global' ? 'failingGlobal' : 'failingItem']++;
   }
   return s;
@@ -194,6 +196,7 @@ function main(argv) {
     ` | 連続失敗(概要) 1回 ${s.overviewFailureStreak.once} 2回 ${s.overviewFailureStreak.twice} 3回以上 ${s.overviewFailureStreak.threeOrMore}` +
     ` | 概要が7日超成功なし ${s.overviewAge.d7to30 + s.overviewAge.over30d} 詳細持ち越し・未完了 ${s.detailPending}` +
     ` | 全体障害による失敗中 ${s.failingGlobal} 個別の失敗中 ${s.failingItem}` +
+    ` | 詳細取得済み ${s.tracked - s.detailAge.unknown}/${s.tracked - s.detailNeverUnavailable}(取得不能の未取得を除く) 詳細30日超 ${s.detailAge.over30d}` +
     (reset ? ` | 不正な項目を初期化 ${reset}` : '') + (applied.removalSkipped ? ` | 大量の登録解除を保留 ${applied.removalSkipped}` : '');
   const level = origin === 'recovered' || reset || applied.removalSkipped ? 'warning' : 'notice';
   console.log(`::${level} title=playlist state::${line}`);

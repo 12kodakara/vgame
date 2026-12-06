@@ -65,6 +65,14 @@
 .PARAMETER ResultPath
   指定すると、再生リストIDごとの今回の取得結果(取得状態の更新用・成功分を含む)を JSON で書き出します(省略時は書きません)。
   update-playlist-state.js の入力にする一時ファイルで、artifact やサイトには公開しません。追加の API 呼び出しはありません。
+.PARAMETER PeriodicPlanPath
+  指定すると、plan-periodic-refresh.js の計画に従い、変化が無い再生リストの明細も古い順に取り直します
+  (通常実行のみ。省略時・計画を読めないときは従来どおり)。通常の明細対象の後に処理し、
+  今回の概要を取得できなかった再生リストは対象にしません。上限件数は計画の maxIds です。
+.PARAMETER PeriodicMaxUnits
+  定期再取得に使う unit の上限(-MaxUnits の内数)。
+.PARAMETER PeriodicReserveUnits
+  通常の明細対象が多い日にも定期再取得が止まらないように、-MaxUnits のうち残しておく unit。
 .PARAMETER ApplyOnly
   API通信をせず、キャッシュの内容だけを data-playlists.js に反映します。
 .PARAMETER ThumbOnly
@@ -92,6 +100,9 @@ param(
   [switch]$ThumbOnly,
   [string]$ReportPath,
   [string]$ResultPath,
+  [string]$PeriodicPlanPath,
+  [int]$PeriodicMaxUnits = 900,
+  [int]$PeriodicReserveUnits = 300,
   [string]$CommitSha = $env:GITHUB_SHA
 )
 
@@ -112,7 +123,8 @@ $report = @{
   overviewOk = (New-IdSet); overviewNg = (New-IdSet)
   detailOk = (New-IdSet); detailNg = (New-IdSet); detailDeferred = (New-IdSet)
   okCounts = (New-Object 'System.Collections.Generic.Dictionary[string,int]' ([System.StringComparer]::Ordinal))
-  httpAttempts = 0; recoveredByRetry = 0; units = 0; countUp = 0; countDown = 0
+  httpAttempts = 0; recoveredByRetry = 0; units = 0; countUp = 0; countDown = 0; invalidDateIds = 0
+  periodic = [ordered]@{ enabled = $false; due = 0; overlapWithNormal = 0; skippedUnavailable = 0; selectedIds = 0; succeededIds = 0; failedIds = 0; notReachedIds = 0; units = 0 }
 }
 function Add-Issue([string]$id, [string]$stage, [string]$category, $httpStatus = $null, $attempts = $null, $fetched = $null) {
   $rec = $null
@@ -189,7 +201,10 @@ function Save-Report([string]$status) {
       summary = [ordered]@{
         registeredEntries = $report.entries; uniquePlaylistIds = $report.existing.Count
         overview = [ordered]@{ targetIds = $report.overviewTarget; succeededIds = $report.overviewOk.Count; failedIds = $report.overviewNg.Count; notAttemptedIds = $notAttempted }
-        detail = [ordered]@{ targetIds = $report.detailTarget; succeededIds = $report.detailOk.Count; failedIds = $report.detailNg.Count; deferredIds = $report.detailDeferred.Count }
+        # detail は通常の明細対象だけ。定期再取得の分は periodic に数える(二重計上しない)
+        detail = [ordered]@{ targetIds = $report.detailTarget; succeededIds = ($report.detailOk.Count - $report.periodic.succeededIds); failedIds = ($report.detailNg.Count - $report.periodic.failedIds); deferredIds = $report.detailDeferred.Count }
+        periodic = $report.periodic
+        invalidDateIds = $report.invalidDateIds
         zeroCountIds = $count["zero_count"]; invalidCountIds = ($count["count_invalid"] + $count["count_missing"]); missingInResponseIds = $count["missing_in_response"]
         recoveredByRetryRequests = $report.recoveredByRetry; httpAttempts = $report.httpAttempts; apiUnits = $report.units
         videoCountEntries = [ordered]@{ increased = $report.countUp; decreased = $report.countDown }
@@ -353,7 +368,9 @@ function Invoke-YouTube([string]$url) {
 # publishedAt(UTC)を日本時間の日付にする。PowerShell 7 の ConvertFrom-Json は
 # 日時文字列を DateTime に変換してしまうため、実行環境のタイムゾーン(GitHub
 # Actions は UTC)に左右されないよう、必ずUTCを経由して +9時間で日付を決める。
+# 欠落・解釈できない値・あり得ない値(YouTube 開始前や未来)は $null を返し、更新日の根拠に使わない。
 function ConvertTo-JstDate($value) {
+  try {
   if ($value -is [datetime]) {
     $utc = ([datetime]$value).ToUniversalTime()
   } elseif ($value -is [datetimeoffset]) {
@@ -361,7 +378,9 @@ function ConvertTo-JstDate($value) {
   } else {
     $utc = [datetimeoffset]::Parse([string]$value, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind).UtcDateTime
   }
-  return $utc.AddHours(9).ToString("yyyy-MM-dd")
+  if ($utc.Year -lt 2005 -or $utc -gt [datetime]::UtcNow.AddDays(2)) { return $null }
+  return $utc.AddHours(9).ToString("yyyy-MM-dd", [System.Globalization.CultureInfo]::InvariantCulture)
+  } catch { return $null }
 }
 
 # contentDetails.itemCount が「正常に取得できた本数」かを判定する。0以上の整数だけを返し、
@@ -493,6 +512,42 @@ if (-not $ApplyOnly) {
 
   $report.detailTarget = @($targets | ForEach-Object { $_.PlaylistId } | Select-Object -Unique).Count
 
+  # ---- 定期詳細再取得の対象(通常の明細対象と重複させない) ----
+  $periodic = New-Object System.Collections.ArrayList
+  $periodicPlanned = 0
+  if ($PeriodicPlanPath -and -not $OnlyMissing -and -not $ThumbOnly) {
+    $plan = $null
+    try {
+      $plan = Get-Content -Raw -Encoding UTF8 $PeriodicPlanPath | ConvertFrom-Json
+      if ($plan.schemaVersion -ne 1 -or $null -eq $plan.order -or -not ($plan.maxIds -ge 0)) { $plan = $null }
+    } catch { $plan = $null }
+    if (-not $plan) {
+      Write-Warning "定期詳細再取得の計画を読めないため、通常の更新だけを行います。"
+    } else {
+      $report.periodic.enabled = $true
+      $seen = New-IdSet
+      foreach ($t in $targets) { [void]$seen.Add([string]$t.PlaylistId) }
+      foreach ($id in @($plan.order)) {
+        $id = [string]$id
+        if (-not $id) { continue }
+        $report.periodic.due++
+        if ($seen.Contains($id)) { $report.periodic.overlapWithNormal++; continue }
+        if (-not $freshCounts.ContainsKey($id)) { $report.periodic.skippedUnavailable++; continue }
+        if ($periodic.Count -ge $plan.maxIds) { continue }
+        $need = [Math]::Max(1, [Math]::Ceiling($freshCounts[$id] / 50))
+        # 先頭の1件は定期分の上限より大きくても対象にする(大きい再生リストが永久に残らないように)
+        if ($periodic.Count -gt 0 -and $periodicPlanned + $need -gt $PeriodicMaxUnits) { continue }
+        $periodicPlanned += $need
+        [void]$seen.Add($id)
+        [void]$periodic.Add([PSCustomObject]@{ PlaylistId = $id; ItemCount = $freshCounts[$id]; Periodic = $true })
+      }
+      $report.periodic.selectedIds = $periodic.Count
+      $report.periodic.notReachedIds = $periodic.Count
+      Write-Output "定期詳細再取得: 対象時期 $($report.periodic.due) 件 / 通常と重複 $($report.periodic.overlapWithNormal) / 取得不能で除外 $($report.periodic.skippedUnavailable) / 今回 $($periodic.Count) 件・予定 $periodicPlanned unit"
+    }
+  }
+  $reserve = [Math]::Max(0, [Math]::Min($PeriodicReserveUnits, [Math]::Min($periodicPlanned, $PeriodicMaxUnits)))
+
   if ($PlanOnly) {
     Save-Report "completed"
     Write-Output "[PlanOnly] ここで終了します。ファイルは変更していません。使用 $units unit"
@@ -500,50 +555,63 @@ if (-not $ApplyOnly) {
   }
 
   # ---- 2. 明細フェーズ ----
-  $done = 0; $failed = 0; $stopped = $false
+  $done = 0; $failed = 0; $stopped = $false; $quotaStop = $false
   $doneIds = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
   $report.phase = "detail"
   $stopReason = "carried_over_limit"
   Save-Report "running"
-  foreach ($t in $targets) {
+  foreach ($t in (@($targets) + @($periodic.ToArray()))) {
+    $isPeriodic = [bool]$t.Periodic
     $need = [Math]::Max(1, [Math]::Ceiling($t.ItemCount / 50))
-    if ($units + $need -gt $MaxUnits) { $stopped = $true; break }
-    $latest = $null; $rep = $null; $pageToken = $null; $ok = $true
+    if ($isPeriodic) {
+      if ($units + $need -gt $MaxUnits) { continue }   # 試していない定期分は次回の計画で再び先頭になる
+    } else {
+      if ($stopped -or $units + $need -gt ($MaxUnits - $reserve)) { $stopped = $true; continue }
+    }
+    $latest = $null; $rep = $null; $pageToken = $null; $ok = $true; $cut = $false; $badDate = $false
     do {
+      # 本数の見積もりよりページが多くても、定期再取得では上限を超えない
+      if ($isPeriodic -and ($units -ge $MaxUnits -or ($need -le $PeriodicMaxUnits -and $report.periodic.units -ge $PeriodicMaxUnits))) { $ok = $false; $cut = $true; break }
       $url = "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=$([uri]::EscapeDataString($t.PlaylistId))&key=$ApiKey"
       if ($pageToken) { $url += "&pageToken=$([uri]::EscapeDataString($pageToken))" }
       $r = Invoke-YouTube $url
       $units++
       $report.units = $units
+      if ($isPeriodic) { $report.periodic.units++ }
       if ($r.ok -and -not (Test-ListResponse $r.resp)) { $r = @{ ok = $false; status = $null; quota = $false; attempts = $r.attempts; category = "invalid_response" } }
       if (-not $r.ok) {
         $ok = $false
         [void]$report.detailNg.Add([string]$t.PlaylistId)
         Add-Issue $t.PlaylistId "detail" $r.category $r.status $r.attempts $t.ItemCount
-        if ($r.quota) { $stopped = $true; $stopReason = "carried_over_quota" }
+        if ($isPeriodic) { $report.periodic.failedIds++; $report.periodic.notReachedIds-- }
+        if ($r.quota) { $quotaStop = $true; $stopReason = "carried_over_quota" }
         Write-Warning "$($t.PlaylistId) の明細取得に失敗 (HTTP $($r.status))"
         break
       }
       foreach ($item in $r.resp.items) {
         $d = ConvertTo-JstDate $item.snippet.publishedAt
-        if (-not $latest -or $d -gt $latest) { $latest = $d }
+        if (-not $d) { $badDate = $true } elseif (-not $latest -or $d -gt $latest) { $latest = $d }
         if (-not $rep) { $rep = Select-Thumb $item.snippet.thumbnails }
       }
       $pageToken = $r.resp.nextPageToken
     } while ($pageToken)
-    if ($stopped -and -not $ok) { break }
-    if (-not $ok) { $failed++; continue }
+    if ($quotaStop) { break }
+    if ($cut) { continue }
+    if (-not $ok) { if (-not $isPeriodic) { $failed++ }; continue }
     $c = $cache[$t.PlaylistId]
     $c["itemCount"] = $t.ItemCount
     $c["checkedAt"] = $today
-    if ($latest) { $c["date"] = $latest }   # 既に "yyyy-MM-dd"(JST)
+    # 日時を読めない項目があると最大値が確定しないため、その再生リストの更新日は変えない
+    if ($badDate) { $report.invalidDateIds++ }
+    elseif ($latest) { $c["date"] = $latest }   # 既に "yyyy-MM-dd"(JST)
     if ($rep) { $c["videoThumb"] = $rep }
     # サムネイルを埋められなかった再生リストは、30日間は再試行しない(上の Test-ThumbRetryDue)
     if (-not $rep -and -not $c["playlistThumb"]) { $c["thumbTriedAt"] = $today }
     [void]$doneIds.Add([string]$t.PlaylistId)
     [void]$report.detailOk.Add([string]$t.PlaylistId)
-    $done++
-    if ($done % 50 -eq 0) { Save-Cache; Save-Report "running"; Write-Output "  $done/$($targets.Count) 件  $units unit" }
+    if ($isPeriodic) { $report.periodic.succeededIds++; $report.periodic.notReachedIds-- } else { $done++ }
+    $total = $done + $report.periodic.succeededIds
+    if ($total % 50 -eq 0) { Save-Cache; Save-Report "running"; Write-Output "  $total/$($targets.Count + $periodic.Count) 件  $units unit" }
   }
   # 上限・クォータで打ち切ったため試していない対象は「持ち越し」(取得失敗とは区別する)
   foreach ($t in $targets) {
@@ -559,7 +627,9 @@ if (-not $ApplyOnly) {
     if (-not $doneIds.Contains([string]$t.PlaylistId)) { [void]$freshCounts.Remove([string]$t.PlaylistId) }
   }
   Save-Cache
+  if ($report.invalidDateIds) { Write-Warning "日時を読めない項目があったため更新日を変えなかった再生リスト: $($report.invalidDateIds) 件" }
   Write-Output "明細フェーズ: 完了 $done 件 / 失敗 $failed 件 / 残り $($targets.Count - $done - $failed) 件(次回実行で再開) / 合計 $units unit"
+  if ($report.periodic.enabled) { Write-Output "定期詳細再取得: 成功 $($report.periodic.succeededIds) / 失敗 $($report.periodic.failedIds) / 未着手 $($report.periodic.notReachedIds) / $($report.periodic.units) unit" }
 }
 
 # ---- 3. 反映フェーズ ----
