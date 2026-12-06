@@ -10,7 +10,7 @@ const GENRE_PAGES = {
     "games": 123,
     "streamers": 171,
     "playlists": 654,
-    "videos": 4255
+    "videos": 4256
    },
    "games": [
     [
@@ -1488,6 +1488,18 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "niji-kitamicoolgu-01",
+     "title": "パラノマサイト FILE38 伊勢人魚物語",
+     "streamer": "北見遊征",
+     "game": "パラノマサイト FILE38 伊勢人魚物語",
+     "genre": "horror",
+     "playlistId": "PLQGuvrqdUwkg",
+     "thumbnailUrl": "https://i.ytimg.com/vi/ixNSSOodC8E/mqdefault.jpg",
+     "videoCount": 6,
+     "addedDate": "2026-09-08",
+     "updatedDate": "2026-12-05"
+    },
+    {
      "id": "gap047",
      "title": "Dead By Daylight",
      "streamer": "Finana Ryugu",
@@ -1570,18 +1582,6 @@ const GENRE_PAGES = {
      "videoCount": 29,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-11-26"
-    },
-    {
-     "id": "niji-kitamicoolgu-01",
-     "title": "パラノマサイト FILE38 伊勢人魚物語",
-     "streamer": "北見遊征",
-     "game": "パラノマサイト FILE38 伊勢人魚物語",
-     "genre": "horror",
-     "playlistId": "PLQGuvrqdUwkg",
-     "thumbnailUrl": "https://i.ytimg.com/vi/ixNSSOodC8E/mqdefault.jpg",
-     "videoCount": 5,
-     "addedDate": "2026-09-08",
-     "updatedDate": "2026-11-23"
     },
     {
      "id": "nijien-sonnybrisko-05",

@@ -65,9 +65,9 @@ const RANKING_LIST = {
    "genre": "other",
    "playlistId": "PL7rBIMrt1ue5OQr1HncWbkvhepX-6_bIr",
    "thumbnailUrl": "https://i.ytimg.com/vi/MgopQQWE05o/mqdefault.jpg",
-   "videoCount": 467,
+   "videoCount": 468,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-02",
+   "updatedDate": "2026-12-05",
    "_rank": 5
   },
   {
@@ -78,7 +78,7 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
    "thumbnailUrl": "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
-   "videoCount": 411,
+   "videoCount": 412,
    "addedDate": "2026-09-07",
    "updatedDate": "2026-12-05",
    "_rank": 6
@@ -97,6 +97,19 @@ const RANKING_LIST = {
    "_rank": 7
   },
   {
+   "id": "vspo-lisahanabusa-11",
+   "title": "APEX",
+   "streamer": "英リサ",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
+   "thumbnailUrl": "https://i.ytimg.com/vi/VpDqGHG17GU/mqdefault.jpg",
+   "videoCount": 392,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-12-05",
+   "_rank": 8
+  },
+  {
    "id": "niji-sukosukosuko-06",
    "title": "ストグラ",
    "streamer": "健屋花那",
@@ -107,7 +120,7 @@ const RANKING_LIST = {
    "videoCount": 392,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-10-18",
-   "_rank": 8
+   "_rank": 9
   },
   {
    "id": "vspo-hinanotachib-39",
@@ -120,19 +133,6 @@ const RANKING_LIST = {
    "videoCount": 391,
    "addedDate": "2026-09-07",
    "updatedDate": "2025-08-17",
-   "_rank": 9
-  },
-  {
-   "id": "vspo-lisahanabusa-11",
-   "title": "APEX",
-   "streamer": "英リサ",
-   "game": "Apex Legends",
-   "genre": "fps",
-   "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
-   "thumbnailUrl": "https://i.ytimg.com/vi/VpDqGHG17GU/mqdefault.jpg",
-   "videoCount": 391,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-03",
    "_rank": 10
   },
   {
@@ -273,9 +273,9 @@ const RANKING_LIST = {
    "genre": "sandbox",
    "playlistId": "PLZ34fLWik_iBPCTi4beXGLxeMYKQZRTqd",
    "thumbnailUrl": "https://i.ytimg.com/vi/PwINloYDiv4/mqdefault.jpg",
-   "videoCount": 286,
+   "videoCount": 287,
    "addedDate": "2026-09-06",
-   "updatedDate": "2026-11-08",
+   "updatedDate": "2026-12-06",
    "_rank": 21
   },
   {
@@ -461,6 +461,19 @@ const RANKING_LIST = {
    "_rank": 35
   },
   {
+   "id": "vspo-hinanotachib-42",
+   "title": "APEX",
+   "streamer": "橘ひなの",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
+   "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
+   "videoCount": 208,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-12-05",
+   "_rank": 36
+  },
+  {
    "id": "holo-001",
    "title": "マインクラフト",
    "streamer": "ときのそら",
@@ -471,19 +484,6 @@ const RANKING_LIST = {
    "videoCount": 207,
    "addedDate": "2026-09-06",
    "updatedDate": "2026-06-05",
-   "_rank": 36
-  },
-  {
-   "id": "vspo-hinanotachib-42",
-   "title": "APEX",
-   "streamer": "橘ひなの",
-   "game": "Apex Legends",
-   "genre": "fps",
-   "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
-   "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
-   "videoCount": 207,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-04",
    "_rank": 37
   },
   {
@@ -526,6 +526,19 @@ const RANKING_LIST = {
    "_rank": 40
   },
   {
+   "id": "niji-tr0ut2434-02",
+   "title": "マインクラフト全て",
+   "streamer": "渚トラウト",
+   "game": "Minecraft",
+   "genre": "sandbox",
+   "playlistId": "PL8_jKJuJUx8o9pxZG8sEuHCrfybT4P_ZE",
+   "thumbnailUrl": "https://i.ytimg.com/vi/_IBTOKVI030/mqdefault.jpg",
+   "videoCount": 196,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-12-05",
+   "_rank": 41
+  },
+  {
    "id": "niji-fumivirtual-09",
    "title": "遊戯王マスターデュエル",
    "streamer": "フミ",
@@ -536,19 +549,6 @@ const RANKING_LIST = {
    "videoCount": 195,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-12-04",
-   "_rank": 41
-  },
-  {
-   "id": "niji-tr0ut2434-02",
-   "title": "マインクラフト全て",
-   "streamer": "渚トラウト",
-   "game": "Minecraft",
-   "genre": "sandbox",
-   "playlistId": "PL8_jKJuJUx8o9pxZG8sEuHCrfybT4P_ZE",
-   "thumbnailUrl": "https://i.ytimg.com/vi/_IBTOKVI030/mqdefault.jpg",
-   "videoCount": 195,
-   "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-02",
    "_rank": 42
   },
   {
