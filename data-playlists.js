@@ -1976,9 +1976,9 @@ const PLAYLISTS = [
     genre: "racing",
     playlistId: "PL4iqAdch7qU-jO3s-8Zh3ZkzrnDwD7e2c",
     thumbnailUrl: "https://i.ytimg.com/vi/f-d0CYHnBAY/mqdefault.jpg",
-    videoCount: 27,
+    videoCount: 28,
     addedDate: "2026-09-06",
-    updatedDate: "2026-12-01",
+    updatedDate: "2026-12-07",
   },
   {
     id: "holo-142",

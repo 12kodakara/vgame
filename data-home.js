@@ -32,6 +32,18 @@ const HOME_SUMMARY = {
   ],
   "recentUpdated": [
     {
+      "id": "holo-141",
+      "title": "マリオカート",
+      "streamer": "水宮枢",
+      "game": "マリオカート8 デラックス",
+      "genre": "racing",
+      "playlistId": "PL4iqAdch7qU-jO3s-8Zh3ZkzrnDwD7e2c",
+      "thumbnailUrl": "https://i.ytimg.com/vi/f-d0CYHnBAY/mqdefault.jpg",
+      "videoCount": 28,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-12-07"
+    },
+    {
       "id": "holo-074",
       "title": "マインクラフト🐏",
       "streamer": "角巻わため",
@@ -76,18 +88,6 @@ const HOME_SUMMARY = {
       "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
       "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
       "videoCount": 209,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-06"
-    },
-    {
-      "id": "vspo-lisahanabusa-05",
-      "title": "Minecraft",
-      "streamer": "英リサ",
-      "game": "Minecraft",
-      "genre": "sandbox",
-      "playlistId": "PLMbPsuw36kCiEQv-BaiBrWK6suK60r4Ju",
-      "thumbnailUrl": "https://i.ytimg.com/vi/1KWncbj4NEg/mqdefault.jpg",
-      "videoCount": 43,
       "addedDate": "2026-09-07",
       "updatedDate": "2026-12-06"
     }
