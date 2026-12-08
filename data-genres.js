@@ -9,8 +9,8 @@ const GENRE_PAGES = {
    "stats": {
     "games": 123,
     "streamers": 171,
-    "playlists": 654,
-    "videos": 4256
+    "playlists": 653,
+    "videos": 4255
    },
    "games": [
     [
@@ -189,11 +189,6 @@ const GENRE_PAGES = {
      6
     ],
     [
-     "魔女の家",
-     6,
-     6
-    ],
-    [
      "キミガシネ",
      5,
      5
@@ -210,6 +205,11 @@ const GENRE_PAGES = {
     ],
     [
      "青鬼",
+     5,
+     5
+    ],
+    [
+     "魔女の家",
      5,
      5
     ],
@@ -746,11 +746,6 @@ const GENRE_PAGES = {
      7
     ],
     [
-     "セラフ・ダズルガーデン",
-     6,
-     7
-    ],
-    [
      "大空スバル",
      6,
      7
@@ -793,6 +788,11 @@ const GENRE_PAGES = {
     [
      "風楽奏斗",
      6,
+     6
+    ],
+    [
+     "セラフ・ダズルガーデン",
+     5,
      6
     ],
     [

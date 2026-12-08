@@ -8555,5 +8555,380 @@ const STANDALONE_PLAYS = [
     separateSeriesFrom: "holo-minatoaqua-02",
     separateSeriesReason: "登録再生リスト「ホロ鯖ハードコアマイクラ」(8本)に含まれない実況。人狼RPGイベント",
     playlistCheckedAt: "2026-11-29"
+  },
+  {
+    id: "single-581",
+    title: "League of Legends 配信まとめ",
+    streamer: "美暮ナリン",
+    game: "League of Legends",
+    genre: "other",
+    format: "multi",
+    videos: [
+      { title: "【League of Legends】 first date on the rift! 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=gvQBVZOxNTg", publishedDate: "2024-09-04" },
+      { title: "【League of Legends】 orianna cute.. 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=Dg0x4yfl5SA", publishedDate: "2024-11-19" },
+      { title: "【League of Legends】 w/ dyrus, yuuhi-senpai, jira & axel syrios!! 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=LCKxTRzLpek", publishedDate: "2024-12-26" },
+      { title: "【League of Legends】 w/ viewers!! 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=DVHbXpJg1KU", publishedDate: "2025-12-14" },
+      { title: "【League of Legends】 vspo! en 5-stack omg 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=sKk0tL4NKNY", publishedDate: "2026-04-01" },
+      { title: "【League of Legends】 duo rank w/ juno YAY!!! 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=0k8hoetHORI", publishedDate: "2026-05-14" },
+      { title: "【League of Legends】 duo rank w/ juno YAY!!! 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=rupd0yGfkCY", publishedDate: "2026-05-19" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-582",
+    title: "【魔女の家MV | #1】立ち入ってはいけない場所に、迷い込んでしまった。【セラフ・ダズルガーデン/にじさんじ】",
+    streamer: "セラフ・ダズルガーデン",
+    game: "魔女の家",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【魔女の家MV | #1】立ち入ってはいけない場所に、迷い込んでしまった。【セラフ・ダズルガーデン/にじさんじ】", url: "https://www.youtube.com/watch?v=Dfx12AKC8No", publishedDate: "2023-03-10" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-583",
+    title: "Fate/Grand Order 配信まとめ",
+    streamer: "猫屋敷美紅",
+    game: "Fate/Grand Order",
+    genre: "rpg",
+    format: "multi",
+    videos: [
+      { title: "〖FGO〗はじめまして！Fate/Grand Orderの世界を楽しみたい✨〖猫屋敷美紅 / にじさんじ〗", url: "https://www.youtube.com/watch?v=oW9AV9g8O5E", publishedDate: "2025-09-14" },
+      { title: "〖FGO〗#2 第1部第一章を進めていこう✨〖猫屋敷美紅 / にじさんじ〗", url: "https://www.youtube.com/watch?v=f4muTo5bmz4", publishedDate: "2025-09-20" },
+      { title: "〖FGO〗#3 第1部第一章の続きから✨〖猫屋敷美紅 / にじさんじ〗", url: "https://www.youtube.com/watch?v=b28o4-3L3Tg", publishedDate: "2025-09-21" },
+      { title: "〖FGO〗#4 第1部第二章スタート✨〖猫屋敷美紅 / にじさんじ〗", url: "https://www.youtube.com/watch?v=4QXUYybB5DA", publishedDate: "2025-09-28" },
+      { title: "〖FGO〗#5 第1部第二章第10節から✨〖猫屋敷美紅 / にじさんじ〗", url: "https://www.youtube.com/watch?v=Nfel4VnNlmQ", publishedDate: "2025-10-05" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-584",
+    title: "ARK: Survival Evolved 配信まとめ(VCR ARK)",
+    streamer: "常闇トワ",
+    game: "ARK: Survival Evolved",
+    genre: "sandbox",
+    format: "multi",
+    videos: [
+      { title: "【VCR ARK】お助けマンがしたい～！！！って感じです！！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=_En2fRX2jMw", publishedDate: "2023-10-03" },
+      { title: "【VCR ARK】アルゲンのサドルは作りたいところｯ【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=JYOMlbKJseY", publishedDate: "2023-10-04" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-585",
+    title: "ARK: Survival Evolved 配信まとめ(ホロ鯖ARK 2023)",
+    streamer: "常闇トワ",
+    game: "ARK: Survival Evolved",
+    genre: "sandbox",
+    format: "multi",
+    videos: [
+      { title: "【 ホロ鯖 ARK 】地に足を付けﾀｯ…！知識をつけてな…！！！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=ITuYKBaTbps", publishedDate: "2023-11-02" },
+      { title: "【 ホロ鯖 ARK 】PC変えました！！果たしてできるのか…？【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=F8YOm3ye2F8", publishedDate: "2023-11-08" },
+      { title: "【 ホロ鯖 ARK 】ダンジョンに行きたいと思っているので、まずは引っ越し！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=d3WCnDn-zHM", publishedDate: "2023-11-12" },
+      { title: "【 ホロ鯖 ARK 】ダンジョンに行きますか～～！！！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=AGyc4JtZZpo", publishedDate: "2023-11-14" },
+      { title: "【 ホロ鯖 ARK 】ダンジョンに必要なデスモを捕まえて、ヒーラーも確保したい！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=TtIT6XtiatM", publishedDate: "2023-11-16" },
+      { title: "【 ホロ鯖 ARK 】トワも先生になる日が来たんか…！楽しさ教えながらダンジョン攻略！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=3PDU0Z0ifu4", publishedDate: "2023-11-19" },
+      { title: "【 ホロ鯖 ARK 】ダンジョンをすべて攻略果たしてできるのか…！準備はできてい…る…！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=HjDq1rrqi5A", publishedDate: "2023-11-23" },
+      { title: "【 ホロ鯖 ARK 】ギガノトテイムしてから中ボス攻略するぞ！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=_sbYKmslqxM", publishedDate: "2023-11-25" },
+      { title: "【 ホロ鯖 ARK 】VSドラゴン、VSフェンリル！！果たして勝てるのか！？【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=KLj3G24D9G0", publishedDate: "2023-11-30" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-586",
+    title: "ARK: Survival Evolved 配信まとめ(ホロARK 2024)",
+    streamer: "常闇トワ",
+    game: "ARK: Survival Evolved",
+    genre: "sandbox",
+    format: "multi",
+    videos: [
+      { title: "【 #ホロARK 】待ってましたあ！ホロARK1日目🦕【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=fWJaOup3DXM", publishedDate: "2024-07-23" },
+      { title: "【 #ホロARK 】今日こそは1匹捕まえるゾ！ホロARK2日目🦕【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=8i_I1LO2SR4", publishedDate: "2024-07-24" },
+      { title: "【 #ホロARK 】ホロARK３日目🦕【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=JBS747sF6AE", publishedDate: "2024-07-25" },
+      { title: "【 #ホロARK 】ホロARK４日目！！やるぞおおおおおおおおおおおおお【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=aRgOS6wWuhs", publishedDate: "2024-07-26" },
+      { title: "【 #ホロARK 】ホロARK5日目！！鉄鉄鉄鉄鉄鉄鉄鉄【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=FhlxAv4NABA", publishedDate: "2024-07-27" },
+      { title: "【 #ホロARK 】ホロARK7日目！！レイドやイベントなどなど【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=SsurGH2N8ck", publishedDate: "2024-07-29" },
+      { title: "【 #ホロARK 】ホロARK６日目！！拠点復興【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=Crv7m7dRxkk", publishedDate: "2024-07-29" },
+      { title: "【 #ホロARK 】ホロARK８日目！！最終日まであと1日！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=SpofC0Yz-RQ", publishedDate: "2024-07-30" },
+      { title: "【 #ホロARK 】最終日！！！地面に足を付けておくぞ！！！！！！！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=hIV2T8AGAUU", publishedDate: "2024-07-31" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-587",
+    title: "ARK: Survival Ascended 配信まとめ(ロゼキャンARK)",
+    streamer: "常闇トワ",
+    game: "ARK: Survival Ascended",
+    genre: "sandbox",
+    format: "multi",
+    videos: [
+      { title: "【 #ロゼキャンARK 】DAY1 │チームCこと、おかたづけできるもん！始動‼️【常闇トワ視点/ホロライブ】", url: "https://www.youtube.com/watch?v=Y1Gz4GlTB3s", publishedDate: "2026-09-04" },
+      { title: "【 #ロゼキャンARK 】DAY2 │おかたづけできるもん‼️ポイント稼ぐぞお🔥【常闇トワ視点/ホロライブ】", url: "https://www.youtube.com/watch?v=FrLpfQdAzuw", publishedDate: "2026-09-05" },
+      { title: "【 #ロゼキャンARK 】最終日 │おかたづけできるもん‼️まだ舞える🔥【常闇トワ視点/ホロライブ】", url: "https://www.youtube.com/watch?v=arAYHkUgA-4", publishedDate: "2026-09-06" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-588",
+    title: "【 マイクラ 】 イブラヒムと1マスしかない世界でエンドラ討伐！？【 にじさんじ/エビオ 】",
+    streamer: "エクス・アルビオ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "single",
+    videos: [
+      { title: "【 マイクラ 】 イブラヒムと1マスしかない世界でエンドラ討伐！？【 にじさんじ/エビオ 】", url: "https://www.youtube.com/watch?v=VeyOcJMIHo0", publishedDate: "2023-08-07" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08",
+    separateSeriesFrom: "niji-exalbio-12,niji-exalbio-14",
+    separateSeriesReason: "登録再生リスト「にじマイクラ占領戦」「効率厨マイクラ」に含まれない実況(1ブロックのマイクラ企画)",
+    playlistCheckedAt: "2026-12-08"
+  },
+  {
+    id: "single-589",
+    title: "Minecraft 配信まとめ(ワンブロックハードコアマイクラ)",
+    streamer: "エクス・アルビオ",
+    game: "Minecraft",
+    genre: "sandbox",
+    format: "multi",
+    videos: [
+      { title: "1マスしかないマイクラ世界でハードコア！！with綾見ユラ『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=Dr2JRSRbhR8", publishedDate: "2026-03-04" },
+      { title: "1マスしかないマイクラ世界でハードコアリベンジ！！withユラ『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=B_o7YYRAGk8", publishedDate: "2026-03-06" },
+      { title: "1マスしかないマイクラ世界でハードコア！！ネザー編withユラ『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=myf-aYRkN1g", publishedDate: "2026-03-09" },
+      { title: "1マスしかないマイクラ世界でハードコア！！＆綾見ユラ『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=Xtr4K9PVVNg", publishedDate: "2026-03-12" },
+      { title: "1マスしかないマイクラ世界でハードコア！！vsユラ綾見『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=dW12klXZ9Fk", publishedDate: "2026-03-15" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08",
+    separateSeriesFrom: "niji-exalbio-12,niji-exalbio-14",
+    separateSeriesReason: "登録再生リスト「にじマイクラ占領戦」「効率厨マイクラ」に含まれない実況(1ブロックのマイクラ企画)",
+    playlistCheckedAt: "2026-12-08"
+  },
+  {
+    id: "single-590",
+    title: "【VALORANT】#にじヴァロ紅白戦　頭判定でかい僕は不利なのでは！？【アルス・アルマル/にじさんじ】",
+    streamer: "アルス・アルマル",
+    game: "VALORANT",
+    genre: "fps",
+    format: "single",
+    videos: [
+      { title: "【VALORANT】#にじヴァロ紅白戦　頭判定でかい僕は不利なのでは！？【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=6IJTZv9w708", publishedDate: "2020-06-02" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-591",
+    title: "VALORANT 配信まとめ(くそじわばろらんと 2022〜2023)",
+    streamer: "アルス・アルマル",
+    game: "VALORANT",
+    genre: "fps",
+    format: "multi",
+    videos: [
+      { title: "【VALORANT】数億年ぶりのばろ【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=pkhodcV9cAI", publishedDate: "2022-01-24" },
+      { title: "#02【VALORANT】アルスのVALO、くそじわる　【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=jLolLjrzwdk", publishedDate: "2022-01-27" },
+      { title: "#03【VALORANT】くそじわヴァロラント【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=448OqokH41o", publishedDate: "2022-02-22" },
+      { title: "【VALORANT】復活！！くそじわばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=lek1_zt-TUU", publishedDate: "2023-11-04" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-592",
+    title: "【VALORANT】にじ女子フルパ！妖精さんがんばるぞ！ 【アルス・アルマル/にじさんじ】",
+    streamer: "アルス・アルマル",
+    game: "VALORANT",
+    genre: "fps",
+    format: "single",
+    videos: [
+      { title: "【VALORANT】にじ女子フルパ！妖精さんがんばるぞ！ 【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=rwvUF-Gel_8", publishedDate: "2023-12-06" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-593",
+    title: "【VALORANT】フルパに誘ってもらいました 【アルス・アルマル/にじさんじ】",
+    streamer: "アルス・アルマル",
+    game: "VALORANT",
+    genre: "fps",
+    format: "single",
+    videos: [
+      { title: "【VALORANT】フルパに誘ってもらいました 【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=iXWbNpsXLu4", publishedDate: "2023-12-07" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-594",
+    title: "【VALORANT】 にじVALO忘年会【アルス・アルマル/にじさんじ】",
+    streamer: "アルス・アルマル",
+    game: "VALORANT",
+    genre: "fps",
+    format: "single",
+    videos: [
+      { title: "【VALORANT】 にじVALO忘年会【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=goA-I8uFSVI", publishedDate: "2023-12-28" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-595",
+    title: "VALORANT 配信まとめ(復活のくそじわばろらんと)",
+    streamer: "アルス・アルマル",
+    game: "VALORANT",
+    genre: "fps",
+    format: "multi",
+    videos: [
+      { title: "#01【 VALORANT 】復活のくそじわばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=8zXY42cqpx4", publishedDate: "2024-09-04" },
+      { title: "#02【 VALORANT 】復活のくそじわばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=h71Dzq9GBhU", publishedDate: "2024-09-05" },
+      { title: "【 VALORANT 】ローレン先生に教わるくそじわばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=W1fmA_n-aJA", publishedDate: "2024-09-09" },
+      { title: "#03【 VALORANT 】くそじわばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=ItYBzZs5nQE", publishedDate: "2024-09-13" },
+      { title: "#04【 VALORANT 】くそじわばろらんと ～ランク認定編～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=FLLdDT0BTrs", publishedDate: "2024-09-23" },
+      { title: "#05【 VALORANT 】深夜のくそじわばろらんと ～アイアン～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=uRnn5ZSlrM4", publishedDate: "2024-09-25" },
+      { title: "#06【 VALORANT 】深夜のくそじわばろらんと ～ぶろんず～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=a4vbW4Cfb94", publishedDate: "2024-10-01" },
+      { title: "#07【 VALORANT 】深夜のくそじわばろらんと ～あいあん～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=93kJT1SOD4Q", publishedDate: "2024-10-02" },
+      { title: "#09【 VALORANT 】深夜のくそじわばろらんと ～ぶろんず～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=hrIrI7o5xos", publishedDate: "2024-10-03" },
+      { title: "#08【 VALORANT 】深夜のくそじわばろらんと ～あいあん～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=RFfJV9XUzk4", publishedDate: "2024-10-03" },
+      { title: "【 VALORANT 】第２回 ローレン先生に教わるくそじわ のびしろ ばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=fs-FvU_mqe0", publishedDate: "2024-10-05" },
+      { title: "#10【 VALORANT 】深夜のくそじわばろらんと ～ぶろんず～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=-AWXzLjay0g", publishedDate: "2024-10-05" },
+      { title: "#11【 VALORANT 】早朝のくそじわばろらんと ～ジェット練習編～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=9q2cZ9anoVc", publishedDate: "2024-10-06" },
+      { title: "#12【 VALORANT 】くそじわばろらんと ～シルバー耐久の予定だった～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=rGfLODZRFgU", publishedDate: "2024-10-11" },
+      { title: "#13【 VALORANT 】くそじわばろらんと　ジェット２日め ～ブロンズ３～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=mDkt5GAHVNE", publishedDate: "2024-10-13" },
+      { title: "#14【 VALORANT 】くそじわばろらんと　ジェット3日め ～ブロンズ３～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=xa4bilnFwUU", publishedDate: "2024-10-15" },
+      { title: "#15【 VALORANT 】くそじわばろらんと　 ～ブロンズ３～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=Sb2i35sv1PI", publishedDate: "2024-10-16" },
+      { title: "#16【 VALORANT 】くそじわばろらんと　 ～ブロンズ～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=WF5SnWuXqzI", publishedDate: "2024-10-17" },
+      { title: "#17【 VALORANT 】くそじわばろらんと　 ~マップ勉強編~【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=LOy-Td4oEbM", publishedDate: "2024-12-24" },
+      { title: "#18【 VALORANT 】くそじわばろらんと　 ~しすこさんと~【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=OCa9L-FuebY", publishedDate: "2025-01-05" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-596",
+    title: "【VALORANT】みんなでカスタムだあ【アルス・アルマル/にじさんじ】",
+    streamer: "アルス・アルマル",
+    game: "VALORANT",
+    genre: "fps",
+    format: "single",
+    videos: [
+      { title: "【VALORANT】みんなでカスタムだあ【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=HrjNxCxbm1M", publishedDate: "2024-11-06" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-597",
+    title: "【VALORANT】まおちゃんとあそぶ【アルス・アルマル/にじさんじ】",
+    streamer: "アルス・アルマル",
+    game: "VALORANT",
+    genre: "fps",
+    format: "single",
+    videos: [
+      { title: "【VALORANT】まおちゃんとあそぶ【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=RJ_nkaRi80I", publishedDate: "2024-11-14" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-598",
+    title: "ゼンレスゾーンゼロ 配信まとめ",
+    streamer: "酒寄颯馬",
+    game: "ゼンレスゾーンゼロ",
+    genre: "rpg",
+    format: "multi",
+    videos: [
+      { title: "【ゼンゼロ】初めてのゼンゼロ【酒寄颯馬/にじさんじ】", url: "https://www.youtube.com/watch?v=gVreIkTd4IU", publishedDate: "2025-01-09" },
+      { title: "【ゼンゼロ】第1章はじまり【酒寄颯馬/にじさんじ】", url: "https://www.youtube.com/watch?v=oDsRE0mnJv0", publishedDate: "2025-01-12" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-599",
+    title: "Apex Legends 配信まとめ",
+    streamer: "Sonny Brisko",
+    game: "Apex Legends",
+    genre: "fps",
+    format: "multi",
+    videos: [
+      { title: "【APEX LEGENDS】carry me pls (w/ reimu + uki)【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=0CiFVy22dAA", publishedDate: "2022-03-11" },
+      { title: "【APEX LEGENDS】teach me senpai! (w/ selen)【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=THShg3vlOPY", publishedDate: "2022-03-24" },
+      { title: "【APEX】APEX OPERATORS w/ Bon【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=762U2gXuQ8s", publishedDate: "2022-04-11" },
+      { title: "【APEX】grinding legends (w/ Alban and Suha)【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=VGRbTCqSd8o", publishedDate: "2022-05-24" },
+      { title: "【APEX】solo grinding arc【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=0m-0BTKKp2I", publishedDate: "2022-05-30" },
+      { title: "【APEX】SABOTAGING MY SENPAI'S KILLS WOOOO【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=K7-1MuR7zx0", publishedDate: "2022-07-14" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-600",
+    title: "DUSK 配信まとめ",
+    streamer: "Sonny Brisko",
+    game: "DUSK",
+    genre: "fps",
+    format: "multi",
+    videos: [
+      { title: "【DUSK】the son will rise【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=J0hQ6petMNU", publishedDate: "2022-03-25" },
+      { title: "【DUSK】until dawn【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=SNU8kVns1uM", publishedDate: "2022-03-30" },
+      { title: "【DUSK】the son will fall...【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=Wc2Er-9o2lI", publishedDate: "2022-04-08" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-601",
+    title: "Ghostrunner 配信まとめ",
+    streamer: "Sonny Brisko",
+    game: "Ghostrunner",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【Ghostrunner】shmoovin and shmurderin【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=OujSM4l5-9I", publishedDate: "2022-04-26" },
+      { title: "【Ghostrunner】running ghost game【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=3XdWEB4Q1qc", publishedDate: "2022-05-05" },
+      { title: "【Ghostrunner】ghost that runs【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=pLi6jbS1Shs", publishedDate: "2022-05-09" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-602",
+    title: "HITMAN 配信まとめ",
+    streamer: "Sonny Brisko",
+    game: "HITMAN",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【HITMAN】going undercover【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=bb0-Eqkfp0k", publishedDate: "2022-05-12" },
+      { title: "【HITMAN】perfect stealth assasination【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=ybK3s17jjko", publishedDate: "2022-05-17" },
+      { title: "【HITMAN】onsen ninja【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=zwzN_iXkacY", publishedDate: "2022-05-23" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
+  },
+  {
+    id: "single-603",
+    title: "ストリートファイター6 配信まとめ",
+    streamer: "蝸堂みかる",
+    game: "ストリートファイター6",
+    genre: "action",
+    format: "multi",
+    videos: [
+      { title: "【 Street Fighter 6 】 🔰 スト6　始めてみる！ 【 にじさんじ / 蝸堂みかる 】", url: "https://www.youtube.com/watch?v=Nahrd4sOK2c", publishedDate: "2026-05-05" },
+      { title: "【 Street Fighter 6 】 🔰 スト6　どんな練習をすればいいのだ？ 【 にじさんじ / 蝸堂みかる 】", url: "https://www.youtube.com/watch?v=YCZQ5HQsJZ0", publishedDate: "2026-05-09" },
+      { title: "【 Street Fighter 6 】 🔰 スト6　ガチャガチャ大会卒業したい 【 にじさんじ / 蝸堂みかる 】", url: "https://www.youtube.com/watch?v=PmJ1cut8sKo", publishedDate: "2026-05-13" },
+      { title: "【 Street Fighter 6 】 🔰 スト6　お久しぶりです。学び直しです 【 にじさんじ / 蝸堂みかる 】", url: "https://www.youtube.com/watch?v=8Af81Ps8QtE", publishedDate: "2026-06-16" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-08"
   }
 ];
