@@ -6,6 +6,18 @@ const NEW_LIST = {
  "version": 1,
  "items": [
   {
+   "id": "niji-shiinayuika-03",
+   "title": "ペルソナ５",
+   "streamer": "椎名唯華",
+   "game": "ペルソナ5 ザ・ロイヤル",
+   "genre": "rpg",
+   "playlistId": "PLVoZJbKDD3TA",
+   "thumbnailUrl": "https://i.ytimg.com/vi/2epU-nZRAro/mqdefault.jpg",
+   "videoCount": 31,
+   "addedDate": "2026-11-21",
+   "updatedDate": "2026-12-07"
+  },
+  {
    "id": "niji-shiinayuika-16",
    "title": "LOL",
    "streamer": "椎名唯華",
@@ -16,18 +28,6 @@ const NEW_LIST = {
    "videoCount": 18,
    "addedDate": "2026-11-21",
    "updatedDate": "2026-12-05"
-  },
-  {
-   "id": "niji-shiinayuika-03",
-   "title": "ペルソナ５",
-   "streamer": "椎名唯華",
-   "game": "ペルソナ5 ザ・ロイヤル",
-   "genre": "rpg",
-   "playlistId": "PLVoZJbKDD3TA",
-   "thumbnailUrl": "https://i.ytimg.com/vi/2epU-nZRAro/mqdefault.jpg",
-   "videoCount": 30,
-   "addedDate": "2026-11-21",
-   "updatedDate": "2026-11-28"
   },
   {
    "id": "niji-shiinayuika-02",

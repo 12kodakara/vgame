@@ -32,6 +32,54 @@ const HOME_SUMMARY = {
   ],
   "recentUpdated": [
     {
+      "id": "vspo-hanabichoya-19",
+      "title": "⟡APEX⟡",
+      "streamer": "蝶屋はなび",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLku7p0RAD_yvm8ajQLfLG3KaxCkFawDDe",
+      "thumbnailUrl": "https://i.ytimg.com/vi/YyzRchn253U/mqdefault.jpg",
+      "videoCount": 68,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-08"
+    },
+    {
+      "id": "nijien-claudeclawmark-01",
+      "title": "VALORANT",
+      "streamer": "Claude Clawmark",
+      "game": "VALORANT",
+      "genre": "fps",
+      "playlistId": "PLOxePWfR38JtTOugTzx_TKqCFxVg6D6xV",
+      "thumbnailUrl": "https://i.ytimg.com/vi/LuoJL7TlXWs/mqdefault_live.jpg",
+      "videoCount": 125,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-08"
+    },
+    {
+      "id": "nijien-ryomabarrenwort-01",
+      "title": "Apex Legends",
+      "streamer": "Ryoma Barrenwort",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLieuRaHLhA2-SoDhe2YpsfcXGnnnlwwqi",
+      "thumbnailUrl": "https://i.ytimg.com/vi/B2NboYPr96Y/mqdefault.jpg",
+      "videoCount": 293,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-08"
+    },
+    {
+      "id": "nijien-seible-01",
+      "title": "☾✧Apex Legends - エペ☾✧",
+      "streamer": "Seible",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLhf7nj7gZUY9JCY13A0pVi6JnWAgZxeNv",
+      "thumbnailUrl": "https://i.ytimg.com/vi/9yIAxUU6FsQ/mqdefault.jpg",
+      "videoCount": 72,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-08"
+    },
+    {
       "id": "holo-141",
       "title": "マリオカート",
       "streamer": "水宮枢",
@@ -42,54 +90,6 @@ const HOME_SUMMARY = {
       "videoCount": 28,
       "addedDate": "2026-09-06",
       "updatedDate": "2026-12-07"
-    },
-    {
-      "id": "holo-074",
-      "title": "マインクラフト🐏",
-      "streamer": "角巻わため",
-      "game": "Minecraft",
-      "genre": "sandbox",
-      "playlistId": "PLZ34fLWik_iBPCTi4beXGLxeMYKQZRTqd",
-      "thumbnailUrl": "https://i.ytimg.com/vi/PwINloYDiv4/mqdefault.jpg",
-      "videoCount": 287,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-06"
-    },
-    {
-      "id": "holo-085",
-      "title": "Minecraft",
-      "streamer": "尾丸ポルカ",
-      "game": "Minecraft",
-      "genre": "sandbox",
-      "playlistId": "PLWGY2acU-ZeQWRChLa3d3m8nzk3bYaKPP",
-      "thumbnailUrl": "https://i.ytimg.com/vi/u3HTYJmrvo4/mqdefault.jpg",
-      "videoCount": 163,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-06"
-    },
-    {
-      "id": "hd-0244",
-      "title": "マリオカート８",
-      "streamer": "白上フブキ",
-      "game": "マリオカート8 デラックス",
-      "genre": "racing",
-      "playlistId": "PL7LdRPp7xCkPJ0VYR3bJxyj5elT_D6zZ1",
-      "thumbnailUrl": "https://i.ytimg.com/vi/-pWnr8geTyc/mqdefault.jpg",
-      "videoCount": 32,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-06"
-    },
-    {
-      "id": "vspo-hinanotachib-42",
-      "title": "APEX",
-      "streamer": "橘ひなの",
-      "game": "Apex Legends",
-      "genre": "fps",
-      "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
-      "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
-      "videoCount": 209,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-06"
     }
   ],
   "streamerPicks": [

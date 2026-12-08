@@ -52,9 +52,9 @@ const RANKING_LIST = {
    "genre": "sandbox",
    "playlistId": "PLVkryDuTSzpNSJg88R_P_9B5azNoS85zR",
    "thumbnailUrl": "https://i.ytimg.com/vi/fi_8JLjdQb8/mqdefault.jpg",
-   "videoCount": 514,
+   "videoCount": 515,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-06",
+   "updatedDate": "2026-12-07",
    "_rank": 4
   },
   {
@@ -247,9 +247,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLAu9d4ZNkEX52vmwihd9CGubDazFNgbKv",
    "thumbnailUrl": "https://i.ytimg.com/vi/mMYdlv-D2hc/mqdefault.jpg",
-   "videoCount": 295,
+   "videoCount": 296,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-03",
+   "updatedDate": "2026-12-07",
    "_rank": 19
   },
   {
@@ -260,9 +260,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLieuRaHLhA2-SoDhe2YpsfcXGnnnlwwqi",
    "thumbnailUrl": "https://i.ytimg.com/vi/B2NboYPr96Y/mqdefault.jpg",
-   "videoCount": 292,
+   "videoCount": 293,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-04",
+   "updatedDate": "2026-12-08",
    "_rank": 20
   },
   {
@@ -403,9 +403,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PL2uMwjy4y2Z5e1h9vOaerBvXEQ3hWnvhY",
    "thumbnailUrl": "https://i.ytimg.com/vi/XF2FkOWJDHE/mqdefault.jpg",
-   "videoCount": 217,
+   "videoCount": 218,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-03",
+   "updatedDate": "2026-12-07",
    "_rank": 31
   },
   {
@@ -455,9 +455,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
    "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
-   "videoCount": 209,
+   "videoCount": 210,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-06",
+   "updatedDate": "2026-12-07",
    "_rank": 35
   },
   {
@@ -604,6 +604,19 @@ const RANKING_LIST = {
    "_rank": 46
   },
   {
+   "id": "niji-rou2434-07",
+   "title": "APEX",
+   "streamer": "小柳ロウ",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PLrRI9wx_gxFPIkIICkqFPB0SJD6l6Fe4b",
+   "thumbnailUrl": "https://i.ytimg.com/vi/BO86JLPSYz8/mqdefault.jpg",
+   "videoCount": 188,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-12-07",
+   "_rank": 47
+  },
+  {
    "id": "niji-toru2434-57",
    "title": "Minecraft",
    "streamer": "小清水透",
@@ -614,19 +627,6 @@ const RANKING_LIST = {
    "videoCount": 187,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-07-29",
-   "_rank": 47
-  },
-  {
-   "id": "niji-rou2434-07",
-   "title": "APEX",
-   "streamer": "小柳ロウ",
-   "game": "Apex Legends",
-   "genre": "fps",
-   "playlistId": "PLrRI9wx_gxFPIkIICkqFPB0SJD6l6Fe4b",
-   "thumbnailUrl": "https://i.ytimg.com/vi/BO86JLPSYz8/mqdefault.jpg",
-   "videoCount": 186,
-   "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-06",
    "_rank": 48
   },
   {
@@ -643,16 +643,16 @@ const RANKING_LIST = {
    "_rank": 49
   },
   {
-   "id": "niji-kurusu72me-14",
-   "title": "MINECRAFT",
-   "streamer": "来栖夏芽",
-   "game": "Minecraft",
-   "genre": "sandbox",
-   "playlistId": "PLIM2FRyoN8cqOOHa4r8bdqnwNiHJEo1eo",
-   "thumbnailUrl": "https://i.ytimg.com/vi/2I1PBlyhxZE/mqdefault_live.jpg",
+   "id": "niji-kandashoichi-30",
+   "title": "FF14",
+   "streamer": "神田笑一",
+   "game": "FINAL FANTASY XIV",
+   "genre": "rpg",
+   "playlistId": "PLg-aHyLCD1P3P8WEPhBvA7jpa3uldf83y",
+   "thumbnailUrl": "https://i.ytimg.com/vi/Zz8p3cWg7qY/mqdefault.jpg",
    "videoCount": 175,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-09-05",
+   "updatedDate": "2026-12-07",
    "_rank": 50
   }
  ]
