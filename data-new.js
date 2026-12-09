@@ -6,6 +6,54 @@ const NEW_LIST = {
  "version": 1,
  "items": [
   {
+   "id": "gap1008",
+   "title": "魔法少女ノ魔女裁判",
+   "streamer": "胡桃のあ",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLRB-MhaHRr84",
+   "thumbnailUrl": "https://i.ytimg.com/vi/yBJnghJ4qjI/mqdefault.jpg",
+   "videoCount": 11,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-08"
+  },
+  {
+   "id": "gap1011",
+   "title": "魔法少女ノ魔女裁判",
+   "streamer": "花畑チャイカ",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLNX4T_pPPqFU",
+   "thumbnailUrl": "https://i.ytimg.com/vi/m59ytFcxH08/mqdefault.jpg",
+   "videoCount": 7,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-08"
+  },
+  {
+   "id": "gap1009",
+   "title": "🌟魔法少女ノ魔女裁判",
+   "streamer": "星川サラ",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLEneuhbtcye8",
+   "thumbnailUrl": "https://i.ytimg.com/vi/q4zDz6yXUVA/mqdefault.jpg",
+   "videoCount": 7,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-05"
+  },
+  {
+   "id": "gap1010",
+   "title": "魔法少女ノ魔女裁判",
+   "streamer": "水面まどか",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLedF0MGQNtNU",
+   "thumbnailUrl": "https://i.ytimg.com/vi/NGmQ44qTWtY/mqdefault.jpg",
+   "videoCount": 9,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-05"
+  },
+  {
    "id": "niji-shiinayuika-03",
    "title": "ペルソナ５",
    "streamer": "椎名唯華",
@@ -556,54 +604,6 @@ const NEW_LIST = {
    "videoCount": 8,
    "addedDate": "2026-11-21",
    "updatedDate": "2024-09-25"
-  },
-  {
-   "id": "niji-shiinayuika-22",
-   "title": "LOST JUDGMENT：裁かれざる記憶",
-   "streamer": "椎名唯華",
-   "game": "LOST JUDGMENT:裁かれざる記憶",
-   "genre": "action",
-   "playlistId": "PLgmRzcZ_EsteCGpnp4seVcEtEPHl4sryi",
-   "thumbnailUrl": "https://i.ytimg.com/vi/GUjpIPoX5w4/mqdefault.jpg",
-   "videoCount": 9,
-   "addedDate": "2026-11-21",
-   "updatedDate": "2024-09-25"
-  },
-  {
-   "id": "holo-amanekanata-18",
-   "title": "2024🍃ホロARK🦕",
-   "streamer": "天音かなた",
-   "game": "ARKシリーズ",
-   "genre": "sandbox",
-   "playlistId": "PLNvxSJodVoAvujsmI-OiEFQx98US9rlF-",
-   "thumbnailUrl": "https://i.ytimg.com/vi/6nTNlhJGmu4/mqdefault.jpg",
-   "videoCount": 8,
-   "addedDate": "2026-11-21",
-   "updatedDate": "2024-07-31"
-  },
-  {
-   "id": "holo-amanekanata-19",
-   "title": "🏢かなけん鎖物語 / Chained Together",
-   "streamer": "天音かなた",
-   "game": "Chained Together",
-   "genre": "action",
-   "playlistId": "PLNvxSJodVoAvM5NFVpWzX1z7cs1lbvs4T",
-   "thumbnailUrl": "https://i.ytimg.com/vi/WqXTH-tcvmA/mqdefault.jpg",
-   "videoCount": 4,
-   "addedDate": "2026-11-21",
-   "updatedDate": "2024-07-17"
-  },
-  {
-   "id": "holo-minatoaqua-01",
-   "title": "⚓️UNDERTALE",
-   "streamer": "湊あくあ",
-   "game": "UNDERTALE",
-   "genre": "rpg",
-   "playlistId": "PLUp1t9SPBl6q3-I3m-aqo_EsCCCWHVJ-O",
-   "thumbnailUrl": "https://i.ytimg.com/vi/q-pVpbKINVg/mqdefault.jpg",
-   "videoCount": 5,
-   "addedDate": "2026-11-21",
-   "updatedDate": "2024-06-10"
   }
  ]
 };

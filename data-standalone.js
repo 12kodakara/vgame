@@ -8930,5 +8930,44 @@ const STANDALONE_PLAYS = [
     ],
     note: "専用再生リストなし",
     addedDate: "2026-12-08"
+  },
+  {
+    id: "single-604",
+    title: "魔法少女ノ魔女裁判 配信まとめ",
+    streamer: "五十嵐梨花",
+    game: "魔法少女ノ魔女裁判",
+    genre: "horror",
+    format: "multi",
+    videos: [
+      { title: "魔法少女ノ魔女裁判┊︎#1 この中に、魔女になった少女がいる【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=Yk5fJ29j_ZM", publishedDate: "2026-09-28" },
+      { title: "魔法少女ノ魔女裁判┊︎#2 嫉妬はとても醜い感情【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=rrM_lNgXnaY", publishedDate: "2026-09-29" },
+      { title: "魔法少女ノ魔女裁判┊︎#2.5 脱出させてください【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=5AJ5eoh9KXs", publishedDate: "2026-10-01" },
+      { title: "魔法少女ノ魔女裁判┊︎#3 勘違いと嘘【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=6h9I3fvO8I0", publishedDate: "2026-10-02" },
+      { title: "魔法少女ノ魔女裁判┊︎#4 第3話裁判~ 勘違いと嘘【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=2eJA3Hqnr-c", publishedDate: "2026-10-03" },
+      { title: "魔法少女ノ魔女裁判┊︎#5 第4話~ ずっとこのままなんて【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=JbIYbL6oeWc", publishedDate: "2026-10-06" },
+      { title: "魔法少女ノ魔女裁判┊︎#6 第5話~ もう勘弁してください…【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=4x12-o8YQ8o", publishedDate: "2026-10-09" },
+      { title: "魔法少女ノ魔女裁判┊︎#7 第6話~ どういうことだァ？【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=op-AmVSrzto", publishedDate: "2026-10-11" },
+      { title: "魔法少女ノ魔女裁判┊︎#8 第6話裁判~ もうやめてェ！！！【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=voghkK4c-vc", publishedDate: "2026-10-13" },
+      { title: "魔法少女ノ魔女裁判┊︎#9 第7話~ 実はおもしれー女【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=N4ekxcXYJ6g", publishedDate: "2026-10-16" },
+      { title: "魔法少女ノ魔女裁判┊︎#10 第8話~ 家族の絆【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=Oa6_Vwp0YqE", publishedDate: "2026-10-18" },
+      { title: "魔法少女ノ魔女裁判┊︎#11 第9話~ 幸せを探して【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=aZRax1nShT8", publishedDate: "2026-10-29" },
+      { title: "魔法少女ノ魔女裁判┊︎#12 第10話~ みんなを信じる【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=-xgb8HqM6OA", publishedDate: "2026-11-12" },
+      { title: "魔法少女ノ魔女裁判┊︎#13 最終章~ 全員救う【 にじさんじ / 五十嵐梨花 】", url: "https://www.youtube.com/watch?v=QiBJhxD5DIo", publishedDate: "2026-11-16" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-10"
+  },
+  {
+    id: "single-605",
+    title: "【魔法少女ノ魔女裁判】IKZ 圧倒的高評価の神ゲー味見させてください【NIJISANJI EN￤Meloco Kyoran】",
+    streamer: "Meloco Kyoran",
+    game: "魔法少女ノ魔女裁判",
+    genre: "horror",
+    format: "single",
+    videos: [
+      { title: "【魔法少女ノ魔女裁判】IKZ 圧倒的高評価の神ゲー味見させてください【NIJISANJI EN￤Meloco Kyoran】", url: "https://www.youtube.com/watch?v=myG8RcsyKD0", publishedDate: "2026-08-22" }
+    ],
+    note: "専用再生リストなし",
+    addedDate: "2026-12-10"
   }
 ];

@@ -8,9 +8,9 @@ const GENRE_PAGES = {
   "horror": {
    "stats": {
     "games": 123,
-    "streamers": 171,
-    "playlists": 653,
-    "videos": 4255
+    "streamers": 173,
+    "playlists": 657,
+    "videos": 4289
    },
    "games": [
     [
@@ -79,6 +79,11 @@ const GENRE_PAGES = {
      16
     ],
     [
+     "魔法少女ノ魔女裁判",
+     16,
+     16
+    ],
+    [
      "Ib",
      13,
      13
@@ -100,11 +105,6 @@ const GENRE_PAGES = {
     ],
     [
      "バイオハザード RE:3",
-     12,
-     12
-    ],
-    [
-     "魔法少女ノ魔女裁判",
      12,
      12
     ],
@@ -831,6 +831,16 @@ const GENRE_PAGES = {
      5
     ],
     [
+     "星川サラ",
+     5,
+     5
+    ],
+    [
+     "花畑チャイカ",
+     5,
+     5
+    ],
+    [
      "魔界ノりりむ",
      5,
      5
@@ -906,17 +916,7 @@ const GENRE_PAGES = {
      4
     ],
     [
-     "星川サラ",
-     4,
-     4
-    ],
-    [
      "月ノ美兎",
-     4,
-     4
-    ],
-    [
-     "花畑チャイカ",
      4,
      4
     ],
@@ -1351,6 +1351,11 @@ const GENRE_PAGES = {
      1
     ],
     [
+     "水面まどか",
+     1,
+     1
+    ],
+    [
      "海妹四葉",
      1,
      1
@@ -1417,6 +1422,11 @@ const GENRE_PAGES = {
     ],
     [
      "紡木こかげ",
+     1,
+     1
+    ],
+    [
+     "胡桃のあ",
      1,
      1
     ],
@@ -1488,6 +1498,54 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "gap1008",
+     "title": "魔法少女ノ魔女裁判",
+     "streamer": "胡桃のあ",
+     "game": "魔法少女ノ魔女裁判",
+     "genre": "horror",
+     "playlistId": "PLRB-MhaHRr84",
+     "thumbnailUrl": "https://i.ytimg.com/vi/yBJnghJ4qjI/mqdefault.jpg",
+     "videoCount": 11,
+     "addedDate": "2026-12-10",
+     "updatedDate": "2026-12-08"
+    },
+    {
+     "id": "gap1011",
+     "title": "魔法少女ノ魔女裁判",
+     "streamer": "花畑チャイカ",
+     "game": "魔法少女ノ魔女裁判",
+     "genre": "horror",
+     "playlistId": "PLNX4T_pPPqFU",
+     "thumbnailUrl": "https://i.ytimg.com/vi/m59ytFcxH08/mqdefault.jpg",
+     "videoCount": 7,
+     "addedDate": "2026-12-10",
+     "updatedDate": "2026-12-08"
+    },
+    {
+     "id": "gap1009",
+     "title": "🌟魔法少女ノ魔女裁判",
+     "streamer": "星川サラ",
+     "game": "魔法少女ノ魔女裁判",
+     "genre": "horror",
+     "playlistId": "PLEneuhbtcye8",
+     "thumbnailUrl": "https://i.ytimg.com/vi/q4zDz6yXUVA/mqdefault.jpg",
+     "videoCount": 7,
+     "addedDate": "2026-12-10",
+     "updatedDate": "2026-12-05"
+    },
+    {
+     "id": "gap1010",
+     "title": "魔法少女ノ魔女裁判",
+     "streamer": "水面まどか",
+     "game": "魔法少女ノ魔女裁判",
+     "genre": "horror",
+     "playlistId": "PLedF0MGQNtNU",
+     "thumbnailUrl": "https://i.ytimg.com/vi/NGmQ44qTWtY/mqdefault.jpg",
+     "videoCount": 9,
+     "addedDate": "2026-12-10",
+     "updatedDate": "2026-12-05"
+    },
+    {
      "id": "niji-kitamicoolgu-01",
      "title": "パラノマサイト FILE38 伊勢人魚物語",
      "streamer": "北見遊征",
@@ -1558,54 +1616,6 @@ const GENRE_PAGES = {
      "videoCount": 10,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-12-01"
-    },
-    {
-     "id": "vspo-totokogara-21",
-     "title": "DBD",
-     "streamer": "小雀とと",
-     "game": "Dead by Daylight",
-     "genre": "horror",
-     "playlistId": "PLuXZStCIRGE32i_dmwvRlmUQ2eDfVG8t4",
-     "thumbnailUrl": "https://i.ytimg.com/vi/3TcHQx5ivPw/mqdefault.jpg",
-     "videoCount": 45,
-     "addedDate": "2026-09-07",
-     "updatedDate": "2026-11-27"
-    },
-    {
-     "id": "hd-0545",
-     "title": "REPO",
-     "streamer": "不知火フレア",
-     "game": "R.E.P.O.",
-     "genre": "horror",
-     "playlistId": "PLBoFNGFmekcOCZrdDMt2FfhIcNfIflyF2",
-     "thumbnailUrl": "https://i.ytimg.com/vi/j4AvE2ucY8Y/mqdefault.jpg",
-     "videoCount": 29,
-     "addedDate": "2026-09-07",
-     "updatedDate": "2026-11-26"
-    },
-    {
-     "id": "nijien-sonnybrisko-05",
-     "title": "SILENT HILL 2",
-     "streamer": "Sonny Brisko",
-     "game": "SILENT HILL 2",
-     "genre": "horror",
-     "playlistId": "PLpqGQe-iRfDS4qvq5PnTTsDbD4ykzyo0V",
-     "thumbnailUrl": "https://i.ytimg.com/vi/Jwlm9qAFrrc/mqdefault.jpg",
-     "videoCount": 18,
-     "addedDate": "2026-09-08",
-     "updatedDate": "2026-11-23"
-    },
-    {
-     "id": "hd-0613",
-     "title": "バイオハザード6🐏",
-     "streamer": "角巻わため",
-     "game": "バイオハザード6",
-     "genre": "horror",
-     "playlistId": "PLfPP-p3bNRP4",
-     "thumbnailUrl": "https://i.ytimg.com/vi/fdqaPJFMO3E/mqdefault.jpg",
-     "videoCount": 7,
-     "addedDate": "2026-09-07",
-     "updatedDate": "2026-11-22"
     }
    ]
   }
