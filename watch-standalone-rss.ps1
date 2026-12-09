@@ -80,6 +80,11 @@
   登録済み候補の整理だけを行う(YouTube API・RSS には接続しない。-FeedDir は不要)。-OutFile の候補 JSON を読み、
   data-standalone.js に登録済みの動画の候補(確認待ち・承認)を registered にする(registeredAs・registeredAt を記録)。
   未登録の候補・分類・未登録作品の候補は変えず、候補の追加・削除もしない。既定は dry-run(件数を表示するだけ)。
+.PARAMETER PlaylistVideoMapPath
+  -ReconcileOnly と一緒に指定。再生リストに収録済みの動画を registered にするための対応表(JSON)。
+  { "entries": [ { "videoId", "streamer", "game", "registeredAs"(登録先の再生リスト ID。例 gap1008), "playlistId", "basis" } ] }
+  候補の videoId が完全に一致し、かつ streamer と game も一致する確認待ち(pending)・承認(approved)だけを registered にする
+  (registeredAs・registeredAt・registeredVia=playlist-map を記録)。タイトルの類似では判定しない。保留・除外・registered 済みは変えない。
 .PARAMETER Save
   -ReconcileOnly で整理結果を保存する。保存先は明示した -OutFile だけ(Git には触れないので、rss-state への反映は別の操作)。
 .PARAMETER PriorityChannelId
@@ -121,6 +126,7 @@ param(
   [int]$InitialMaxAgeDays = 0,
   [string[]]$PriorityChannelId,
   [switch]$ReconcileOnly,
+  [string]$PlaylistVideoMapPath,
   [switch]$Save
 )
 
@@ -138,6 +144,7 @@ if ($All -and $MaxChannels -lt 1) { throw "-MaxChannels には1以上の件数�
 if ($All -and $StartIndex -lt 0) { throw "-StartIndex には0以上を指定してください。" }
 if ($RejudgeOnly -and ($All -or ($Streamer.Count + $ChannelId.Count) -gt 0)) { throw "-RejudgeOnly は -Streamer / -ChannelId / -All と同時に指定できません(一括再判定は RSS を取得しません)。" }
 $fetchMode = (($Streamer.Count + $ChannelId.Count) -gt 0) -or [bool]$All
+if ($PlaylistVideoMapPath -and -not $ReconcileOnly) { throw "-PlaylistVideoMapPath は -ReconcileOnly と一緒に指定してください。" }
 # 登録済み候補の整理だけ(-ReconcileOnly): 取得・判定はしない。既定は dry-run で、-Save と -OutFile の明示があるときだけ保存する
 if ($ReconcileOnly) {
   if ($fetchMode -or $RejudgeOnly -or $Source -ne "Rss" -or $PSBoundParameters.ContainsKey("PriorityChannelId") -or $InitialMaxAgeDays -gt 0 -or $RequestScript) {
@@ -467,11 +474,32 @@ foreach ($c in $candidates) {
   Set-ObjProp $c "status" "registered"; Set-ObjProp $c "registeredAs" $registeredMap[$vid]; Set-ObjProp $c "registeredAt" $now
   $stat.markedRegistered++
 }
+if ($PlaylistVideoMapPath) {
+  $stat.playlistMapMarked = 0; $stat.playlistMapMismatch = 0; $stat.playlistMapEntries = 0
+  if (-not (Test-Path -LiteralPath $PlaylistVideoMapPath)) { throw "再生リスト対応表が見つかりません(何も保存していません): $PlaylistVideoMapPath" }
+  $plMap = ConvertFrom-StandaloneJson ([IO.File]::ReadAllText($PlaylistVideoMapPath, [Text.Encoding]::UTF8))
+  $plByVideo = @{}
+  foreach ($e in @($plMap.entries)) {
+    if (-not $e.videoId -or -not $e.streamer -or -not $e.game -or -not $e.registeredAs) { throw "再生リスト対応表の項目に videoId / streamer / game / registeredAs のいずれかがありません(何も保存していません)。" }
+    if ($plByVideo.ContainsKey([string]$e.videoId)) { throw "再生リスト対応表に同じ動画IDが重複しています: $($e.videoId)(何も保存していません)" }
+    $plByVideo[[string]$e.videoId] = $e
+  }
+  $stat.playlistMapEntries = $plByVideo.Count
+  foreach ($c in $candidates) {
+    $e = $plByVideo[[string]$c.videoId]
+    if (-not $e) { continue }
+    if ([string]$c.status -ne "pending" -and [string]$c.status -ne "approved") { continue }
+    if ([string]$c.streamer -ne [string]$e.streamer -or [string]$c.game -ne [string]$e.game) { $stat.playlistMapMismatch++; continue }
+    Set-ObjProp $c "status" "registered"; Set-ObjProp $c "registeredAs" ([string]$e.registeredAs); Set-ObjProp $c "registeredAt" $now; Set-ObjProp $c "registeredVia" "playlist-map"
+    $stat.playlistMapMarked++; $stat.markedRegistered++
+  }
+}
 if ($ReconcileOnly) {
   # 整理だけ: 取得・判定・分類・未登録作品の候補には触れない。保存するのは整理した候補の status 等だけ(候補の追加・削除・並べ替えなし)
   if ($registeredMap.Count -eq 0) { throw "登録データ(data-standalone.js)から登録済みの動画を読めないため中止しました(何も保存していません): $StandalonePath" }
   $byStatus = @{}; foreach ($c in $candidates) { $k = [string]$c.status; $byStatus[$k] = 1 + [int]$byStatus[$k] }
   Write-Output ("登録済みの整理(取得なし): 候補 $($candidates.Count) 件・登録データの動画 $($registeredMap.Count) 本 → registered にする候補 $($stat.markedRegistered) 件")
+  if ($PlaylistVideoMapPath) { Write-Output ("再生リスト対応表: 対応表 $($stat.playlistMapEntries) 本 → registered にする候補 $($stat.playlistMapMarked) 件・投稿者/ゲームが一致せず見送った候補 $($stat.playlistMapMismatch) 件") }
   Write-Output ("整理後の状態: " + (($byStatus.Keys | Sort-Object | ForEach-Object { "$_ $($byStatus[$_])" }) -join " / "))
   if (-not $Save) { Write-Output "dry-run のため保存していません(保存するには -Save と -OutFile を指定)。"; exit 0 }
   if ($stat.markedRegistered -eq 0) { Write-Output "整理する候補が無いため、ファイルは変更していません。"; exit 0 }
