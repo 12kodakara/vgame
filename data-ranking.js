@@ -78,9 +78,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
    "thumbnailUrl": "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
-   "videoCount": 413,
+   "videoCount": 414,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-06",
+   "updatedDate": "2026-12-09",
    "_rank": 6
   },
   {
@@ -104,9 +104,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
    "thumbnailUrl": "https://i.ytimg.com/vi/VpDqGHG17GU/mqdefault.jpg",
-   "videoCount": 392,
+   "videoCount": 393,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-05",
+   "updatedDate": "2026-12-08",
    "_rank": 8
   },
   {
@@ -455,9 +455,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
    "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
-   "videoCount": 210,
+   "videoCount": 211,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-07",
+   "updatedDate": "2026-12-08",
    "_rank": 35
   },
   {
@@ -591,6 +591,19 @@ const RANKING_LIST = {
    "_rank": 45
   },
   {
+   "id": "niji-rou2434-07",
+   "title": "APEX",
+   "streamer": "小柳ロウ",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PLrRI9wx_gxFPIkIICkqFPB0SJD6l6Fe4b",
+   "thumbnailUrl": "https://i.ytimg.com/vi/BO86JLPSYz8/mqdefault.jpg",
+   "videoCount": 189,
+   "addedDate": "2026-09-08",
+   "updatedDate": "2026-12-08",
+   "_rank": 46
+  },
+  {
    "id": "niji-yuuhiriri-49",
    "title": "未来人のDead by Daylight",
    "streamer": "夕陽リリ",
@@ -601,19 +614,6 @@ const RANKING_LIST = {
    "videoCount": 188,
    "addedDate": "2026-09-08",
    "updatedDate": "2025-09-20",
-   "_rank": 46
-  },
-  {
-   "id": "niji-rou2434-07",
-   "title": "APEX",
-   "streamer": "小柳ロウ",
-   "game": "Apex Legends",
-   "genre": "fps",
-   "playlistId": "PLrRI9wx_gxFPIkIICkqFPB0SJD6l6Fe4b",
-   "thumbnailUrl": "https://i.ytimg.com/vi/BO86JLPSYz8/mqdefault.jpg",
-   "videoCount": 188,
-   "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-07",
    "_rank": 47
   },
   {
@@ -650,9 +650,9 @@ const RANKING_LIST = {
    "genre": "rpg",
    "playlistId": "PLg-aHyLCD1P3P8WEPhBvA7jpa3uldf83y",
    "thumbnailUrl": "https://i.ytimg.com/vi/Zz8p3cWg7qY/mqdefault.jpg",
-   "videoCount": 175,
+   "videoCount": 176,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-07",
+   "updatedDate": "2026-12-08",
    "_rank": 50
   }
  ]

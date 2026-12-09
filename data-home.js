@@ -32,6 +32,18 @@ const HOME_SUMMARY = {
   ],
   "recentUpdated": [
     {
+      "id": "vspo-kokagetsumug-13",
+      "title": "VALORANT",
+      "streamer": "紡木こかげ",
+      "game": "VALORANT",
+      "genre": "fps",
+      "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
+      "thumbnailUrl": "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
+      "videoCount": 414,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-09"
+    },
+    {
       "id": "vspo-hanabichoya-19",
       "title": "⟡APEX⟡",
       "streamer": "蝶屋はなび",
@@ -39,57 +51,45 @@ const HOME_SUMMARY = {
       "genre": "fps",
       "playlistId": "PLku7p0RAD_yvm8ajQLfLG3KaxCkFawDDe",
       "thumbnailUrl": "https://i.ytimg.com/vi/YyzRchn253U/mqdefault.jpg",
-      "videoCount": 68,
+      "videoCount": 69,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-08"
+      "updatedDate": "2026-12-09"
     },
     {
-      "id": "nijien-claudeclawmark-01",
-      "title": "VALORANT",
-      "streamer": "Claude Clawmark",
+      "id": "niji-sakuraritsuk-23",
+      "title": "APEX",
+      "streamer": "桜凛月",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLocKfGhRosWTVtOrf-jsi0hUwV55P6qIT",
+      "thumbnailUrl": "https://i.ytimg.com/vi/m3qCrjMGKRY/mqdefault.jpg",
+      "videoCount": 167,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-09"
+    },
+    {
+      "id": "niji-amamiyakokor-18",
+      "title": "✧VALORANT│天宮こころ",
+      "streamer": "天宮こころ",
       "game": "VALORANT",
       "genre": "fps",
-      "playlistId": "PLOxePWfR38JtTOugTzx_TKqCFxVg6D6xV",
-      "thumbnailUrl": "https://i.ytimg.com/vi/LuoJL7TlXWs/mqdefault_live.jpg",
-      "videoCount": 125,
+      "playlistId": "PLf_iCnxqBv4gWgRBzM2X4GKnnZbuzqOaL",
+      "thumbnailUrl": "https://i.ytimg.com/vi/VOTzGu4zYAM/mqdefault.jpg",
+      "videoCount": 37,
       "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-08"
+      "updatedDate": "2026-12-09"
     },
     {
-      "id": "nijien-ryomabarrenwort-01",
-      "title": "Apex Legends",
-      "streamer": "Ryoma Barrenwort",
-      "game": "Apex Legends",
+      "id": "niji-rou2434-08",
+      "title": "VALORANT",
+      "streamer": "小柳ロウ",
+      "game": "VALORANT",
       "genre": "fps",
-      "playlistId": "PLieuRaHLhA2-SoDhe2YpsfcXGnnnlwwqi",
-      "thumbnailUrl": "https://i.ytimg.com/vi/B2NboYPr96Y/mqdefault.jpg",
-      "videoCount": 293,
+      "playlistId": "PLrRI9wx_gxFPtu-sKTiBtuPg0mC5WBxlj",
+      "thumbnailUrl": "https://i.ytimg.com/vi/o2u1WtrIhpM/mqdefault.jpg",
+      "videoCount": 106,
       "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-08"
-    },
-    {
-      "id": "nijien-seible-01",
-      "title": "☾✧Apex Legends - エペ☾✧",
-      "streamer": "Seible",
-      "game": "Apex Legends",
-      "genre": "fps",
-      "playlistId": "PLhf7nj7gZUY9JCY13A0pVi6JnWAgZxeNv",
-      "thumbnailUrl": "https://i.ytimg.com/vi/9yIAxUU6FsQ/mqdefault.jpg",
-      "videoCount": 72,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-08"
-    },
-    {
-      "id": "holo-141",
-      "title": "マリオカート",
-      "streamer": "水宮枢",
-      "game": "マリオカート8 デラックス",
-      "genre": "racing",
-      "playlistId": "PL4iqAdch7qU-jO3s-8Zh3ZkzrnDwD7e2c",
-      "thumbnailUrl": "https://i.ytimg.com/vi/f-d0CYHnBAY/mqdefault.jpg",
-      "videoCount": 28,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-07"
+      "updatedDate": "2026-12-09"
     }
   ],
   "streamerPicks": [
