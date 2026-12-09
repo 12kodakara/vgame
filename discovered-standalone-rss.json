@@ -1530,14 +1530,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-12-07T11:21:08",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "胡桃のあ|魔法少女ノ魔女裁判",
-      "seriesCount": 10
+      "seriesCount": 10,
+      "registeredAs": "gap1008",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "oldd-3FuZqg",
@@ -3167,14 +3170,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-12-07T11:21:08",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "胡桃のあ|魔法少女ノ魔女裁判",
-      "seriesCount": 10
+      "seriesCount": 10,
+      "registeredAs": "gap1008",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "tWtRZEJMrzw",
@@ -3431,14 +3437,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-12-06T11:10:09",
       "lastSeenAt": "2026-12-06T11:10:09",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "星川サラ|魔法少女ノ魔女裁判",
-      "seriesCount": 7
+      "seriesCount": 7,
+      "registeredAs": "gap1009",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "Cs9Qu9UNEws",
@@ -3490,14 +3499,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-12-06T11:10:09",
       "lastSeenAt": "2026-12-06T11:10:09",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "星川サラ|魔法少女ノ魔女裁判",
-      "seriesCount": 7
+      "seriesCount": 7,
+      "registeredAs": "gap1009",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "a03mBk-nsUc",
@@ -4230,14 +4242,17 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-12-07T11:21:08",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "playlist-review",
       "episodeMarker": true,
       "seriesKey": "",
-      "seriesCount": 0
+      "seriesCount": 0,
+      "registeredAs": "gap1006",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "3p1ft6uBtfA",
@@ -5480,14 +5495,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-12-07T11:21:08",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "胡桃のあ|魔法少女ノ魔女裁判",
-      "seriesCount": 10
+      "seriesCount": 10,
+      "registeredAs": "gap1008",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "nUKjmnCpA7s",
@@ -10632,14 +10650,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-12-03T01:38:03",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "水面まどか|魔法少女ノ魔女裁判",
-      "seriesCount": 8
+      "seriesCount": 8,
+      "registeredAs": "gap1010",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "F4CDn43zhfk",
@@ -10777,14 +10798,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-12-05T11:48:58",
       "lastSeenAt": "2026-12-05T11:48:58",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "花畑チャイカ|魔法少女ノ魔女裁判",
-      "seriesCount": 4
+      "seriesCount": 4,
+      "registeredAs": "gap1011",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "GJFEEaHscwU",
@@ -13418,14 +13442,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-12-03T01:38:03",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "水面まどか|魔法少女ノ魔女裁判",
-      "seriesCount": 8
+      "seriesCount": 8,
+      "registeredAs": "gap1010",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "O9LN1PB7HtI",
@@ -14726,14 +14753,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-12-03T01:38:03",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "胡桃のあ|魔法少女ノ魔女裁判",
-      "seriesCount": 10
+      "seriesCount": 10,
+      "registeredAs": "gap1008",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "6IxdGRXeEs8",
@@ -15773,7 +15803,7 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-30T11:32:18",
       "lastSeenAt": "2026-12-05T11:48:58",
@@ -15781,7 +15811,10 @@
       "episodeMarker": true,
       "seriesKey": "花畑チャイカ|魔法少女ノ魔女裁判",
       "seriesCount": 4,
-      "rejudgedAt": "2026-12-05T11:48:58"
+      "rejudgedAt": "2026-12-05T11:48:58",
+      "registeredAs": "gap1011",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "alzUkU-SX6g",
@@ -16322,7 +16355,7 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-30T11:32:18",
       "lastSeenAt": "2026-12-05T11:48:58",
@@ -16330,7 +16363,10 @@
       "episodeMarker": true,
       "seriesKey": "花畑チャイカ|魔法少女ノ魔女裁判",
       "seriesCount": 4,
-      "rejudgedAt": "2026-12-05T11:48:58"
+      "rejudgedAt": "2026-12-05T11:48:58",
+      "registeredAs": "gap1011",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "LdfsFAhCu2k",
@@ -17430,14 +17466,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-12-01T18:46:51",
       "lastSeenAt": "2026-12-06T11:10:09",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "星川サラ|魔法少女ノ魔女裁判",
-      "seriesCount": 7
+      "seriesCount": 7,
+      "registeredAs": "gap1009",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "cYdVBeVbfSE",
@@ -18909,14 +18948,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-27T12:33:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "水面まどか|魔法少女ノ魔女裁判",
-      "seriesCount": 8
+      "seriesCount": 8,
+      "registeredAs": "gap1010",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "f7BZb-iA2AA",
@@ -19082,14 +19124,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-27T12:33:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "胡桃のあ|魔法少女ノ魔女裁判",
-      "seriesCount": 10
+      "seriesCount": 10,
+      "registeredAs": "gap1008",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "NKc-AGKIHiU",
@@ -20203,14 +20248,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-27T12:33:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "水面まどか|魔法少女ノ魔女裁判",
-      "seriesCount": 8
+      "seriesCount": 8,
+      "registeredAs": "gap1010",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "NJfPghksdLo",
@@ -20708,14 +20756,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-27T12:33:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "胡桃のあ|魔法少女ノ魔女裁判",
-      "seriesCount": 10
+      "seriesCount": 10,
+      "registeredAs": "gap1008",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "gUso5evVrX4",
@@ -20998,14 +21049,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-27T12:33:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "水面まどか|魔法少女ノ魔女裁判",
-      "seriesCount": 8
+      "seriesCount": 8,
+      "registeredAs": "gap1010",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "of4ZEIxvZ2U",
@@ -22677,14 +22731,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-27T12:33:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "胡桃のあ|魔法少女ノ魔女裁判",
-      "seriesCount": 10
+      "seriesCount": 10,
+      "registeredAs": "gap1008",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "HrOZipNAjYE",
@@ -24892,14 +24949,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-27T12:33:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "胡桃のあ|魔法少女ノ魔女裁判",
-      "seriesCount": 10
+      "seriesCount": 10,
+      "registeredAs": "gap1008",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "JlmDTxIJjTU",
@@ -26254,14 +26314,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-25T13:00:15",
       "lastSeenAt": "2026-12-05T11:48:58",
       "reviewCategory": "series",
       "episodeMarker": false,
       "seriesKey": "花畑チャイカ|魔法少女ノ魔女裁判",
-      "seriesCount": 4
+      "seriesCount": 4,
+      "registeredAs": "gap1011",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "mo1gah3pcyw",
@@ -27155,14 +27218,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-26T12:25:28",
       "lastSeenAt": "2026-12-06T11:10:09",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "星川サラ|魔法少女ノ魔女裁判",
-      "seriesCount": 7
+      "seriesCount": 7,
+      "registeredAs": "gap1009",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "mAEcQWg5djI",
@@ -28414,14 +28480,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-22T10:02:49",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "胡桃のあ|魔法少女ノ魔女裁判",
-      "seriesCount": 10
+      "seriesCount": 10,
+      "registeredAs": "gap1008",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "I19WIdmP0KY",
@@ -28500,14 +28569,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-22T10:02:49",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "水面まどか|魔法少女ノ魔女裁判",
-      "seriesCount": 8
+      "seriesCount": 8,
+      "registeredAs": "gap1010",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "xZw9cixkUcU",
@@ -30368,14 +30440,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-21T11:01:56",
       "lastSeenAt": "2026-12-06T11:10:09",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "星川サラ|魔法少女ノ魔女裁判",
-      "seriesCount": 7
+      "seriesCount": 7,
+      "registeredAs": "gap1009",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "oakwJbPuZ14",
@@ -31460,14 +31535,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-22T10:02:49",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "胡桃のあ|魔法少女ノ魔女裁判",
-      "seriesCount": 10
+      "seriesCount": 10,
+      "registeredAs": "gap1008",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "jPKnOe-7lF8",
@@ -32452,14 +32530,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-22T10:02:49",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "水面まどか|魔法少女ノ魔女裁判",
-      "seriesCount": 8
+      "seriesCount": 8,
+      "registeredAs": "gap1010",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "OglyEa3WIUY",
@@ -34844,14 +34925,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-22T10:02:49",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": false,
       "seriesKey": "水面まどか|魔法少女ノ魔女裁判",
-      "seriesCount": 8
+      "seriesCount": 8,
+      "registeredAs": "gap1010",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "QWdN0b96eRk",
@@ -36749,14 +36833,17 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-18T11:47:33",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "playlist-review",
       "episodeMarker": true,
       "seriesKey": "",
-      "seriesCount": 0
+      "seriesCount": 0,
+      "registeredAs": "gap1006",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "SINbTII14uU",
@@ -40438,14 +40525,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-18T11:47:33",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "I-WEeHr1vZM",
@@ -41806,14 +41895,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-17T12:30:58",
       "lastSeenAt": "2026-12-06T11:10:09",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "星川サラ|魔法少女ノ魔女裁判",
-      "seriesCount": 7
+      "seriesCount": 7,
+      "registeredAs": "gap1009",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "893qa5AivnI",
@@ -43696,14 +43788,17 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-17T12:30:58",
       "lastSeenAt": "2026-12-06T11:10:09",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "星川サラ|魔法少女ノ魔女裁判",
-      "seriesCount": 7
+      "seriesCount": 7,
+      "registeredAs": "gap1009",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "iREhG0-br1g",
@@ -47224,14 +47319,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-14T10:21:15",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "9oB6aPIZQNo",
@@ -55135,14 +55232,17 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-10T12:18:26",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "playlist-review",
       "episodeMarker": true,
       "seriesKey": "",
-      "seriesCount": 0
+      "seriesCount": 0,
+      "registeredAs": "gap1006",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "W7meQ6PrDpo",
@@ -66632,7 +66732,7 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-05T10:23:21",
       "lastSeenAt": "2026-12-07T11:21:08",
@@ -66640,7 +66740,10 @@
       "episodeMarker": true,
       "seriesKey": "",
       "seriesCount": 1,
-      "rejudgedAt": "2026-11-10T12:18:26"
+      "rejudgedAt": "2026-11-10T12:18:26",
+      "registeredAs": "niji-7tamanoi-01",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "uwL3J0l9ueI",
@@ -67565,14 +67668,17 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-05T10:23:21",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "playlist-review",
       "episodeMarker": true,
       "seriesKey": "",
-      "seriesCount": 0
+      "seriesCount": 0,
+      "registeredAs": "gap1006",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "JE5Qr0ktvBk",
@@ -73035,14 +73141,17 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-05T10:23:21",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "playlist-review",
       "episodeMarker": true,
       "seriesKey": "",
-      "seriesCount": 0
+      "seriesCount": 0,
+      "registeredAs": "niji-7tamanoi-01",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "A9CWaV_oq0w",
@@ -73809,14 +73918,17 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-05T10:23:21",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "playlist-review",
       "episodeMarker": true,
       "seriesKey": "",
-      "seriesCount": 0
+      "seriesCount": 0,
+      "registeredAs": "niji-7tamanoi-01",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "EQ-kQ7LCmr8",
@@ -81956,14 +82068,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-11-05T10:23:21",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "QuVsVbagizs",
@@ -88734,14 +88848,17 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-28T09:20:01",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "playlist-review",
       "episodeMarker": true,
       "seriesKey": "",
-      "seriesCount": 0
+      "seriesCount": 0,
+      "registeredAs": "niji-7tamanoi-01",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "hvSLiGCY3pc",
@@ -102886,7 +103003,7 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-12-07T11:21:08",
@@ -102894,7 +103011,10 @@
       "episodeMarker": true,
       "seriesKey": "",
       "seriesCount": 0,
-      "rejudgedAt": "2026-10-28T09:20:01"
+      "rejudgedAt": "2026-10-28T09:20:01",
+      "registeredAs": "gap1006",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "Oa6_Vwp0YqE",
@@ -102917,14 +103037,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "LVbkOPF8mqY",
@@ -107261,14 +107383,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "ePjj2VeoQi8",
@@ -107631,7 +107755,7 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-12-07T11:21:08",
@@ -107639,7 +107763,10 @@
       "episodeMarker": true,
       "seriesKey": "",
       "seriesCount": 0,
-      "rejudgedAt": "2026-10-28T09:20:01"
+      "rejudgedAt": "2026-10-28T09:20:01",
+      "registeredAs": "gap1006",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "PnPdpYT3Mek",
@@ -111728,14 +111855,17 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "playlist-review",
       "episodeMarker": true,
       "seriesKey": "",
-      "seriesCount": 0
+      "seriesCount": 0,
+      "registeredAs": "niji-7tamanoi-01",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "TfO4brNjdoU",
@@ -113828,14 +113958,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "wGRie3_WESI",
@@ -114367,7 +114499,7 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-12-07T11:21:08",
@@ -114375,7 +114507,10 @@
       "episodeMarker": true,
       "seriesKey": "",
       "seriesCount": 0,
-      "rejudgedAt": "2026-10-28T09:20:01"
+      "rejudgedAt": "2026-10-28T09:20:01",
+      "registeredAs": "gap1006",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "ww3CjqrlhZw",
@@ -116939,7 +117074,7 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-12-03T01:38:03",
@@ -116947,7 +117082,10 @@
       "episodeMarker": true,
       "seriesKey": "",
       "seriesCount": 0,
-      "rejudgedAt": "2026-10-28T09:20:01"
+      "rejudgedAt": "2026-10-28T09:20:01",
+      "registeredAs": "gap1006",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "xtaS-tNsGSY",
@@ -118473,14 +118611,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "1D5alwRw5rw",
@@ -120118,7 +120258,7 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-12-03T01:38:03",
@@ -120126,7 +120266,10 @@
       "episodeMarker": true,
       "seriesKey": "",
       "seriesCount": 0,
-      "rejudgedAt": "2026-10-28T09:20:01"
+      "rejudgedAt": "2026-10-28T09:20:01",
+      "registeredAs": "gap1006",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "gLZk78lDTig",
@@ -121790,14 +121933,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-12-07T11:21:08",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "Zyl7iBd0jqs",
@@ -125340,7 +125485,7 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-11-27T12:33:12",
@@ -125348,7 +125493,10 @@
       "episodeMarker": true,
       "seriesKey": "",
       "seriesCount": 0,
-      "rejudgedAt": "2026-10-28T09:20:01"
+      "rejudgedAt": "2026-10-28T09:20:01",
+      "registeredAs": "gap1006",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "-3gy3gbG_hg",
@@ -126881,7 +127029,7 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-11-22T10:02:49",
@@ -126889,7 +127037,10 @@
       "episodeMarker": true,
       "seriesKey": "",
       "seriesCount": 0,
-      "rejudgedAt": "2026-10-28T09:20:01"
+      "rejudgedAt": "2026-10-28T09:20:01",
+      "registeredAs": "gap1006",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "rFo23r3sJ9A",
@@ -127042,14 +127193,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-12-03T01:38:03",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "jcRQ-v3F0JI",
@@ -130566,7 +130719,7 @@
       "siteHasGamePlaylist": true,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "likely-in-site-playlist",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-11-18T11:47:33",
@@ -130574,7 +130727,10 @@
       "episodeMarker": true,
       "seriesKey": "",
       "seriesCount": 0,
-      "rejudgedAt": "2026-10-28T09:20:01"
+      "rejudgedAt": "2026-10-28T09:20:01",
+      "registeredAs": "gap1006",
+      "registeredAt": "2026-12-10T01:28:10",
+      "registeredVia": "playlist-map"
     },
     {
       "videoId": "-Gs13w3ww9E",
@@ -131971,14 +132127,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-11-27T12:33:12",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "ZZtXZvIuGOI",
@@ -136337,14 +136495,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-11-27T12:33:12",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "zwqMew_LeB4",
@@ -137746,14 +137906,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-11-27T12:33:12",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "h1Wi1PDcOvg",
@@ -140739,14 +140901,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-11-22T10:02:49",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "q9tf1AJZjL4",
@@ -142987,14 +143151,16 @@
       "siteHasGamePlaylist": false,
       "playlistVideoCheck": "unverified",
       "reviewGroup": "new-standalone",
-      "status": "pending",
+      "status": "registered",
       "source": "rss",
       "firstSeenAt": "2026-10-24T08:47:12",
       "lastSeenAt": "2026-11-22T10:02:49",
       "reviewCategory": "series",
       "episodeMarker": true,
       "seriesKey": "五十嵐梨花|魔法少女ノ魔女裁判",
-      "seriesCount": 14
+      "seriesCount": 14,
+      "registeredAs": "single-604",
+      "registeredAt": "2026-12-10T01:28:10"
     },
     {
       "videoId": "oDong2OhBs0",
