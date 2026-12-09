@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: リポジトリを取得
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: main
 
@@ -50,7 +50,7 @@ jobs:
       - name: 差分取得キャッシュを復元
         if: steps.secret.outputs.has_key == 'true'
         id: cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: playlist-meta-cache.json
           key: playlist-meta-cache-${{ github.run_id }}-${{ github.run_attempt }}
@@ -66,7 +66,7 @@ jobs:
       - name: 取得状態のキャッシュを復元
         if: steps.secret.outputs.has_key == 'true'
         id: state_cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: playlist-state-cache.json
           key: playlist-state-${{ github.run_id }}-${{ github.run_attempt }}
@@ -158,7 +158,7 @@ jobs:
       - name: 差分取得キャッシュを保存
         if: success() && steps.secret.outputs.has_key == 'true'
         id: cache_save
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: playlist-meta-cache.json
           key: ${{ steps.cache.outputs.cache-primary-key }}
@@ -187,7 +187,7 @@ jobs:
       - name: 取得状態のキャッシュを保存
         if: always() && steps.state.outcome == 'success'
         id: state_save
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: playlist-state-cache.json
           key: ${{ steps.state_cache.outputs.cache-primary-key }}

@@ -61,7 +61,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout tools and data (main, read only)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: main
           path: tools
@@ -69,7 +69,7 @@ jobs:
           persist-credentials: false
 
       - name: Checkout crawl state (rss-state)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: rss-state
           path: state
@@ -300,7 +300,7 @@ jobs:
 
       - name: Upload review files (dry run only)
         if: ${{ always() && env.SAVE_RESULTS != 'true' && steps.review.outcome == 'success' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rss-crawl-review-${{ github.run_id }}
           path: ${{ runner.temp }}/rss-review/

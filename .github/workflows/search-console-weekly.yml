@@ -51,14 +51,14 @@ jobs:
           fi
 
       - name: 取得ツールを取り出す
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           # 定期実行は TOOLS_REF(main)。手動実行で tools_ref の指定があればそのブランチ
           ref: ${{ inputs.tools_ref || env.TOOLS_REF }}
           persist-credentials: false   # git の認証情報を残さない(このワークフローは commit・push しない)
 
       - name: Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -76,7 +76,7 @@ jobs:
 
       - name: Google Cloud 認証(Workload Identity 連携)
         id: auth
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: projects/478334341544/locations/global/workloadIdentityPools/vgame-github-actions/providers/github-actions
           service_account: vgame-search-console-reader@vgame-search-console.iam.gserviceaccount.com
@@ -145,7 +145,7 @@ jobs:
 
       - name: Artifacts に保存(暗号化済みファイルだけ・30日)
         if: always() && steps.verify.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: search-console-report-${{ github.run_number }}
           path: ${{ runner.temp }}/gsc-upload
