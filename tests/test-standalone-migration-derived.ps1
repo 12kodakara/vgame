@@ -50,6 +50,7 @@ const out = {
   newSorted: N.every((p, i) => i === 0 || N[i - 1].addedDate >= p.addedDate),   // new.js の computeNewList と同じく追加日の新しい順
   newItem: (id) => null, recent: rec.map((p) => p.id), recentSorted: rec.every((p, i) => i === 0 || sortDate(rec[i - 1]) >= sortDate(p)),
   countsDiff: diff(g("PLAYLIST_COUNTS_BY_GAME"), cnt(P, "game")) + diff(g("PLAYLIST_COUNTS_BY_STREAMER"), cnt(P, "streamer")) + diff(g("STANDALONE_COUNTS_BY_GAME"), cnt(S, "game")) + diff(g("STANDALONE_COUNTS_BY_STREAMER"), cnt(S, "streamer")),
+  homeRest: JSON.stringify(Object.fromEntries(Object.entries(H).filter(([k]) => k !== 'streamerPicks'))), picks: Object.fromEntries(H.streamerPicks.map((r) => [r[0], r.slice(1).join('|')])),
   singles: S.map((p) => p.id), playlists: P.length, events: E.map((e) => e.playlist + ":" + e.event).join("|"),
   eventInPlaylists: E.filter((e) => P.some((p) => p.id === e.playlist)).length,
   items: Object.fromEntries(N.filter((p) => p.id.startsWith("sa-") || p.id.startsWith("reg-test")).map((p) => [p.id, { addedDate: p.addedDate, isNew: isNew(p) }])),
@@ -61,6 +62,22 @@ $probe = { param($viewDate) (($probeJs | & node - $R $viewDate) -join '') | Conv
 $derivedHash = { $h = Get-MigrationDerivedHashes $R; foreach ($f in 'data-playlists.js', 'data-standalone.js') { $h[$f] = (Get-FileHash -LiteralPath (Join-Path $R $f) -Algorithm SHA256).Hash }; return $h }
 $same = { param($a, $b) @(@($a.Keys) + @($b.Keys) | Select-Object -Unique | Where-Object { $a[$_] -ne $b[$_] }).Count -eq 0 }
 $changedKeys = { param($a, $b) @(@($a.Keys) + @($b.Keys) | Select-Object -Unique | Where-Object { $a[$_] -ne $b[$_] } | Sort-Object) }
+
+# ---- 固定のテストデータ: 実データの追加日・新着の順位(新着は上限50件)・登録件数の増減に依存しないよう、複製したデータの追加日をそろえる ----
+#   ・すべての追加日を 2026-08-01 にそろえる(実データでは同じ日に多数追加されると、新着50件の外に出てしまう)
+#   ・テストで使う単発実況 single-001 / single-002 だけ 2026-09-30(5a の前提)。派生データ(件数バッジ・新着・トップ・詳細)は作り直してから始める
+#   リポジトリのデータは変更しない(複製した $R だけ)。
+$fixJs = @'
+const fs = require('fs'), path = require('path'), root = process.argv[2];
+for (const file of ['data-playlists.js', 'data-standalone.js']) {
+  const f = path.join(root, file);
+  let text = fs.readFileSync(f, 'utf8').replace(/addedDate: "[0-9]{4}-[0-9]{2}-[0-9]{2}"/g, 'addedDate: "2026-08-01"');
+  if (file === 'data-standalone.js') text = text.replace(/(id: "single-00[12]",[^]*?addedDate: )"[0-9-]+"/g, '$1"2026-09-30"');
+  fs.writeFileSync(f, text);
+}
+'@
+$null = $fixJs | & node - $R
+[void](Invoke-MigrationDerivedUpdate $R)
 
 # ---- 候補(実データの単発実況 single-001 を新しい再生リストへ。移行日は単発実況の追加日より後)----
 $migrationDay = [datetime]'2026-10-20T12:00:00'   # 移行した日(単発実況の追加日 2026-09-30 から20日後)
@@ -140,9 +157,17 @@ $cand2 = @($state2.candidates)[0]
 $liveReg = [pscustomobject]@{ exists = $true; error = $null; title = $regEntry.title; channelId = ''; itemCount = 2; videoIds = @($vid2, 'vREGxxxxxx1') }
 $r9 = Invoke-MigrationApplyRun $state2 @($cand2) @{ root = $R; workDir = $work; now = $migrationDay; apply = $true; getLive = { param($x) $liveReg }; stateFile = (Join-Path $work 'approvals2.json'); logFile = (Join-Path $work 'log.jsonl') }
 $p9 = & $probe '2026-10-20'; $h9 = & $derivedHash; $changed9 = & $changedKeys $hB $h9
-Check '9. 既存の再生リストへの整理: 新着(data-new.js)・トップ(data-home.js)は変わらず、件数バッジは移行後のデータと一致する' `
-  ($r9.appliedNow -eq 1 -and $r9.derived.ok -and -not ($changed9 -contains 'data-new.js') -and -not ($changed9 -contains 'data-home.js') -and $changed9 -contains 'data-counts.js' -and $p9.countsDiff -eq 0 -and (($p9.newBadge -join ',') -eq ($pB.newBadge -join ','))) `
-  ((@($r9.lines) -join ' / ') + ' changed=' + ($changed9 -join ','))
+# トップ(data-home.js)の streamerPicks(おすすめVTuberの候補)は、再生リスト + 単発実況の件数を数える(home.js の streamerPickCandidates)。
+# 単発実況を1件、既存の再生リストへ整理すると、そのVTuberの件数だけが1減る(ゲーム数・最初の追加日は同じ)。他のVTuber・トップの他の項目は変わらない。
+$picks0 = $pB.picks; $picks9 = $p9.picks
+$pickNames = @(@($picks0.PSObject.Properties.Name) + @($picks9.PSObject.Properties.Name) | Select-Object -Unique)
+$pickChanged = @($pickNames | Where-Object { $picks0.$_ -ne $picks9.$_ })
+$pk0 = @(([string]$picks0.($play2.streamer)) -split '[|]'); $pk9 = @(([string]$picks9.($play2.streamer)) -split '[|]')
+$pickOk = ($pickChanged.Count -eq 1 -and $pickChanged[0] -eq $play2.streamer -and $pk0.Count -eq 3 -and $pk9.Count -eq 3 -and [int]$pk9[0] -eq [int]$pk0[0] - 1 -and $pk9[1] -eq $pk0[1] -and $pk9[2] -eq $pk0[2])
+Check '9. 既存の再生リストへの整理: 新着(data-new.js)は変わらず、トップ(data-home.js)は整理した単発実況のVTuberの件数(streamerPicks)だけが1減り、件数バッジは移行後のデータと一致する' `
+  ($r9.appliedNow -eq 1 -and $r9.derived.ok -and -not ($changed9 -contains 'data-new.js') -and $pB.homeRest -eq $p9.homeRest -and $pickOk -and $changed9 -contains 'data-home.js' -and $changed9 -contains 'data-counts.js' -and $p9.countsDiff -eq 0 -and (($p9.newBadge -join ',') -eq ($pB.newBadge -join ','))) `
+  ((@($r9.lines) -join ' / ') + ' changed=' + ($changed9 -join ',') + ' pickChanged=' + ($pickChanged -join ',') + ' before=' + ($pk0 -join '|') + ' after=' + ($pk9 -join '|'))
+
 
 # ---- 後片付け・リポジトリのファイルが変わっていないこと ----
 Remove-Item -LiteralPath $tmp -Recurse -Force

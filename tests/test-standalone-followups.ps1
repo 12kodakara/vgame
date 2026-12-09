@@ -172,10 +172,23 @@ $tmp = Join-Path ([IO.Path]::GetTempPath()) ("followups-test-" + [guid]::NewGuid
 New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
   # 7. APIキー未設定
+  # 期待値は固定の件数にせず、登録データ(data-core.js / data-playlists.js / data-standalone.js)から、レポート側の処理を使わずに独立に求める:
+  #   ・total = 単発実況(STANDALONE_PLAYS)の件数
+  #   ・APIを使わなくても分かるのは「同じVTuber × ゲームの再生リストが登録済み」の単発実況だけ(これは UNKNOWN ではなく MEDIUM 以上になる)。それ以外は全件 UNKNOWN
+$expectJs = @'
+const fs = require('fs'), vm = require('vm'), c = {}; vm.createContext(c);
+const root = process.argv[2];
+vm.runInContext(['data-core.js', 'data-playlists.js', 'data-standalone.js'].map((f) => fs.readFileSync(root + '/' + f, 'utf8')).join('\n;') + ';this.P = PLAYLISTS; this.S = STANDALONE_PLAYS', c);
+const withPlaylist = c.S.filter((s) => c.P.some((p) => p.streamer === s.streamer && p.game === s.game)).map((s) => s.id).sort();
+console.log(JSON.stringify({ total: c.S.length, offlineKnown: withPlaylist }));
+'@
+  $expect = (($expectJs | & node - $scriptDir) -join '') | ConvertFrom-Json
   $null = & $runner -OutDir (Join-Path $tmp 'nokey') -CacheFile (Join-Path $tmp 'nokey-cache.json') -ApiKey '' 6>&1 2>&1
   $j = Get-Content (Join-Path $tmp 'nokey\standalone-followups.json') -Raw -Encoding UTF8 | ConvertFrom-Json
-  Check "7. APIキー未設定: エラーにせずオフラインで報告し、全件 UNKNOWN($($j.total)件・API $($j.apiUnits) ユニット)" `
-    ($j.mode -match 'APIキー未設定' -and $j.apiUnits -eq 0 -and $j.total -eq 16 -and @($j.results | Where-Object { $_.rank -ne 'UNKNOWN' }).Count -eq 0 -and (Test-Path (Join-Path $tmp 'nokey\standalone-followups.md')))
+  $gotKnown = @($j.results | Where-Object { $_.rank -ne 'UNKNOWN' } | ForEach-Object { $_.id } | Sort-Object)
+  $apiDerived = @($j.results | Where-Object { @($_.playlistCandidates).Count -or @($_.newVideoCandidates).Count }).Count
+  Check "7. APIキー未設定: エラーにせずオフラインで報告し、登録データだけで分かる $(@($expect.offlineKnown).Count) 件以外は UNKNOWN(登録データ $($expect.total) 件・実際 $($j.total) 件・API $($j.apiUnits) ユニット)" `
+    ($j.mode -match 'APIキー未設定' -and $j.apiUnits -eq 0 -and $expect.total -gt 0 -and $j.total -eq $expect.total -and @($expect.offlineKnown).Count -gt 0 -and ($gotKnown -join ',') -eq (@($expect.offlineKnown) -join ',') -and $apiDerived -eq 0 -and (Test-Path (Join-Path $tmp 'nokey\standalone-followups.md')))
   $jraw = Get-Content (Join-Path $tmp 'nokey\standalone-followups.json') -Raw -Encoding UTF8
   Check '7b. 取得できなかった対象が0件のとき、JSON の failures は空の配列 [](件数を誤って数えない)' ($jraw -match '"failures":\s*\[\s*\]')
   # 上書き防止: 7. のレポートがある出力先には書かない(MaxUnits 0 なので、万一進んでも通信はしない)。キャッシュは触らない

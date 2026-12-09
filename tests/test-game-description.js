@@ -46,7 +46,11 @@ const itemsOf = (g) => PLAYLISTS.filter((p) => p.game === g);
 const build = (g) => ctx.buildGameDescription(g, itemsOf(g), STANDALONE.filter((p) => p.game === g));
 const pick = (g) => ctx.pickGameDescriptionStreamers(itemsOf(g), STANDALONE.filter((p) => p.game === g)).map((s) => s.name);
 const legacyText = (g) => {
-  const it = itemsOf(g); const st = new Set(it.map((p) => p.streamer)); const v = it.reduce((a, p) => a + (p.videoCount || 0), 0);
+  // 従来の文面でも、実況VTuberの組数・動画本数には単発実況も含める(「再生リスト◯件」「最終更新」は再生リストだけ。現行仕様)。
+  // 実装の関数は使わず、元データ(PLAYLISTS / STANDALONE_PLAYS)から独立に数える。
+  const it = itemsOf(g); const sa = saOf(g);
+  const st = new Set(it.map((p) => p.streamer).concat(sa.map((p) => p.streamer)));
+  const v = it.reduce((a, p) => a + (p.videoCount || 0), 0) + sa.reduce((a, p) => a + (p.videoCount || (p.videos || []).length), 0);
   const lu = it.reduce((l, p) => { const d = p.updatedDate || p.addedDate || ''; return d && d > l ? d : l; }, '');
   return g + 'を実況しているVTuberの再生リスト・動画をまとめて紹介。実況VTuber' + st.size + '組・再生リスト' + it.length + '件' + (v ? '・動画' + v + '本' : '') + (lu ? '(最終更新: ' + ctx.formatDate(lu) + ')' : '') + '。';
 };

@@ -846,8 +846,10 @@ $cases = @(
   # --- 改善④で追加した6件。335-350 は実データにある表記をそのまま使っている ---
   @{ n = "335. 空気読みの実例";              title = "空気読み";
      expectCount = 1; expectTopGame = "空気読み。"; expectTopConf = "MEDIUM"; expectVia = "alias"; expectAmbiguous = $false }
+  # 336: 正式名がaliasに奪われないこと(via=name)が主旨。「空気読み。」は他の登録名(空気読み。2 / みんなで空気読み。オンライン / みんなで空気読み。3)の一部になったため、
+  #      識別力チェックにより confidence は MEDIUM(どの作品か要確認)が現行仕様(候補の warning・nonDiscriminativeName で確認済み)。
   @{ n = "336. 正式名はaliasに奪われない";   title = "🍑空気読み。🍑";
-     expectCount = 1; expectTopGame = "空気読み。"; expectTopConf = "HIGH"; expectVia = "name" }
+     expectCount = 1; expectTopGame = "空気読み。"; expectTopConf = "MEDIUM"; expectVia = "name"; expectAmbiguous = $false }
   @{ n = "337. 合本1+2+3は対象外";           title = "空気読み１＋２＋３";
      expectCount = 0 }
   @{ n = "338. ヨッシーアイランドの実例";    title = "【完結】ヨッシーアイランド";
@@ -874,8 +876,10 @@ $cases = @(
      expectCount = 1; expectTopGame = "Diablo IV"; expectTopConf = "MEDIUM"; expectVia = "alias"; expectAmbiguous = $false }
   @{ n = "349. 別作品Diablo IIは奪われない"; title = "Diablo II: Resurrected";
      expectCount = 1; expectTopGame = "Diablo II: Resurrected"; expectTopConf = "HIGH"; expectVia = "name" }
-  @{ n = "350. マリパジャンボリーは対象外(REJECT維持)"; title = "〖マリパジャンボリー〗";
-     expectCount = 0 }
+  # 350: 当初は対象外(REJECT)だったが、RSS-173(2026-10-25 b8ae9cc)でゲーム「スーパー マリオパーティ ジャンボリー」を追加した際に alias「マリパジャンボリー」を登録し、
+  #      同名の再生リスト(niji-sakusasaki-22 など)をそのゲームへ整理した。現在は alias 一致の候補(MEDIUM・要確認。HIGH にはしない)になるのが仕様。
+  @{ n = "350. マリパジャンボリーはaliasの候補(MEDIUM・要確認)"; title = "〖マリパジャンボリー〗";
+     expectCount = 1; expectTopGame = "スーパー マリオパーティ ジャンボリー"; expectTopConf = "MEDIUM"; expectVia = "alias"; expectAmbiguous = $false }
   # --- 改善⑤: 採用alias 30件の実例・境界(正式名優先 / 別作品不変 / 数字続き / 部分語) ---
   @{ n = "351. ポケモンレジェンズZ-Aの実例"; title = "【完】ポケモンレジェンズZ-A";
      expectCount = 1; expectTopGame = "Pokémon LEGENDS Z-A"; expectTopConf = "MEDIUM"; expectVia = "alias"; expectAmbiguous = $false }
