@@ -1,0 +1,452 @@
+﻿<#
+.SYNOPSIS
+  watch-playlists.ps1(再生リスト自動発見)と discover-playlists.ps1 の追加オプションのテスト。
+  実際の YouTube API には接続しない(ローカルのモックサーバー tests/mock-youtube-playlists-server.js を使う)。
+  固定データを一時フォルダにコピーして使い、本番の data-*.js・状態ファイルには一切触れない。
+    .\test-watch-playlists.ps1
+#>
+$ErrorActionPreference = "Stop"
+$repo = Split-Path -Parent $PSScriptRoot
+$script:pass = 0; $script:fail = 0
+function Check([string]$name, [bool]$ok, [string]$detail = "") {
+  if ($ok) { $script:pass++; Write-Output "  [PASS] $name" } else { $script:fail++; Write-Output "  [FAIL] $name"; if ($detail) { Write-Output "         $detail" } }
+}
+Write-Output "=== 再生リスト自動発見(watch-playlists.ps1) テスト ==="
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+$psExe = (Get-Process -Id $PID).Path
+$psArgs = @("-NoProfile")
+if ($PSVersionTable.PSVersion.Major -lt 6 -or $IsWindows) { $psArgs += @("-ExecutionPolicy", "Bypass") }
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ("watch-pl-test-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $tmp | Out-Null
+$KEY = "TESTKEY-must-not-leak-9f3a"
+$env:YOUTUBE_API_KEY = $KEY
+$script:mock = $null
+
+# ---- サンドボックス(スクリプトのコピー + 固定データ)----
+$sb = Join-Path $tmp "sandbox"; New-Item -ItemType Directory -Path $sb | Out-Null
+foreach ($f in @("watch-playlists.ps1", "discover-playlists.ps1", "match-playlist-candidates.ps1", "filter-rejected-playlists.ps1")) { Copy-Item -LiteralPath (Join-Path $repo $f) -Destination $sb }
+function Cid([int]$n) { return "UC" + ("tst" + $n).PadRight(22, "x") }
+$names = @("甲", "乙", "丙", "丁", "戊", "己")
+function Write-Fixtures([string]$extraGame = "") {
+  $st = for ($i = 0; $i -lt 6; $i++) { "  { name: `"$($names[$i])`", group: `"テスト`", youtube: `"https://www.youtube.com/channel/$(Cid $i)`" }," }
+  $core = "const STREAMERS = [`n" + ($st -join "`n") + "`n];`nconst GAMES = [`n  { name: `"テストクエスト`", kana: `"てすとくえすと`", series: `"`" },`n  { name: `"ファンタジアRPG`", kana: `"ふぁんたじあ`", series: `"`" },`n$extraGame];`n"
+  [IO.File]::WriteAllText((Join-Path $sb "data-core.js"), $core, $utf8)
+  $pl = "const PLAYLISTS = [`n  {`n    id: `"reg-1`",`n    streamer: `"甲`",`n    game: `"テストクエスト`",`n    playlistId: `"PLregistered0000000000000000000001`",`n    videoCount: 3`n  }`n];`n"
+  [IO.File]::WriteAllText((Join-Path $sb "data-playlists.js"), $pl, $utf8)
+}
+Write-Fixtures
+$ids = for ($i = 0; $i -lt 6; $i++) { [ordered]@{ streamer = $names[$i]; channelId = (Cid $i); youtube = "https://www.youtube.com/channel/$(Cid $i)"; source = "test" } }
+[IO.File]::WriteAllText((Join-Path $sb "streamer-channel-ids.json"), (ConvertTo-Json -InputObject ([object[]]$ids) -Depth 4), $utf8)
+$rej = [ordered]@{ note = "test"; rejected = @([ordered]@{ playlistId = "PLrejected000000000000000000000001"; scope = "playlist"; reason = "test"; streamer = "甲"; game = "テストクエスト" }) }
+[IO.File]::WriteAllText((Join-Path $sb "rejected-playlists.json"), (ConvertTo-Json -InputObject $rej -Depth 5), $utf8)
+
+# ---- モックサーバー ----
+$scenarioPath = Join-Path $tmp "scenario.json"; $portFile = Join-Path $tmp "port.txt"; $logFile = Join-Path $tmp "requests.log"
+function P([string]$id, [string]$title, $count = 5, [string]$desc = "") { return [ordered]@{ id = $id; title = $title; itemCount = $count; description = $desc; publishedAt = "2026-11-20T10:00:00Z" } }
+function Set-Scenario($channels) {
+  $obj = [ordered]@{ channels = $channels }
+  [IO.File]::WriteAllText($scenarioPath, (ConvertTo-Json -InputObject $obj -Depth 8), $utf8)
+}
+function Base-Channels {
+  $many = @(for ($i = 1; $i -le 55; $i++) { P ("PLmany" + $i.ToString("D3") + "0000000000000000000000") ("未知の作品" + $i + " 実況") 2 })
+  return [ordered]@{
+    (Cid 0) = [ordered]@{ playlists = [object[]]@(
+        (P "PLregistered0000000000000000000001" "【テストクエスト】実況"),
+        (P "PLrejected000000000000000000000001" "【テストクエスト】除外対象"),
+        (P "PLnewfantasia00000000000000000001" "【ファンタジアRPG】実況プレイ"),
+        (P "PLunknown1000000000000000000000001" "【ミステリーゲーム】実況 #1" 4),
+        (P "PLunknown2000000000000000000000002" "ひっそりゲーム" 1),
+        (P "PLsong00000000000000000000000001" "歌枠アーカイブ" 8),
+        (P "PLempty00000000000000000000000001" "【空のゲーム】" 0),
+        (P "PLclsA100000000000000000000000001" "【完結】🎮ミステリーアドベンチャー" 1),
+        (P "PLclsA200000000000000000000000002" "Lunar Blade" 12),
+        (P "PLclsB100000000000000000000000001" "#テスト杯 2026" 6),
+        (P "PLclsB200000000000000000000000002" "ホラゲ（初回まとめ）" 66),
+        (P "PLclsC100000000000000000000000001" "💜メン限 ざつだん" 40),
+        (P "PLclsC200000000000000000000000002" "コラボ" 400)) }
+    (Cid 1) = [ordered]@{ playlists = [object[]]$many; pageSize = 50 }
+    (Cid 2) = [ordered]@{ playlists = [object[]]@((P "PLch2a000000000000000000000000001" "【テストクエスト】乙の実況")) }
+    (Cid 3) = [ordered]@{ playlists = [object[]]@((P "PLch3a000000000000000000000000001" "【ファンタジアRPG】丁")) }
+    (Cid 4) = [ordered]@{ playlists = [object[]]@((P "PLch4a000000000000000000000000001" "雑談まとめ")) }
+    (Cid 5) = [ordered]@{ playlists = [object[]]@() }
+  }
+}
+Set-Scenario (Base-Channels)
+Set-Content -LiteralPath $logFile -Value "" -Encoding ASCII
+$nodeArgs = @((Join-Path $PSScriptRoot "helpers/mock-youtube-playlists-server.js"), $scenarioPath, $portFile, $logFile)
+if ($PSVersionTable.PSVersion.Major -lt 6 -or $IsWindows) { $script:mock = Start-Process -FilePath "node" -ArgumentList $nodeArgs -PassThru -WindowStyle Hidden } else { $script:mock = Start-Process -FilePath "node" -ArgumentList $nodeArgs -PassThru }
+for ($w = 0; $w -lt 50 -and -not (Test-Path -LiteralPath $portFile); $w++) { Start-Sleep -Milliseconds 100 }
+if (-not (Test-Path -LiteralPath $portFile)) { Write-Output "  [FAIL] モックサーバーが起動しない"; exit 1 }
+$base = "http://127.0.0.1:" + (Get-Content -LiteralPath $portFile -Raw).Trim()
+function Log-Count { return @(Get-Content -LiteralPath $logFile | Where-Object { $_.Trim() -ne "" }).Count }
+
+function New-State([string]$name) { $d = Join-Path $tmp $name; if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force }; return $d }
+function Run-Watch([string]$stateDir, [string[]]$extra = @(), [string]$now = "2026-12-01T00:00:00Z") {
+  $rp = Join-Path $tmp "report.json"; $sp = Join-Path $tmp "summary.md"
+  Remove-Item -LiteralPath $rp, $sp -Force -ErrorAction SilentlyContinue
+  $a = @("-StateDir", $stateDir, "-ApiBaseUrl", $base, "-Now", $now, "-ReportFile", $rp, "-SummaryFile", $sp) + $extra
+  $old = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+  $out = & $psExe @psArgs -File (Join-Path $sb "watch-playlists.ps1") @a 2>&1 | Out-String
+  $code = $LASTEXITCODE; $ErrorActionPreference = $old
+  $rep = $null; if (Test-Path -LiteralPath $rp) { $rep = ConvertFrom-JsonText (Get-Content -LiteralPath $rp -Raw -Encoding UTF8) }
+  $sum = ""; if (Test-Path -LiteralPath $sp) { $sum = Get-Content -LiteralPath $sp -Raw -Encoding UTF8 }
+  return [PSCustomObject]@{ Code = $code; Out = $out; Rep = $rep; Sum = $sum }
+}
+# PowerShell 7 の ConvertFrom-Json は ISO 日時を DateTime にするため、使えるときは文字列のまま読む(5.1 は常に文字列)
+$script:dateKind = ($PSVersionTable.PSVersion.Major -ge 7 -and (Get-Command ConvertFrom-Json).Parameters.ContainsKey("DateKind"))
+function ConvertFrom-JsonText([string]$text) { if ($script:dateKind) { return ($text | ConvertFrom-Json -DateKind String) } else { return ($text | ConvertFrom-Json) } }
+function Read-J([string]$p) { return (ConvertFrom-JsonText (Get-Content -LiteralPath $p -Raw -Encoding UTF8)) }
+function Cands([string]$d) { return @((Read-J (Join-Path $d "discovered-playlist-candidates.json")).candidates) }
+function Unks([string]$d) { return @((Read-J (Join-Path $d "discovered-playlist-candidates.json")).unknownGames) }
+function Ledger([string]$d) { return @((Read-J (Join-Path $d "playlist-ledger.json")).playlists) }
+function Crawl([string]$d) { return (Read-J (Join-Path $d "playlist-crawl-state.json")) }
+function Hashes([string]$d) { return ((Get-ChildItem -LiteralPath $d -File | Sort-Object Name | ForEach-Object { $_.Name + ":" + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }) -join ",") }
+function Edit-Json([string]$path, [scriptblock]$fn) { $o = Read-J $path; & $fn $o; [IO.File]::WriteAllText($path, (ConvertTo-Json -InputObject $o -Depth 12), $utf8) }
+$lap = "2026-12-01T00:00:00Z"
+
+try {
+  # ===== 1) 初回巡回(試験運転と保存)=====
+  Write-Output "-- 初回巡回"
+  $d1 = New-State "s1"
+  $c0 = Log-Count
+  $r = Run-Watch $d1
+  Check "試験運転が成功する" ($r.Code -eq 0) "exit=$($r.Code) $($r.Out.Substring([Math]::Max(0, $r.Out.Length - 1500)))"
+  Check "試験運転は状態ファイルを作らない" (-not (Test-Path -LiteralPath $d1))
+  Check "API unit = モックへのリクエスト数(ページ送り込み: 5×1+2)" ($r.Rep.apiUnits -eq 7 -and ((Log-Count) - $c0) -eq 7) "units=$($r.Rep.apiUnits) req=$((Log-Count) - $c0)"
+  Check "50件超のチャンネルを2ページで全件取得(55件)" ($r.Rep.pagesUsed -eq 7 -and $r.Rep.playlistsFetched -eq 71)
+  Check "一巡が完了し待機に入る" ($r.Rep.lapCompleted -eq $true -and $r.Rep.status -eq "lap-completed")
+  $r = Run-Watch $d1 @("-Save"); $r0 = $r
+  Check "-Save で保存される(3ファイル)" ($r.Code -eq 0 -and $r.Rep.saved -eq $true -and (@(Get-ChildItem -LiteralPath $d1 -File).Count -eq 3)) "files=$(@(Get-ChildItem -LiteralPath $d1 -File).Name -join ',')"
+  Check "一時ファイルが残らない" (@(Get-ChildItem -LiteralPath $d1 -Filter *.tmp).Count -eq 0)
+  $cands = Cands $d1; $unks = Unks $d1; $led = Ledger $d1
+  Check "候補はゲーム照合できた2件(ファンタジアRPG: 甲・丁)+テストクエスト(乙)=3件" ($cands.Count -eq 3) "count=$($cands.Count): $(($cands | ForEach-Object { $_.playlistId }) -join ',')"
+  Check "候補はすべて pending(自動登録しない)" (@($cands | Where-Object { $_.status -ne "pending" }).Count -eq 0)
+  Check "候補に信頼度・判定根拠・発見日時・最終確認日時がある" (@($cands | Where-Object { $_.confidence -and $_.evidence -and $_.discoveredAt -and $_.lastCheckedAt -and $_.game -and $_.streamer -and $_.channelId }).Count -eq 3)
+  Check "登録済みIDは候補にならない" (@($cands | Where-Object { $_.playlistId -like "PLregistered*" }).Count -eq 0 -and @($led | Where-Object { $_.playlistId -like "PLregistered*" }).Count -eq 0)
+  Check "除外済み(rejected-playlists.json)は候補にならず台帳で rejected" (@($cands | Where-Object { $_.playlistId -like "PLrejected*" }).Count -eq 0 -and (@($led | Where-Object { $_.playlistId -like "PLrejected*" -and $_.status -eq "rejected" }).Count -eq 1))
+  $u4 = @($unks | Where-Object { $_.playlistId -like "PLunknown1*" })
+  $u1 = @($unks | Where-Object { $_.playlistId -like "PLunknown2*" })
+  Check "未登録ゲーム候補は1本から記録する" ($u1.Count -eq 1 -and $u4.Count -eq 1)
+  Check "動画本数だけでは優先確認(A)にしない(4本・1本とも保留B)" ($u4[0].priority -eq $false -and $u4[0].reviewClass -eq "B" -and $u1[0].priority -eq $false -and $u1[0].reviewClass -eq "B")
+  $uA1 = @($unks | Where-Object { $_.playlistId -like "PLclsA1*" }); $uA2 = @($unks | Where-Object { $_.playlistId -like "PLclsA2*" })
+  Check "動画1本でもシリーズ印(【完結】)があれば優先確認A(1本から記録)" ($uA1.Count -eq 1 -and $uA1[0].reviewClass -eq "A" -and $uA1[0].priority -eq $true -and $uA1[0].itemCount -eq 1)
+  Check "英語2語以上のタイトルは優先確認A・判定根拠を記録" ($uA2.Count -eq 1 -and $uA2[0].reviewClass -eq "A" -and $uA2[0].classReason -eq "multiword-latin-title")
+  Check "大会・杯・まとめ系は保留B(対象外にしない)" (@($unks | Where-Object { ($_.playlistId -like "PLclsB1*" -or $_.playlistId -like "PLclsB2*") -and $_.reviewClass -eq "B" }).Count -eq 2)
+  Check "メン限・コラボは対象外C(動画数が多くても未登録ゲームにしない)・台帳に根拠を記録" (@($unks | Where-Object { $_.playlistId -like "PLclsC*" }).Count -eq 0 -and @($led | Where-Object { $_.playlistId -like "PLclsC*" -and $_.status -eq "ignored" -and $_.reason -like "non-game:*" }).Count -eq 2)
+  Check "新規の分類件数の合計が新規件数と一致(候補+未登録+対象外+除外済み)" ($r0.Rep.newPlaylists -eq ($r0.Rep.newCandidates + $r0.Rep.newUnknownGames + $r0.Rep.newIgnored + $r0.Rep.newRejected) -and $r0.Rep.newRejected -eq 1)
+  Check "ゲーム実況以外(歌枠・雑談まとめ)は未登録ゲーム候補にしない" (@($unks | Where-Object { $_.title -like "*歌枠*" -or $_.title -like "*雑談*" }).Count -eq 0 -and (@($led | Where-Object { $_.playlistId -like "PLsong*" -and $_.status -eq "ignored" }).Count -eq 1))
+  Check "空の再生リストは対象外(ignored: empty)" (@($led | Where-Object { $_.playlistId -like "PLempty*" -and $_.reason -eq "empty" }).Count -eq 1)
+  Check "未登録ゲーム候補 = 55(乙)+甲6(うち未登録ゲームA2・B4)" ($unks.Count -eq 61) "unks=$($unks.Count)"
+  Check "候補と未登録ゲーム候補で playlistId が重複しない" ((@($cands + $unks | ForEach-Object { $_.playlistId } | Select-Object -Unique)).Count -eq ($cands.Count + $unks.Count))
+  $cs = Crawl $d1
+  Check "一巡完了後の待機が設定される(完了日12/1の翌日から3日待機 → 12/5から再開)" ($cs.nextStartDateJst -eq "2026-12-05" -and $cs.nextIndex -eq 0 -and $cs.lap -eq 2)
+  Check "APIキーはレポート・要約・出力・状態に含まれない" (($r.Out + $r.Sum + (Get-Content -LiteralPath (Join-Path $tmp "report.json") -Raw) + (Get-ChildItem -LiteralPath $d1 -File | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw }) -join "").IndexOf($KEY) -lt 0)
+  Check "Summary に主要項目(API・新規候補・一巡)がある" ($r.Sum -match "API" -and $r.Sum -match "新規" -and $r.Sum -match "一巡")
+
+  # ===== 2) 待機・通常巡回・冪等性 =====
+  Write-Output "-- 待機と通常巡回"
+  $h = Hashes $d1; $c0 = Log-Count
+  $r = Run-Watch $d1 @("-Save") "2026-12-02T00:00:00Z"
+  Check "待機中はAPIを呼ばない" ($r.Code -eq 0 -and $r.Rep.waiting -eq $true -and ((Log-Count) - $c0) -eq 0 -and $r.Rep.apiUnits -eq 0)
+  Check "待機中は状態ファイルを変えない" ((Hashes $d1) -eq $h)
+  $before = @(Cands $d1 | ForEach-Object { $_.playlistId + "|" + $_.discoveredAt })
+  $r = Run-Watch $d1 @("-Save") "2026-12-05T00:00:00Z"
+  Check "待機明けに次の周回が始まり完了する" ($r.Code -eq 0 -and $r.Rep.apiUnits -eq 7 -and $r.Rep.lapCompleted -eq $true) "units=$($r.Rep.apiUnits)"
+  Check "同じデータの再巡回で新規候補0・重複登録なし(冪等)" ($r.Rep.newCandidates -eq 0 -and $r.Rep.newUnknownGames -eq 0 -and (Cands $d1).Count -eq 3 -and (Unks $d1).Count -eq 61)
+  Check "既存候補の発見日時は変わらない" ((@(Cands $d1 | ForEach-Object { $_.playlistId + "|" + $_.discoveredAt }) -join ",") -eq ($before -join ","))
+  Check "既知の再生リストは knownSeen に数えられる" ($r.Rep.knownSeen -gt 0 -and $r.Rep.newPlaylists -eq 0)
+  $h1 = Hashes $d1
+  $r = Run-Watch $d1 @("-Save") "2026-12-05T00:00:00Z"
+  Check "待機明けの同時刻の再実行は待機扱い(二重実行しない)" ($r.Rep.waiting -eq $true -and (Hashes $d1) -eq $h1)
+
+  # ===== 2b) 待機(日本時間の日付基準)=====
+  Write-Output "-- 待機(日本時間の日付基準)"
+  function Complete-Lap([string]$name, [string]$now) { $d = New-State $name; $null = Run-Watch $d @("-Save") $now; return $d }
+  function Waits($d, [string]$now) { $c0 = Log-Count; $r = Run-Watch $d @("-Save") $now; return [PSCustomObject]@{ Waiting = [bool]$r.Rep.waiting; Reqs = ((Log-Count) - $c0); Code = $r.Code; Rep = $r.Rep } }
+  $dw = Complete-Lap "sw1" "2026-12-10T00:00:00Z"   # JST 12/10 09:00 に一巡完了
+  Check "例: 12/10に完了 → 再開は12/14(日本時間)" ((Crawl $dw).nextStartDateJst -eq "2026-12-14")
+  $w = Waits $dw "2026-12-13T14:59:59Z"   # JST 12/13 23:59:59
+  Check "12/13 23:59:59 JST はまだ待機(APIを使わない)" ($w.Waiting -and $w.Reqs -eq 0 -and $w.Code -eq 0)
+  $hw = Hashes $dw
+  $w = Waits $dw "2026-12-13T15:00:00Z"   # JST 12/14 00:00:00
+  Check "12/14 0:00 JST から巡回できる(UTCでは12/13のままでも日本時間の日付で判定)" (-not $w.Waiting -and $w.Reqs -gt 0)
+  $dw2 = Complete-Lap "sw2" "2026-12-10T20:05:00Z"   # 定期実行(20:00 UTC)が少し遅れて完了。JST では 12/11 05:05
+  Check "UTC 12/10 の夜は日本時間では12/11として扱い、再開は12/15" ((Crawl $dw2).nextStartDateJst -eq "2026-12-15")
+  $w = Waits $dw2 "2026-12-14T20:00:00Z"   # JST 12/15 05:00(定期実行の時刻)
+  Check "3日後の定期実行は、完了実行より早い時刻でも再開できる(実行時刻のずれに影響されない)" (-not $w.Waiting -and $w.Reqs -gt 0)
+  $dw3 = Complete-Lap "sw3" "2026-12-10T20:05:00Z"
+  $w = Waits $dw3 "2026-12-14T19:59:00Z"   # JST 12/15 04:59
+  Check "完了より1分でも早い時刻の3日後の実行も再開できる(72時間方式なら翌日に持ち越す)" (-not $w.Waiting)
+  $dw4 = Complete-Lap "sw4" "2026-12-10T15:30:00Z"   # JST 12/11 00:30
+  Check "UTC 15:00 以降の完了は日本時間の翌日として扱う" ((Crawl $dw4).nextStartDateJst -eq "2026-12-15")
+  $dy = Complete-Lap "sw5" "2026-12-30T00:00:00Z"
+  Check "年末をまたぐ待機(12/30完了 → 2027/1/3)" ((Crawl $dy).nextStartDateJst -eq "2027-01-03")
+  Check "年末: 1/2 23:59 JST は待機・1/3 0:00 JST から再開" ((Waits $dy "2027-01-02T14:59:00Z").Waiting -and -not (Waits $dy "2027-01-02T15:00:00Z").Waiting)
+  $dm = Complete-Lap "sw6" "2027-02-27T00:00:00Z"
+  Check "月末をまたぐ待機(2027/2/27完了 → 3/3。平年)" ((Crawl $dm).nextStartDateJst -eq "2027-03-03")
+  # 既存の状態(72時間方式: waitUntil のみ)との互換
+  $dc = Complete-Lap "sw7" "2026-12-01T00:00:00Z"
+  Edit-Json (Join-Path $dc "playlist-crawl-state.json") { param($o) $o.PSObject.Properties.Remove("nextStartDateJst"); $o.waitUntil = "2026-12-04T00:00:00Z"; $o.lastLapCompletedAt = "2026-12-01T00:00:00Z" }
+  Check "旧形式の状態(waitUntil のみ)でも完了日から待機を判定する(12/4は待機・12/5は再開)" ((Waits $dc "2026-12-04T00:00:00Z").Waiting -and -not (Waits $dc "2026-12-05T00:00:00Z").Waiting)
+  # 不正な日付は安全停止
+  $di = Complete-Lap "sw8" "2026-12-01T00:00:00Z"
+  Edit-Json (Join-Path $di "playlist-crawl-state.json") { param($o) $o.nextStartDateJst = "2026-13-45" }
+  $hi = Hashes $di; $c0 = Log-Count
+  $r = Run-Watch $di @("-Save") "2026-12-20T00:00:00Z"
+  Check "不正な待機日付は安全停止(終了コード1・API未使用・状態不変)" ($r.Code -eq 1 -and ((Log-Count) - $c0) -eq 0 -and (Hashes $di) -eq $hi)
+  # 手動実行も同じ待機条件。限定試験(-TrialIndexes)は待機に関係なく動き、状態は変えない
+  $dt = Complete-Lap "sw9" "2026-12-10T00:00:00Z"; $ht = Hashes $dt
+  $w = Waits $dt "2026-12-11T00:00:00Z"
+  Check "手動実行(dry-run含む)も待機中は何もしない" ($w.Waiting -and $w.Reqs -eq 0)
+  $c0 = Log-Count
+  $r = Run-Watch $dt @("-TrialIndexes", "0,1", "-MaxApiUnits", "50") "2026-12-11T00:00:00Z"
+  Check "限定試験は待機中でも取得でき、状態ファイルを変更しない" ($r.Code -eq 0 -and $r.Rep.apiUnits -eq 3 -and $r.Rep.channelsCompleted -eq 2 -and (Hashes $dt) -eq $ht -and $r.Rep.waiting -eq $false)
+  $r = Run-Watch $dt @("-TrialIndexes", "0", "-Save") "2026-12-11T00:00:00Z"
+  Check "-TrialIndexes と -Save の同時指定は拒否する" ($r.Code -eq 1)
+  $r = Run-Watch $dt @("-TrialIndexes", "99") "2026-12-11T00:00:00Z"
+  Check "範囲外の -TrialIndexes は拒否する" ($r.Code -eq 1)
+  # 初期状態の書き出し
+  $dn = New-State "sinit"
+  $r = Run-Watch $dn @("-InitState")
+  Check "-InitState は3ファイルの初期状態を作る(API未使用)" ($r.Code -eq 0 -and @(Get-ChildItem -LiteralPath $dn -File).Count -eq 3 -and (Crawl $dn).nextIndex -eq 0 -and @(Cands $dn).Count -eq 0)
+  $hn = Hashes $dn
+  $r = Run-Watch $dn @("-InitState")
+  Check "-InitState は既存の状態を上書きしない" ($r.Code -eq 1 -and (Hashes $dn) -eq $hn)
+  $r = Run-Watch $dn @("-Save")
+  Check "初期状態から通常の巡回ができる" ($r.Code -eq 0 -and $r.Rep.startIndex -eq 0 -and $r.Rep.lapCompleted -eq $true -and (Cands $dn).Count -eq 3)
+
+  # ===== 3) 予算停止と再開 =====
+  Write-Output "-- API予算"
+  $d3 = New-State "s3"; $c0 = Log-Count
+  $r = Run-Watch $d3 @("-Save", "-MaxApiUnits", "3")
+  Check "予算3で停止(甲1+乙2ページ=3、残りは未取得)" ($r.Code -eq 0 -and $r.Rep.apiUnits -eq 3 -and ((Log-Count) - $c0) -eq 3 -and $r.Rep.stopReason -eq "budget" -and $r.Rep.endIndex -eq 2) "units=$($r.Rep.apiUnits) end=$($r.Rep.endIndex) stop=$($r.Rep.stopReason)"
+  Check "一巡は未完了で待機に入らない" ($r.Rep.lapCompleted -eq $false -and (Crawl $d3).nextIndex -eq 2 -and -not (Crawl $d3).waitUntil)
+  $r = Run-Watch $d3 @("-Save", "-MaxApiUnits", "3") "2026-12-01T06:00:00Z"
+  Check "次回は続き(index 2)から再開する(丙・丁・戊の3unitで停止)" ($r.Rep.startIndex -eq 2 -and $r.Rep.endIndex -eq 5 -and $r.Rep.apiUnits -eq 3 -and $r.Rep.lapCompleted -eq $false) "start=$($r.Rep.startIndex) end=$($r.Rep.endIndex) units=$($r.Rep.apiUnits)"
+  $r = Run-Watch $d3 @("-Save", "-MaxApiUnits", "3") "2026-12-01T12:00:00Z"
+  Check "さらに次回で残り(己)を取得して一巡が完了する" ($r.Rep.startIndex -eq 5 -and $r.Rep.lapCompleted -eq $true -and $r.Rep.apiUnits -eq 1) "start=$($r.Rep.startIndex) units=$($r.Rep.apiUnits)"
+  Check "分割巡回の結果が一括巡回と同じ(候補3・未登録57)" ((Cands $d3).Count -eq 3 -and (Unks $d3).Count -eq 61)
+  # ページの途中で予算切れ: 乙(2ページ)の2ページ目が取れない
+  $d3b = New-State "s3b"
+  $r = Run-Watch $d3b @("-Save", "-MaxApiUnits", "2")
+  Check "ページ途中の予算切れ: そのチャンネルは完了扱いにしない(cursor=1)" ($r.Rep.endIndex -eq 1 -and (Crawl $d3b).nextIndex -eq 1)
+  Check "ページ途中の取得済み分を台帳に入れない" (@(Ledger $d3b | Where-Object { $_.playlistId -like "PLmany*" }).Count -eq 0)
+  Check "予算切れは再試行回数に数えない" ((@((Crawl $d3b).retryChannelIds)).Count -eq 0)
+
+  # ===== 4) 個別失敗・再試行・スキップ =====
+  Write-Output "-- 取得失敗と再試行"
+  $ch = Base-Channels; $ch[(Cid 2)]["fail"] = "500"; $ch[(Cid 2)]["failTimes"] = 2; Set-Scenario $ch
+  $d4 = New-State "s4"
+  $r = Run-Watch $d4 @("-Save")
+  $cs = Crawl $d4
+  Check "個別失敗: 後続のチャンネルは止まらず巡回される" ($r.Rep.channelsCompleted -eq 5 -and $r.Rep.channelsFailed -eq 1 -and $r.Rep.endIndex -eq 6) "completed=$($r.Rep.channelsCompleted) end=$($r.Rep.endIndex)"
+  Check "失敗チャンネルは再試行リスト(1回目)に入り、一巡は未完了" (@($cs.retryChannelIds).Count -eq 1 -and $cs.retryChannelIds[0] -eq (Cid 2) -and $cs.retryCounts.$(Cid 2) -eq 1 -and -not $cs.waitUntil)
+  Check "失敗チャンネルの再生リストは台帳・候補に入らない" (@(Ledger $d4 | Where-Object { $_.playlistId -like "PLch2a*" }).Count -eq 0)
+  $r = Run-Watch $d4 @("-Save")
+  Check "再試行は先頭で行われ、2回目も失敗なら回数が増える" ((Crawl $d4).retryCounts.$(Cid 2) -eq 2 -and $r.Rep.channelsDeferredRetry -eq 1)
+  $r = Run-Watch $d4 @("-Save")
+  Check "3回目に成功したら再試行リストから外れ、一巡が完了する" ($r.Rep.channelsRetriedOk -eq 1 -and @((Crawl $d4).retryChannelIds).Count -eq 0 -and $r.Rep.lapCompleted -eq $true)
+  Check "再試行で成功したチャンネルの候補が追加される" (@(Cands $d4 | Where-Object { $_.playlistId -like "PLch2a*" }).Count -eq 1)
+  # 恒久失敗(再試行を使い切る): 後続の巡回が止まり続けない
+  $ch = Base-Channels; $ch[(Cid 3)]["fail"] = "500"; Set-Scenario $ch
+  $d4b = New-State "s4b"
+  $r = Run-Watch $d4b @("-Save")
+  for ($k = 0; $k -lt 3; $k++) { $r = Run-Watch $d4b @("-Save") }
+  Check "再試行(最大3回)を使い切ったらその周回ではスキップし、一巡が完了する" ($r.Rep.lapCompleted -eq $true -and $r.Rep.channelsSkipped -eq 1) "skipped=$($r.Rep.channelsSkipped) lap=$($r.Rep.lapCompleted) retries=$((Crawl $d4b).retryCounts | ConvertTo-Json -Compress)"
+  $cs = Crawl $d4b
+  Check "スキップしたチャンネルが記録され、再試行リストは空" (@($cs.lastLapSkippedChannels).Count -eq 1 -and $cs.lastLapSkippedChannels[0].channelId -eq (Cid 3) -and @($cs.retryChannelIds).Count -eq 0)
+  Check "スキップ後も他のチャンネルの候補は登録されている" (@(Cands $d4b | Where-Object { $_.playlistId -like "PLnewfantasia*" }).Count -eq 1)
+  # チャンネル消滅(404): 恒久失敗として再試行しない
+  $ch = Base-Channels; $ch[(Cid 4)]["fail"] = "404"; Set-Scenario $ch
+  $d4c = New-State "s4c"
+  $r = Run-Watch $d4c @("-Save")
+  Check "チャンネル消滅(404)は再試行せず恒久失敗として記録し、巡回は続く" ($r.Rep.channelsPermanentFailure -eq 1 -and @((Crawl $d4c).retryChannelIds).Count -eq 0 -and $r.Rep.lapCompleted -eq $true)
+
+  # ===== 5) 全体障害 =====
+  Write-Output "-- 全体障害"
+  $ch = Base-Channels; $ch[(Cid 0)]["fail"] = "quota"; Set-Scenario $ch
+  $d5 = New-State "s5"; $c0 = Log-Count
+  $r = Run-Watch $d5 @("-Save")
+  Check "利用枠超過で1チャンネルも完了できない: 終了コード3・状態を作らない・残りを叩かない" ($r.Code -eq 3 -and -not (Test-Path -LiteralPath $d5) -and ((Log-Count) - $c0) -eq 1) "exit=$($r.Code) req=$((Log-Count) - $c0)"
+  $ch = Base-Channels; $ch[(Cid 3)]["fail"] = "quota"; Set-Scenario $ch
+  $r = Run-Watch $d5 @("-Save")
+  $cs = Crawl $d5
+  Check "途中の利用枠超過: 完了分だけ保存し、位置は失敗チャンネルで止まる" ($r.Code -eq 0 -and $r.Rep.stopReason -eq "quota" -and $cs.nextIndex -eq 3 -and @($cs.retryChannelIds).Count -eq 0 -and $r.Rep.status -eq "partial-global-failure") "next=$($cs.nextIndex) stop=$($r.Rep.stopReason)"
+  Check "全体障害は個別失敗として数えない(retryCounts 空)" (@($cs.retryCounts.PSObject.Properties).Count -eq 0)
+  $ch = Base-Channels; $ch[(Cid 0)]["fail"] = "key"; Set-Scenario $ch
+  $d5b = New-State "s5b"
+  $r = Run-Watch $d5b @("-Save")
+  Check "APIキーエラーは全体障害として止める(終了コード3)" ($r.Code -eq 3 -and $r.Rep.stopReason -eq "key") "exit=$($r.Code) stop=$($r.Rep.stopReason)"
+  $ch = Base-Channels; foreach ($i in 1..5) { $ch[(Cid $i)]["fail"] = "drop" }; Set-Scenario $ch
+  $d5c = New-State "s5c"; $c0 = Log-Count
+  $r = Run-Watch $d5c @("-Save", "-MaxConsecutiveFailures", "3")
+  $cs = Crawl $d5c
+  Check "続けて失敗したら全体障害として止める(3チャンネルで停止)" ($r.Rep.stopReason -eq "consecutive-failures" -and ((Log-Count) - $c0) -le 12 -and $r.Rep.apiUnits -eq 4 -and $cs.nextIndex -eq 1 -and @($cs.retryChannelIds).Count -eq 0) "stop=$($r.Rep.stopReason) next=$($cs.nextIndex) req=$((Log-Count) - $c0) retry=$(@($cs.retryChannelIds).Count)"
+  Set-Scenario (Base-Channels)
+
+  # ===== 6) 既知候補の状態維持・名前変更・登録検出 =====
+  Write-Output "-- 状態の維持"
+  $d6 = New-State "s6"
+  $null = Run-Watch $d6 @("-Save")
+  Edit-Json (Join-Path $d6 "discovered-playlist-candidates.json") {
+    param($o)
+    foreach ($c in $o.candidates) { if ($c.playlistId -like "PLnewfantasia*") { $c.status = "held" }; if ($c.playlistId -like "PLch3a*") { $c.status = "rejected" }; if ($c.playlistId -like "PLch2a*") { $c.status = "registered"; $c.registeredAs = "keep-me" } }
+    foreach ($u in $o.unknownGames) { if ($u.playlistId -like "PLunknown2*") { $u.status = "held" } }
+  }
+  $ch = Base-Channels
+  $ch[(Cid 0)].playlists = [object[]]@(
+    (P "PLregistered0000000000000000000001" "【テストクエスト】実況"),
+    (P "PLrejected000000000000000000000001" "【テストクエスト】除外対象"),
+    (P "PLnewfantasia00000000000000000001" "【ファンタジアRPG】名前を変えた実況"),
+    (P "PLunknown1000000000000000000000001" "【テストクエスト】改名して既知ゲームに" 6),
+    (P "PLunknown2000000000000000000000002" "【ファンタジアRPG】保留中の未登録を改名" 1),
+    (P "PLsong00000000000000000000000001" "歌枠アーカイブ" 8),
+    (P "PLempty00000000000000000000000001" "【空のゲーム】" 3))
+  Set-Scenario $ch
+  $r = Run-Watch $d6 @("-Save") "2026-12-10T00:00:00Z"
+  $cands = Cands $d6; $unks = Unks $d6
+  $cf = @($cands | Where-Object { $_.playlistId -like "PLnewfantasia*" })
+  Check "held の候補は名前変更後も held のまま(自動解除しない)" ($cf.Count -eq 1 -and $cf[0].status -eq "held")
+  Check "名前変更で別候補を作らない(同じ playlistId は1件)" ((@($cands | ForEach-Object { $_.playlistId } | Select-Object -Unique)).Count -eq $cands.Count)
+  Check "名前変更はタイトルに反映される" ($cf[0].title -like "*名前を変えた*" -and $r.Rep.renamed -ge 3)
+  Check "rejected / registered の候補も状態・登録情報を維持する" (@($cands | Where-Object { $_.playlistId -like "PLch3a*" -and $_.status -eq "rejected" }).Count -eq 1 -and @($cands | Where-Object { $_.playlistId -like "PLch2a*" -and $_.status -eq "registered" -and $_.registeredAs -eq "keep-me" }).Count -eq 1)
+  Check "pending の未登録ゲームが改名で照合できたら候補に昇格(重複なし)" (@($cands | Where-Object { $_.playlistId -like "PLunknown1*" -and $_.status -eq "pending" }).Count -eq 1 -and @($unks | Where-Object { $_.playlistId -like "PLunknown1*" }).Count -eq 0)
+  Check "held の未登録ゲーム候補は改名しても再判定せず held のまま" (@($unks | Where-Object { $_.playlistId -like "PLunknown2*" -and $_.status -eq "held" }).Count -eq 1 -and @($cands | Where-Object { $_.playlistId -like "PLunknown2*" }).Count -eq 0)
+  Check "空だった再生リストに動画が入ったら再判定される" (@(Unks $d6 | Where-Object { $_.playlistId -like "PLempty*" }).Count -eq 1)
+  # 登録(data-playlists.js に追加)の検出
+  $pl = [IO.File]::ReadAllText((Join-Path $sb "data-playlists.js"), $utf8)
+  [IO.File]::WriteAllText((Join-Path $sb "data-playlists.js"), $pl.Replace("];`n", "  ,{ id: `"reg-2`", streamer: `"丁`", game: `"ファンタジアRPG`", playlistId: `"PLch3a000000000000000000000000001`" }`n];`n"), $utf8)
+  $r = Run-Watch $d6 @("-Save") "2026-12-20T00:00:00Z"
+  Check "登録済みになった候補を registered に更新する(main-data)" (@(Cands $d6 | Where-Object { $_.playlistId -like "PLch3a*" -and $_.status -eq "registered" -and $_.registeredVia -eq "main-data" }).Count -eq 1 -and $r.Rep.markedRegistered -ge 1)
+  Check "登録済みは台帳から外れる" (@(Ledger $d6 | Where-Object { $_.playlistId -like "PLch3a*" }).Count -eq 0)
+  Write-Fixtures
+  Set-Scenario (Base-Channels)
+
+  # ===== 6b) 未登録ゲーム候補の再判定(A/B/C) =====
+  Write-Output "-- 未登録ゲーム候補の再判定"
+  $d6b = New-State "s6b"
+  $null = Run-Watch $d6b @("-Save")
+  Edit-Json (Join-Path $d6b "discovered-playlist-candidates.json") {
+    param($o)
+    foreach ($u in $o.unknownGames) {
+      if ($u.playlistId -like "PLunknown2*") { $u.reviewClass = "A"; $u.priority = $true; $u.classReason = "wrong-on-purpose" }   # 判定が誤っていた状態を再現
+      if ($u.playlistId -like "PLunknown1*") { $u.status = "held" }
+    }
+  }
+  Edit-Json (Join-Path $d6b "playlist-crawl-state.json") { param($o) $o.classifierVersion = 1 }
+  $r = Run-Watch $d6b @("-Save") "2026-12-10T00:00:00Z"
+  $u2 = @(Unks $d6b | Where-Object { $_.playlistId -like "PLunknown2*" })
+  Check "分類規則のバージョンが変わると既存の保留・優先候補を再判定し直す(誤りを訂正)" ($u2.Count -eq 1 -and $u2[0].reviewClass -eq "B" -and $u2[0].priority -eq $false -and $r.Rep.unknownReclassified -ge 1) "reclass=$($r.Rep.unknownReclassified)"
+  Check "再判定でも held の未登録ゲーム候補は変更しない" (@(Unks $d6b | Where-Object { $_.playlistId -like "PLunknown1*" -and $_.status -eq "held" -and $_.reviewClass -eq "B" }).Count -eq 1)
+  Check "再判定後に分類規則のバージョンが記録される" ((Crawl $d6b).classifierVersion -eq 2)
+  # 名前変更で対象外(C)になった pending は未登録ゲーム候補から外れて台帳に根拠が残る。held は外れない
+  $ch = Base-Channels
+  foreach ($pl in $ch[(Cid 0)].playlists) {
+    if ($pl.id -like "PLunknown2*") { $pl.title = "💜メン限 ざつだん" }
+    if ($pl.id -like "PLunknown1*") { $pl.title = "歌枠アーカイブ" }
+  }
+  Set-Scenario $ch
+  $r = Run-Watch $d6b @("-Save") "2026-12-20T00:00:00Z"
+  Check "名前変更で対象外(C)になった pending は未登録ゲーム候補から外れ、台帳に理由が残る(再評価可能)" (@(Unks $d6b | Where-Object { $_.playlistId -like "PLunknown2*" }).Count -eq 0 -and @(Ledger $d6b | Where-Object { $_.playlistId -like "PLunknown2*" -and $_.status -eq "ignored" -and $_.reason -like "non-game:*" }).Count -eq 1) "out=$($r.Out)"
+  Check "名前変更で対象外語になっても held は未登録ゲーム候補に残る" (@(Unks $d6b | Where-Object { $_.playlistId -like "PLunknown1*" -and $_.status -eq "held" }).Count -eq 1)
+  Check "新規の分類件数の合計の整合(再判定を含む実行でも一致)" ($r.Rep.newPlaylists -eq ($r.Rep.newCandidates + $r.Rep.newUnknownGames + $r.Rep.newIgnored + $r.Rep.newRejected))
+  Set-Scenario (Base-Channels)
+
+  # ===== 7) ゲーム定義の変更で再判定 =====
+  Write-Output "-- ゲーム定義の変更"
+  $d7 = New-State "s7"
+  $null = Run-Watch $d7 @("-Save")
+  Write-Fixtures "  { name: `"ミステリーゲーム`", kana: `"みすてりーげーむ`", series: `"`" },`n"
+  $r = Run-Watch $d7 @("-Save") "2026-12-10T00:00:00Z"
+  Check "GAMES が増えたら台帳の未判定分を再判定して候補にする" (@(Cands $d7 | Where-Object { $_.playlistId -like "PLunknown1*" -and $_.game -eq "ミステリーゲーム" }).Count -eq 1) "reeval=$($r.Rep.reevaluated)"
+  Write-Fixtures
+
+  # ===== 8) RSS候補との関係 =====
+  Write-Output "-- RSS候補との関係"
+  $rssPath = Join-Path $tmp "rss.json"
+  $rss = [ordered]@{ candidates = @([ordered]@{ videoId = "vid00000001"; streamer = "丙"; game = "テストクエスト"; status = "pending" }, [ordered]@{ videoId = "vid00000002"; streamer = "丙"; game = "テストクエスト"; status = "registered" }, [ordered]@{ videoId = "vid00000003"; streamer = "丙"; game = "テストクエスト"; status = "held" }); unknownGames = @() }
+  [IO.File]::WriteAllText($rssPath, (ConvertTo-Json -InputObject $rss -Depth 5), $utf8)
+  $rh = (Get-FileHash -LiteralPath $rssPath -Algorithm SHA256).Hash
+  $d8 = New-State "s8"
+  $r = Run-Watch $d8 @("-Save", "-RssCandidatesPath", $rssPath)
+  $cr = @(Cands $d8 | Where-Object { $_.playlistId -like "PLch2a*" })
+  Check "同じVTuber×ゲームのRSS候補の件数が記録される(pending1/held1/registered1)" ($cr.Count -eq 1 -and $cr[0].rssRelation.pending -eq 1 -and $cr[0].rssRelation.held -eq 1 -and $cr[0].rssRelation.registered -eq 1)
+  Check "RSS候補ファイルは変更しない(自動 registered 化もしない)" ((Get-FileHash -LiteralPath $rssPath -Algorithm SHA256).Hash -eq $rh)
+
+  # ===== 9) 不正データ・保存失敗・dry-run =====
+  Write-Output "-- 安全性"
+  $d9 = New-State "s9"
+  $null = Run-Watch $d9 @("-Save")
+  $good = Hashes $d9
+  $bad = Join-Path $tmp "bad"
+  function Corrupt([string]$kind) {
+    if (Test-Path -LiteralPath $bad) { Remove-Item -LiteralPath $bad -Recurse -Force }
+    Copy-Item -LiteralPath $d9 -Destination $bad -Recurse
+    $cp = Join-Path $bad "discovered-playlist-candidates.json"
+    switch ($kind) {
+      "json" { [IO.File]::WriteAllText($cp, "{ broken", $utf8) }
+      "status" { Edit-Json $cp { param($o) $o.candidates[0].status = "weird" } }
+      "dup" { Edit-Json $cp { param($o) $o.candidates = @($o.candidates + $o.candidates[0]) } }
+      "missing" { Remove-Item -LiteralPath (Join-Path $bad "playlist-ledger.json") }
+      "cursor" { Edit-Json (Join-Path $bad "playlist-crawl-state.json") { param($o) $o.nextIndex = 999 } }
+      "schema" { Edit-Json (Join-Path $bad "playlist-ledger.json") { param($o) $o.schemaVersion = 99 } }
+    }
+    return $bad
+  }
+  foreach ($kind in @("json", "status", "dup", "missing", "cursor", "schema")) {
+    $bd = Corrupt $kind; $hb = Hashes $bd; $c0 = Log-Count
+    $r = Run-Watch $bd @("-Save") "2026-12-30T00:00:00Z"
+    Check "不正データ($kind)は安全停止(終了コード1・API未使用・状態不変)" ($r.Code -eq 1 -and ((Log-Count) - $c0) -eq 0 -and (Hashes $bd) -eq $hb) "exit=$($r.Code) $($r.Out.Substring(0, [Math]::Min(1500, $r.Out.Length)))"
+  }
+  # 試験運転のプレビュー出力(StateDir には書かない)
+  $pv = Join-Path $tmp "preview"; $dpv = New-State "s9p"
+  $r = Run-Watch $dpv @("-PreviewDir", $pv)
+  Check "試験運転の -PreviewDir には3ファイルが出力され、StateDir は作られない" ($r.Code -eq 0 -and @(Get-ChildItem -LiteralPath $pv -File).Count -eq 3 -and -not (Test-Path -LiteralPath $dpv))
+  $r = Run-Watch $dpv @("-Save", "-PreviewDir", $pv)
+  Check "-Save と -PreviewDir の同時指定は拒否する" ($r.Code -eq 1)
+  # dry-run は保存しない
+  $h = Hashes $d9
+  $r = Run-Watch $d9 @() "2026-12-30T00:00:00Z"
+  Check "dry-run は既存の状態ファイルを変更しない" ($r.Code -eq 0 -and $r.Rep.saved -eq $false -and (Hashes $d9) -eq $h)
+  # 保存失敗: 一時ファイルの場所をフォルダで塞ぐ → 既存ファイルに触れずに失敗
+  $d9b = New-State "s9b"
+  $null = Run-Watch $d9b @("-Save")
+  $hb = Hashes $d9b
+  New-Item -ItemType Directory -Path (Join-Path $d9b "discovered-playlist-candidates.json.tmp") | Out-Null
+  $r = Run-Watch $d9b @("-Save") "2026-12-30T00:00:00Z"
+  $after = ((Get-ChildItem -LiteralPath $d9b -File | Sort-Object Name | ForEach-Object { $_.Name + ":" + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }) -join ",")
+  Check "保存に失敗しても既存の状態ファイルは変わらない(終了コード1)" ($r.Code -eq 1 -and $after -eq $hb) "exit=$($r.Code) $($r.Out.Substring(0, [Math]::Min(1500, $r.Out.Length)))"
+  Check "保存失敗時に一時ファイルを残さない" (@(Get-ChildItem -LiteralPath $d9b -Filter "*.tmp" -File).Count -eq 0)
+
+  # ===== 10) 入力の検証 =====
+  Write-Output "-- 入力の検証"
+  $env:YOUTUBE_API_KEY = ""
+  $r = Run-Watch (New-State "s10") @("-Save")
+  Check "APIキー未設定は安全停止(API未使用)" ($r.Code -eq 1)
+  $env:YOUTUBE_API_KEY = $KEY
+  $r = Run-Watch (New-State "s10b") @("-MaxApiUnits", "0")
+  Check "-MaxApiUnits 0(上限なし)は許可しない" ($r.Code -eq 1)
+
+  # ===== 11) discover-playlists.ps1 の既存動作との互換 =====
+  Write-Output "-- discover-playlists.ps1 の互換性"
+  $out1 = Join-Path $tmp "legacy.json"
+  $old = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+  $o = & $psExe @psArgs -File (Join-Path $sb "discover-playlists.ps1") -Streamer "乙" -OutFile $out1 -ApiBaseUrl $base -MaxApiUnits 10 2>&1 | Out-String
+  $code = $LASTEXITCODE; $ErrorActionPreference = $old
+  $lj = @(Read-J $out1)
+  Check "従来のSTREAMERS方式がそのまま動く(index・pages を付けない)" ($code -eq 0 -and $lj.Count -eq 1 -and $lj[0].playlists.Count -eq 55 -and -not $lj[0].PSObject.Properties["index"] -and $o -match "API_UNITS_USED=2")
+  Check "従来方式の出力に新しい停止行(DISCOVER_STOP)が追加されている" ($o -match "DISCOVER_STOP=")
+  $old = $ErrorActionPreference; $ErrorActionPreference = "Continue"
+  $o = & $psExe @psArgs -File (Join-Path $sb "discover-playlists.ps1") -ChannelIdsFile (Join-Path $sb "streamer-channel-ids.json") -ChannelIndexes "9" -OutFile $out1 -ApiBaseUrl $base 2>&1 | Out-String
+  $code = $LASTEXITCODE; $ErrorActionPreference = $old
+  Check "範囲外の -ChannelIndexes は拒否する" ($code -ne 0)
+}
+finally {
+  try { Invoke-RestMethod -Uri "$base/quit" -TimeoutSec 3 | Out-Null } catch { }
+  if ($script:mock -and -not $script:mock.HasExited) { Stop-Process -Id $script:mock.Id -Force -ErrorAction SilentlyContinue }
+  $env:YOUTUBE_API_KEY = $null
+  if (-not $env:KEEP_TEST_TMP) { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue } else { Write-Output "tmp kept: $tmp" }
+}
+Write-Output ""
+Write-Output "結果: PASS $($script:pass) / FAIL $($script:fail)"
+if ($script:fail -gt 0) { exit 1 }

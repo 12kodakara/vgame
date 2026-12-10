@@ -30,6 +30,23 @@
   失敗した呼び出しも1ユニットとして数える。上限で止まったVTuberは errorType=API_BUDGET_EXCEEDED(探索不成立)。
   使ったユニット数は最後に「API_UNITS_USED=n」の1行で出力する(run-playlist-cycle.ps1 が読み取る)。
 
+.PARAMETER ChannelIdsFile
+  streamer-channel-ids.json 形式(streamer / channelId の配列)のファイルを指定すると、STREAMERS ではなく
+  このファイルのチャンネルを対象にする(watch-playlists.ps1 用。channels.list を使わない)。
+  指定時は data-core.js を読まない。結果には index(ファイル内の0始まりの位置)と pages(そのチャンネルで使ったページ数)が付く。
+
+.PARAMETER ChannelIndexes
+  -ChannelIdsFile と一緒に使う。巡回するチャンネルの index をカンマ区切りで指定する(指定した順に巡回。重複は1回だけ)。
+  省略時はファイルの全チャンネル。
+
+.PARAMETER ApiBaseUrl
+  YouTube Data API v3 のベースURL。既定は本物のURL。テストでモックサーバーに向けるときだけ変更する。
+
+.PARAMETER MaxConsecutiveFailures
+  全体障害と判断して巡回を止める「続けて取得に失敗したチャンネル数」(0 = 止めない。既定は0で従来どおり)。
+  利用枠超過(QUOTA_ERROR)・APIキーエラー(API_KEY_INVALID)は、この指定に関係なくその場で止める。
+  止めた理由は「DISCOVER_STOP=...」の1行で出力する(quota / key / consecutive-failures / budget)。
+
 .EXAMPLE
   .\discover-playlists.ps1 -ApiKey "AIza..." -Group "ぶいすぽ"
 #>
@@ -38,7 +55,11 @@ param(
   [string]$Group,
   [string]$Streamer,
   [string]$OutFile = "discovered-playlists.json",
-  [int]$MaxApiUnits = 0
+  [int]$MaxApiUnits = 0,
+  [string]$ChannelIdsFile,
+  [string]$ChannelIndexes,
+  [string]$ApiBaseUrl = "https://www.googleapis.com/youtube/v3",
+  [int]$MaxConsecutiveFailures = 0
 )
 
 $ErrorActionPreference = "Stop"
@@ -64,7 +85,11 @@ function Get-ApiErrorType($errorRecord) {
       $body = $sr.ReadToEnd()
     }
   } catch { }
+  # PowerShell 7 では応答本文が ErrorDetails に入る(Response から読めない)
+  if (-not $body -and $errorRecord.ErrorDetails -and $errorRecord.ErrorDetails.Message) { $body = [string]$errorRecord.ErrorDetails.Message }
   if ($body) {
+    # 実際のAPIキーエラーは reason が badRequest で、details 側に API_KEY_INVALID が入る。先に全体を見て判別する
+    if ($body -match 'API_KEY_INVALID' -or $body -match 'API key not valid') { return "API_KEY_INVALID" }
     if ($body -match '"reason"\s*:\s*"([A-Za-z_]+)"') {
       $reason = $Matches[1]
       switch -Regex ($reason) {
@@ -102,8 +127,32 @@ function Request-ApiUnit {
 
 $scriptDir = $PSScriptRoot
 $dataPath = Join-Path $scriptDir "data-core.js"
-$outPath = Join-Path $scriptDir $OutFile
+if ([System.IO.Path]::IsPathRooted($OutFile)) { $outPath = $OutFile } else { $outPath = Join-Path $scriptDir $OutFile }
+$script:stopReason = ""
+$ApiBaseUrl = $ApiBaseUrl.TrimEnd('/')
 
+if ($ChannelIndexes -and -not $ChannelIdsFile) { Write-Error "-ChannelIndexes は -ChannelIdsFile と一緒に指定してください。"; exit 1 }
+$fileMode = [bool]$ChannelIdsFile
+if ($fileMode) {
+  # チャンネルID一覧ファイルから対象を作る(STREAMERS・channels.list は使わない)
+  if ([System.IO.Path]::IsPathRooted($ChannelIdsFile)) { $idsPath = $ChannelIdsFile } else { $idsPath = Join-Path $scriptDir $ChannelIdsFile }
+  if (-not (Test-Path -LiteralPath $idsPath)) { Write-Error "チャンネルID一覧が見つかりません: $idsPath"; exit 1 }
+  $idRaw = Get-Content -LiteralPath $idsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  $idList = @(foreach ($x in @($idRaw)) { if ($x -is [System.Array]) { foreach ($y in $x) { $y } } else { $x } })
+  $order = @()
+  if ($ChannelIndexes) {
+    foreach ($tok in ($ChannelIndexes -split ',')) {
+      $n = 0
+      if (-not [int]::TryParse($tok.Trim(), [ref]$n) -or $n -lt 0 -or $n -ge $idList.Count) { Write-Error "-ChannelIndexes の値が範囲外です: '$tok' (0〜$($idList.Count - 1))"; exit 1 }
+      if ($order -notcontains $n) { $order += $n }
+    }
+  } else { $order = @(0..($idList.Count - 1)) }
+  $streamers = foreach ($n in $order) {
+    $e = $idList[$n]
+    [PSCustomObject]@{ Name = [string]$e.streamer; Group = ""; Youtube = "https://www.youtube.com/channel/" + [string]$e.channelId; Index = $n }
+  }
+  $streamers = @($streamers | Where-Object { $_.Youtube -match '/channel/UC[A-Za-z0-9_-]+' })
+} else {
 $full = [System.IO.File]::ReadAllText($dataPath, [System.Text.Encoding]::UTF8)
 
 $marker = "const STREAMERS = ["
@@ -131,6 +180,7 @@ $streamers = foreach ($m in [regex]::Matches($inner, '\{[^{}]*\}')) {
 if ($Group) { $streamers = $streamers | Where-Object { $_.Group -eq $Group } }
 if ($Streamer) { $streamers = $streamers | Where-Object { $_.Name -eq $Streamer } }
 $streamers = $streamers | Where-Object { $_.Youtube -match '/channel/UC[A-Za-z0-9_-]+' -or $_.Youtube -match '/@([^/?"]+)' }
+}
 
 Write-Output "対象実況者数(チャンネル特定済みのみ): $($streamers.Count)"
 if ($streamers.Count -eq 0) {
@@ -140,8 +190,10 @@ if ($streamers.Count -eq 0) {
 
 $results = @()
 $i = 0
+$consecutiveFailures = 0
 foreach ($s in $streamers) {
   $i++
+  $unitsAtStart = $script:apiUnitsUsed
 
   # status / errorType は「API探索が成立したか」を呼び出し側(run-playlist-cycle.ps1)が
   # 判別するための情報。探索が成立しなかったVTuberを「探索済み」として
@@ -160,7 +212,7 @@ foreach ($s in $streamers) {
       $errorDetail = "APIユニットの上限($MaxApiUnits)に達したため、channels.list を呼び出していません"
       Write-Warning "[$i/$($streamers.Count)] $($s.Name): $errorDetail"
     } else { try {
-      $resolveUrl = "https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=$([uri]::EscapeDataString('@' + $handle))&key=$ApiKey"
+      $resolveUrl = "$ApiBaseUrl/channels?part=id&forHandle=$([uri]::EscapeDataString('@' + $handle))&key=$ApiKey"
       $resolveResp = Invoke-RestMethod -Uri $resolveUrl -Method Get
       if ($resolveResp.items -and $resolveResp.items.Count -gt 0) {
         $channelId = $resolveResp.items[0].id
@@ -182,8 +234,10 @@ foreach ($s in $streamers) {
 
   if (-not $channelId) {
     if ($status -eq "success") { $status = "failed"; $errorType = "CHANNEL_RESOLVE_FAILED"; $errorDetail = "チャンネルIDを解決できませんでした" }
-    $results += [PSCustomObject]@{ streamer = $s.Name; group = $s.Group; channelId = $null; playlists = @(); status = $status; errorType = $errorType; errorDetail = $errorDetail }
-    if ($script:apiBudgetExceeded) { break }
+    $rec = [PSCustomObject]@{ streamer = $s.Name; group = $s.Group; channelId = $null; playlists = @(); status = $status; errorType = $errorType; errorDetail = $errorDetail }
+    if ($fileMode) { $rec | Add-Member -NotePropertyName index -NotePropertyValue $s.Index; $rec | Add-Member -NotePropertyName pages -NotePropertyValue ($script:apiUnitsUsed - $unitsAtStart) }
+    $results += $rec
+    if ($script:apiBudgetExceeded) { $script:stopReason = "budget"; break }
     continue
   }
 
@@ -200,7 +254,7 @@ foreach ($s in $streamers) {
         Write-Warning "$($s.Name): $errorDetail"
         break
       }
-      $url = "https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&channelId=$channelId&maxResults=50&key=$ApiKey"
+      $url = "$ApiBaseUrl/playlists?part=snippet,contentDetails&channelId=$channelId&maxResults=50&key=$ApiKey"
       if ($pageToken) { $url += "&pageToken=$([uri]::EscapeDataString($pageToken))" }
       $resp = Invoke-RestMethod -Uri $url -Method Get
       foreach ($item in $resp.items) {
@@ -227,7 +281,7 @@ foreach ($s in $streamers) {
   } else {
     Write-Output "  -> 取得失敗($errorType)。このVTuberは探索成立扱いにしません。"
   }
-  $results += [PSCustomObject]@{
+  $rec = [PSCustomObject]@{
     streamer  = $s.Name
     group     = $s.Group
     channelId = $channelId
@@ -236,7 +290,22 @@ foreach ($s in $streamers) {
     errorType = $errorType
     errorDetail = $errorDetail
   }
-  if ($script:apiBudgetExceeded) { break }
+  if ($fileMode) { $rec | Add-Member -NotePropertyName index -NotePropertyValue $s.Index; $rec | Add-Member -NotePropertyName pages -NotePropertyValue ($script:apiUnitsUsed - $unitsAtStart) }
+  $results += $rec
+  if ($script:apiBudgetExceeded) { $script:stopReason = "budget"; break }
+  # 利用枠超過・APIキーエラーは全体障害。残りのチャンネルを叩かずに止める
+  if ($errorType -eq "QUOTA_ERROR") { $script:stopReason = "quota"; Write-Warning "APIの利用枠エラーのため巡回を止めました。"; break }
+  if ($errorType -eq "API_KEY_INVALID") { $script:stopReason = "key"; Write-Warning "APIキーのエラーのため巡回を止めました。"; break }
+  # 続けて失敗したら全体障害(通信断など)とみなして止める(CHANNEL_NOT_FOUND はそのチャンネル固有なので数えない)
+  if ($status -eq "success") { $consecutiveFailures = 0 }
+  elseif ($errorType -ne "CHANNEL_NOT_FOUND") {
+    $consecutiveFailures++
+    if ($MaxConsecutiveFailures -gt 0 -and $consecutiveFailures -ge $MaxConsecutiveFailures) {
+      $script:stopReason = "consecutive-failures"
+      Write-Warning "$consecutiveFailures チャンネル続けて取得に失敗したため巡回を止めました。"
+      break
+    }
+  }
 }
 
 if ($script:apiBudgetExceeded) {
@@ -244,4 +313,5 @@ if ($script:apiBudgetExceeded) {
 }
 ($results | ConvertTo-Json -Depth 6) | Set-Content -Path $outPath -Encoding UTF8
 Write-Output "`n完了しました。結果を書き出しました: $outPath"
+Write-Output "DISCOVER_STOP=$($script:stopReason)"
 Write-Output "API_UNITS_USED=$($script:apiUnitsUsed)"

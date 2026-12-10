@@ -1,0 +1,211 @@
+# 対象チャンネルの公開再生リスト(playlists.list)を順番に巡回し、未登録のゲーム実況再生リストを
+# 「確認待ち候補」として playlist-state ブランチに蓄積する(DISCOVER-187)。
+# - 巡回・判定は watch-playlists.ps1(discover-playlists.ps1 / filter-rejected-playlists.ps1 / match-playlist-candidates.ps1 を再利用)
+# - スクリプト・登録データ・チャンネル対応表は main から取り出す(書き込まない)
+# - 巡回位置・台帳・候補は playlist-state ブランチから取り出し、結果も playlist-state にだけ保存する
+#     playlist-crawl-state.json / playlist-ledger.json / discovered-playlist-candidates.json
+# - 候補は自動登録・自動公開しない(すべて status=pending。HIGH でも同じ。held は自動解除しない)
+# - main・rss-state・登録データ・GitHub Pages は更新しない(rss-state は読み取りのみ。RSS候補との関係の記録用)
+# - API は 1 回 MAX_API_UNITS(既定 300)まで。ページ送り・失敗した呼び出しも数える。上限・利用枠超過・障害では安全に止め、
+#   取得できなかったチャンネルは次回その先頭から取り直す(再試行は最大3回、超えたらその周回ではスキップ)
+# - 一巡が終わったら3日間は何もしない(API を使わず正常終了)
+# - 保存前の検証(JSON・状態の整合・既存候補の状態維持)に失敗したら保存しない。push が競合したら強制 push せずに止める
+# - 既存のワークフロー(home-data / refresh-playlist-meta / rss-crawl / search-console-weekly / rss-pwsh-check)とは独立
+#
+# 定期実行(schedule): 毎日 20:00 UTC(日本時間 翌5:00。refresh-playlist-meta の 19:00 と rss-crawl の 21:00 の間)。
+#   検証を通ったときだけ playlist-state に保存する
+# 手動実行(workflow_dispatch): dry_run = true(既定)は何も保存しない。dry_run = false を明示したときだけ保存する
+#   例: gh workflow run playlist-discovery.yml -f dry_run=true
+# playlist-state ブランチがまだ無いときは、何もせず正常終了する(Summary に表示)
+name: playlist discovery
+
+on:
+  schedule:
+    - cron: "0 20 * * *"   # 毎日 20:00 UTC = 日本時間 翌5:00(cron は常に UTC)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "試験運転(true: playlist-state に保存しない / false: 検証を通ったら保存する)"
+        type: boolean
+        required: false
+        default: true
+      mock_test:
+        description: "PowerShell 7 でのモック試験だけを実行する(実APIなし・Secret不使用・状態ブランチ不使用。true のとき他の入力は無視)"
+        type: boolean
+        required: false
+        default: false
+      max_api_units:
+        description: "この実行で使う API unit の上限(1以上)"
+        type: string
+        required: false
+        default: "300"
+      trial_indexes:
+        description: "限定試験: 取得するチャンネルの index(カンマ区切り・最大20)。指定すると dry_run = true・上限 50 unit 以下が必須で、状態は一切保存しない"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: write    # playlist-state ブランチへの push だけに使う(main・rss-state は persist-credentials: false で取り出し、push しない)
+
+concurrency:
+  group: playlist-discovery
+  cancel-in-progress: false
+
+env:
+  # 保存するのは定期実行のときと、手動実行で dry_run = false を明示したときだけ(それ以外はすべて試験運転)
+  SAVE_RESULTS: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) }}
+  MAX_API_UNITS: ${{ github.event_name == 'workflow_dispatch' && inputs.max_api_units || '300' }}
+  TRIAL_INDEXES: ${{ github.event_name == 'workflow_dispatch' && inputs.trial_indexes || '' }}
+
+jobs:
+  # PowerShell 7(GitHub Actions の pwsh)でのモック試験。実 API・Secret・playlist-state は使わない(手動実行で mock_test = true のときだけ)
+  mock-test:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.mock_test == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout (main, read only)
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Mock test on PowerShell 7
+        shell: pwsh
+        run: |
+          Write-Output "PowerShell $($PSVersionTable.PSVersion) / $($PSVersionTable.OS)"
+          pwsh -NoProfile -File ./tests/test-watch-playlists.ps1 | Tee-Object -FilePath (Join-Path $env:RUNNER_TEMP "mock-test.log")
+          $code = $LASTEXITCODE
+          $last = Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP "mock-test.log") | Select-Object -Last 2
+          "### PowerShell 7 モック試験`n- $($PSVersionTable.PSVersion)`n- $($last -join ' ')" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          if ($code -ne 0) { throw "モック試験が失敗した(終了コード $code)。実 API の試験に進まない" }
+
+  discover:
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.mock_test == true) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check state branch and inputs
+        id: pre
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_API_KEY: ${{ secrets.YOUTUBE_API_KEY != '' }}   # 有無だけ(値は渡さない)
+        run: |
+          set -euo pipefail
+          if ! [[ "${MAX_API_UNITS}" =~ ^[1-9][0-9]*$ ]]; then echo "::error::max_api_units は1以上の整数を指定してください: ${MAX_API_UNITS}"; exit 1; fi
+          if [ -n "${TRIAL_INDEXES}" ]; then
+            # 限定試験は保存しない・50 unit 以下・20チャンネル以下
+            if ! [[ "${TRIAL_INDEXES}" =~ ^[0-9]+(,[0-9]+){0,19}$ ]]; then echo "::error::trial_indexes は数字のカンマ区切り(最大20件)で指定してください"; exit 1; fi
+            if [ "${SAVE_RESULTS}" = "true" ]; then echo "::error::trial_indexes を指定するときは dry_run = true が必要です"; exit 1; fi
+            if [ "${MAX_API_UNITS}" -gt 50 ]; then echo "::error::trial_indexes を指定するときの max_api_units は50以下にしてください"; exit 1; fi
+          fi
+          if git ls-remote --exit-code --heads "https://github.com/${GITHUB_REPOSITORY}.git" playlist-state >/dev/null 2>&1; then
+            echo "state_exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "state_exists=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=playlist-state ブランチがありません::何もせず終了します(データは変更していません)"
+            { echo "### 再生リスト発見をスキップしました"; echo "- playlist-state ブランチがまだ無いため、何もしていません(保存・API 使用なし)"; } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "${HAS_API_KEY}" != "true" ]; then echo "::error::Secret の YOUTUBE_API_KEY が登録されていません。巡回しない"; exit 1; fi
+          echo "mode=$([ "${SAVE_RESULTS}" = "true" ] && echo save || echo dry-run)" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout tools and data (main, read only)
+        if: ${{ steps.pre.outputs.state_exists == 'true' }}
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          path: tools
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout discovery state (playlist-state)
+        if: ${{ steps.pre.outputs.state_exists == 'true' }}
+        uses: actions/checkout@v5
+        with:
+          ref: playlist-state
+          path: state
+          fetch-depth: 1
+
+      - name: Checkout RSS candidates (rss-state, read only)
+        if: ${{ steps.pre.outputs.state_exists == 'true' }}
+        uses: actions/checkout@v5
+        with:
+          ref: rss-state
+          path: rss
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Discover playlists
+        id: discover
+        if: ${{ steps.pre.outputs.state_exists == 'true' }}
+        shell: pwsh
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}   # スクリプトは環境変数から読み、表示しない
+        run: |
+          $ws = $env:GITHUB_WORKSPACE
+          $out = Join-Path $env:RUNNER_TEMP "playlist-discovery"
+          New-Item -ItemType Directory -Path $out -Force | Out-Null
+          $a = @("-NoProfile", "-File", (Join-Path $ws "tools/watch-playlists.ps1"),
+                 "-StateDir", (Join-Path $ws "state"),
+                 "-ChannelIdsFile", (Join-Path $ws "tools/streamer-channel-ids.json"),
+                 "-MaxApiUnits", [string][int]$env:MAX_API_UNITS,
+                 "-ReportFile", (Join-Path $out "report.json"),
+                 "-SummaryFile", (Join-Path $out "summary.md"),
+                 "-RssCandidatesPath", (Join-Path $ws "rss/discovered-standalone-rss.json"))
+          if ($env:SAVE_RESULTS -eq "true") { $a += "-Save" } else { $a += @("-PreviewDir", (Join-Path $out "preview")) }
+          if ($env:TRIAL_INDEXES) { $a += @("-TrialIndexes", $env:TRIAL_INDEXES) }
+          pwsh @a
+          $code = $LASTEXITCODE
+          if (Test-Path -LiteralPath (Join-Path $out "summary.md")) { Get-Content -LiteralPath (Join-Path $out "summary.md") -Raw -Encoding utf8 | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8 }
+          if ($code -ne 0) { throw "巡回スクリプトが失敗した(終了コード $code。1=不正データ・保存失敗で安全停止 / 3=APIの全体障害)。保存しない" }
+          # 保存対象外のファイルが state にできていないこと(一時ファイル・想定外のファイル)
+          $unexpected = @(Get-ChildItem -LiteralPath (Join-Path $ws "state") -Recurse -File -Force | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' -and $_.Name -notin @("playlist-crawl-state.json", "playlist-ledger.json", "discovered-playlist-candidates.json", ".gitattributes", ".gitignore") })
+          if ($unexpected.Count -gt 0) { throw ("state に想定外のファイルがある。保存しない: " + (($unexpected | ForEach-Object { $_.Name }) -join ", ")) }
+          $rep = Get-Content -LiteralPath (Join-Path $out "report.json") -Raw -Encoding utf8 | ConvertFrom-Json -DateKind String
+          "RANGE=$($rep.startIndex)-$($rep.endIndex)" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
+          "NEW_CANDIDATES=$($rep.newCandidates)" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
+
+      # 結果(実行結果 JSON・Summary・試験運転では保存予定の状態)は成功・失敗にかかわらず7日間残す。APIキーは含まれない
+      - name: Upload report
+        if: ${{ always() && steps.pre.outputs.state_exists == 'true' && steps.discover.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playlist-discovery-${{ github.run_id }}
+          path: ${{ runner.temp }}/playlist-discovery/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Dry run (not saved)
+        if: ${{ steps.pre.outputs.state_exists == 'true' && env.SAVE_RESULTS != 'true' }}
+        shell: bash
+        run: |
+          echo "試験運転のため playlist-state には保存しない(commit・push しない)"
+          echo "- 試験運転のため playlist-state には保存していない" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save to playlist-state
+        if: ${{ steps.pre.outputs.state_exists == 'true' && env.SAVE_RESULTS == 'true' }}
+        shell: bash
+        working-directory: state
+        run: |
+          if [ "${SAVE_RESULTS}" != "true" ]; then echo "試験運転のため保存しない"; exit 1; fi   # 念のための二重確認
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- playlist-crawl-state.json playlist-ledger.json discovered-playlist-candidates.json
+          unexpected="$(git diff --cached --name-only | grep -v -E '^(playlist-crawl-state|playlist-ledger|discovered-playlist-candidates)\.json$' || true)"
+          if [ -n "$unexpected" ]; then echo "保存対象外のファイルがある。保存しない: $unexpected"; exit 1; fi
+          if git diff --cached --quiet; then echo "変更なし"; echo "- 状態の変更なし(保存なし)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          git commit -q -m "playlist: crawl ${RANGE} (new candidates ${NEW_CANDIDATES})"
+          # 強制 push はしない。競合したら止める(次回の実行が同じ位置からやり直す。同じ再生リストは重複しない)
+          if ! git push origin HEAD:playlist-state; then
+            echo "playlist-state への push が競合した。強制 push はせずに止める"
+            exit 1
+          fi
+          echo "playlist-state に保存した: $(git rev-parse --short HEAD)"
+          echo "- playlist-state に保存した: $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
