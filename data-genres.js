@@ -10,7 +10,7 @@ const GENRE_PAGES = {
     "games": 123,
     "streamers": 173,
     "playlists": 657,
-    "videos": 4289
+    "videos": 4291
    },
    "games": [
     [
@@ -1498,6 +1498,18 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "vspo-totokogara-21",
+     "title": "DBD",
+     "streamer": "小雀とと",
+     "game": "Dead by Daylight",
+     "genre": "horror",
+     "playlistId": "PLuXZStCIRGE32i_dmwvRlmUQ2eDfVG8t4",
+     "thumbnailUrl": "https://i.ytimg.com/vi/3TcHQx5ivPw/mqdefault.jpg",
+     "videoCount": 46,
+     "addedDate": "2026-09-07",
+     "updatedDate": "2026-12-09"
+    },
+    {
      "id": "gap1008",
      "title": "魔法少女ノ魔女裁判",
      "streamer": "胡桃のあ",
@@ -1541,7 +1553,7 @@ const GENRE_PAGES = {
      "genre": "horror",
      "playlistId": "PLedF0MGQNtNU",
      "thumbnailUrl": "https://i.ytimg.com/vi/NGmQ44qTWtY/mqdefault.jpg",
-     "videoCount": 9,
+     "videoCount": 10,
      "addedDate": "2026-12-10",
      "updatedDate": "2026-12-05"
     },
@@ -1603,18 +1615,6 @@ const GENRE_PAGES = {
      "thumbnailUrl": "https://i.ytimg.com/vi/40TcCBOlnw0/mqdefault.jpg",
      "videoCount": 26,
      "addedDate": "2026-09-19",
-     "updatedDate": "2026-12-01"
-    },
-    {
-     "id": "hd-0750",
-     "title": "R.E.P.O.",
-     "streamer": "姫森ルーナ",
-     "game": "R.E.P.O.",
-     "genre": "horror",
-     "playlistId": "PL6gUpTCMieF6qdubl2dleg83DKPOXINNO",
-     "thumbnailUrl": "https://i.ytimg.com/vi/fi8hjxILdR4/mqdefault.jpg",
-     "videoCount": 10,
-     "addedDate": "2026-09-07",
      "updatedDate": "2026-12-01"
     }
    ]

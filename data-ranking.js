@@ -104,9 +104,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
    "thumbnailUrl": "https://i.ytimg.com/vi/VpDqGHG17GU/mqdefault.jpg",
-   "videoCount": 393,
+   "videoCount": 394,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-08",
+   "updatedDate": "2026-12-09",
    "_rank": 8
   },
   {
@@ -247,9 +247,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLAu9d4ZNkEX52vmwihd9CGubDazFNgbKv",
    "thumbnailUrl": "https://i.ytimg.com/vi/mMYdlv-D2hc/mqdefault.jpg",
-   "videoCount": 296,
+   "videoCount": 297,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-07",
+   "updatedDate": "2026-12-10",
    "_rank": 19
   },
   {
@@ -364,9 +364,9 @@ const RANKING_LIST = {
    "genre": "other",
    "playlistId": "PLcEj_AhpEQ3nQ7ETwU85spL0wJlhaNBDa",
    "thumbnailUrl": "https://i.ytimg.com/vi/rLu4zEvad4Q/mqdefault.jpg",
-   "videoCount": 232,
+   "videoCount": 233,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-11-24",
+   "updatedDate": "2026-12-09",
    "_rank": 28
   },
   {
@@ -455,9 +455,9 @@ const RANKING_LIST = {
    "genre": "fps",
    "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
    "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
-   "videoCount": 211,
+   "videoCount": 212,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-08",
+   "updatedDate": "2026-12-10",
    "_rank": 35
   },
   {

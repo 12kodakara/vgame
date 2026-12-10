@@ -49,7 +49,7 @@ const NEW_LIST = {
    "genre": "horror",
    "playlistId": "PLedF0MGQNtNU",
    "thumbnailUrl": "https://i.ytimg.com/vi/NGmQ44qTWtY/mqdefault.jpg",
-   "videoCount": 9,
+   "videoCount": 10,
    "addedDate": "2026-12-10",
    "updatedDate": "2026-12-05"
   },

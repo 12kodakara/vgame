@@ -32,28 +32,52 @@ const HOME_SUMMARY = {
   ],
   "recentUpdated": [
     {
-      "id": "vspo-kokagetsumug-13",
-      "title": "VALORANT",
-      "streamer": "紡木こかげ",
-      "game": "VALORANT",
-      "genre": "fps",
-      "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
-      "thumbnailUrl": "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
-      "videoCount": 414,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-09"
+      "id": "holo-118",
+      "title": "鳴潮 Wuthering Waves",
+      "streamer": "姫森ルーナ",
+      "game": "鳴潮",
+      "genre": "rpg",
+      "playlistId": "PL6gUpTCMieF5tt-S0Yty858pGwr-JUz_0",
+      "thumbnailUrl": "https://i.ytimg.com/vi/lJublvlWNNw/mqdefault.jpg",
+      "videoCount": 33,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-12-10"
     },
     {
-      "id": "vspo-hanabichoya-19",
-      "title": "⟡APEX⟡",
-      "streamer": "蝶屋はなび",
+      "id": "vspo-totokogara-16",
+      "title": "コラボ Apex",
+      "streamer": "小雀とと",
       "game": "Apex Legends",
       "genre": "fps",
-      "playlistId": "PLku7p0RAD_yvm8ajQLfLG3KaxCkFawDDe",
-      "thumbnailUrl": "https://i.ytimg.com/vi/YyzRchn253U/mqdefault.jpg",
-      "videoCount": 69,
+      "playlistId": "PLuXZStCIRGE1i-TXbmNjAwJ3F-Co-hV09",
+      "thumbnailUrl": "https://i.ytimg.com/vi/g3cAVHGQYng/mqdefault.jpg",
+      "videoCount": 93,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-09"
+      "updatedDate": "2026-12-10"
+    },
+    {
+      "id": "vspo-hinanotachib-42",
+      "title": "APEX",
+      "streamer": "橘ひなの",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
+      "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
+      "videoCount": 212,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-10"
+    },
+    {
+      "id": "vspo-tsunanekota-32",
+      "title": "APEX",
+      "streamer": "猫汰つな",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLAu9d4ZNkEX52vmwihd9CGubDazFNgbKv",
+      "thumbnailUrl": "https://i.ytimg.com/vi/mMYdlv-D2hc/mqdefault.jpg",
+      "videoCount": 297,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-10"
     },
     {
       "id": "niji-sakuraritsuk-23",
@@ -63,33 +87,9 @@ const HOME_SUMMARY = {
       "genre": "fps",
       "playlistId": "PLocKfGhRosWTVtOrf-jsi0hUwV55P6qIT",
       "thumbnailUrl": "https://i.ytimg.com/vi/m3qCrjMGKRY/mqdefault.jpg",
-      "videoCount": 167,
+      "videoCount": 168,
       "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-09"
-    },
-    {
-      "id": "niji-amamiyakokor-18",
-      "title": "✧VALORANT│天宮こころ",
-      "streamer": "天宮こころ",
-      "game": "VALORANT",
-      "genre": "fps",
-      "playlistId": "PLf_iCnxqBv4gWgRBzM2X4GKnnZbuzqOaL",
-      "thumbnailUrl": "https://i.ytimg.com/vi/VOTzGu4zYAM/mqdefault.jpg",
-      "videoCount": 37,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-09"
-    },
-    {
-      "id": "niji-rou2434-08",
-      "title": "VALORANT",
-      "streamer": "小柳ロウ",
-      "game": "VALORANT",
-      "genre": "fps",
-      "playlistId": "PLrRI9wx_gxFPtu-sKTiBtuPg0mC5WBxlj",
-      "thumbnailUrl": "https://i.ytimg.com/vi/o2u1WtrIhpM/mqdefault.jpg",
-      "videoCount": 106,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-09"
+      "updatedDate": "2026-12-10"
     }
   ],
   "streamerPicks": [
