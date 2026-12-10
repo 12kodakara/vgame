@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "nextIndex": 0,
+  "lap": 1,
+  "lapStartedAt": null,
+  "waitUntil": null,
+  "nextStartDateJst": null,
+  "lastLapCompletedAt": null,
+  "completedLaps": 0,
+  "gameDefsHash": "5600652234796dcb",
+  "classifierVersion": 2,
+  "channelCount": 301,
+  "retryChannelIds": [],
+  "retryCounts": {},
+  "skippedChannels": [],
+  "permanentFailures": [],
+  "lastRun": null
+}

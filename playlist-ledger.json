@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "note": "登録済み以外で見た再生リストの台帳(DISCOVER-187)。登録済みは data-playlists.js が正本",
+  "updatedAt": "2026-12-10T02:28:15Z",
+  "playlists": []
+}

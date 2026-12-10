@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "note": "確認待ち候補(自動登録しない)。status: pending / held / registered / rejected",
+  "updatedAt": "2026-12-10T02:28:15Z",
+  "candidates": [],
+  "unknownGames": []
+}
