@@ -1760,6 +1760,29 @@ main:has(#grid:empty) #pagination {
   .singles-toggle { display: inline-block; margin: 0 0 0 8px; min-height: 40px; padding: 8px 14px; font-size: 0.85rem; }
 }
 
+/* ---------- ゲーム詳細・VTuber詳細の単発・専用再生リストなし実況(集約カード) ----------
+   見た目は再生リストカード(.playlist-card)を共用し、ここでは差分(カード全体はクリックしない・動画一覧を下に開く・
+   展開しても隣のカードを引き伸ばさない)だけを指定する。 */
+.standalone-cards { align-items: start; }
+.standalone-card { flex-wrap: wrap; cursor: auto; }
+.standalone-card:hover { background: var(--content-bg); border-color: var(--border); }
+.standalone-card .playlist-card-thumb:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+.standalone-card .playlist-card-thumb .singles-thumb-fallback { font-size: 0.68rem; text-align: center; }
+.standalone-card .playlist-card-top { justify-content: flex-start; }
+.standalone-card .playlist-card-top .format-badge { margin-left: 0; }
+.standalone-card .playlist-card-title { overflow-wrap: anywhere; }
+.standalone-card .title-link { color: var(--text); text-decoration: none; }
+.standalone-card .title-link:hover { color: var(--link); text-decoration: underline; }
+.standalone-card .playlist-card-streamer { overflow-wrap: anywhere; }
+.standalone-card .playlist-card-meta { display: flex; flex-wrap: wrap; gap: 0 0.9em; }
+.standalone-card .playlist-card-meta span { white-space: nowrap; }
+.standalone-card > .standalone-videos { flex: 1 1 100%; min-width: 0; margin-top: 0; }
+.standalone-card .standalone-videos-body { max-height: 360px; overflow-y: auto; padding-right: 4px; }
+.standalone-card .standalone-videos ol { padding-left: 1.8em; }
+.standalone-card .standalone-videos li { margin: 0 0 6px; }
+.standalone-card .standalone-videos time, .standalone-card .standalone-videos li > span { display: inline-block; min-width: 5.6em; margin-right: 0.4em; }
+.standalone-section-head { margin: 10px 0 4px; font-size: 0.82rem; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+
 /* ---------- 関連商品(楽天アフィリエイト・ゲーム詳細) ---------- */
 .pr-label {
   display: inline-block;

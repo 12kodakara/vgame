@@ -774,6 +774,222 @@ function createStandaloneVideoList(item) {
 
 /**
  * ============================================================
+ * 単発・専用再生リストなし実況の「表示上の集約」(ゲーム詳細・VTuber詳細)
+ * ============================================================
+ * 同じゲーム×同じVTuberの実況(単発・複数動画のまとめ)を、表示の上だけ1つのグループ(1カード)にまとめる。
+ * 登録データ(STANDALONE_PLAYS)は読むだけで、変更・統合・削除はしない(件数・動画本数の集計も従来のまま)。
+ *   - 元の実況ごとのタイトル(企画名)・動画のタイトル/URL/公開日は、グループの sections にそのまま残す
+ *   - 同じ動画(動画ID。取れないURLはURL文字列)は1本にまとめる。動画数は重複を除いた実数
+ *   - 日付は公開日(publishedDate)だけを使い、不明・不正な日付は推測で補わない(範囲は standaloneDateRange が null を返す)
+ *   - 雑多な再生リスト内(mixed-playlist)の実況は、リンク先が別なのでまとめず、1件ずつ別のグループにする
+ */
+function groupStandaloneByGameStreamer(list) {
+  const groups = [];
+  const byKey = new Map();
+  (list || []).forEach((item) => {
+    const mixed = item.format === "mixed-playlist";
+    const key = mixed ? "id\n" + item.id : item.game + "\n" + item.streamer;
+    let g = byKey.get(key);
+    if (!g) {
+      g = { key: key, id: "agg:" + key, game: item.game, streamer: item.streamer, sections: [], seen: new Set(), gap: 0, mixedPlaylistUrl: mixed ? (item.mixedPlaylistUrl || "") : "" };
+      byKey.set(key, g);
+      groups.push(g);
+    }
+    const videos = [];
+    (item.videos || []).forEach((v) => {
+      if (!v) return;
+      const vid = youtubeVideoIdOf(v.url) || v.url || ("title:" + v.title);
+      if (g.seen.has(vid)) return;
+      g.seen.add(vid);
+      videos.push(v);
+    });
+    // 登録本数(videoCount)に対して動画が足りない分。日付の範囲を確定できなくする(standaloneDateRange)
+    g.gap += Math.max(0, standalonePlayCount(item) - (item.videos || []).length);
+    if (videos.length || mixed) g.sections.push({ entry: item, videos: videos });
+  });
+  groups.forEach((g) => {
+    delete g.seen;
+    // 元の実況(企画)は、最新の公開日が新しい順に並べる(日付が不明なものは末尾。同じ日は登録順)
+    g.sections = sortStandaloneByLatest(g.sections.map((s) => ({ s: s, videos: s.videos }))).map((x) => x.s);
+    g.videos = g.sections.reduce((all, s) => all.concat(s.videos), []);
+    g.videoCount = g.videos.length + g.gap;
+    g.format = g.mixedPlaylistUrl ? "mixed-playlist" : (g.videos.length > 1 ? "multi" : "single");
+    g.genre = g.sections.length ? g.sections[0].entry.genre : "other";
+    g.title = g.sections.length === 1 ? g.sections[0].entry.title : gameDisplayName(g.game) + " 配信まとめ";
+    // サムネイルとリンクは最新の動画。公開日が分かる動画のうち最も新しいもの(同じ日は後の登録)、1本も分からなければ先頭の動画
+    let best = null, bestDate = null;
+    g.videos.forEach((v) => {
+      const d = standaloneValidDate(v.publishedDate);
+      if (d && (bestDate === null || d >= bestDate)) { best = v; bestDate = d; }
+    });
+    g.latestVideo = best || g.videos[0] || null;
+    g.url = g.mixedPlaylistUrl || (g.latestVideo ? g.latestVideo.url : "");
+  });
+  return groups;
+}
+
+/** 実況1件・グループの日付の表示(YYYY/MM/DD。不明は「—」) */
+function standaloneDateText(value) {
+  const d = standaloneValidDate(value);
+  return d ? d.replace(/-/g, "/") : "—";
+}
+
+/**
+ * 集約したグループの動画一覧(開閉できる)。元の実況ごとの区分(企画名)を見出しとして残し、全動画を公開日・リンク付きで並べる。
+ * 動画が2本未満なら null。HTML 標準の details/summary(初期状態は閉じる。開閉の状態は矢印で分かる)。
+ */
+function createStandaloneGroupVideos(group) {
+  if (group.videos.length < 2) return null;
+  const details = document.createElement("details");
+  details.className = "standalone-videos";
+  const summary = document.createElement("summary");
+  summary.textContent = "全" + group.videos.length + "本を見る";
+  details.appendChild(summary);
+  // 本数が多くてもカードが縦に伸びすぎないよう、一覧は枠の中でスクロールする(CSS の .standalone-videos-body)
+  const body = document.createElement("div");
+  body.className = "standalone-videos-body";
+  details.appendChild(body);
+  const titled = group.sections.length > 1;
+  group.sections.forEach((s) => {
+    if (!s.videos.length) return;
+    if (titled) {
+      const head = document.createElement("p");
+      head.className = "standalone-section-head";
+      head.textContent = s.entry.title + "(" + s.videos.length + "本)";
+      body.appendChild(head);
+    }
+    const list = document.createElement("ol");
+    s.videos.forEach((v) => {
+      const li = document.createElement("li");
+      const known = standaloneValidDate(v.publishedDate);
+      const date = document.createElement(known ? "time" : "span");
+      if (known) date.dateTime = known;
+      date.textContent = standaloneDateText(v.publishedDate);
+      li.appendChild(date);
+      const a = document.createElement("a");
+      a.href = v.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = v.title || v.url;
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    body.appendChild(list);
+  });
+  return details;
+}
+
+/**
+ * 集約したグループ1件分のカード(再生リストカード .playlist-card と同じ見た目: 左にサムネイル・右に実況情報)。
+ * opts.showGame: true なら「ゲーム名」を(VTuber詳細用)、false なら「VTuber名」を(ゲーム詳細用)出す。
+ * サムネイル・タイトルは最新の動画(YouTube)へのリンク。カード全体はクリックの対象にしない(動画一覧の開閉と両立させるため)。
+ */
+function createStandaloneGroupCard(group, opts) {
+  opts = opts || {};
+  const range = standaloneDateRange(group);
+  const genre = genreById[group.genre] || genreById.other;
+  const article = document.createElement("article");
+  article.className = "playlist-card standalone-card";
+
+  if (group.url) {
+    // 枠は再生リストカードと同じ 120px。320px の画像から読み、無ければ 480px、それも無ければ代替表示
+    const thumb = createStandaloneThumbnail({ title: group.title, game: group.game }, group.url, false, ["mqdefault", "hqdefault"]);
+    thumb.className = "playlist-card-thumb";
+    article.appendChild(thumb);
+  }
+
+  const body = document.createElement("div");
+  body.className = "playlist-card-body";
+
+  const top = document.createElement("div");
+  top.className = "playlist-card-top";
+  const badge = document.createElement("span");
+  badge.className = "badge badge--" + genre.color;
+  badge.textContent = genre.label;
+  top.appendChild(badge);
+  const format = document.createElement("span");
+  format.className = "format-badge";
+  format.textContent = playFormatLabel(group.format);
+  top.appendChild(format);
+  body.appendChild(top);
+
+  const h3 = document.createElement("h3");
+  h3.className = "playlist-card-title";
+  if (group.url) {
+    const a = document.createElement("a");
+    a.className = "title-link";
+    a.href = group.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = group.title;
+    a.title = group.title;
+    h3.appendChild(a);
+  } else {
+    h3.textContent = group.title;
+  }
+  body.appendChild(h3);
+
+  const who = document.createElement("a");
+  who.className = "playlist-card-streamer";
+  who.href = opts.showGame ? gameUrl(group.game) : streamerUrl(group.streamer);
+  who.textContent = opts.showGame ? gameDisplayName(group.game) : group.streamer;
+  body.appendChild(who);
+
+  const meta = document.createElement("p");
+  meta.className = "playlist-card-meta";
+  [["動画数: " + group.videos.length + "本"], ["投稿日: " + standaloneDateText(range.oldest)], ["更新日: " + standaloneDateText(range.latest)]].forEach((t) => {
+    const span = document.createElement("span");
+    span.textContent = t[0];
+    meta.appendChild(span);
+  });
+  body.appendChild(meta);
+  article.appendChild(body);
+
+  const videos = createStandaloneGroupVideos(group);
+  if (videos) article.appendChild(videos);
+  return article;
+}
+
+/**
+ * ゲーム詳細・VTuber詳細の「単発・専用再生リストなし実況」欄に、集約したカードを最新の動画投稿日が新しい順で並べる。
+ * 10件ずつ(10 / 20 / 50 / 100 件表示)にページ分けし、集約・並べ替えをした後に分割する。再生リスト欄とは別の要素で独立して操作する。
+ * 必要な要素(standalone-* の id)が無いページでは、ページ分けせず全件を並べる。
+ * standalone: 欄に出す単発実況(STANDALONE_PLAYS のうちそのゲーム・VTuberのもの)。opts.showGame は createStandaloneGroupCard と同じ。
+ */
+function initStandaloneGroupList(standalone, opts) {
+  opts = opts || {};
+  const grid = document.getElementById("standalone-grid");
+  if (!grid) return null;
+  const groups = sortStandaloneByLatest(groupStandaloneByGameStreamer(standalone));
+  const videoTotal = groups.reduce((sum, g) => sum + g.videos.length, 0);
+  const count = document.getElementById("standalone-result-count");
+  if (count) {
+    count.textContent = groups.length + " 件(同じ" + (opts.showGame ? "ゲーム" : "VTuber") + "の実況を1件にまとめて表示 / 登録 " +
+      standalone.length + " 件・動画 " + videoTotal + " 本)";
+  }
+  const el = (id) => document.getElementById(id);
+  const elements = { pagesize: el("standalone-pagesize-select"), prev: el("standalone-page-prev"), next: el("standalone-page-next"),
+    indicator: el("standalone-page-indicator"), jumpForm: el("standalone-page-jump-form"), jumpInput: el("standalone-page-jump-input") };
+  const draw = (pageItems) => {
+    grid.innerHTML = "";
+    const fragment = document.createDocumentFragment();
+    pageItems.forEach((g) => fragment.appendChild(createStandaloneGroupCard(g, opts)));
+    grid.appendChild(fragment);
+  };
+  if (!Object.values(elements).every(Boolean)) {
+    draw(groups);
+    return { groups: groups };
+  }
+  const setItems = initPagination(draw, 10, { elements: elements });
+  setItems(groups);
+  // 表示件数の最小(10件)以下なら、件数・ページ送りの操作は要らないので隠す
+  const hideControls = groups.length <= 10;
+  ["standalone-controls", "standalone-pagination"].forEach((id) => { const e = el(id); if (e) e.hidden = hideControls; });
+  return { groups: groups, setItems: setItems };
+}
+
+/**
+ * ============================================================
  * VTuberアイコンの表示サイズに合わせた取得
  * ============================================================
  * data-core.js の icon は YouTube チャンネルアイコンの 800〜900px 版(1枚100KB前後)だが、
@@ -1512,6 +1728,9 @@ function renderTable(tbody, items, emptyMessage, rowOpts) {
  *             1ページ目では URL から外す。戻る・進むの復元は呼び出し側が popstate で showPage する
  *   scrollTarget: ページを移ったときに先頭へスクロールする要素
  *   topBar: 表の上にも置くページ送り(中の .page-prev / .page-next / .page-indicator を使う。1ページだけのときは隠す)
+ *   elements: 既定の id(pagesize-select / page-prev / page-next / page-indicator / page-jump-form / page-jump-input)の
+ *             代わりに使う要素 { pagesize, prev, next, indicator, jumpForm, jumpInput }。同じページに別の一覧(単発実況など)を
+ *             置くときに、再生リスト側とは独立して操作できるようにする(省略した項目は既定の id)
  * 戻り値: setItems(items, opts) — 一覧の中身(検索条件やソート順が変わった時)を渡して
  *         1ページ目(opts.page を渡せばそのページ)から描画し直す関数。
  *         setItems.showPage(page) で、履歴に積まずにそのページを描画する(URL からの復元用)。
@@ -1519,12 +1738,13 @@ function renderTable(tbody, items, emptyMessage, rowOpts) {
  */
 function initPagination(renderPage, defaultPageSize, options) {
   const opts = options || {};
-  const pagesizeSelect = document.getElementById("pagesize-select");
-  const pagePrev = document.getElementById("page-prev");
-  const pageNext = document.getElementById("page-next");
-  const pageIndicator = document.getElementById("page-indicator");
-  const pageJumpForm = document.getElementById("page-jump-form");
-  const pageJumpInput = document.getElementById("page-jump-input");
+  const own = opts.elements || {};
+  const pagesizeSelect = own.pagesize || document.getElementById("pagesize-select");
+  const pagePrev = own.prev || document.getElementById("page-prev");
+  const pageNext = own.next || document.getElementById("page-next");
+  const pageIndicator = own.indicator || document.getElementById("page-indicator");
+  const pageJumpForm = own.jumpForm || document.getElementById("page-jump-form");
+  const pageJumpInput = own.jumpInput || document.getElementById("page-jump-input");
   const topBar = opts.topBar || null;
   const topPrev = topBar && topBar.querySelector(".page-prev");
   const topNext = topBar && topBar.querySelector(".page-next");

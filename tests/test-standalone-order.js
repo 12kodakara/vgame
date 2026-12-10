@@ -5,8 +5,8 @@
  *      - 単発は動画の公開日、複数動画は最新の動画の公開日。動画の格納順に依存しない
  *      - 登録日(addedDate)は使わない。不明・不正・本数不足は null(推測しない)
  *      - 日付が不明な実況は末尾。同じ日付は渡された順のまま(安定)。元の配列は変えない
- *   2. ゲーム詳細・VTuber詳細(game.js / streamer.js)の単発実況の並び
- *      - 実データ: 複数カードのあるゲーム・VTuber(Apex Legends・湊あくあを含む)で、最新の公開日が新しい順。件数は変わらない
+ *   2. ゲーム詳細・VTuber詳細(game.js / streamer.js)の単発実況の並び(同じゲーム×VTuberを1カードに集約した後の並び。集約そのものは test-standalone-groups.js)
+ *      - 実データ: 複数カードのあるゲーム・VTuber(Apex Legends・湊あくあを含む)で、最新の公開日が新しい順
  *      - 合成データ: 格納順がばらばらの動画・不明な日付・同じ日付を正しく並べる
  * 失敗が1件でもあれば終了コード1。
  */
@@ -46,7 +46,7 @@ function makeContext(html, search, href) {
   return { doc, ctx };
 }
 
-// 詳細ページを描画し、単発実況の並び(カードの先頭動画URL)を返す。plays を渡すと data-standalone.js の代わりにその配列を使う(本番ファイルは書き換えない)
+// 詳細ページを描画して返す。plays を渡すと data-standalone.js の代わりにその配列を使う(本番ファイルは書き換えない)
 function renderDetail(kind, name, plays) {
   const q = (kind === 'game' ? '?game=' : '?streamer=') + encodeURIComponent(name);
   const { doc, ctx } = makeContext(read(kind + '.html'), q, 'https://vgame-navi.jp/' + kind + '.html' + q);
@@ -58,8 +58,20 @@ function renderDetail(kind, name, plays) {
   vm.runInContext('startDetailPage = function (kind, key, getItems, render) { render(getItems(key), null); };', ctx);
   vm.runInContext('Math.random = () => 0.42;', ctx);
   vm.runInContext(read(kind + '.js'), ctx, { filename: kind + '.js' });
-  const grid = doc.getElementById('standalone-grid');
-  return grid.children.map((card) => { const a = card.all().find((e) => e.tagName === 'A' && /singles-thumb/.test(e.className)); return a ? a.getAttribute('href') : null; });
+  return doc;
+}
+// 単発実況欄のカードを全ページ分、表示順に集める(次へで最後まで進む)。who は、ゲーム詳細ではVTuber名・VTuber詳細ではゲーム名
+function cardsOf(doc) {
+  const out = [];
+  // この最小限の DOM は DocumentFragment を展開しないので、本物のブラウザと同じく中のカードを並べて扱う
+  const read1 = () => doc.getElementById('standalone-grid').children.flatMap((c) => (c.tagName === '#FRAGMENT' ? c.children : [c])).forEach((card) => {
+    const link = (cls) => card.all().find((e) => e.tagName === 'A' && new RegExp(cls).test(e.className));
+    out.push({ who: link('playlist-card-streamer').textContent, href: link('playlist-card-thumb') ? link('playlist-card-thumb').getAttribute('href') : null, card });
+  });
+  read1();
+  const next = doc.getElementById('standalone-page-next');
+  for (let guard = 0; next && !next.disabled && guard < 500; guard++) { next.click(); read1(); }
+  return out;
 }
 
 // ---- 共通関数の単体テスト ----
@@ -94,68 +106,73 @@ const ids = (list) => list.map((x) => x.id).join();
   check('1i. 空・未指定でも安全', sort([]).length === 0 && sort(undefined).length === 0);
 }
 
-// ---- 実データでのゲーム詳細・VTuber詳細 ----
+// ---- 実データでのゲーム詳細・VTuber詳細(カードは同じゲーム×VTuberを1件に集約したもの。10件ずつのページ分けを全ページ分たどる) ----
 const dctx = {}; vm.createContext(dctx);
 vm.runInContext(read('data-core.js'), dctx); vm.runInContext(read('data-standalone.js'), dctx);
 const PLAYS = vm.runInContext('STANDALONE_PLAYS', dctx);
+const STREAMER_NAMES = vm.runInContext('STREAMERS', dctx).map((x) => x.name);
 const lastDate = (p) => p.videos.map((v) => v.publishedDate).reduce((a, b) => (a > b ? a : b));
-// 期待値は実装の関数を使わずに作る(実データは全動画に公開日がある)
-const expectedUrls = (list) => list.map((p, i) => ({ p, i })).sort((a, b) => (lastDate(a.p) < lastDate(b.p) ? 1 : lastDate(a.p) > lastDate(b.p) ? -1 : a.i - b.i)).map((x) => x.p.videos[0].url);
+// 期待値は実装の関数を使わずに作る: 集約単位(ゲーム詳細ではVTuber、VTuber詳細ではゲーム)ごとの最新の公開日が新しい順、同じ日は最初に登録された順
+function expectedWho(list, kind) {
+  const m = new Map();
+  list.forEach((p, i) => { const k = kind === 'game' ? p.streamer : p.game; const g = m.get(k) || { k, d: '', i }; if (lastDate(p) > g.d) g.d = lastDate(p); m.set(k, g); });
+  return [...m.values()].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : a.i - b.i)).map((g) => g.k);
+}
 const countBy = (key) => PLAYS.reduce((m, p) => ((m[p[key]] = (m[p[key]] || 0) + 1), m), {});
 const multiGames = Object.entries(countBy('game')).filter(([, n]) => n > 1).map(([g]) => g);
 const multiStreamers = Object.entries(countBy('streamer')).filter(([, n]) => n > 1).map(([s]) => s);
 
 {
-  check('2a. 実データは全動画に公開日があり、動画の本数・実況の件数がデータと一致する前提(' + PLAYS.length + '件)', PLAYS.length > 0 && PLAYS.every((p) => p.videos.length > 0 && p.videos.every((v) => /^\d{4}-\d{2}-\d{2}$/.test(v.publishedDate))));
+  check('2a. 実データは全動画に公開日がある前提(' + PLAYS.length + '件)', PLAYS.length > 0 && PLAYS.every((p) => p.videos.length > 0 && p.videos.every((v) => /^\d{4}-\d{2}-\d{2}$/.test(v.publishedDate))));
   const problems = [];
   for (const game of multiGames) {
     const list = PLAYS.filter((p) => p.game === game);
-    const got = renderDetail('game', game), exp = expectedUrls(list);
-    if (got.length !== list.length || got.join() !== exp.join()) problems.push('game:' + game);
+    const got = cardsOf(renderDetail('game', game)).map((c) => c.who), exp = expectedWho(list, 'game');
+    if (got.join() !== exp.join()) problems.push('game:' + game);
   }
-  check('2b. ゲーム詳細: 複数の実況があるゲーム ' + multiGames.length + ' 件すべてで最新の公開日が新しい順、件数は変わらない', multiGames.length > 0 && problems.length === 0, problems.join(' / '));
+  check('2b. ゲーム詳細: 複数の実況があるゲーム ' + multiGames.length + ' 件すべてで、集約したカードが最新の公開日の新しい順(全ページ)', multiGames.length > 0 && problems.length === 0, problems.join(' / '));
   const problems2 = [];
   for (const streamer of multiStreamers) {
     const list = PLAYS.filter((p) => p.streamer === streamer);
-    const got = renderDetail('streamer', streamer), exp = expectedUrls(list);
-    if (got.length !== list.length || got.join() !== exp.join()) problems2.push('streamer:' + streamer);
+    const got = cardsOf(renderDetail('streamer', streamer)).map((c) => c.who), exp = expectedWho(list, 'streamer');
+    if (got.join() !== exp.join()) problems2.push('streamer:' + streamer);
   }
-  check('2c. VTuber詳細: 複数の実況があるVTuber ' + multiStreamers.length + ' 件すべてで最新の公開日が新しい順、件数は変わらない', multiStreamers.length > 0 && problems2.length === 0, problems2.join(' / '));
+  check('2c. VTuber詳細: 複数の実況があるVTuber ' + multiStreamers.length + ' 件すべてで、集約したカードが最新の公開日の新しい順(全ページ)', multiStreamers.length > 0 && problems2.length === 0, problems2.join(' / '));
 
-  const apex = PLAYS.filter((p) => p.game === 'Apex Legends'), aqua = PLAYS.filter((p) => p.game === 'Apex Legends' && p.streamer === '湊あくあ');
-  const apexGot = renderDetail('game', 'Apex Legends');
-  const apexDates = apexGot.map((u) => lastDate(PLAYS.find((p) => p.videos[0].url === u)));
-  check('2d. Apex Legends: ' + apex.length + ' 件(湊あくあ ' + aqua.length + ' 件を含む)が最新の公開日の降順で、動画本数の合計は変わらない',
-    aqua.length > 1 && apexGot.length === apex.length && apexDates.every((d, i) => !i || apexDates[i - 1] >= d) &&
-    apexGot.reduce((s, u) => s + PLAYS.find((p) => p.videos[0].url === u).videos.length, 0) === apex.reduce((s, p) => s + p.videos.length, 0), apexDates.join());
-  const aquaGot = renderDetail('streamer', '湊あくあ');
-  const aquaApexOrder = aquaGot.filter((u) => aqua.some((p) => p.videos[0].url === u));
-  check('2e. 湊あくあのページでも Apex Legends の実況が最新の公開日の降順', aquaApexOrder.join() === expectedUrls(aqua).join(), aquaApexOrder.length);
+  const apex = PLAYS.filter((p) => p.game === 'Apex Legends');
+  const apexGot = cardsOf(renderDetail('game', 'Apex Legends')).map((c) => c.who);
+  check('2d. Apex Legends: ' + apex.length + ' 件の実況が ' + new Set(apex.map((p) => p.streamer)).size + ' 枚のカード(VTuberごと)になり、最新の公開日の新しい順', apexGot.join() === expectedWho(apex, 'game').join(), apexGot.join());
+  const aqua = PLAYS.filter((p) => p.streamer === '湊あくあ');
+  const aquaGot = cardsOf(renderDetail('streamer', '湊あくあ')).map((c) => c.who);
+  check('2e. 湊あくあ: ' + aqua.length + ' 件の実況が ' + new Set(aqua.map((p) => p.game)).size + ' 枚のカード(ゲームごと)になり、最新の公開日の新しい順', aquaGot.join() === expectedWho(aqua, 'streamer').join());
 }
 
-// ---- 合成データでのゲーム詳細・VTuber詳細 ----
+// ---- 合成データでのゲーム詳細・VTuber詳細(VTuberごとの1カードの並び) ----
 {
+  const S = STREAMER_NAMES;
+  const on = (id, videos, who, game) => mk(id, videos, { game: game || 'Apex Legends', streamer: who });
   const fx = [
-    mk('unknown', [V('', 1)], { game: 'Apex Legends', streamer: '湊あくあ' }),
-    mk('old-single', [V('2025-01-01', 2)], { game: 'Apex Legends', streamer: '湊あくあ' }),
-    mk('multi-desc', [V('2026-06-01', 3), V('2026-02-01', 4), V('2026-01-01', 5)], { game: 'Apex Legends', streamer: '湊あくあ' }),
-    mk('multi-mixed', [V('2026-02-01', 6), V('2026-07-01', 7), V('2026-01-01', 8)], { game: 'Apex Legends', streamer: '湊あくあ' }),
-    mk('tie-a', [V('2026-03-03', 9)], { game: 'Apex Legends', streamer: '湊あくあ' }),
-    mk('tie-b', [V('2026-03-03', 10)], { game: 'Apex Legends', streamer: '湊あくあ' }),
-    mk('added-newest-but-old', [V('2024-01-01', 11)], { game: 'Apex Legends', streamer: '湊あくあ', addedDate: '2026-12-31' }),
-    mk('bad', [V('2026-02-30', 12)], { game: 'Apex Legends', streamer: '湊あくあ' }),
-    mk('other-game', [V('2026-12-01', 13)], { game: 'Minecraft', streamer: '湊あくあ' }),
+    on('unknown', [V('', 1)], S[0]), on('old-single', [V('2025-01-01', 2)], S[1]),
+    on('multi-desc', [V('2026-06-01', 3), V('2026-02-01', 4), V('2026-01-01', 5)], S[2]), on('multi-mixed', [V('2026-02-01', 6), V('2026-07-01', 7), V('2026-01-01', 8)], S[3]),
+    on('tie-a', [V('2026-03-03', 9)], S[4]), on('tie-b', [V('2026-03-03', 10)], S[5]),
+    mk('added-newest-but-old', [V('2024-01-01', 11)], { game: 'Apex Legends', streamer: S[6], addedDate: '2026-12-31' }), on('bad', [V('2026-02-30', 12)], S[7]),
+    on('other-game', [V('2026-12-01', 13)], S[8], 'Minecraft'),
   ];
-  const url = (id) => fx.find((p) => p.id === id).videos[0].url;
-  const want = ['multi-mixed', 'multi-desc', 'tie-a', 'tie-b', 'old-single', 'added-newest-but-old', 'unknown', 'bad'].map(url);
-  const g = renderDetail('game', 'Apex Legends', fx);
-  check('3a. ゲーム詳細: 格納順がばらばらの複数動画・同じ日付・登録日が新しいだけの古い動画・不明/不正な日付を正しく並べる', g.join() === want.join(), g.map((u) => fx.find((p) => p.videos[0].url === u).id).join());
-  const s = renderDetail('streamer', '湊あくあ', fx);
-  const want2 = ['other-game'].map(url).concat(want);
-  check('3b. VTuber詳細: 複数のゲームにまたがっても全体で最新の公開日の降順(不明は末尾)', s.join() === want2.join(), s.map((u) => fx.find((p) => p.videos[0].url === u).id).join());
-  const shuffled = fx.slice().reverse();
-  const g2 = renderDetail('game', 'Apex Legends', shuffled);
-  check('3c. データの並びを逆にしても、日付の違う実況の順は同じ(同じ日付・不明同士だけ渡した順)', g2.slice(0, 2).join() === want.slice(0, 2).join() && g2.length === g.length && g2.indexOf(url('tie-b')) < g2.indexOf(url('tie-a')));
+  const whoOf = (id) => fx.find((p) => p.id === id).streamer;
+  const want = ['multi-mixed', 'multi-desc', 'tie-a', 'tie-b', 'old-single', 'added-newest-but-old', 'unknown', 'bad'].map(whoOf);
+  const g = cardsOf(renderDetail('game', 'Apex Legends', fx)).map((c) => c.who);
+  check('3a. ゲーム詳細: 格納順がばらばらの複数動画・同じ日付・登録日が新しいだけの古い動画・不明/不正な日付を正しく並べる(別のゲームは出ない)', g.join() === want.join(), g.join());
+  const g2 = cardsOf(renderDetail('game', 'Apex Legends', fx.slice().reverse())).map((c) => c.who);
+  check('3b. データの並びを逆にしても、日付の違うカードの順は同じ(同じ日付・不明同士だけ渡した順)', g2.slice(0, 2).join() === want.slice(0, 2).join() && g2.length === g.length && g2.indexOf(whoOf('tie-b')) < g2.indexOf(whoOf('tie-a')));
+  // VTuber詳細: 同じVTuberの複数のゲームが、ゲームごとの1カードになって最新の公開日の新しい順
+  const games = ['Apex Legends', 'Minecraft', 'VALORANT', 'マリオカート8 デラックス'];
+  const sfx = [
+    mk('a-old', [V('2025-01-01', 21)], { game: games[0], streamer: S[0] }), mk('b-new', [V('2026-05-05', 22), V('2025-02-02', 23)], { game: games[1], streamer: S[0] }),
+    mk('c-unknown', [V('', 24)], { game: games[2], streamer: S[0] }), mk('d-mid', [V('2026-01-01', 25)], { game: games[3], streamer: S[0] }),
+    mk('e-same-game', [V('2025-12-31', 26)], { game: games[1], streamer: S[0] }),
+  ];
+  const s = cardsOf(renderDetail('streamer', S[0], sfx)).map((c) => c.who);
+  check('3c. VTuber詳細: 複数のゲームがゲームごとの1カードになり、最新の公開日の新しい順(不明は末尾)', s.join() === [games[1], games[3], games[0], games[2]].join(), s.join());
 }
 
 console.log('\nPASS: ' + pass + '  FAIL: ' + fail);
