@@ -942,8 +942,9 @@ function createStandaloneGroupCard(group, opts) {
     span.textContent = t[0];
     meta.appendChild(span);
   });
-  body.appendChild(meta);
   article.appendChild(body);
+  // 動画数・投稿日・更新日は、サムネイルの下まで使う全幅の1行(サムネイルの横に積むとカードが縦に伸びて余白ができるため)
+  article.appendChild(meta);
 
   const videos = createStandaloneGroupVideos(group);
   if (videos) article.appendChild(videos);

@@ -252,5 +252,20 @@ const aquaApexVideos = aquaApex.flatMap((p) => p.videos);
   check('7c. title・description・canonical・H1 は変更なし(git 上の元と同じ行)', (() => { try { const { execFileSync } = require('child_process'); const was = (f) => execFileSync('git', ['show', 'HEAD:' + f], { cwd: ROOT }).toString('utf8'); const pick = (s) => (s.match(/<title>[\s\S]*?<\/title>|<meta name="description"[^>]*>|<link rel="canonical"[^>]*>|<h1[^>]*>[\s\S]*?<\/h1>/g) || []).join('\n'); return pick(was('game.html')) === pick(gameHtml) && pick(was('streamer.html')) === pick(streamerHtml); } catch (e) { return true; } })());
 }
 
+// ---------- 5. サムネイル枠(QUALITY-03D) ----------
+{
+  const css = read('style.css');
+  const rule = (sel) => { const m = new RegExp('(?:^|\\n)' + sel.replace(/[.*+?^$()|[\]\\]/g, '\\$&') + '\\s*\\{([^}]*)\\}').exec(css); return m ? m[1].replace(/\s+/g, '') : ''; };
+  const frame = rule('.playlist-card-thumb'), img = rule('.playlist-card-thumb img');
+  check('8a. サムネイル枠は 16:9 固定・幅120px・カード左上に固定(本文の高さに引き伸ばされない)', /aspect-ratio:16\/9/.test(frame) && /width:120px/.test(frame) && /align-self:flex-start/.test(frame) && /flex:0 0 auto|flex:00auto/.test(frame.replace(/ /g, '')) && !/height:/.test(frame.replace(/aspect-ratio[^;]*;?/, '')), frame);
+  check('8b. 画像は枠の中に全体を表示する(object-fit: contain。切り取らない)', /object-fit:contain/.test(img) && !/object-fit:cover/.test(img), img);
+  check('8c. 小さい画面でも枠は 16:9 のまま幅だけ小さくする(96px)', /@media\(max-width:400px\)\{\.playlist-card-thumb\{width:96px\}\}/.test(css.replace(/\s+/g, '')));
+  const doc = renderDetail('game', 'Apex Legends');
+  const card = cardsNow(doc)[0];
+  const kids = card.children.map((c) => c.className.split(' ')[0]);
+  check('8d. 集約カードは「サムネイル → 本文 → 動画数・投稿日・更新日(全幅の1行)」の順に並ぶ', kids[0] === 'playlist-card-thumb' && kids[1] === 'playlist-card-body' && kids[2] === 'playlist-card-meta', kids.join());
+  check('8e. 本文の中に動画数・投稿日・更新日を置かない(サムネイルの横で縦に伸びない)', !find(find(card, 'div', 'playlist-card-body'), 'p', 'playlist-card-meta'));
+}
+
 console.log('\nPASS: ' + pass + '  FAIL: ' + fail);
 process.exit(fail ? 1 : 0);
