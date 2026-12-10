@@ -12,7 +12,7 @@
 # - 保存前の検証(JSON・状態の整合・既存候補の状態維持)に失敗したら保存しない。push が競合したら強制 push せずに止める
 # - 既存のワークフロー(home-data / refresh-playlist-meta / rss-crawl / search-console-weekly / rss-pwsh-check)とは独立
 #
-# 定期実行(schedule): 毎日 20:00 UTC(日本時間 翌5:00。refresh-playlist-meta の 19:00 と rss-crawl の 21:00 の間)。
+# 定期実行(schedule): 毎日 20:17 UTC(日本時間 翌5:17。毎時0分の混雑を避けて 17 分にずらした。refresh-playlist-meta の 19:00 と rss-crawl の 21:00 の間)。
 #   検証を通ったときだけ playlist-state に保存する
 # 手動実行(workflow_dispatch): dry_run = true(既定)は何も保存しない。dry_run = false を明示したときだけ保存する
 #   例: gh workflow run playlist-discovery.yml -f dry_run=true
@@ -21,7 +21,7 @@ name: playlist discovery
 
 on:
   schedule:
-    - cron: "0 20 * * *"   # 毎日 20:00 UTC = 日本時間 翌5:00(cron は常に UTC)
+    - cron: "17 20 * * *"   # 毎日 20:17 UTC = 日本時間 翌5:17(cron は常に UTC)
   workflow_dispatch:
     inputs:
       dry_run:
