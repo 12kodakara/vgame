@@ -1,0 +1,10 @@
+{
+    "kind":  "series-state",
+    "schemaVersion":  1,
+    "createdAt":  "2026-12-10T13:08:55Z",
+    "files":  [
+                  "series-decisions.json",
+                  "series-state-meta.json",
+                  "README.md"
+              ]
+}
