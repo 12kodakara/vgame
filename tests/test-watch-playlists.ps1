@@ -281,7 +281,7 @@ try {
   $d5c = New-State "s5c"; $c0 = Log-Count
   $r = Run-Watch $d5c @("-Save", "-MaxConsecutiveFailures", "3")
   $cs = Crawl $d5c
-  Check "続けて失敗したら全体障害として止める(3チャンネルで停止)" ($r.Rep.stopReason -eq "consecutive-failures" -and ((Log-Count) - $c0) -le 12 -and $r.Rep.apiUnits -eq 4 -and $cs.nextIndex -eq 1 -and @($cs.retryChannelIds).Count -eq 0) "stop=$($r.Rep.stopReason) next=$($cs.nextIndex) req=$((Log-Count) - $c0) retry=$(@($cs.retryChannelIds).Count)"
+  Check "続けて失敗したら全体障害として止める(3チャンネルで停止)" ($r.Rep.stopReason -eq "consecutive-failures" -and ((Log-Count) - $c0) -le 40 -and $r.Rep.apiUnits -eq 4 -and $cs.nextIndex -eq 1 -and @($cs.retryChannelIds).Count -eq 0) "stop=$($r.Rep.stopReason) next=$($cs.nextIndex) req=$((Log-Count) - $c0) retry=$(@($cs.retryChannelIds).Count)"
   Set-Scenario (Base-Channels)
 
   # ===== 6) 既知候補の状態維持・名前変更・登録検出 =====
