@@ -357,7 +357,8 @@ function applyStreamerPageRole(streamer, role) {
         chip.textContent = playFormatLabel(k) + " " + counts[k] + "件";
         ss.appendChild(chip);
       });
-      standalone.forEach((x) => sg.appendChild(createStandaloneCard(x, { showGame: true })));
+      // 最新の動画投稿日が新しい順(日付が不明なものは末尾。同じ日は登録順)
+      sortStandaloneByLatest(standalone).forEach((x) => sg.appendChild(createStandaloneCard(x, { showGame: true })));
     }
   }
 })();

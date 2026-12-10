@@ -1,8 +1,9 @@
 /**
  * 単発・専用再生リストなし実況(singles.html)。表の見た目・検索と絞り込み・ページ送りは
  * 新着再生リスト(new.html)と共通(style.css の body.playlists-page と common.js)。
- * 投稿日は登録済み動画の公開日(publishedDate)のうち最も古い日、更新日は最も新しい日。
- * サイトへの登録日(addedDate)は表示にも並べ替えの対象にも使わない。
+ * 投稿日は登録済み動画の公開日(publishedDate)のうち最も古い日、更新日(最新投稿日)は最も新しい日。
+ * 初期の並びは更新日の新しい順(複数動画の実況は最新の動画の日付)。
+ * サイトへの登録日(addedDate)は表示にも並べ替えの対象にも使わない(日付が同じ行の順にだけ使う)。
  */
 (function () {
   const plays = typeof STANDALONE_PLAYS === "undefined" ? [] : STANDALONE_PLAYS;
@@ -41,12 +42,8 @@
   const sortSelect = document.getElementById("sort-select");
   const sortHeaders = Array.from(document.querySelectorAll(".wiki-table th.sortable[data-sort]"));
 
-  /** 実在する YYYY-MM-DD ならそのまま、それ以外は null */
-  function validDate(value) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
-    const d = new Date(value + "T00:00:00Z");
-    return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value ? value : null;
-  }
+  // 日付の判定は common.js の standaloneValidDate / standaloneDateRange(ゲーム詳細・VTuber詳細と共通)
+  const validDate = standaloneValidDate;
   function dateText(value) {
     return validDate(value) ? value.replace(/-/g, "/") : UNKNOWN;
   }
@@ -55,19 +52,12 @@
   // 最古・最新を確定できないので投稿日・更新日とも null にする。元データは変えない。
   // 並びの基準は追加日の新しい順(同じ日は登録順)で、並べ替えで同じ値の中はこの順になる。
   const rows = plays.map((item) => {
-    const videos = item.videos || [];
-    const dates = videos.map((v) => validDate(v.publishedDate));
-    const known = dates.length > 0 && dates.length >= standalonePlayCount(item) && dates.every(Boolean);
-    const sorted = known ? dates.slice().sort() : [];
-    return {
-      item: item,
-      posted: known ? sorted[0] : null,
-      updated: known ? sorted[sorted.length - 1] : null,
-      count: standalonePlayCount(item),
-    };
+    const range = standaloneDateRange(item);
+    return { item: item, posted: range.oldest, updated: range.latest, count: standalonePlayCount(item) };
   }).sort((a, b) => (b.item.addedDate || "").localeCompare(a.item.addedDate || ""));
 
-  let sortKey = "posted";
+  // 初期表示は最新の動画投稿日(更新日)の新しい順。日付が同じ・不明な行は上の追加日の新しい順(同日は登録順)のまま
+  let sortKey = "updated";
   let sortDir = -1; // 1: 昇順 / -1: 降順
 
   /** 現在の並べ替えを当てる。日付が不明な行は昇順・降順どちらでも末尾 */

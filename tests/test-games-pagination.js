@@ -182,8 +182,8 @@ check('3i. 結果が24件以下ならページ切り替えを出さない', p.do
 
 // ---- 5. 単発実況の一覧(singles.html) ----
 const SA = (() => { const c = {}; vm.createContext(c); vm.runInContext(read('data-standalone.js'), c); return JSON.parse(JSON.stringify(vm.runInContext('STANDALONE_PLAYS', c))); })();
-// 初期表示は投稿日(最も古い動画の公開日)の新しい順。同じ日は追加日の新しい順・登録順
-const posted = (x) => x.videos.map((v) => v.publishedDate).sort()[0];
+// 初期表示は更新日(最新の動画の公開日)の新しい順。同じ日は追加日の新しい順・登録順
+const posted = (x) => x.videos.map((v) => v.publishedDate).sort().slice(-1)[0];
 const shownIds = SA.map((x, i) => ({ x, i })).sort((a, b) => posted(b.x).localeCompare(posted(a.x)) || (b.x.addedDate || '').localeCompare(a.x.addedDate || '') || a.i - b.i).map((o) => o.x.id);
 const sPages = Math.ceil(SA.length / 20);
 p = openPage('singles.html', 'singles.js', 'https://vgame-navi.jp/singles.html', ['data-standalone.js']);
@@ -194,7 +194,7 @@ const perPage = [], seen = [];
 for (let i = 0; i < sPages; i++) { perPage.push(rowsOnPage().length); seen.push(...rowsOnPage().map(idOfRow)); if (i < sPages - 1) p.doc.getElementById('page-next').click(); }
 const expCounts = Array.from({ length: sPages }, (_, i) => Math.min(20, SA.length - i * 20));
 check('5a. 単発実況 ' + SA.length + ' 件を20件ずつ ' + sPages + ' ページに分けて表示する', same(perPage, expCounts) && p.doc.getElementById('page-next').disabled && p.doc.getElementById('result-count').textContent.startsWith(SA.length + ' 件'));
-check('5b. 全ページを通して、投稿日の新しい順のまま重複・欠落なく全件が並ぶ', seen.length === SA.length && new Set(seen).size === SA.length && same(seen, shownIds));
+check('5b. 全ページを通して、更新日(最新の動画投稿日)の新しい順のまま重複・欠落なく全件が並ぶ', seen.length === SA.length && new Set(seen).size === SA.length && same(seen, shownIds));
 check('5c. ページを移ると URL に ?page= を残し、戻るで直前のページを復元する', pageParam(p.loc) === String(sPages) && (p.back(), pageParam(p.loc) === String(sPages - 1) && same(rowsOnPage().map(idOfRow), shownIds.slice((sPages - 2) * 20, (sPages - 1) * 20))));
 const jump = p.doc.getElementById('page-jump-input');
 jump.value = '3'; (p.doc.getElementById('page-jump-form').listeners.submit || []).forEach((f) => f({ preventDefault() {} }));

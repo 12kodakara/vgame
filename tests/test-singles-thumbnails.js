@@ -2,7 +2,7 @@
  * 単発・PLなし実況ページ(singles.html)の表の回帰テスト。ブラウザ不要(node tests/test-singles-thumbnails.js)。
  *
  * singles.js を最小限の DOM の上で実際に動かし、次を確かめる。
- *   1. 登録済みの全件が8列の行になり、初期表示は投稿日の新しい順・20件ずつ
+ *   1. 登録済みの全件が8列の行になり、初期表示は更新日(最新の動画投稿日)の新しい順・20件ずつ
  *   2〜4. サムネイルとタイトルは同じ動画へ別タブで開く。形式・ゲーム・事務所・実況者・動画数・投稿日・更新日
  *   5. 画像が無いときは 320px → 480px → 代替表示と下げ、繰り返さない
  *   6. 動画IDが取れないURLは推測せず代替表示
@@ -121,7 +121,7 @@ const BASE = PLAYS.map((p, i) => ({ p, i }))
   .map((x) => x.p);
 const ordered = (value, dir) => BASE.map((p, i) => ({ p, i, v: value(p) }))
   .sort((a, b) => (a.v === b.v ? a.i - b.i : (a.v < b.v ? -1 : 1) * dir)).map((x) => x.p);
-const SHOWN = ordered(first, -1);
+const SHOWN = ordered(last, -1);
 const FORMAT_BADGE = { single: '単発', multi: '複数回・PLなし', 'mixed-playlist': '雑多PL内' };
 const idFromData = (url) => { const m = /^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})$/.exec(url); return m ? m[1] : null; };
 const slash = (d) => d.replace(/-/g, '/');
@@ -135,7 +135,7 @@ const rows = r.rows();
 {
   check('1a. 登録済みの全 ' + PLAYS.length + ' 件が行になり、初期表示は20件。件数と表示範囲を出す',
     PLAYS.length > 0 && new Set(PLAYS.map((p) => p.id)).size === PLAYS.length && rows.length === PLAYS.length && r.pageRows().length === Math.min(20, PLAYS.length) &&
-    r.doc.getElementById('result-count').textContent.startsWith(PLAYS.length + ' 件 (投稿日の新しい順) — 1〜'), r.doc.getElementById('result-count').textContent);
+    r.doc.getElementById('result-count').textContent.startsWith(PLAYS.length + ' 件 (更新日の新しい順) — 1〜'), r.doc.getElementById('result-count').textContent);
   const problems = [];
   rows.forEach((row, i) => {
     const item = SHOWN[i];
@@ -159,7 +159,7 @@ const rows = r.rows();
     if (!td[5].textContent.startsWith(item.videos.length + '本')) problems.push(item.id + ': 動画数 ' + td[5].textContent);
     if (td[6].textContent !== slash(first(item)) || td[7].textContent !== slash(last(item))) problems.push(item.id + ': 日付 ' + td[6].textContent + ' ' + td[7].textContent);
   });
-  check('1b〜4. 全行: 投稿日の新しい順で、サムネイル・タイトル・形式・ジャンル・ゲーム・事務所・実況者・動画数・投稿日(最古)・更新日(最新)', problems.length === 0, problems.slice(0, 6).join(' / '));
+  check('1b〜4. 全行: 更新日(最新の動画投稿日)の新しい順で、サムネイル・タイトル・形式・ジャンル・ゲーム・事務所・実況者・動画数・投稿日(最古)・更新日(最新)', problems.length === 0, problems.slice(0, 6).join(' / '));
   check('2. サムネイルの動画IDはすべて別', new Set(rows.map((c) => c.byTag('img')[0].src)).size === rows.length);
 }
 
@@ -249,9 +249,9 @@ const rows = r.rows();
   const arrows = () => s.doc.sortHeaders.map((h) => h.dataset.sort + h.arrow.textContent).join();
   const initial = arrows();
   const bad = [];
-  for (const [key, value] of [['posted', first], ['updated', last], ['count', (p) => p.videos.length]]) {
+  for (const [key, value] of [['updated', last], ['posted', first], ['count', (p) => p.videos.length]]) {
     // 現在の列でなければ降順から始まり、もう一度押すと昇順
-    for (const dir of key === 'posted' ? [1, -1] : [-1, 1]) {
+    for (const dir of key === 'updated' ? [1, -1] : [-1, 1]) {
       s.doc.getElementById('page-next').fire('click');
       th(key).fire('click');
       if (!s.doc.getElementById('page-indicator').textContent.startsWith('1 / ')) bad.push(key + dir + ' page');
@@ -259,7 +259,7 @@ const rows = r.rows();
       if (th(key).arrow.textContent !== (dir === 1 ? '▲' : '▼') || th(key).getAttribute('aria-sort') !== (dir === 1 ? 'ascending' : 'descending')) bad.push(key + dir + ' arrow');
     }
   }
-  check('9a. 初期は投稿日の降順。投稿日・更新日・動画数を全件に対して昇順・降順で並べ替え、1ページ目に戻って矢印を出す', initial === 'count,posted▼,updated' && bad.length === 0, initial + ' ' + bad.join());
+  check('9a. 初期は更新日(最新投稿日)の降順。投稿日・更新日・動画数を全件に対して昇順・降順で並べ替え、1ページ目に戻って矢印を出す', initial === 'count,posted,updated▼' && bad.length === 0, initial + ' ' + bad.join());
   const sel = s.doc.getElementById('sort-select'); sel.value = 'count-asc'; sel.fire('change');
   check('9b. 並べ替えセレクト(スマホ幅)でも並べ替えられる', s.rows().map(keyOf).join() === urlsOf(ordered((p) => p.videos.length, 1)));
   check('9c. 元データ(STANDALONE_PLAYS)の順番は変わらない', vm.runInContext('STANDALONE_PLAYS', s.ctx).map((x) => x.id).join() === PLAYS.map((x) => x.id).join());
@@ -269,7 +269,7 @@ const rows = r.rows();
     mk('invalid', [v(6, '2026-02-30')]), mk('short', [v(7, '2026-05-05')], { videoCount: 3 })]);
   const titles = () => fx.rows().map((c) => c.byClass('title-link')[0].textContent).join();
   const unknown = fx.rows().filter((c) => c.children[6].textContent === '—' && c.children[7].textContent === '—').length;
-  const desc = titles(); fx.doc.sortHeaders.find((h) => h.dataset.sort === 'posted').fire('click'); const asc = titles();
+  const desc = titles(); fx.doc.sortHeaders.find((h) => h.dataset.sort === 'updated').fire('click'); const asc = titles();
   const multiRow = fx.rows().find((c) => c.byClass('title-link')[0].textContent === 'new');
   check('9d. 公開日が1本でも不明・不正・未登録なら「—」で、昇順・降順とも末尾。複数本は最古を投稿日・最新を更新日',
     unknown === 4 && desc.startsWith('new,old,') && asc.startsWith('old,new,') && multiRow.children[6].textContent === '2026/01/05' && multiRow.children[7].textContent === '2026/03/02', [unknown, desc, asc].join(' | '));

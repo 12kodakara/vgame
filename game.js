@@ -670,7 +670,8 @@ function buildGameDescription(game, items, standalone) {
       chip.className = "summary-chip";
       chip.textContent = standalone.length + "件";
       ss.appendChild(chip);
-      standalone.forEach((x) => sg.appendChild(createStandaloneCard(x, { showGame: false })));
+      // 最新の動画投稿日が新しい順(日付が不明なものは末尾。同じ日は登録順)
+      sortStandaloneByLatest(standalone).forEach((x) => sg.appendChild(createStandaloneCard(x, { showGame: false })));
     }
   }
 })();

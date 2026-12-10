@@ -357,6 +357,45 @@ function standalonePrimaryUrl(item) {
   return first ? first.url : "";
 }
 
+// ---------- 単発実況の動画投稿日(表示順・日付の表示) ----------
+// 使う日付は動画の公開日(videos[].publishedDate)だけ。サイトへの登録日(addedDate)やデータの更新日は使わない。
+// 動画が日付順に並んでいることには依存せず、全動画を見て最古・最新を決める。
+
+/** 実在する YYYY-MM-DD ならそのまま、それ以外(空・形式違い・存在しない日付)は null */
+function standaloneValidDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const d = new Date(value + "T00:00:00Z");
+  return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value ? value : null;
+}
+
+/**
+ * 実況1件の動画投稿日の範囲 { oldest, latest }。1本でも公開日が不明・不正な場合や、登録済みの動画が
+ * 本数(videoCount)に足りない場合は、最古・最新を確定できないので両方 null(推測で補わない)。
+ */
+function standaloneDateRange(item) {
+  const videos = (item && item.videos) || [];
+  const dates = videos.map((v) => standaloneValidDate(v && v.publishedDate));
+  if (!dates.length || dates.length < standalonePlayCount(item) || !dates.every(Boolean)) return { oldest: null, latest: null };
+  let oldest = dates[0], latest = dates[0];
+  dates.forEach((d) => { if (d < oldest) oldest = d; if (d > latest) latest = d; });
+  return { oldest: oldest, latest: latest };
+}
+
+/** 実況1件の最新の動画投稿日(YYYY-MM-DD)。分からなければ null */
+function standaloneLatestDate(item) {
+  return standaloneDateRange(item).latest;
+}
+
+/**
+ * 最新の動画投稿日が新しい順に並べた新しい配列を返す(元の配列は変えない)。
+ * 日付が不明な実況は末尾。同じ日付(不明同士を含む)は渡された順のまま(安定)。
+ */
+function sortStandaloneByLatest(list) {
+  return (list || []).map((item, i) => ({ item: item, i: i, d: standaloneLatestDate(item) }))
+    .sort((a, b) => ((a.d === null) - (b.d === null)) || (a.d === b.d ? 0 : a.d < b.d ? 1 : -1) || a.i - b.i)
+    .map((x) => x.item);
+}
+
 // ---------- 単発実況のサムネイル(YouTube動画のサムネイル画像) ----------
 // 単発実況一覧・作品詳細・VTuber詳細・検索の単発実況カードで共通に使う(single は対象の動画、multi は先頭の動画が代表画像)。
 // 画像URLは登録済みの動画URL(「YouTubeで見る」と同じURL)の動画IDから作る。手動では登録しない。
