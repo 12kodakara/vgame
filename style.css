@@ -1567,21 +1567,27 @@ main:has(#grid:empty) #pagination {
 
 /* ---------- ゲーム別ページ 再生リストカード ---------- */
 .playlist-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px;margin:14px 0 20px}
-.playlist-card{display:flex;gap:12px;padding:14px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--content-bg);cursor:pointer;transition:background-color var(--transition-fast),border-color var(--transition-fast)}
+.playlist-card{display:flex;flex-wrap:wrap;gap:8px 10px;padding:12px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--content-bg);cursor:pointer;transition:background-color var(--transition-fast),border-color var(--transition-fast)}
 .playlist-card:hover{background:var(--row-hover);border-color:var(--border-strong)}
-.playlist-card-thumb{flex:0 0 auto;align-self:flex-start;width:120px;aspect-ratio:16/9;border-radius:var(--radius-sm);overflow:hidden;background:var(--sidebar-bg);display:flex;align-items:center;justify-content:center;border:1px solid var(--border)}
+.playlist-card-thumb{flex:0 0 auto;align-self:flex-start;width:clamp(120px,45%,180px);aspect-ratio:16/9;border-radius:var(--radius-sm);overflow:hidden;background:var(--sidebar-bg);display:flex;align-items:center;justify-content:center;border:1px solid var(--border)}
 .playlist-card-thumb img{width:100%;height:100%;object-fit:contain;display:block}
 .playlist-card-thumb-placeholder{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:1.2rem;font-weight:700;color:var(--text-dim)}
-@media (max-width:400px){.playlist-card-thumb{width:96px}}
+@media (max-width:480px){.playlist-card-thumb{width:120px}}
+@media (max-width:380px){.playlist-card-thumb{width:108px}}
+@media (max-width:340px){.playlist-card-thumb{width:96px}}
 .playlist-card-body{flex:1;min-width:0;display:flex;flex-direction:column}
 /* ジャンルのバッジと日付が1行に入らない幅(320px級の画面、PCの3列表示など)では、日付を次の行へ折り返す */
 .playlist-card-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin-bottom:4px}
 .playlist-card-date{font-size:.7rem;color:var(--text-dim);white-space:nowrap}
 .playlist-card-title{margin:0 0 4px;font-size:.9rem;font-weight:700;line-height:1.4;color:var(--text);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* 1列で広く(文字領域が約200px以上)、サムネイルも大きいカードだけ、タイトルを3行まで出す(3列・スマホでは2行のまま。縦に伸びて余白ができるため) */
+@media (min-width:481px) and (max-width:891px){.playlist-card-title{-webkit-line-clamp:3}}
 .playlist-card-streamer{align-self:flex-start;font-size:.82rem;color:var(--link);text-decoration:none}
 .playlist-card-streamer:hover{text-decoration:underline}
 .playlist-card-event{margin:0 0 4px;font-size:.78rem;color:var(--text-dim)}
 .playlist-card-meta{margin:4px 0 0;font-size:.78rem;color:var(--text-dim)}
+/* 動画数などの行は、サムネイルの下まで使う全幅の1行(サムネイルの横に積むとカードが縦に伸びて余白ができる) */
+.playlist-card>.playlist-card-meta{flex:1 1 100%;min-width:0;margin:0}
 
 /* ---------- 文章ページ(サイトについて/運営者情報/プライバシーポリシー/お問い合わせ) ---------- */
 .text-page {
@@ -1764,12 +1770,13 @@ main:has(#grid:empty) #pagination {
    見た目は再生リストカード(.playlist-card)を共用し、ここでは差分(カード全体はクリックしない・動画一覧を下に開く・
    展開しても隣のカードを引き伸ばさない)だけを指定する。 */
 .standalone-cards { align-items: start; }
-.standalone-card { flex-wrap: wrap; gap: 8px 12px; cursor: auto; }
+.standalone-card { cursor: auto; }
 .standalone-card:hover { background: var(--content-bg); border-color: var(--border); }
 .standalone-card .playlist-card-thumb:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
 .standalone-card .playlist-card-thumb .singles-thumb-fallback { font-size: 0.68rem; text-align: center; }
 .standalone-card .playlist-card-top { justify-content: flex-start; }
-.standalone-card .playlist-card-top .format-badge { margin-left: 0; font-size: 0.68rem; padding: 0.08em 0.45em; }
+.standalone-card .playlist-card-top .badge { font-size: 0.62rem; padding: 2px 5px; }
+.standalone-card .playlist-card-top .format-badge { margin-left: 0; font-size: 0.62rem; padding: 0.08em 0.4em; }
 .standalone-card .playlist-card-title { overflow-wrap: anywhere; }
 .standalone-card .title-link { color: var(--text); text-decoration: none; }
 .standalone-card .title-link:hover { color: var(--link); text-decoration: underline; }

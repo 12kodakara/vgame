@@ -558,8 +558,8 @@ function buildGameDescription(game, items, standalone) {
       // サムネイル優先順位: ①再生リストのサムネイル → ②VTuberアイコン → ③頭文字。
       // (優先順位・失敗時の切り替えは createPlaylistThumbnail 側で共通管理)
       article.appendChild(createPlaylistThumbnail(item, {
-        width: 120,
-        height: 68,
+        width: 180,
+        height: 101,
         containerTag: "div",
         containerClass: "playlist-card-thumb",
         placeholderClass: "playlist-card-thumb-placeholder",
@@ -605,9 +605,10 @@ function buildGameDescription(game, items, standalone) {
       const meta = document.createElement("p");
       meta.className = "playlist-card-meta";
       meta.textContent = "動画数: " + (item.videoCount ? item.videoCount + "本" : "-");
-      body.appendChild(meta);
 
       article.appendChild(body);
+      // 動画数はサムネイルの下まで使う全幅の1行(style.css の .playlist-card > .playlist-card-meta)
+      article.appendChild(meta);
 
       const open = () => {
         recordRecentlyViewed("playlist", playlistRecentEntry(item));
