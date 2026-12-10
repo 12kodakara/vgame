@@ -170,6 +170,15 @@ Remove-Item -LiteralPath $hook -Force
 $r = Sync @("-Action", "push", "-Remote", $bare, "-WorkDir", $pcC)
 Check "保存失敗: 原因を除けば同じ内容を保存し直せる" ($r.Code -eq 0) $r.Out
 
+# ---- git 操作の失敗でも理由が表示される(出力が飲み込まれない) ----
+$o = (Load-Dec $pcC); $gs = @($o.groups); $gs += [pscustomobject](Rec "gL"); Save-Dec $pcC $gs
+$lock = Join-Path $pcC ".git\index.lock"; [IO.File]::WriteAllText($lock, "", $utf8)
+$tipC = G $bare @("rev-parse", "series-state")
+$r = Sync @("-Action", "push", "-Remote", $bare, "-WorkDir", $pcC)
+Check "git のステージ失敗でも理由を表示して安全停止する" ($r.Code -eq 1 -and $r.Out -match "安全停止" -and $r.Out -match "ステージ" -and $tipC -eq (G $bare @("rev-parse", "series-state"))) $r.Out
+Remove-Item -LiteralPath $lock -Force
+$r = Sync @("-Action", "push", "-Remote", $bare, "-WorkDir", $pcC)
+Check "原因(ロック)を除けば保存できる" ($r.Code -eq 0) $r.Out
 # ---- 本番に触れていないこと ----
 $src = [IO.File]::ReadAllText($script, $utf8)
 Check "他のブランチ・本番データへ書き込む処理が無い(main / rss-state / playlist-state / --force)" ($src -notmatch '(?i)--force|push\s+-f|refs/heads/(main|rss-state|playlist-state)|data-standalone\.js|discovered-standalone-rss')

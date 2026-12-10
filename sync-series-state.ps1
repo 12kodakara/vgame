@@ -31,7 +31,7 @@ $DecFile = "series-decisions.json"; $MetaFile = "series-state-meta.json"; $Readm
 $AllowedFiles = @($DecFile, $MetaFile, $ReadmeFile)
 $ValidStates = @("unreviewed", "approved", "held", "rejected", "registered")
 
-function Stop-Sync([string]$msg) { Write-Output "[安全停止] $msg"; exit 1 }
+function Stop-Sync([string]$msg) { Write-Host "[安全停止] $msg"; exit 1 }   # Write-Host: 関数の戻り値に飲み込まれて消えないようにする
 
 function Invoke-Git([string]$dir, [string[]]$gitArgs) {
   $psi = New-Object Diagnostics.ProcessStartInfo
@@ -163,6 +163,14 @@ main・rss-state・playlist-state とは独立しています。自動では更�
 更新は ``sync-series-state.ps1``(main にあります)だけで行います。force push はしません。APIキー・認証情報は保存しません。
 "@
 
+# コミッター情報: 環境変数が無ければ、このスクリプトのあるリポジトリの git 設定を使う(取得専用クローンには設定が無いため)。
+# 公開リポジトリに残るので noreply 形式以外のメールアドレスは使わず停止する。
+if (-not $env:GIT_AUTHOR_EMAIL -and ($Action -in @("init", "push"))) {
+  $gn = Invoke-Git $PSScriptRoot @("config", "user.name"); $ge = Invoke-Git $PSScriptRoot @("config", "user.email")
+  if ($gn.Code -ne 0 -or $ge.Code -ne 0 -or -not $gn.Out -or -not $ge.Out) { Stop-Sync "コミッター情報(git の user.name / user.email)を特定できません" }
+  if ($ge.Out -notmatch '@users\.noreply\.github\.com$') { Stop-Sync "git の user.email が noreply 形式ではありません。公開ブランチに個人のメールアドレスを残さないため停止します(環境変数 GIT_AUTHOR_EMAIL 等で指定してください)" }
+  $env:GIT_AUTHOR_NAME = $gn.Out; $env:GIT_COMMITTER_NAME = $gn.Out; $env:GIT_AUTHOR_EMAIL = $ge.Out; $env:GIT_COMMITTER_EMAIL = $ge.Out
+}
 $now = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
 
 switch ($Action) {
