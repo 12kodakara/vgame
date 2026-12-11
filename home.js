@@ -342,4 +342,5 @@ function isUsableHomeSummary(summary) {
   }
 
   injectWebSiteJsonLd();
+  markContentReady();
 })();

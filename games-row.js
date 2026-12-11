@@ -36,88 +36,105 @@
   }
 
   const groups = groupGamesByKana().filter((g) => rowGroup.members.indexOf(g.row) !== -1);
+  const namesOf = {};
+  groups.forEach((g) => { namesOf[g.row] = g.names; });
   const totalGames = groups.reduce((sum, g) => sum + g.names.length, 0);
 
+  // canonical は行ページ単位のまま(文字ごとのURLは正規URLにしない)
   setPageMeta(
     rowGroup.row + "行のゲーム一覧 | " + SITE_NAME,
     "VTuberが実況したゲームのうち、「" + rowGroup.row + "行」で始まるタイトルの一覧です。全" + totalGames + "件のゲームからVTuberの実況・再生リストを探せます。",
     "/games-row.html?row=" + encodeURIComponent(rowGroup.row)
   );
 
+  // 行の構成文字(あ・い・う…)。0件の文字も選べる。分類は groupGamesByKana() の既存ルールのまま
+  const kanaUrl = (kana) => "games-row.html?row=" + encodeURIComponent(rowGroup.row) + "&kana=" + encodeURIComponent(kana);
   const subNav = document.createElement("div");
   subNav.className = "kana-nav kana-subnav";
-  groups.forEach((group) => {
+  subNav.setAttribute("role", "group");
+  subNav.setAttribute("aria-label", rowGroup.row + "行の文字");
+  const buttons = {};
+  rowGroup.members.forEach((kana) => {
     const a = document.createElement("a");
-    a.href = "#kana-" + group.row;
-    a.textContent = group.row;
+    a.href = kanaUrl(kana);
+    a.textContent = kana;
+    a.addEventListener("click", (e) => {
+      if (e.preventDefault) e.preventDefault();
+      if (selected === kana) return;
+      history.pushState(null, "", kanaUrl(kana));
+      render();
+    });
+    buttons[kana] = a;
     subNav.appendChild(a);
   });
   container.appendChild(subNav);
 
-  if (!groups.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.textContent = "この行に該当するゲームはまだ登録されていません。";
-    container.appendChild(empty);
-    return;
+  const body = document.createElement("div");
+  container.appendChild(body);
+
+  // 将来の「人気・定番・トレンド」ピックアップ用の差し込み口。今は何も返さず、画面にも何も出さない
+  function getRowPicks(row) { return null; }
+  function renderRowPicks(parent) {
+    const picks = getRowPicks(rowGroup.row);
+    if (picks && picks.nodeType) parent.appendChild(picks);
   }
 
-  // 行のゲームを1列に並べ、24件ずつページ分けする(そのページの分だけ描画する)。
-  // ページ番号は URL の ?page= に残し、戻る・進むで復元する
-  const PAGE_SIZE = 24;
-  const entries = [];
-  const firstIndexOfGroup = {};
-  groups.forEach((group) => {
-    firstIndexOfGroup[group.row] = entries.length;
-    group.names.forEach((name, i) => entries.push({ group: group.row, name: name, continued: i > 0 }));
-  });
-
-  const listEl = document.createElement("div");
-  container.appendChild(listEl);
-
-  // そのページの分を、かな(小見出し)ごとにまとめて描画する。前のページから続くかなは「(続き)」を付ける
-  const setItems = initPagination((pageItems) => {
-    listEl.innerHTML = "";
-    let section = null, ul = null, current = null;
-    pageItems.forEach((entry, i) => {
-      if (entry.group !== current) {
-        current = entry.group;
-        section = document.createElement("div");
-        section.className = "section-box";
-        const startsHere = !(i === 0 && entry.continued);
-        if (startsHere) section.id = "kana-" + entry.group;
-        const h2 = document.createElement("h2");
-        h2.textContent = entry.group + (startsHere ? "" : "(続き)");
-        section.appendChild(h2);
-        ul = document.createElement("ul");
-        ul.className = "index-list";
-        section.appendChild(ul);
-        listEl.appendChild(section);
-      }
-      ul.appendChild(createCountIndexItem(gameUrl(entry.name), gameDisplayName(entry.name), listingCountOfGame(entry.name)));
-    });
-  }, PAGE_SIZE, { pageNumbers: document.getElementById("page-numbers"), urlParam: "page", scrollTarget: subNav });
-
-  // 小見出しのリンク: そのかなの先頭があるページへ移ってから、その見出しへスクロールする
-  subNav.querySelectorAll("a").forEach((a) => {
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      const row = a.getAttribute("href").slice("#kana-".length);
-      setItems.goTo(setItems.pageOf(firstIndexOfGroup[row]));
-      const target = document.getElementById("kana-" + row);
-      if (target) target.scrollIntoView({ block: "start" });
-    });
-  });
-
-  // 初期表示: URL の ?page=、無ければ #kana-◯ のかながあるページ
-  const hashRow = decodeURIComponent((window.location.hash || "").replace(/^#kana-/, ""));
-  const initialPage = getQueryParam("page") ? readPageFromUrl("page")
-    : (hashRow && firstIndexOfGroup[hashRow] != null ? setItems.pageOf(firstIndexOfGroup[hashRow]) : 1);
-  document.getElementById("pagination").hidden = entries.length <= PAGE_SIZE;
-  setItems(entries, { page: initialPage });
-  if (hashRow && !getQueryParam("page")) {
-    const target = document.getElementById("kana-" + hashRow);
-    if (target) target.scrollIntoView({ block: "start" });
+  // URL の ?kana= から選択中の文字を決める。この行に属さない値は未選択(行の初期表示)にする。
+  // 旧URLの #kana-◯ も、同じ文字の選択として扱う。?page= は無視する
+  function readSelected() {
+    const k = getQueryParam("kana");
+    if (k != null) return rowGroup.members.indexOf(k) !== -1 ? k : null;
+    let h = "";
+    try { h = decodeURIComponent((window.location.hash || "").replace(/^#kana-/, "")); } catch (e) { h = ""; }
+    return rowGroup.members.indexOf(h) !== -1 ? h : null;
   }
-  window.addEventListener("popstate", () => setItems.showPage(readPageFromUrl("page")));
+
+  let selected = null;
+  function render() {
+    selected = readSelected();
+    rowGroup.members.forEach((kana) => {
+      const on = kana === selected;
+      buttons[kana].classList.toggle("active", on);
+      if (on) buttons[kana].setAttribute("aria-current", "true"); else buttons[kana].removeAttribute("aria-current");
+    });
+    body.innerHTML = "";
+
+    if (selected == null) {
+      const guide = document.createElement("p");
+      guide.className = "kana-guide";
+      guide.textContent = "文字を選択してください。";
+      body.appendChild(guide);
+      renderRowPicks(body);
+      return;
+    }
+
+    const names = namesOf[selected] || [];
+    const section = document.createElement("div");
+    section.className = "section-box";
+    const h2 = document.createElement("h2");
+    h2.textContent = selected + "(" + names.length + "件)";
+    section.appendChild(h2);
+    if (!names.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "この文字のゲームはまだ登録されていません。";
+      section.appendChild(empty);
+    } else {
+      const ul = document.createElement("ul");
+      ul.className = "index-list";
+      const fragment = document.createDocumentFragment();
+      names.forEach((name) => {
+        fragment.appendChild(createCountIndexItem(gameUrl(name), gameDisplayName(name), listingCountOfGame(name)));
+      });
+      ul.appendChild(fragment);
+      section.appendChild(ul);
+    }
+    body.appendChild(section);
+  }
+
+  // 旧URL(#kana-◯ だけ)で来た場合は、?kana= の形に置き換えておく(履歴は増やさない)
+  const legacy = getQueryParam("kana") == null ? readSelected() : null;
+  if (legacy) history.replaceState(null, "", kanaUrl(legacy));
+  render();
+  window.addEventListener("popstate", render);
 })();

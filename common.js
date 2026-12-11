@@ -56,6 +56,7 @@ function getAllPlaylists() {
  * 読み込み後は、空配列を前提に作られていた索引・キャッシュを作り直させる。
  */
 let _playlistsDataPromise = null;
+let _suggestInputsAttached = false; // 検索候補の入力欄がある画面か(initSearchSuggest が立てる)
 function loadPlaylistsData() {
   if (typeof PLAYLISTS !== "undefined") return Promise.resolve();
   if (!_playlistsDataPromise) {
@@ -67,6 +68,8 @@ function loadPlaylistsData() {
         _playlistsByStreamerIndex = null;
         _searchSuggestPlaylistIndexCache = null;
         resolve();
+        // 検索候補のある画面では、最初の入力で索引づくりの待ちが出ないよう、読み込み直後の空き時間に作っておく
+        if (_suggestInputsAttached) runWhenIdle(() => searchSuggestPlaylistIndex(), 1500);
       };
       script.onerror = () => {
         _playlistsDataPromise = null;
@@ -76,6 +79,35 @@ function loadPlaylistsData() {
     });
   }
   return _playlistsDataPromise;
+}
+
+/**
+ * 初回の描画の前には中身が空で、JS が一覧を作った後に高さが大きく変わるページ(検索結果・一覧・新着・トップ)では、
+ * <body class="is-loading"> のあいだ動的な領域を visibility:hidden にしておき(場所は確保したまま)、
+ * 最初の描画が済んだらこの関数で外す。表示された後に位置がずれる(CLS)のを防ぐ。
+ * 何かの理由で呼ばれなくても、DOMContentLoaded の3秒後には外れる(中身が隠れたままにならない保険)。
+ */
+function markContentReady() {
+  if (document.body && document.body.classList) document.body.classList.remove("is-loading");
+}
+document.addEventListener("DOMContentLoaded", () => {
+  if (document.body && document.body.classList.contains("is-loading")) setTimeout(markContentReady, 3000);
+});
+
+/** ブラウザの空き時間に fn を実行する(requestIdleCallback が無い環境では少し待ってから)。timeout ミリ秒を過ぎたら空きを待たず実行。 */
+function runWhenIdle(fn, timeout) {
+  if (typeof requestIdleCallback === "function") requestIdleCallback(fn, { timeout: timeout });
+  else setTimeout(fn, Math.min(timeout, 300));
+}
+
+/**
+ * 通信量を抑えたい接続(データ節約設定・2G/3G)かどうか。
+ * navigator.connection が無いブラウザでは、節約が求められているか分からないので false(= 通常どおり読み込んでよい)。
+ */
+function isSavingData() {
+  const conn = typeof navigator !== "undefined" && (navigator.connection || navigator.mozConnection || navigator.webkitConnection);
+  if (!conn) return false;
+  return !!conn.saveData || /(^|-)2g$|^3g$/.test(conn.effectiveType || "");
 }
 
 /** このページが「再生リストを必要になった時点で読み込む」設定か(<body data-lazy-playlists>)。 */
@@ -337,30 +369,66 @@ function gameCatalogOf(gameName) {
   return gameByName[gameName] || null;
 }
 
-/** 検索対象にするゲーム名・日本語名・読み・別名・シリーズを1本の文字列にする。 */
+/**
+ * 検索対象にするゲーム名・日本語名・読み・別名・シリーズを1本の文字列にする。
+ * ゲームの一覧は読み込み後に変わらないので、結果はゲーム名ごとに1回だけ作って使い回す
+ * (再生リストの検索・候補の絞り込みで、同じゲームについて何千回も正規化し直さないため)。
+ */
+const _gameSearchTextCache = new Map();
 function gameSearchText(gameName) {
-  const game = gameCatalogOf(gameName);
-  if (!game) return normalizeSearchText(gameName);
+  let text = _gameSearchTextCache.get(gameName);
+  if (text === undefined) {
+    const game = gameCatalogOf(gameName);
+    text = !game ? normalizeSearchText(gameName) : normalizeSearchText([
+      game.name,
+      game.nameJa,
+      game.kana,
+      ...(game.aliases || []),
+      game.series,
+    ].filter(Boolean).join(" "));
+    _gameSearchTextCache.set(gameName, text);
+  }
+  return text;
+}
 
-  return normalizeSearchText([
-    game.name,
-    game.nameJa,
-    game.kana,
-    ...(game.aliases || []),
-    game.series,
-  ].filter(Boolean).join(" "));
+/** ゲーム1件の検索用の正規化済みデータ(名前・日本語名/読み/別名・全文)。ゲームごとに1回だけ作る。 */
+const _gameSearchIndexCache = new Map();
+function gameSearchIndex(g) {
+  let idx = _gameSearchIndexCache.get(g.name);
+  if (!idx) {
+    idx = {
+      nameNorm: normalizeSearchText(g.name),
+      alt: [g.nameJa, g.kana].concat(g.aliases || []).filter(Boolean).map(normalizeSearchText),
+      text: gameSearchText(g.name),
+    };
+    _gameSearchIndexCache.set(g.name, idx);
+  }
+  return idx;
+}
+
+/** VTuber1人の検索用の正規化済みデータ(名前・名前/読み/別名・それに事務所を足したもの)。VTuberごとに1回だけ作る。 */
+const _streamerSearchIndexCache = new Map();
+function streamerSearchIndex(s) {
+  let idx = _streamerSearchIndexCache.get(s.name);
+  if (!idx) {
+    const hay = normalizeSearchText([s.name, s.kana, s.aliases && s.aliases.join(" ")].filter(Boolean).join(" "));
+    idx = { nameNorm: normalizeSearchText(s.name), hay: hay, hayGroup: normalizeSearchText([hay, s.group].filter(Boolean).join(" ")) };
+    _streamerSearchIndexCache.set(s.name, idx);
+  }
+  return idx;
 }
 
 /** ゲームの検索スコア(完全一致100 > 前方一致90 > 別名・読み等の部分一致70 > 複数語AND 50)。q は正規化済み。 */
 function scoreGameForSearch(g, q, tokens) {
-  const nameNorm = normalizeSearchText(g.name);
+  const idx = gameSearchIndex(g);
+  const nameNorm = idx.nameNorm;
   if (nameNorm === q) return 100;
   if (nameNorm.startsWith(q)) return 90;
   // 登録済みの別名・日本語名・読みと完全一致/前方一致(例: マイクラ)も、名前に準じて高く扱う
-  const alt = [g.nameJa, g.kana].concat(g.aliases || []).filter(Boolean).map(normalizeSearchText);
+  const alt = idx.alt;
   if (alt.indexOf(q) >= 0) return 95;
   if (alt.some((a) => a.startsWith(q))) return 85;
-  const text = gameSearchText(g.name);
+  const text = idx.text;
   if (text.includes(q)) return 70;
   const t = tokens || searchTokens(q);
   if (t.length > 1 && matchesAllTokens(text, t)) return 50;
@@ -585,13 +653,21 @@ function allPlayEntries() {
   return playlistEntries.concat(standaloneEntries);
 }
 
+/** ゲーム名・VTuber名のように種類が限られて何度も出てくる短い文字列の正規化結果を使い回す。 */
+const _normNameCache = new Map();
+function normalizeNameCached(str) {
+  let v = _normNameCache.get(str);
+  if (v === undefined) { v = normalizeSearchText(str); _normNameCache.set(str, v); }
+  return v;
+}
+
 function searchScore(item, rawQuery) {
   const q = normalizeSearchText(rawQuery);
   if (!q) return 0;
-  const game = normalizeSearchText(gameSearchText(item.game));
-  const gameName = normalizeSearchText(item.game);
+  const game = gameSearchText(item.game); // 正規化済み(ゲームごとに1回だけ作って使い回す)
+  const gameName = normalizeNameCached(item.game);
   const title = normalizeSearchText(item.title);
-  const streamer = normalizeSearchText(item.streamer);
+  const streamer = normalizeNameCached(item.streamer);
   if (gameName === q || streamer === q || title === q) return 100;
   if (gameName.startsWith(q) || streamer.startsWith(q) || title.startsWith(q)) return 80;
   if (game.includes(q)) return 70;
@@ -1350,7 +1426,7 @@ function playlistUrl(item) {
  * HTTP 404 だが画像本体が付いて返るため、ブラウザは error を発火せずそのまま表示し、
  * VTuberアイコンへのフォールバックが働かない。サムネイル未取得と同じ扱いにする。
  */
-const YOUTUBE_NO_THUMBNAIL_URL = /^https?:\/\/i\.ytimg\.com\/img\/no_thumbnail\.jpg$/;
+const YOUTUBE_NO_THUMBNAIL_URL = /^https?:\/\/i\.ytimg\.com\/img\/no_thumbnail\.jpg(?:[?#].*)?$/;
 
 /** 再生リストのサムネイルURL(未取得・YouTubeのプレースホルダーなら null)。API通信は行わない。 */
 function getPlaylistThumbnailUrl(item) {
@@ -1365,11 +1441,12 @@ function getPlaylistThumbnailUrl(item) {
  * 保存URLが maxresdefault 以外(mqdefault など)ならそのまま返す。URLの推測で別形式へ変えることはしない。
  * 戻り値: { src: 最初に読む画像, fallback: 失敗時の低解像度画像 or null }
  */
-const MAXRES_THUMB_RE = /^(https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/)maxresdefault\.jpg$/;
+// 画像の種類は URL のパス部分で判定する。末尾に ?v=… などのクエリ・#断片が付いていてもよい(付いていれば mqdefault 側にもそのまま引き継ぐ)
+const MAXRES_THUMB_RE = /^(https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/)maxresdefault\.jpg([?#].*)?$/;
 function pickPlaylistThumbSources(url, displayWidth, dpr) {
   const m = MAXRES_THUMB_RE.exec(url || "");
   if (!m) return { src: url, fallback: null };
-  const low = m[1] + "mqdefault.jpg";
+  const low = m[1] + "mqdefault.jpg" + (m[2] || "");
   const need = (displayWidth || 320) * (dpr || 1);
   return need <= 320 ? { src: low, fallback: null } : { src: url, fallback: low };
 }
@@ -1380,7 +1457,7 @@ function pickPlaylistThumbSources(url, displayWidth, dpr) {
  * 正常な mqdefault は 320x180、maxresdefault は 1280x720 前後なので、幅120px以下だけを代替画像とみなす。
  * 対象は mqdefault / maxresdefault のURLだけ(default.jpg などは 120x90 が正常なので判定しない)。
  */
-const PLACEHOLDER_CHECK_RE = /\/(maxresdefault|mqdefault(_live)?)\.jpg$/;
+const PLACEHOLDER_CHECK_RE = /\/(maxresdefault|mqdefault(_live)?)\.jpg(?:[?#].*)?$/;
 function isYoutubePlaceholderImage(url, naturalWidth, naturalHeight) {
   if (!PLACEHOLDER_CHECK_RE.test(url || "")) return false;
   return naturalWidth > 0 && naturalWidth <= 120 && naturalHeight <= 90;
@@ -2611,13 +2688,13 @@ function buildSearchSuggestions(rawQuery, limit) {
   });
 
   STREAMERS.forEach((s) => {
-    const nameNorm = normalizeSearchText(s.name);
-    const hay = normalizeSearchText([s.name, s.kana, s.aliases && s.aliases.join(" ")].filter(Boolean).join(" "));
+    const sx = streamerSearchIndex(s);
+    const nameNorm = sx.nameNorm;
     let score = 0;
     if (nameNorm === q) score = 100;
     else if (nameNorm.startsWith(q)) score = 90;
-    else if (hay.includes(q)) score = 70;
-    else if (tokens.length > 1 && matchesAllTokens(hay + " " + normalizeSearchText(s.group), tokens)) score = 50;
+    else if (sx.hay.includes(q)) score = 70;
+    else if (tokens.length > 1 && matchesAllTokens(sx.hayGroup, tokens)) score = 50;
     if (!score) return;
     results.push({ type: "streamer", label: s.name, sub: s.group || "", score: score, key: s.name });
   });
@@ -2808,11 +2885,13 @@ function attachSearchSuggest(input) {
     startTracking();
   }
 
-  // 再生リストを遅延読み込みするページ(トップページ)では、検索欄を操作した時点で
-  // data-playlists.js を読み込む。読み込みまでの間もゲーム/VTuberの候補は表示し、
+  // 再生リストを遅延読み込みするページ(トップページなど)では、検索欄にフォーカスした時点(検索の意思がある時点)で
+  // data-playlists.js を読み込む。ページを開いただけでは読み込まない。データ節約設定・2G/3G では、フォーカスだけでは
+  // 読み込まず、実際に文字を入力してから読み込む。読み込みまでの間もゲーム/VTuberの候補は表示し、
   // 読み込みが済んだら(まだ入力中であれば)再生リストを含めた候補に出し直す。
-  function ensurePlaylistsForSuggest() {
+  function ensurePlaylistsForSuggest(fromFocus) {
     if (typeof PLAYLISTS !== "undefined" || !isLazyPlaylistsPage()) return;
+    if (fromFocus && isSavingData()) return;
     loadPlaylistsData().then(() => {
       if (document.activeElement === input && input.value.trim()) {
         showList(buildSearchSuggestions(input.value, 8));
@@ -2835,7 +2914,7 @@ function attachSearchSuggest(input) {
 
   // 空の検索欄では候補を出さない(入力し始めてから出す)
   input.addEventListener("focus", () => {
-    ensurePlaylistsForSuggest();
+    ensurePlaylistsForSuggest(true);
     if (input.value.trim()) showList(buildSearchSuggestions(input.value, 8));
   });
 
@@ -2876,6 +2955,7 @@ function initSearchSuggest() {
     '.menu-search input[type="search"], .hero-search input[type="search"], #search-form #q'
   );
   inputs.forEach(attachSearchSuggest);
+  if (inputs.length) _suggestInputsAttached = true;
 }
 
 document.addEventListener("DOMContentLoaded", () => {

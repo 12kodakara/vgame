@@ -64,7 +64,7 @@ const scripts = [...index.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m)
 check('3a. index.html は data-home.js を読み込む', scripts.includes('data-home.js'), scripts.join(', '));
 check('3b. index.html は data-playlists.js を初期読み込みしない', !scripts.includes('data-playlists.js'));
 check('3c. 読み込み順が data-core → data-counts → data-home → common → home', JSON.stringify(scripts) === JSON.stringify(['data-core.js', 'data-counts.js', 'data-home.js', 'common.js', 'home.js']), scripts.join(', '));
-check('3d. index.html の <body> に data-lazy-playlists がある(検索サジェスト用の遅延読み込み)', /<body data-lazy-playlists>/.test(index));
+check('3d. index.html の <body> に data-lazy-playlists がある(検索サジェスト用の遅延読み込み)', /<body (?:class="is-loading" )?data-lazy-playlists>/.test(index));
 check('3e. canonical / og:url / description / og:title は従来どおり', /<link rel="canonical" href="https:\/\/vgame-navi\.jp\/">/.test(index) && /<meta property="og:url" content="https:\/\/vgame-navi\.jp\/">/.test(index) && /<meta name="description" content="VTuberのゲーム実況を探す。/.test(index) && /<meta property="og:title"/.test(index));
 
 // ---- 4. 他ページの読み込み構成 ----
@@ -82,7 +82,7 @@ check('4. data-lazy-playlists を持つのは index.html・game.html・streamer.
 const home = read('home.js'), common = read('common.js');
 check('5a. home.js: HOME_SUMMARY が使えない場合は data-playlists.js を読み込んで同じ関数で集計する', /loadPlaylistsData\(\)\.then\(\(\) => renderPlaylistSections\(computeHomeSummary\(getAllPlaylists\(\), typeof STANDALONE_PLAYS === "undefined" \? \[\] : STANDALONE_PLAYS\)\)\)/.test(home));
 check('5b. common.js: loadPlaylistsData / isLazyPlaylistsPage が定義されている', /function loadPlaylistsData\(\)/.test(common) && /function isLazyPlaylistsPage\(\)/.test(common));
-check('5c. common.js: 検索欄の focus / input で遅延読み込みする', (common.match(/ensurePlaylistsForSuggest\(\);/g) || []).length === 2);
+check('5c. common.js: 検索欄の focus / input で遅延読み込みする', (common.match(/ensurePlaylistsForSuggest\(\);/g) || []).length === 1 && (common.match(/ensurePlaylistsForSuggest\(true\);/g) || []).length === 1);
 check('5d. calculatePopularity の定義がテストの前提(popularity || videoCount)と同じ', /function calculatePopularity\(item\) \{\s*return \(item && \(item\.popularity \|\| item\.videoCount\)\) \|\| 0;\s*\}/.test(common));
 
 // ---- 6. 導線・検索・内部リンク・SEO(軽量化で壊していないこと) ----

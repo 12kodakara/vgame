@@ -22,7 +22,7 @@
      Google が「元のHTMLと異なるURLへ JS で canonical を変更しない」としている実装にあたるため。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap"></noscript>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="vgame-controller-touch.png">
@@ -91,12 +91,6 @@
       <h1 class="page-title" id="page-title">ゲーム一覧</h1>
       <p class="page-lead">この行に属するゲームタイトルの一覧です。</p>
       <div id="category-list"></div>
-      <div class="pagination" id="pagination" hidden>
-        <button type="button" id="page-prev">← 前へ</button>
-        <span class="page-numbers" id="page-numbers"></span>
-        <span id="page-indicator"></span>
-        <button type="button" id="page-next">次へ →</button>
-      </div>
     </div>
   </main>
 

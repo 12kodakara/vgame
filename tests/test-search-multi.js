@@ -75,7 +75,7 @@ check('4c. 複数語は従来のフレーズ一致(100/80/70/60点)を下回ら�
 
 console.log('5. ソース確認(search.js・singles.js・一覧の絞り込み)');
 const sj = read('search.js').replace(/\r\n/g, '\n'), common = read('common.js').replace(/\r\n/g, '\n'), sg = read('singles.js');
-check('5a. search.js のゲーム・VTuber検索も語のAND照合を使う', /scoreGameForSearch\(g, q, tokens\)/.test(sj) && /t\.length > 1 && matchesAllTokens\(text, t\)/.test(read('common.js')) && /tokens\.length > 1 && matchesAllTokens\(normalizeSearchText\(\[hay, s\.group\]/.test(sj));
+check('5a. search.js のゲーム・VTuber検索も語のAND照合を使う', /scoreGameForSearch\(g, q, tokens\)/.test(sj) && /t\.length > 1 && matchesAllTokens\(text, t\)/.test(read('common.js')) && /tokens\.length > 1 && matchesAllTokens\(sx\.hayGroup, tokens\)/.test(sj) && /hayGroup: normalizeSearchText\(\[hay, s\.group\]/.test(read('common.js')));
 check('5b. 再生リスト一覧・単発実況一覧の絞り込みも語のAND照合', /matchesAllTokens\(haystack, searchTokens\(q\)\)/.test(common) && /matchesAllTokens\(normalizeSearchText\(\[item\.title/.test(sg));
 check('5c. マスターデータには検索用の正規化を入れていない(検索専用の正規化のみ)', !/foldVuSounds/.test(read('data-core.js')));
 

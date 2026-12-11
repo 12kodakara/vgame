@@ -3,8 +3,7 @@
  *
  * games-row.js / games.js を最小限の DOM の上で実際に動かし、次を確かめる。
  *   1. ページ分けの計算(pageRange・pageNumberItems)
- *   2. ゲーム一覧: 初期表示24件・2ページ目以降と最終ページの中身・前へ/次へ/ページ番号・URL の ?page=・戻る/進む・
- *      URL からの復元・かなの小見出しリンク(そのかなの先頭があるページへ移る)・前のページから続くかなの「(続き)」
+ *   2. ゲーム一覧(行別): 文字単位の絞り込み(ページ送りなし)・初期表示の案内・0件の文字・URL の ?kana=・戻る/進む・旧URL(?page= / #kana-)の互換
  *   3. ゲーム名検索: 24件ずつ・並び順(関連度順/件数順)の維持・条件を変えたら1ページ目・URL の q/sort/page からの復元・戻る/進む
  *   4. 既存のページ切り替え(引数2つの呼び出し)は URL を変えない
  *   5. 単発実況の一覧(singles.html): 20件ずつ・全件を重複・欠落なく・URL と戻る・検索で1ページ目・ページ指定・遅延読み込み
@@ -112,41 +111,76 @@ check('1a. pageRange: 236件・24件ずつは10ページ。1ページ目は0〜2
 check('1b. pageRange: 範囲外・不正なページは1〜最終ページに収める。0件でも1ページ', J('pageRange(236, 99, 24)').page === 10 && J('pageRange(236, 0, 24)').page === 1 && J('pageRange(236, "x", 24)').page === 1 && J('pageRange(0, 1, 24)').totalPages === 1);
 check('1c. pageNumberItems: 先頭・末尾・現在の前後2ページ。間は「…」、1ページだけ空く所は番号', same(J('pageNumberItems(6, 12)'), [1, '…', 4, 5, 6, 7, 8, '…', 12]) && same(J('pageNumberItems(1, 10)'), [1, 2, 3, '…', 10]) && same(J('pageNumberItems(4, 10)'), [1, 2, 3, 4, 5, 6, '…', 10]) && same(J('pageNumberItems(1, 1)'), [1]));
 
-// ---- 2. ゲーム一覧(は行: いちばん多い行) ----
-const ROW = 'は';
-const groupsOfRow = J('groupGamesByKana()').filter((g) => J('KANA_ROW_GROUPS').find((r) => r.row === ROW).members.includes(g.row));
-const expected = groupsOfRow.flatMap((g) => g.names.map((n) => J('gameDisplayName(' + JSON.stringify(n) + ')')));
-const startOf = {}; let idx = 0; for (const g of groupsOfRow) { startOf[g.row] = idx; idx += g.names.length; }
-const pages = Math.ceil(expected.length / 24);
-const rowUrl = 'https://vgame-navi.jp/games-row.html?row=' + encodeURIComponent(ROW);
-let p = openPage('games-row.html', 'games-row.js', rowUrl);
-const list = () => p.doc.getElementById('category-list').children[2];
-check('2a. 初期表示は24件(全' + expected.length + '件・' + pages + 'ページ)。1ページ分だけを描画し、ページ切り替えを表示する', same(liTexts(list()), expected.slice(0, 24)) && !p.doc.getElementById('pagination').hidden && p.doc.getElementById('page-indicator').textContent === '1 / ' + pages + ' ページ');
-p.doc.getElementById('page-next').click();
-check('2b. 次へで2ページ目(25〜48件目)。URL に ?page=2 を残し(row も保つ)、履歴に積み、一覧の先頭へスクロールする', same(liTexts(list()), expected.slice(24, 48)) && pageParam(p.loc) === '2' && qParam(p.loc, 'row') === ROW && p.stackLen() === 2 && p.doc.getElementById('category-list').children[1].scrolled === 1);
-clickNum(p.doc, pages);
-check('2c. ページ番号で最終ページ。残りの件数(' + (expected.length - (pages - 1) * 24) + '件)だけを表示し、次へは押せない', same(liTexts(list()), expected.slice((pages - 1) * 24)) && p.doc.getElementById('page-next').disabled && numButtons(p.doc).find((b) => b.getAttribute('aria-current') === 'page').textContent === String(pages));
-p.doc.getElementById('page-prev').click();
-check('2d. 前へで1つ前のページ', same(liTexts(list()), expected.slice((pages - 2) * 24, (pages - 1) * 24)) && pageParam(p.loc) === String(pages - 1));
+// ---- 2. ゲーム一覧(行別): 文字単位の絞り込み。ページ送りなし ----
+const ROWS = J('KANA_ROW_GROUPS');
+const allGroups = J('groupGamesByKana()');
+const namesOfKana = (k) => ((allGroups.find((g) => g.row === k) || { names: [] }).names).map((n) => J('gameDisplayName(' + JSON.stringify(n) + ')'));
+const rowUrlOf = (row) => 'https://vgame-navi.jp/games-row.html?row=' + encodeURIComponent(row);
+const kanaUrlOf = (row, k) => rowUrlOf(row) + '&kana=' + encodeURIComponent(k);
+let p;
+const body = () => p.doc.getElementById('category-list').children[2];
+const subBtns = () => p.doc.getElementById('category-list').children[1].querySelectorAll('a');
+const activeBtns = () => subBtns().filter((a) => a.classList.contains('active')).map((a) => a.textContent);
+const shown = () => liTexts(body());
+const guideText = () => (body().children[0] && body().children[0].textContent) || '';
+let allOk = true, countOk = true, dupOk = true, initOk = true, urlOk = true, rowTotal = 0, maxN = 0, maxK = '', zeros = [];
+for (const r of ROWS) {
+  p = openPage('games-row.html', 'games-row.js', rowUrlOf(r.row));
+  if (!(body().children.length === 1 && guideText() === '文字を選択してください。' && activeBtns().length === 0 && body().querySelectorAll('li').length === 0 && subBtns().map((a) => a.textContent).join('') === r.members.join(''))) initOk = false;
+  for (const k of r.members) {
+    const exp = namesOfKana(k);
+    p.doc.getElementById('category-list').children[1].querySelectorAll('a').find((a) => a.textContent === k).click();
+    const got = shown();
+    if (!same(got, exp)) allOk = false;
+    if (new Set(got).size !== got.length) dupOk = false;
+    if (!same(activeBtns(), [k])) allOk = false;
+    if (qParam(p.loc, 'kana') !== k || qParam(p.loc, 'row') !== r.row) urlOk = false;
+    const counts = body().querySelectorAll('li').map((li) => li.querySelector('span').textContent);
+    if (counts.length !== exp.length) countOk = false;
+    if (!exp.length) { zeros.push(k); if (!(body().querySelectorAll('div').length >= 0 && body().textContent.includes('この文字のゲームはまだ登録されていません。'))) allOk = false; }
+    if (body().querySelectorAll('li').length && p.doc.getElementById('pagination')) allOk = false;
+    rowTotal += got.length; if (got.length > maxN) { maxN = got.length; maxK = k; }
+  }
+}
+check('2a. 全10行の初期表示は文字ボタンと「文字を選択してください。」だけ(ゲーム一覧なし・自動選択なし・「すべて」なし)', initOk);
+check('2b. 全文字: 選んだ文字のゲームだけが、既存の並び順・欠落/混入なしで表示され、選択中の文字だけ強調される', allOk);
+check('2c. 全文字の表示件数の合計は登録の全ゲーム数と一致し、重複なし(合計 ' + rowTotal + ')', rowTotal === J('GAMES.length') && dupOk && countOk);
+check('2d. 0件の文字(' + zeros.join('') + ')も選べて、「この文字のゲームはまだ登録されていません。」を表示する', zeros.length > 0 && allOk);
+check('2e. 最多の文字(' + maxK + ' ' + maxN + '件)は1ページに全件表示し、ページ送りの部品はない', maxN === 83 && !p.doc.getElementById('pagination') && !/id="pagination"/.test(read('games-row.html')));
+check('2f. 文字を選ぶと URL は ?row=◯&kana=◯(行を保つ)', urlOk);
+
+const HA = 'は';
+p = openPage('games-row.html', 'games-row.js', rowUrlOf(HA));
+const clickKana = (k) => p.doc.getElementById('category-list').children[1].querySelectorAll('a').find((a) => a.textContent === k).click();
+clickKana('ふ'); clickKana('ほ');
+check('2g. 履歴に積み(2回選んで履歴3件)、文字を切り替えると前の文字は消える', p.stackLen() === 3 && same(shown(), namesOfKana('ほ')));
 p.back();
-check('2e. 戻るで直前のページ(最終ページ)を復元する', pageParam(p.loc) === String(pages) && same(liTexts(list()), expected.slice((pages - 1) * 24)));
-p.back(); p.back();
-const atFirst = pageParam(p.loc) === null && same(liTexts(list()), expected.slice(0, 24));
-p.forward();
-check('2f. さらに戻ると1ページ目(URL の page なし)。進むでまた2ページ目', atFirst && pageParam(p.loc) === '2' && same(liTexts(list()), expected.slice(24, 48)));
-p = openPage('games-row.html', 'games-row.js', rowUrl + '&page=3');
-check('2g. URL の ?page=3 から3ページ目を表示する', same(liTexts(list()), expected.slice(48, 72)) && p.doc.getElementById('page-indicator').textContent === '3 / ' + pages + ' ページ');
-const groupAt48 = groupsOfRow.find((g) => startOf[g.row] <= 48 && 48 < startOf[g.row] + g.names.length).row;
-const secs = list().children;
-check('2h. 前のページから続くかなは「(続き)」の見出し(id なし)、そのページで始まるかなは見出しに id', (startOf[groupAt48] < 48 ? secs[0].children[0].textContent === groupAt48 + '(続き)' && secs[0].id === '' : secs[0].id === 'kana-' + groupAt48) && secs.slice(1).every((s) => s.id === 'kana-' + s.children[0].textContent));
-const lastGroup = groupsOfRow[groupsOfRow.length - 1].row;
-const expPage = Math.floor(startOf[lastGroup] / 24) + 1;
-p.doc.getElementById('category-list').children[1].querySelectorAll('a').find((a) => a.textContent === lastGroup).click();
-check('2i. かなの小見出しリンク(' + lastGroup + ')で、そのかなの先頭があるページ(' + expPage + 'ページ目)へ移り、その見出しがある', pageParam(p.loc) === (expPage > 1 ? String(expPage) : null) && list().children.some((s) => s.id === 'kana-' + lastGroup));
-p = openPage('games-row.html', 'games-row.js', rowUrl + '#kana-' + encodeURIComponent(lastGroup));
-check('2j. URL の #kana-' + lastGroup + '(page なし)からも、そのかながあるページを表示する', list().children.some((s) => s.id === 'kana-' + lastGroup) && p.doc.getElementById('page-indicator').textContent === expPage + ' / ' + pages + ' ページ');
-p = openPage('games-row.html', 'games-row.js', 'https://vgame-navi.jp/games-row.html?row=' + encodeURIComponent('わ'));
-check('2k. 24件以下の行(わ行)はページ切り替えを出さない', p.doc.getElementById('pagination').hidden && liTexts(list()).length > 0 && liTexts(list()).length <= 24);
+check('2h. 戻るで前の文字(ふ)、さらに戻ると行の初期表示', same(shown(), namesOfKana('ふ')) && qParam(p.loc, 'kana') === 'ふ');
+p.back();
+check('2i. 行の初期表示に戻ると選択は解除', guideText() === '文字を選択してください。' && activeBtns().length === 0);
+p.forward(); p.forward();
+check('2j. 進むで ふ → ほ を復元する', same(shown(), namesOfKana('ほ')) && same(activeBtns(), ['ほ']));
+clickKana('ほ');
+check('2k. すでに選択中の文字を押しても履歴は増えない', p.stackLen() === 3);
+p = openPage('games-row.html', 'games-row.js', kanaUrlOf(HA, 'ふ'));
+check('2l. ?kana= 付きURLへの直接アクセス・再読み込みで、その文字を表示する', same(shown(), namesOfKana('ふ')) && same(activeBtns(), ['ふ']));
+p = openPage('games-row.html', 'games-row.js', kanaUrlOf(HA, 'る'));
+check('2m. その行に属さない文字・不正な値は、行の初期表示に戻す', guideText() === '文字を選択してください。' && activeBtns().length === 0);
+p = openPage('games-row.html', 'games-row.js', rowUrlOf(HA) + '&kana=' + encodeURIComponent('<x>'));
+check('2n. 不正な文字列でもエラーにならず行の初期表示', guideText() === '文字を選択してください。');
+p = openPage('games-row.html', 'games-row.js', rowUrlOf(HA) + '&page=3');
+check('2o. 旧URLの ?page=3 はエラーにせず、行の初期表示', guideText() === '文字を選択してください。');
+p = openPage('games-row.html', 'games-row.js', kanaUrlOf(HA, 'ほ') + '&page=3');
+check('2p. ?kana= と ?page= が両方あっても、その文字だけを全件表示する', same(shown(), namesOfKana('ほ')));
+p = openPage('games-row.html', 'games-row.js', rowUrlOf(HA) + '#kana-' + encodeURIComponent('ふ'));
+check('2q. 旧URLの #kana-ふ は、ふの選択として扱い、?kana= に置き換える(履歴は増やさない)', same(shown(), namesOfKana('ふ')) && qParam(p.loc, 'kana') === 'ふ' && p.stackLen() === 1);
+p = openPage('games-row.html', 'games-row.js', 'https://vgame-navi.jp/games-row.html?row=' + encodeURIComponent('x'));
+check('2r. 不正な行は従来どおり(行の案内だけ・noindex)', p.doc.getElementById('category-list').children.length === 1);
+{
+  const src = read('games-row.js');
+  check('2s. 行のリンクは ?row=◯ のみ(別の行を選ぶと文字の選択は外れる)・canonical は行単位(kana を含めない)', /a\.href = "games-row\.html\?row=" \+ encodeURIComponent\(r\.row\)/.test(src) && /"\/games-row\.html\?row=" \+ encodeURIComponent\(rowGroup\.row\)\s*\n?\s*\)/.test(src.replace(/\r\n/g, '\n')) && !/canonical[^\n]*kana/.test(src));
+  check('2t. ピックアップの差し込み口(getRowPicks)は何も返さず、画面にも何も出さない', /function getRowPicks\(row\) \{ return null; \}/.test(src) && (p = openPage('games-row.html', 'games-row.js', rowUrlOf('は'))) && body().children.length === 1);
+}
 
 // ---- 3. ゲーム名検索 ----
 const Q = 'の';
