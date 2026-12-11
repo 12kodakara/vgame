@@ -161,7 +161,7 @@ const homeHtml = read('index.html');
 const homeDescs = [/<meta name="description" content="([^"]*)"/, /<meta property="og:description" content="([^"]*)"/, /<meta name="twitter:description" content="([^"]*)"/].map((re) => (re.exec(homeHtml) || [])[1]);
 check('10f. トップの description / og / twitter は同じ文で、再生リストと単発実況の両方に触れ、変動する数字(件数・本数)を含まない・title / H1 は従来どおり',
   homeDescs.every((x) => x && x === homeDescs[0]) && /再生リストや単発実況/.test(homeDescs[0]) && !/[0-9０-９]/.test(homeDescs[0])
-  && /<title>ぶいゲー｜VTuberゲーム実況・再生リストまとめ<\/title>/.test(homeHtml) && /<h1 class="hero-title">VTuberのゲーム実況を探す<\/h1>/.test(homeHtml), homeDescs[0]);
+  && /<title>ぶいゲー｜VTuberゲーム実況・再生リストまとめ<\/title>/.test(homeHtml) && /<h1 id="home-search-title" class="home-search-title">VTuberのゲーム実況を探す<\/h1>/.test(homeHtml), homeDescs[0]);
 
 // ---- 7. game.js での使い方 ----
 const js = read('game.js');

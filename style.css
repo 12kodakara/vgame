@@ -147,6 +147,16 @@ select:focus-visible,
   height: auto;
 }
 
+/* サブタイトルは2つの語句に分け、狭い幅では「VTuberゲーム実況・」と「再生リストまとめ」の2行にする(語句の途中では切らない) */
+.wiki-banner-title a > span {
+  text-align: center;
+  line-height: 1.4;
+}
+
+.wiki-banner-title a > span > span {
+  display: inline-block;
+}
+
 @media (max-width: 600px) {
   .wiki-banner-title { width: min(225px, 100%); }
   .wiki-banner-title a { font-size: 0.69rem; }
