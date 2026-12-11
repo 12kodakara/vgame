@@ -1,0 +1,6 @@
+{
+  "status": "unlocked",
+  "note": "未固定。New-ToolsLock.ps1 で、検証済みの公開 commit とスクリプトの sha256 を記録するまで、収集ワークフローは実行を拒否する(fail-closed)",
+  "sha": "",
+  "files": {}
+}

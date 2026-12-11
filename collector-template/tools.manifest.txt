@@ -1,0 +1,7 @@
+# 収集ワークフローが実行する公開コード(vgame)の一覧。ここに載るファイルだけが、APIキーを持つステップで実行される。
+# tools.lock.json に各ファイルの sha256 と、検証済みの公開 commit を記録する。コードを変えたら lock を作り直し(New-ToolsLock.ps1)、このリポジトリで確認して commit する。
+watch-playlists.ps1
+discover-playlists.ps1
+filter-rejected-playlists.ps1
+match-playlist-candidates.ps1
+prune-discovery-cache.ps1

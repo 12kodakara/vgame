@@ -1,0 +1,66 @@
+# 収集が Actions のキャッシュに置く API 由来データ(playlist-discovery-store-*)を、作成から7日を超えたら削除する(DISCOVER-187F-H)。
+# 【初期状態】手動実行のみ。定期実行はユーザーの承認後に有効化する。
+# - 実行する公開コード(prune-discovery-cache.ps1)は tools.lock.json で固定した検証済みの commit・sha256 のものだけ。
+# - 対象は playlist-discovery-store-* だけ(スクリプトが他の接頭辞を拒否)。権限は contents: read と actions: write のみ。Secret は使わない。
+name: janitor
+
+on:
+  workflow_dispatch:
+    inputs:
+      tools_sha:
+        description: "公開 vgame の commit(tools.lock.json に固定済みのもの)"
+        type: string
+        required: true
+  # 定期実行(承認後に有効化。UTC):
+  # schedule:
+  #   - cron: "41 3 * * *"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: janitor
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TOOLS_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.tools_sha || vars.TOOLS_SHA }}
+    steps:
+      - name: Checkout collector (this repository)
+        uses: actions/checkout@v5
+        with:
+          path: collector
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout public code (vgame, pinned commit)
+        uses: actions/checkout@v5
+        with:
+          repository: 12kodakara/vgame
+          ref: ${{ env.TOOLS_SHA }}
+          path: tools
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify pinned code
+        shell: pwsh
+        run: |
+          git -C tools fetch --quiet origin main
+          git -C tools merge-base --is-ancestor $env:TOOLS_SHA origin/main
+          if ($LASTEXITCODE -ne 0) { throw "tools_sha は公開 main の履歴にありません。実行しません" }
+          ./collector/scripts/verify-tools-lock.ps1 -ToolsDir ./tools -Sha $env:TOOLS_SHA -LockFile ./collector/tools.lock.json
+          if ($LASTEXITCODE -ne 0) { throw "tools.lock.json と一致しません。実行しません" }
+
+      - name: Delete playlist-discovery-store caches older than 7 days
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./tools/prune-discovery-cache.ps1 -OlderThanDays 7 -Delete | Tee-Object -Variable out
+          $code = $LASTEXITCODE
+          "### janitor`n- $($out -join ' ')" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          if ($code -ne 0) { throw "古いキャッシュの削除に失敗したか、古いキャッシュが残っている(終了コード $code)" }

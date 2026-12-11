@@ -1,0 +1,6 @@
+# API 由来の期限付きデータ・一時ファイル・認証情報は Git に置かない
+.local-data/
+*.tmp
+.env
+*.key
+*.pem

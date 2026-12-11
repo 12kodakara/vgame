@@ -1,0 +1,39 @@
+# 初期設定の確認(DISCOVER-187F-H)。API は使わない。Secret は「登録されているか」の有無だけを表示し、値は扱わない。
+name: verify setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout collector
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Report setup (no API, no secret values)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_API_KEY: ${{ secrets.YOUTUBE_API_KEY != '' }}   # 有無だけ
+        run: |
+          set -euo pipefail
+          priv="$(gh api "repos/${GITHUB_REPOSITORY}" --jq .private)"
+          lock="$(grep -o '"status": *"[a-z]*"' tools.lock.json | head -n 1)"
+          sched="$(grep -l -E '^[[:space:]]*schedule:' .github/workflows/*.yml || true)"
+          {
+            echo "### 初期設定の確認"
+            echo "- リポジトリは非公開: ${priv}(false なら公開されている。直ちに収集を行わないこと)"
+            echo "- Secret YOUTUBE_API_KEY の登録: ${HAS_API_KEY}"
+            echo "- tools.lock.json: ${lock}"
+            echo "- 定期実行(schedule)が有効なワークフロー: ${sched:-なし}"
+          } >> "$GITHUB_STEP_SUMMARY"
+          tail -n 5 "$GITHUB_STEP_SUMMARY"
+          if [ "${priv}" != "true" ]; then echo "::error::このリポジトリは非公開ではありません"; exit 1; fi

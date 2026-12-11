@@ -1,0 +1,203 @@
+# 対象チャンネルの公開再生リストを巡回し、未登録のゲーム実況再生リストを「確認待ち候補」として集める(収集は非公開 vgame-collector で行う。DISCOVER-187F-H)。
+# 【初期状態】手動実行(workflow_dispatch)のみ。定期実行(schedule)は付けていない。再開するには、ユーザーの承認後に下の schedule を有効にする。
+# - 実行する公開コード(vgame)は、tools.lock.json で固定した「検証済みの commit」だけ。tools_sha が lock と違う・lock が未固定・commit が公開 main の履歴に無い・
+#   スクリプトの sha256 が lock と違う場合は、APIキーを使うステップの前に止まる(fail-closed)。公開側の変更が、確認なしに収集へ反映されることはない。
+# - APIキー(Secret YOUTUBE_API_KEY)は「Discover playlists」ステップの環境変数にだけ渡す。他のステップ・ログ・成果物には出さない。
+# - 登録済み・除外済みの判定に使うデータ(data-core.js / data-playlists.js / streamer-channel-ids.json / rejected-playlists.json)は公開 main の最新を読み取りだけで取得する
+#   (コードではなくデータ。スクリプトは正規表現で読むだけで実行しない)。
+# - API 由来の情報・ID・判定根拠は Git に置かない。Actions の cache(playlist-discovery-store-*)に取得日時つきで置き、-MaxStoreAgeDays 21 を超えたものは使わず削除する。
+#   Git(このリポジトリの playlist-state ブランチ)に保存するのは巡回位置(playlist-crawl-state.json)だけ。
+# - 結果(Summary・report)と審査用一覧は Artifacts(7日)。このリポジトリは非公開なので、閲覧できるのはこのリポジトリの read 権限者(所有者)だけ。
+# - 手動実行の dry_run = true(既定)は何も保存しない。ただし API は使う(max_api_units 以内)。実 API の使用は承認後に行う。
+name: collect discovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      tools_sha:
+        description: "実行する公開 vgame の commit(40桁。tools.lock.json に固定済みのものと一致が必要)"
+        type: string
+        required: true
+      dry_run:
+        description: "試験運転(true: 保存しない / false: 検証を通ったら巡回状態を保存する)"
+        type: boolean
+        default: true
+      max_api_units:
+        description: "1回の API unit の上限(1以上)"
+        type: string
+        default: "50"
+  # 定期実行(再開の承認後に有効化。UTC):
+  # schedule:
+  #   - cron: "17 20 * * *"
+
+permissions:
+  contents: write    # このリポジトリの playlist-state ブランチへの push だけに使う
+  actions: write     # 古い playlist-discovery-store-* キャッシュの削除だけに使う
+
+concurrency:
+  group: collect-discovery
+  cancel-in-progress: false
+
+env:
+  SAVE_RESULTS: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) }}
+  MAX_API_UNITS: ${{ github.event_name == 'workflow_dispatch' && inputs.max_api_units || '300' }}
+  TOOLS_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.tools_sha || vars.TOOLS_SHA }}
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check inputs and state branch
+        id: pre
+        shell: bash
+        env:
+          HAS_API_KEY: ${{ secrets.YOUTUBE_API_KEY != '' }}   # 有無だけ(値は渡さない)
+        run: |
+          set -euo pipefail
+          if ! [[ "${TOOLS_SHA}" =~ ^[0-9a-f]{40}$ ]]; then echo "::error::tools_sha は40桁の16進で指定してください(Repository variable TOOLS_SHA でも可)"; exit 1; fi
+          if ! [[ "${MAX_API_UNITS}" =~ ^[1-9][0-9]*$ ]]; then echo "::error::max_api_units は1以上の整数にしてください"; exit 1; fi
+          if [ "${HAS_API_KEY}" != "true" ]; then echo "::error::Secret YOUTUBE_API_KEY が登録されていません。収集しない"; exit 1; fi
+          if git ls-remote --exit-code --heads "https://github.com/${GITHUB_REPOSITORY}.git" playlist-state >/dev/null 2>&1; then
+            echo "state_exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::playlist-state ブランチがありません。初期化してから実行してください"; exit 1
+          fi
+
+      - name: Checkout collector (this repository, main)
+        uses: actions/checkout@v5
+        with:
+          path: collector
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout public code (vgame, pinned commit)
+        uses: actions/checkout@v5
+        with:
+          repository: 12kodakara/vgame
+          ref: ${{ env.TOOLS_SHA }}
+          path: tools
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify pinned code (before using the API key)
+        shell: pwsh
+        run: |
+          $sha = $env:TOOLS_SHA
+          # 公開 main の履歴にある commit だけを許可する(未マージのブランチ・PR の commit は実行しない)
+          git -C tools fetch --quiet origin main
+          git -C tools merge-base --is-ancestor $sha origin/main
+          if ($LASTEXITCODE -ne 0) { throw "tools_sha は公開 main の履歴にありません。実行しません" }
+          ./collector/scripts/verify-tools-lock.ps1 -ToolsDir ./tools -Sha $sha -LockFile ./collector/tools.lock.json
+          if ($LASTEXITCODE -ne 0) { throw "tools.lock.json と一致しません。実行しません" }
+
+      - name: Checkout public data (vgame main, latest, read only)
+        uses: actions/checkout@v5
+        with:
+          repository: 12kodakara/vgame
+          ref: main
+          path: data
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout discovery state (playlist-state)
+        uses: actions/checkout@v5
+        with:
+          ref: playlist-state
+          path: state
+          fetch-depth: 1
+
+      # API 由来のデータの期限付きキャッシュ(Git には置かない)。復元できなくても巡回は続けられる
+      - name: Restore API-data cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/playlist-cache
+          key: playlist-discovery-store-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: playlist-discovery-store-
+
+      - name: Discover playlists
+        id: discover
+        shell: pwsh
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}   # このステップだけ。スクリプトは環境変数から読み、表示しない
+        run: |
+          $ws = $env:GITHUB_WORKSPACE
+          # 検証済みのコードの隣に、最新の公開データ(読み取り)を置く
+          foreach ($f in @("data-core.js", "data-playlists.js", "streamer-channel-ids.json", "rejected-playlists.json")) {
+            $src = Join-Path $ws "data/$f"
+            if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $ws "tools/$f") -Force }
+          }
+          $out = Join-Path $env:RUNNER_TEMP "playlist-discovery"
+          New-Item -ItemType Directory -Path $out -Force | Out-Null
+          $a = @("-NoProfile", "-File", (Join-Path $ws "tools/watch-playlists.ps1"),
+                 "-StateDir", (Join-Path $ws "state"),
+                 "-CacheDir", (Join-Path $env:RUNNER_TEMP "playlist-cache"),
+                 "-MaxStoreAgeDays", "21",
+                 "-ChannelIdsFile", (Join-Path $ws "tools/streamer-channel-ids.json"),
+                 "-MaxApiUnits", [string][int]$env:MAX_API_UNITS,
+                 "-ReportFile", (Join-Path $out "report.json"),
+                 "-SummaryFile", (Join-Path $out "summary.md"))
+          if ($env:SAVE_RESULTS -eq "true") { $a += "-Save" } else { $a += @("-PreviewDir", (Join-Path $out "preview")) }
+          pwsh @a
+          $code = $LASTEXITCODE
+          if (Test-Path -LiteralPath (Join-Path $out "summary.md")) { Get-Content -LiteralPath (Join-Path $out "summary.md") -Raw -Encoding utf8 | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8 }
+          if ($code -ne 0) { throw "巡回スクリプトが失敗した(終了コード $code。1=不正データ・保存失敗で安全停止 / 3=APIの全体障害)。保存しない" }
+          $unexpected = @(Get-ChildItem -LiteralPath (Join-Path $ws "state") -Recurse -File -Force | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' -and $_.Name -notin @("playlist-crawl-state.json", ".gitattributes", ".gitignore", "README.md") })
+          if ($unexpected.Count -gt 0) { throw ("state に想定外のファイルがある。保存しない: " + (($unexpected | ForEach-Object { $_.Name }) -join ", ")) }
+          $rep = Get-Content -LiteralPath (Join-Path $out "report.json") -Raw -Encoding utf8 | ConvertFrom-Json -DateKind String
+          "RANGE=$($rep.startIndex)-$($rep.endIndex)" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
+          "NEW_CANDIDATES=$($rep.newCandidates)" | Add-Content -LiteralPath $env:GITHUB_ENV -Encoding utf8
+
+      - name: Upload report
+        if: ${{ always() && steps.discover.outcome != 'skipped' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: discovery-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/playlist-discovery/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Upload review list
+        if: ${{ steps.discover.outcome == 'success' && env.SAVE_RESULTS == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: discovery-review-${{ github.run_id }}
+          path: ${{ runner.temp }}/playlist-cache/playlist-candidates-view.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Save API-data cache
+        if: ${{ steps.discover.outcome == 'success' && env.SAVE_RESULTS == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/playlist-cache
+          key: playlist-discovery-store-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Delete older API-data caches
+        if: ${{ steps.discover.outcome == 'success' && env.SAVE_RESULTS == 'true' }}
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_KEY: playlist-discovery-store-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          & (Join-Path $env:GITHUB_WORKSPACE "tools/prune-discovery-cache.ps1") -KeepKey $env:CURRENT_KEY -OlderThanDays 0 -Delete | Tee-Object -Variable out
+          $code = $LASTEXITCODE
+          "- $($out -join ' ')" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          if ($code -ne 0) { throw "古い API データのキャッシュを削除できなかった(終了コード $code)" }
+
+      - name: Save crawl position to playlist-state
+        if: ${{ steps.discover.outcome == 'success' && env.SAVE_RESULTS == 'true' }}
+        shell: bash
+        working-directory: state
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- playlist-crawl-state.json
+          unexpected="$(git diff --cached --name-only | grep -v -E '^playlist-crawl-state\.json$' || true)"
+          if [ -n "$unexpected" ]; then echo "保存対象外のファイルがある。保存しない: $unexpected"; exit 1; fi
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "playlist: crawl ${RANGE} (new candidates ${NEW_CANDIDATES})"
+          if ! git push origin HEAD:playlist-state; then echo "push が競合した。強制 push はせずに止める"; exit 1; fi
+          echo "- 巡回位置を保存した: $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"

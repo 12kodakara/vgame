@@ -1,0 +1,70 @@
+# 手動実行のテスト(DISCOVER-187F-H)。Node.js が使えないPC(会社PCなど)でも、ブラウザから Actions で全テストを実行できるようにする。
+# - 手動実行(workflow_dispatch)のみ。定期実行・push 実行はしない。Secret・API は使わない(実 API なし・モックのみ)。
+# - 権限は contents: read だけ。公開リポジトリの標準ランナーは無料。
+# - ref には確認したいブランチ・commit を指定する(既定 main)。
+name: ci (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "テストするブランチまたは commit"
+        type: string
+        default: "main"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-manual-${{ inputs.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Node.js tests
+        shell: bash
+        run: |
+          set -uo pipefail
+          node --version
+          fail=0
+          for f in tests/test-*.js; do
+            if node "$f" > /dev/null 2>&1; then echo "PASS $f"; else echo "FAIL $f"; fail=$((fail + 1)); fi
+          done
+          printf "### Node.js テスト\n- 失敗 %s 件\n" "$fail" >> "$GITHUB_STEP_SUMMARY"
+          [ "$fail" -eq 0 ]
+
+  pwsh-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: PowerShell 7 tests (mock only, no API)
+        shell: pwsh
+        run: |
+          Write-Output "PowerShell $($PSVersionTable.PSVersion)"
+          $tests = @("test-watch-playlists.ps1", "test-plan-series-registrations.ps1", "test-prune-discovery-cache.ps1", "test-collector-template.ps1")
+          $fail = 0; $lines = @()
+          foreach ($t in $tests) {
+            $p = Join-Path "tests" $t
+            if (-not (Test-Path -LiteralPath $p)) { $lines += "- ${t}: なし(この commit には無い)"; continue }
+            pwsh -NoProfile -File $p | Out-Null
+            if ($LASTEXITCODE -eq 0) { $lines += "- ${t}: 合格" } else { $lines += "- ${t}: **失敗**"; $fail++ }
+          }
+          "### PowerShell 7 テスト`n$($lines -join "`n")" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          if ($fail -gt 0) { throw "失敗したテストがある($fail 件)" }
