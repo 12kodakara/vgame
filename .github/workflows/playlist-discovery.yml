@@ -2,16 +2,20 @@
 # 「確認待ち候補」として playlist-state ブランチに蓄積する(DISCOVER-187)。
 # - 巡回・判定は watch-playlists.ps1(discover-playlists.ps1 / filter-rejected-playlists.ps1 / match-playlist-candidates.ps1 を再利用)
 # - スクリプト・登録データ・チャンネル対応表は main から取り出す(書き込まない)
-# - 巡回位置・台帳・候補は playlist-state ブランチから取り出し、結果も playlist-state にだけ保存する
-#     playlist-crawl-state.json / playlist-ledger.json / discovered-playlist-candidates.json
+# - 巡回位置(巡回済み・再試行は登録情報の streamer 名)だけを playlist-state ブランチから取り出し、結果も playlist-state にだけ保存する
+#     playlist-crawl-state.json の1ファイルだけ(DISCOVER-187F-E。台帳・候補は Git に置かない)
 # - 候補は自動登録・自動公開しない(すべて status=pending。HIGH でも同じ。held は自動解除しない)
 # - main・rss-state・登録データ・GitHub Pages は更新しない(rss-state は読み取りのみ。RSS候補との関係の記録用)
 # - API は 1 回 MAX_API_UNITS(既定 300)まで。ページ送り・失敗した呼び出しも数える。上限・利用枠超過・障害では安全に止め、
 #   取得できなかったチャンネルは次回その先頭から取り直す(再試行は最大3回、超えたらその周回ではスキップ)
 # - 一巡が終わったら3日間は何もしない(API を使わず正常終了)
-# - API 由来の情報(再生リストのタイトル・本数・公開日)は Git(playlist-state)に置かない(DISCOVER-187F-A)。
-#     playlist-state には巡回位置・台帳・候補の「独自管理情報」だけを保存する(API 由来の項目名があれば保存せず停止する)。
-#     API 由来の情報は Actions のキャッシュ(playlist-meta-*)に取得日時つきで置く。取得日時から29日で削除・21日で更新対象(スクリプトが毎回判定)。
+# - API 由来の情報・ID・判定根拠(再生リストID・チャンネルID・タイトル・matchEvidence・classReason・RSS 由来の動画ID など)と、台帳・候補は Git(playlist-state)に置かない(DISCOVER-187F-A/E)。
+#     playlist-state には巡回位置などの「独自管理情報」だけを保存する(許可リスト方式。想定外の項目・ID に見える文字列があれば保存せず停止する)。
+#     それらは Actions のキャッシュ(playlist-discovery-store-*。既存の playlist-meta-cache-* / playlist-state-* とは別の名前)に、再生リストごとの取得日時つきで置く。
+#     取得日時から29日で削除・21日で更新対象(スクリプトが毎回判定。キャッシュを再保存しても取得日時は延びない)。
+#     保存に成功したら、古い playlist-discovery-store-* のキャッシュを削除する(prune-discovery-cache.ps1。actions: write が必要。失敗しても巡回は止めず警告する)。
+#     -MaxStoreAgeDays 21: 取得から21日を超えたデータは使わず削除する。cache は最後に使われて7日で自動削除され、別の janitor ワークフロー(playlist-discovery-janitor.yml)が
+#     作成7日超のキャッシュを毎日削除するので、discovery を止めても 21+7+1 = 29日以内(GitHub の削除時刻は保証されない=残課題)。
 #     審査用の一覧(playlist-candidates-view.json)は Artifacts(7日)にだけ置く。出すのは取得21日未満の分だけ(21日+7日 = 28日で、29日の期限内)
 # - 保存前の検証(JSON・状態の整合・既存候補の状態維持)に失敗したら保存しない。push が競合したら強制 push せずに止める
 # - 既存のワークフロー(home-data / refresh-playlist-meta / rss-crawl / search-console-weekly / rss-pwsh-check)とは独立
@@ -51,6 +55,7 @@ on:
 
 permissions:
   contents: write    # playlist-state ブランチへの push だけに使う(main・rss-state は persist-credentials: false で取り出し、push しない)
+  actions: write     # 古い playlist-discovery-store-* キャッシュの削除だけに使う(他のキャッシュ・ワークフローは触らない)
 
 concurrency:
   group: playlist-discovery
@@ -151,8 +156,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/playlist-cache
-          key: playlist-meta-${{ github.run_id }}
-          restore-keys: playlist-meta-
+          key: playlist-discovery-store-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: playlist-discovery-store-
 
       - name: Discover playlists
         id: discover
@@ -167,6 +172,7 @@ jobs:
           $a = @("-NoProfile", "-File", (Join-Path $ws "tools/watch-playlists.ps1"),
                  "-StateDir", (Join-Path $ws "state"),
                  "-CacheDir", (Join-Path $env:RUNNER_TEMP "playlist-cache"),
+                 "-MaxStoreAgeDays", "21",   # cache は最後に使われて7日で消える。長期停止しても取得から30日を超えないよう、21日を超えたデータは使わず削除する
                  "-ChannelIdsFile", (Join-Path $ws "tools/streamer-channel-ids.json"),
                  "-MaxApiUnits", [string][int]$env:MAX_API_UNITS,
                  "-ReportFile", (Join-Path $out "report.json"),
@@ -178,7 +184,8 @@ jobs:
           $code = $LASTEXITCODE
           if (Test-Path -LiteralPath (Join-Path $out "summary.md")) { Get-Content -LiteralPath (Join-Path $out "summary.md") -Raw -Encoding utf8 | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8 }
           if ($code -ne 0) { throw "巡回スクリプトが失敗した(終了コード $code。1=不正データ・保存失敗で安全停止 / 3=APIの全体障害)。保存しない" }
-          # 保存対象外のファイルが state にできていないこと(一時ファイル・想定外のファイル)
+          # 保存対象外のファイルが state にできていないこと(一時ファイル・想定外のファイル)。playlist-ledger.json / discovered-playlist-candidates.json は
+          # 初期状態(空)で playlist-state に残っている旧ファイル。スクリプトは読まず・変更せず、git add もしない(許可するだけ)
           $unexpected = @(Get-ChildItem -LiteralPath (Join-Path $ws "state") -Recurse -File -Force | Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' -and $_.Name -notin @("playlist-crawl-state.json", "playlist-ledger.json", "discovered-playlist-candidates.json", ".gitattributes", ".gitignore") })
           if ($unexpected.Count -gt 0) { throw ("state に想定外のファイルがある。保存しない: " + (($unexpected | ForEach-Object { $_.Name }) -join ", ")) }
           $rep = Get-Content -LiteralPath (Join-Path $out "report.json") -Raw -Encoding utf8 | ConvertFrom-Json -DateKind String
@@ -212,6 +219,29 @@ jobs:
           echo "試験運転のため playlist-state には保存しない(commit・push しない)"
           echo "- 試験運転のため playlist-state には保存していない" >> "$GITHUB_STEP_SUMMARY"
 
+      # 期限付きキャッシュは、状態の保存より先に新しいキーで保存する(状態の push が競合して止まっても、次回は同じ位置から取り直して重複しない)。
+      # 古い playlist-discovery-store-* は直後に削除する(取得日時の古いデータを GitHub の自動削除任せにしない)
+      - name: Save API-data cache
+        if: ${{ steps.pre.outputs.state_exists == 'true' && steps.discover.outcome == 'success' && env.SAVE_RESULTS == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/playlist-cache
+          key: playlist-discovery-store-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Delete older API-data caches
+        if: ${{ steps.pre.outputs.state_exists == 'true' && steps.discover.outcome == 'success' && env.SAVE_RESULTS == 'true' }}
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_KEY: playlist-discovery-store-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          # 今回保存した以外の playlist-discovery-store-* を削除する。失敗したら警告を出す(次回の実行と janitor ワークフローが再試行する)
+          & (Join-Path $env:GITHUB_WORKSPACE "tools/prune-discovery-cache.ps1") -KeepKey $env:CURRENT_KEY -OlderThanDays 0 -Delete | Tee-Object -Variable out
+          $code = $LASTEXITCODE
+          "- $($out -join ' ')" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          if ($code -ne 0) { throw "古い API データのキャッシュを削除できなかった(終了コード $code)" }
+
       - name: Save to playlist-state
         if: ${{ steps.pre.outputs.state_exists == 'true' && env.SAVE_RESULTS == 'true' }}
         shell: bash
@@ -221,8 +251,8 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- playlist-crawl-state.json playlist-ledger.json discovered-playlist-candidates.json
-          unexpected="$(git diff --cached --name-only | grep -v -E '^(playlist-crawl-state|playlist-ledger|discovered-playlist-candidates)\.json$' || true)"
+          git add -- playlist-crawl-state.json
+          unexpected="$(git diff --cached --name-only | grep -v -E '^playlist-crawl-state\.json$' || true)"
           if [ -n "$unexpected" ]; then echo "保存対象外のファイルがある。保存しない: $unexpected"; exit 1; fi
           if git diff --cached --quiet; then echo "変更なし"; echo "- 状態の変更なし(保存なし)" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           git commit -q -m "playlist: crawl ${RANGE} (new candidates ${NEW_CANDIDATES})"
@@ -233,11 +263,3 @@ jobs:
           fi
           echo "playlist-state に保存した: $(git rev-parse --short HEAD)"
           echo "- playlist-state に保存した: $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
-
-      # 状態の保存に成功したときだけ、期限付きキャッシュを新しいキーで保存する(古いキャッシュは使われなくなり GitHub が削除する)
-      - name: Save API-data cache
-        if: ${{ steps.pre.outputs.state_exists == 'true' && steps.discover.outcome == 'success' && env.SAVE_RESULTS == 'true' }}
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ runner.temp }}/playlist-cache
-          key: playlist-meta-${{ github.run_id }}

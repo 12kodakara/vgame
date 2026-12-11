@@ -11,11 +11,13 @@
   このスクリプト自身が行うのは、巡回位置・再試行・待機の管理、既知IDとの差分の取り方、
   3つの状態ファイルの検証と保存だけ。
 
-  状態ファイル(-StateDir。GitHub Actions では playlist-state ブランチの作業ツリー):
-    playlist-crawl-state.json          … 巡回位置・再試行・待機・直近の実行結果
-    playlist-ledger.json               … 登録済み以外で見た再生リストの台帳(再出現・名前変更・重複の制御)
-    discovered-playlist-candidates.json … 候補(candidates)と、ゲーム作品を特定できないもの(unknownGames)
-
+  長期保存の状態(-StateDir。GitHub Actions では playlist-state ブランチ=公開 Git): playlist-crawl-state.json だけ(DISCOVER-187F-E)。
+    巡回位置・再試行・待機・直近の実行結果など、運営者の独自管理情報だけを持つ。再試行・スキップ・巡回済みは登録情報の streamer 名で持つ(登録順が変わっても漏れ・重複なく続けられる)。
+    許可リスト方式で検査し、想定外の項目・YouTube の ID に見える文字列があるときは保存せず安全停止する。
+  期限付きの保存先(-CacheDir。Actions のキャッシュと7日の Artifacts。Git に置かない): playlist-discovery-store.json
+    再生リストID・チャンネルID・タイトル・判定根拠(matchEvidence・classReason)・RSS 由来の動画IDなど、API 由来の情報と台帳・候補・未登録ゲーム候補をすべて、
+    再生リストごとの取得日時(f)つきで持つ。f から29日で削除する。f は取得し直したときだけ更新し、再保存では延ばさない。
+    playlist-candidates-view.json は審査用の一覧(Artifacts 用・取得21日未満だけ)。
   方針:
     - 並び順・更新日時では新規を判断しない。チャンネルの再生リストを全件取得し、登録済みID・台帳・候補との差分で見る
     - 途中で止まったチャンネル(予算切れ・失敗・全体障害)は取得済み扱いにせず、次回その先頭から取り直す
@@ -61,9 +63,14 @@
   同じ取得結果を使った再実行(API不要の再現)に使う。
 
 .PARAMETER CacheDir
-  API 由来の情報(再生リストのタイトル・本数・公開日)を置く期限付きの保存先(既定は -StateDir の隣の「<StateDir>-cache」)。Git に置かない。
+  API 由来の情報・ID・判定根拠・台帳・候補を置く期限付きの保存先(既定は -StateDir の隣の「<StateDir>-cache」)。Git に置かない。
   取得日時(f)から 21日で更新対象・25日で優先・28日で警告・29日で削除。取得日時が無い・不正・未来のものは使わず削除する。
-  このフォルダを消しても巡回は続けられる(次に取得したときに作り直す)。-StateDir(長期保存・Git)とは別の、入れ子でないフォルダにする。
+  このフォルダを消しても巡回は続けられる(登録済みは data-playlists.js が正本。held / rejected の審査情報は失われ、再度 pending として出る。自動承認・自動登録はしない)。
+  -StateDir(長期保存・Git)とは別の、入れ子でないフォルダにする。
+
+.PARAMETER MaxStoreAgeDays
+  期限付きデータ(ID・タイトル・判定根拠など)を保存してよい取得からの最大日数(既定29・1〜29)。これ以上古いものは使わず削除する。
+  GitHub の Actions cache は最後に使われてから7日で自動削除されるため、cache 経由で長期停止しても30日を超えないように、ワークフローでは21を指定する(21+7+配信遅れ=29日以内)。
 
 .PARAMETER RssCandidatesPath
   読み取り専用: discovered-standalone-rss.json のパス。指定すると、候補ごとに同じVTuber×ゲームのRSS候補の件数を記録する。
@@ -89,14 +96,14 @@ param(
   [switch]$InitState,
   [string]$TrialIndexes = "",
   [string]$DiscoverCopyPath = "",
-  [string]$CacheDir = ""
+  [string]$CacheDir = "",
+  [int]$MaxStoreAgeDays = 29
 )
 
 $ErrorActionPreference = "Stop"
 $scriptDir = $PSScriptRoot
 $utf8 = New-Object System.Text.UTF8Encoding($false)
-$script:SchemaVersion = 1
-$script:DurableSchema = 2   # ledger / candidates(API 由来の項目を含まない。DISCOVER-187F-A)。巡回状態(crawl-state)は 1 のまま
+$script:SchemaVersion = 2   # 巡回状態(crawl-state)。長期保存(Git)はこれだけ。1(旧形式: channelId で保存)も読める
 $script:Warnings = New-Object System.Collections.Generic.List[string]
 $script:Errors = New-Object System.Collections.Generic.List[string]
 
@@ -124,8 +131,15 @@ $nowStr = Get-Stamp $nowDto
 
 # ---- API 由来データの保存期限(DISCOVER-187F-A。189C-1A と同じ 21/25/28/29 日。取得日時から、UTC の瞬間で判定)----
 $script:RetDays = [ordered]@{ refresh = 21; priority = 25; warn = 28; purge = 29 }
-# 長期保存(Git)の状態ファイルに入れてはならない API 由来の項目名(保存前に検査して、あれば保存せず安全停止する)
-$script:ApiFieldNames = @("title", "description", "publishedAt", "itemCount", "thumbnails", "thumbnailUrl", "snippet", "statistics", "viewCount", "videoCount", "channelTitle", "tags", "nextPageToken", "contentDetails")
+if ($MaxStoreAgeDays -lt 1 -or $MaxStoreAgeDays -gt 29) { Write-Output "[安全停止] -MaxStoreAgeDays は1〜29を指定してください: $MaxStoreAgeDays"; exit 1 }
+$script:RetDays.purge = $MaxStoreAgeDays   # 期限付きデータの削除日数の上限(29未満にすると、更新対象・優先・警告の段階のうち上限以上のものは使えず削除される)
+# 長期保存(Git)の状態ファイルに入れてはならない項目名(API 由来の項目・ID・判定根拠)。許可リストの検査に加えて、入れ子の中も検査する(DISCOVER-187F-E)
+$script:ForbiddenKeys = @("title", "description", "publishedAt", "itemCount", "thumbnails", "thumbnailUrl", "snippet", "statistics", "viewCount", "videoCount", "channelTitle", "tags", "nextPageToken", "contentDetails", "playlistId", "videoId", "channelId", "matchEvidence", "otherMatches", "classReason", "evidence", "rssRelation", "sampleVideoIds")
+# 長期保存(Git)の巡回状態に入れてよい項目(許可リスト)。これ以外の項目・YouTube の ID に見える文字列があれば保存しない
+$script:CrawlAllowed = @("schemaVersion", "nextIndex", "lap", "lapStartedAt", "waitUntil", "nextStartDateJst", "lastLapCompletedAt", "completedLaps", "gameDefsHash", "classifierVersion", "channelCount", "registryHash", "doneStreamers", "retryStreamers", "retryCounts", "skippedChannels", "permanentFailures", "lastLapSkippedChannels", "lastRun")
+$script:EntryAllowed = @("streamer", "errorType", "lap", "at")
+$script:LastRunAllowed = @("at", "startIndex", "endIndex", "apiUnits", "maxApiUnits", "stopReason", "channelsCompleted", "channelsFailed", "playlistsFetched", "newCandidates", "newUnknownGames", "runId")
+$script:IdLikeRx = '(?<![A-Za-z0-9_-])(UC|UU|PL|OL|LL|FL|RD)[A-Za-z0-9_-]{16,}'
 function Get-MetaState($f) {
   # fresh / refresh / priority / warn / expired / invalid
   $s = Get-Stamp $f
@@ -141,23 +155,43 @@ function Get-MetaState($f) {
   return "fresh"
 }
 function Test-MetaUsable($f) { return (@("fresh", "refresh", "priority", "warn") -contains (Get-MetaState $f)) }
-function Add-ApiFieldKeys($o, [string]$path, $list) {
-  if ($null -eq $o -or $o -is [string] -or $o -is [ValueType]) { return }
+function Add-ForbiddenFindings($o, [string]$path, $list) {
+  # 禁止の項目名・YouTube の ID に見える文字列を、入れ子の中まで探す
+  if ($null -eq $o) { return }
+  if ($o -is [string]) { if ([regex]::IsMatch($o, $script:IdLikeRx)) { $list.Add($path + " (ID に見える文字列)") }; return }
+  if ($o -is [ValueType]) { return }
   if ($o -is [System.Collections.IDictionary]) {
     foreach ($k in @($o.Keys)) {
-      if ($script:ApiFieldNames -contains [string]$k) { $list.Add($path + "/" + [string]$k) }
-      Add-ApiFieldKeys $o[$k] ($path + "/" + [string]$k) $list
+      if ($script:ForbiddenKeys -contains [string]$k) { $list.Add($path + "/" + [string]$k) }
+      if ([regex]::IsMatch([string]$k, $script:IdLikeRx)) { $list.Add($path + "/(ID に見えるキー)") }
+      Add-ForbiddenFindings $o[$k] ($path + "/" + [string]$k) $list
     }
   } elseif ($o -is [System.Collections.IEnumerable]) {
-    foreach ($i in $o) { Add-ApiFieldKeys $i $path $list }
+    foreach ($i in $o) { Add-ForbiddenFindings $i $path $list }
   }
 }
-function Find-ApiFieldKeys($o) { $l = New-Object System.Collections.Generic.List[string]; Add-ApiFieldKeys $o "" $l; return $l.ToArray() }
-function Remove-ApiFields($e) {
-  # 長期保存用: API 由来の項目(title・itemCount・publishedAt)を除いた複製
-  $h = [ordered]@{}
-  foreach ($k in $e.Keys) { if (@("title", "itemCount", "publishedAt") -notcontains [string]$k) { $h[$k] = $e[$k] } }
-  return $h
+function Test-DurableAllowlist($doc) {
+  # 長期保存(Git)する巡回状態の検査: 許可された項目だけ・名前は登録情報にあるものだけ・ID や API 由来の項目が無いこと
+  $p = New-Object System.Collections.Generic.List[string]
+  foreach ($k in @($doc.Keys)) { if ($script:CrawlAllowed -notcontains [string]$k) { $p.Add("許可されていない項目: " + [string]$k) } }
+  foreach ($grp in @("skippedChannels", "permanentFailures", "lastLapSkippedChannels")) {
+    if (-not $doc.Contains($grp)) { continue }
+    foreach ($e in @($doc[$grp])) {
+      if ($null -eq $e) { continue }
+      foreach ($k in @($e.Keys)) { if ($script:EntryAllowed -notcontains [string]$k) { $p.Add("$grp に許可されていない項目: " + [string]$k) } }
+      if (-not $nameIdx.ContainsKey((Get-Str $e.streamer))) { $p.Add("$grp の streamer が登録情報にありません") }
+    }
+  }
+  if ($doc.Contains("lastRun") -and $null -ne $doc.lastRun) { foreach ($k in @($doc.lastRun.Keys)) { if ($script:LastRunAllowed -notcontains [string]$k) { $p.Add("lastRun に許可されていない項目: " + [string]$k) } } }
+  $names = New-Object System.Collections.Generic.List[string]
+  foreach ($n in @($doc.doneStreamers)) { $names.Add([string]$n) }
+  foreach ($n in @($doc.retryStreamers)) { $names.Add([string]$n) }
+  foreach ($n in @($doc.retryCounts.Keys)) { $names.Add([string]$n) }
+  foreach ($n in $names) { if (-not $nameIdx.ContainsKey($n)) { $p.Add("登録情報にない名前があります") ; break } }
+  $f = New-Object System.Collections.Generic.List[string]
+  Add-ForbiddenFindings $doc "" $f
+  foreach ($x in $f) { $p.Add("禁止された項目・ID: " + $x) }
+  return $p
 }
 
 function ConvertTo-Hash($o) {
@@ -205,7 +239,7 @@ $script:Rep = [PSCustomObject][ordered]@{
   registeredSeen = 0; rejectedSeen = 0; knownSeen = 0; duplicateSeen = 0; renamed = 0; reevaluated = 0; markedRegistered = 0; promotedFromUnknown = 0
   lapNumber = $null; lapCompleted = $false; waiting = $false; waitUntil = $null; saved = $false; saveResult = "not-requested"
   candidatesTotal = 0; unknownGamesTotal = 0; ledgerTotal = 0
-  metaLoaded = 0; metaPurged = 0; metaHydrated = 0; metaMissing = 0; metaWritten = 0; reevalNoMeta = 0; reevalSkippedNoMeta = 0; durableGuard = "not-run"
+  storeLoaded = 0; storePurged = 0; storeWritten = 0; storeMissing = $false; durableGuard = "not-run"
   skippedChannels = @(); permanentFailures = @(); warnings = @(); errors = @()
 }
 function Write-Report([string]$status, [int]$exitCode) {
@@ -228,7 +262,8 @@ function Write-Report([string]$status, [int]$exitCode) {
       "- 新規: 再生リスト $($r.newPlaylists) 件 → 候補 $($r.newCandidates)(HIGH $($r.newByConfidence.HIGH) / MEDIUM $($r.newByConfidence.MEDIUM) / LOW $($r.newByConfidence.LOW))・未登録ゲーム候補 $($r.newUnknownGames)(優先確認A $($r.newUnknownPriority) / 保留B $($r.newUnknownHold))・対象外 $($r.newIgnored)・除外済み $($r.newRejected)",
       "- 既知: 登録済み $($r.registeredSeen) / 除外済み $($r.rejectedSeen) / 既知 $($r.knownSeen) / 重複 $($r.duplicateSeen) / 名前変更 $($r.renamed) / 再判定 $($r.reevaluated)",
       "- 一巡: $(if ($r.lapCompleted) { '**完了**(' + $IntervalDays + '日間待機。日本時間 ' + $r.waitUntil + ' から再開)' } elseif ($r.waiting) { '待機中(' + $r.waitUntil + ' まで)' } else { '途中(第' + $r.lapNumber + '周)' })",
-      "- 状態の保存: $($r.saveResult) / 合計: 候補 $($r.candidatesTotal)・未登録ゲーム $($r.unknownGamesTotal)・台帳 $($r.ledgerTotal)"
+      "- 状態の保存: $($r.saveResult) / 合計: 候補 $($r.candidatesTotal)・未登録ゲーム $($r.unknownGamesTotal)・台帳 $($r.ledgerTotal)",
+      "- 期限付きデータ(Git に置かない): 読込 $($r.storeLoaded)・期限切れで削除 $($r.storePurged)・保存 $($r.storeWritten)・保存先なし $($r.storeMissing)"
     )
     foreach ($w in $script:Warnings) { $lines += "- 警告: $w" }
     foreach ($e in $script:Errors) { $lines += "- **エラー**: $e" }
@@ -257,6 +292,16 @@ for ($i = 0; $i -lt $total; $i++) {
   $seenCh[$cid] = $i
 }
 $script:Rep.totalChannels = $total
+# 登録情報の streamer 名(巡回状態はこの名前で持つ。重複・空は安全停止)と、登録順・構成のハッシュ
+$nameIdx = @{}
+for ($i = 0; $i -lt $total; $i++) {
+  $nm = Get-Str $channels[$i].streamer
+  if (-not $nm) { Stop-Safe "チャンネルID一覧の $i 番目の streamer が空です" }
+  if ($nameIdx.ContainsKey($nm)) { Stop-Safe "チャンネルID一覧の streamer 名が重複しています(巡回状態は名前で管理します): $nm" }
+  $nameIdx[$nm] = $i
+}
+$sha0 = [Security.Cryptography.SHA256]::Create()
+$registryHash = ([BitConverter]::ToString($sha0.ComputeHash((New-Object System.Text.UTF8Encoding($false)).GetBytes(((0..($total - 1) | ForEach-Object { Get-Str $channels[$_].streamer }) -join "`n")))) -replace '-', '').Substring(0, 16).ToLower()
 
 $corePath = Join-Path $scriptDir "data-core.js"
 $playlistsPath = Join-Path $scriptDir "data-playlists.js"
@@ -267,17 +312,15 @@ $gameDefsHash = ([BitConverter]::ToString($sha.ComputeHash($utf8.GetBytes($coreT
 $registered = New-Object System.Collections.Generic.HashSet[string]
 foreach ($m in [regex]::Matches([IO.File]::ReadAllText($playlistsPath, $utf8), 'playlistId:\s*"([^"]+)"')) { [void]$registered.Add($m.Groups[1].Value) }
 
-$crawlPath = Join-Path $StateDir "playlist-crawl-state.json"
-$ledgerPath = Join-Path $StateDir "playlist-ledger.json"
-$candPath = Join-Path $StateDir "discovered-playlist-candidates.json"
+$crawlPath = Join-Path $StateDir "playlist-crawl-state.json"   # 長期保存(Git)するのはこの1ファイルだけ(DISCOVER-187F-E)
 
-# ---- 期限付きの保存先(API 由来の情報。Git の状態とは別のフォルダ)----
+# ---- 期限付きの保存先(API 由来の情報・ID・判定根拠。Git の状態とは別のフォルダ)----
 $stFull = [IO.Path]::GetFullPath($StateDir).TrimEnd([char]92, [char]47)
 if (-not $CacheDir) { $CacheDir = $stFull + "-cache" }
 $cacheFull = [IO.Path]::GetFullPath($CacheDir).TrimEnd([char]92, [char]47)
 $sep = [IO.Path]::DirectorySeparatorChar
 if ($cacheFull -eq $stFull -or $cacheFull.StartsWith($stFull + $sep, [StringComparison]::OrdinalIgnoreCase) -or $stFull.StartsWith($cacheFull + $sep, [StringComparison]::OrdinalIgnoreCase)) { Stop-Safe "-CacheDir と -StateDir は別のフォルダにしてください(期限付きのAPIデータを長期保存の状態と混ぜない): $CacheDir" }
-$metaPath = Join-Path $CacheDir "playlist-meta-cache.json"
+$storePath = Join-Path $CacheDir "playlist-discovery-store.json"
 $viewPath = Join-Path $CacheDir "playlist-candidates-view.json"
 function Write-CacheJson([string]$path, [string]$text) {
   # 一時ファイルに書いて読み戻して検証してから置き換える(失敗しても既存は変わらない)
@@ -287,26 +330,34 @@ function Write-CacheJson([string]$path, [string]$text) {
   try { [IO.File]::WriteAllText($tmp, $text, $utf8); $null = Read-JsonFile $tmp; Move-Item -LiteralPath $tmp -Destination $path -Force }
   catch { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }; Stop-Safe ("期限付きデータを保存できません(長期保存の状態は変更していません): " + $_.Exception.Message) }
 }
-# 読み込みと期限切れの削除(キャッシュが無い・壊れていても止めない。使える情報が無いだけ)
-$meta = [ordered]@{}
-$metaPurged = 0
-if (Test-Path -LiteralPath $metaPath) {
+# 読み込みと期限切れの削除(キャッシュが無い・壊れていても止めない。使える情報が無いだけ。取得日時 f が使えない・29日以上・未来のものは使わず削除する)
+$storeEntries = [ordered]@{}
+$chanFetch = [ordered]@{}   # チャンネル(streamer 名)ごとの、再生リストを取得し終えた日時(f)。再生リストの確認が済んだ根拠(期限つき)
+$storePurged = 0
+$storeMissing = -not (Test-Path -LiteralPath $storePath)
+if (-not $storeMissing) {
   try {
-    $mraw = ConvertTo-Hash (Read-JsonFile $metaPath)
-    if ($null -eq $mraw -or $mraw.kind -ne "playlist-meta-cache" -or $null -eq $mraw.entries) { throw "形式が不正です" }
-    foreach ($k in @($mraw.entries.Keys)) {
-      $m = $mraw.entries[$k]
-      if ($m -is [System.Collections.IDictionary] -and (Test-MetaUsable $m.f)) { $meta[$k] = $m } else { $metaPurged++ }
+    $sraw = ConvertTo-Hash (Read-JsonFile $storePath)
+    if ($null -eq $sraw -or $sraw.kind -ne "playlist-discovery-store" -or $null -eq $sraw.entries) { throw "形式が不正です" }
+    foreach ($k in @($sraw.entries.Keys)) {
+      $m = $sraw.entries[$k]
+      if ($m -is [System.Collections.IDictionary] -and (Test-MetaUsable $m.f)) { $storeEntries[[string]$k] = $m } else { $storePurged++ }
     }
-  } catch { $script:Warnings.Add("期限付きデータ(playlist-meta-cache.json)を読めないため使いません: $($_.Exception.Message)"); $meta = [ordered]@{}; $metaPurged = -1 }
+    if ($sraw.channelFetch -is [System.Collections.IDictionary]) {
+      foreach ($k in @($sraw.channelFetch.Keys)) { if ($nameIdx.ContainsKey([string]$k) -and (Test-MetaUsable $sraw.channelFetch[$k])) { $chanFetch[[string]$k] = Get-Stamp $sraw.channelFetch[$k] } else { $storePurged++ } }
+    }
+  } catch { $script:Warnings.Add("期限付きデータ(playlist-discovery-store.json)を読めないため使いません: $($_.Exception.Message)"); $storeEntries = [ordered]@{}; $chanFetch = [ordered]@{}; $storePurged = -1 }
 }
-$script:Rep.metaPurged = [Math]::Max(0, $metaPurged)
-$script:Rep.metaLoaded = $meta.Count
-function Save-MetaOnly() {
-  # 待機中などで取得しないとき、期限切れだけを削除して保存する(API 由来データを期限後に残さない)
-  if ($Save -and ($metaPurged -ne 0) -and (Test-Path -LiteralPath $metaPath)) {
-    $doc = [ordered]@{ schemaVersion = 1; kind = "playlist-meta-cache"; note = "API 由来の再生リスト情報(タイトル・本数・公開日)。取得日時 f から29日を超えて保存しない。Git に置かない"; updatedAt = $nowStr; entries = $meta }
-    Write-CacheJson $metaPath (ConvertTo-JsonText $doc)
+$script:Rep.storePurged = [Math]::Max(0, $storePurged)
+$script:Rep.storeLoaded = $storeEntries.Count
+$script:Rep.storeMissing = $storeMissing
+function New-StoreDoc($entries, $chan) {
+  return [ordered]@{ schemaVersion = 1; kind = "playlist-discovery-store"; note = "再生リストID・チャンネルID・タイトル・判定根拠などの API 由来の情報。取得日時 f から29日を超えて保存しない(21日で更新対象)。Git に置かない"; updatedAt = $nowStr; channelFetch = $chan; entries = $entries }
+}
+function Save-StoreOnly() {
+  # 待機中などで取得しないとき、期限切れだけを削除して保存する(f は延ばさない。API 由来データを期限後に残さない)
+  if ($Save -and ($storePurged -ne 0) -and (Test-Path -LiteralPath $storePath)) {
+    Write-CacheJson $storePath (ConvertTo-JsonText (New-StoreDoc $storeEntries $chanFetch))
   }
 }
 
@@ -348,73 +399,66 @@ function Get-UnknownClass([string]$title) {
 }
 
 $validStatus = @("pending", "held", "registered", "rejected")
-function Test-StateData($crawl, $ledgerList, $candList, $unkList) {
+function Test-CrawlData($crawl) {
   $problems = New-Object System.Collections.Generic.List[string]
-  if ((Get-Int $crawl.schemaVersion) -ne $script:SchemaVersion) { $problems.Add("playlist-crawl-state.json の schemaVersion が不正です") }
+  if (@(1, 2) -notcontains (Get-Int $crawl.schemaVersion)) { $problems.Add("playlist-crawl-state.json の schemaVersion が不正です") }
   $ni = $crawl.nextIndex
   if (-not ($ni -is [int] -or $ni -is [long]) -or [int]$ni -lt 0 -or [int]$ni -gt $total) { $problems.Add("nextIndex が範囲外です: $ni") }
   if (-not ($crawl.lap -is [int] -or $crawl.lap -is [long]) -or [int]$crawl.lap -lt 1) { $problems.Add("lap が不正です") }
   if ($crawl.nextStartDateJst -and -not (Test-JstDateText ([string]$crawl.nextStartDateJst))) { $problems.Add("nextStartDateJst が不正な日付です: $($crawl.nextStartDateJst)") }
-  foreach ($cid in @($crawl.retryChannelIds)) { if (-not $seenCh.ContainsKey([string]$cid)) { $problems.Add("retryChannelIds に対象外のチャンネルがあります: $cid") } }
-  foreach ($k in $crawl.retryCounts.Keys) { if ((Get-Int $crawl.retryCounts[$k]) -lt 1) { $problems.Add("retryCounts が不正です: $k") } }
+  return $problems
+}
+function Test-StoreLists($ledgerList, $candList, $unkList) {
+  $problems = New-Object System.Collections.Generic.List[string]
   $ids = @{}
   foreach ($e in $ledgerList) {
     $id = Get-Str $e.playlistId
     if (-not $id) { $problems.Add("台帳に playlistId の無い項目があります"); continue }
-    if ($ids.ContainsKey($id)) { $problems.Add("台帳に重複があります: $id") }
+    if ($ids.ContainsKey($id)) { $problems.Add("台帳に重複があります (再生リストIDはログに出しません)") }
     $ids[$id] = $true
-    if (@("candidate", "unknown", "ignored", "rejected") -notcontains (Get-Str $e.status)) { $problems.Add("台帳の status が不正です: $id") }
+    if (@("candidate", "unknown", "ignored", "rejected") -notcontains (Get-Str $e.status)) { $problems.Add("台帳の status が不正です (再生リストIDはログに出しません)") }
   }
   $cids = @{}
   foreach ($c in $candList) {
     $id = Get-Str $c.playlistId
     if (-not $id) { $problems.Add("候補に playlistId の無い項目があります"); continue }
-    if ($cids.ContainsKey($id)) { $problems.Add("候補に重複があります: $id") }
+    if ($cids.ContainsKey($id)) { $problems.Add("候補に重複があります (再生リストIDはログに出しません)") }
     $cids[$id] = "c"
-    if ($validStatus -notcontains (Get-Str $c.status)) { $problems.Add("候補の status が不正です: $id") }
-    if (-not (Get-Str $c.game)) { $problems.Add("候補に game がありません: $id") }
+    if ($validStatus -notcontains (Get-Str $c.status)) { $problems.Add("候補の status が不正です (再生リストIDはログに出しません)") }
+    if (-not (Get-Str $c.game)) { $problems.Add("候補に game がありません (再生リストIDはログに出しません)") }
   }
   foreach ($u in $unkList) {
     $id = Get-Str $u.playlistId
     if (-not $id) { $problems.Add("未登録ゲーム候補に playlistId の無い項目があります"); continue }
-    if ($cids.ContainsKey($id)) { $problems.Add("候補と未登録ゲーム候補で重複しています: $id") }
+    if ($cids.ContainsKey($id)) { $problems.Add("候補と未登録ゲーム候補で重複しています (再生リストIDはログに出しません)") }
     $cids[$id] = "u"
-    if ($validStatus -notcontains (Get-Str $u.status)) { $problems.Add("未登録ゲーム候補の status が不正です: $id") }
+    if ($validStatus -notcontains (Get-Str $u.status)) { $problems.Add("未登録ゲーム候補の status が不正です (再生リストIDはログに出しません)") }
   }
   return $problems
 }
 
-# 状態の読み込み(3ファイルとも無ければ初回。一部だけ無い・壊れている場合は安全停止)
-$exists = @((Test-Path -LiteralPath $crawlPath), (Test-Path -LiteralPath $ledgerPath), (Test-Path -LiteralPath $candPath))
-$existCount = @($exists | Where-Object { $_ }).Count
-if ($existCount -ne 0 -and $existCount -ne 3) { Stop-Safe "状態ファイルが一部しかありません(3ファイルがそろっている必要があります): $StateDir" }
-if ($existCount -eq 3) {
-  try {
-    $crawl = ConvertTo-Hash (Read-JsonFile $crawlPath)
-    $ledgerRaw = ConvertTo-Hash (Read-JsonFile $ledgerPath)
-    $candRaw = ConvertTo-Hash (Read-JsonFile $candPath)
-  } catch { Stop-Safe "状態ファイルのJSONが読めません: $($_.Exception.Message)" }
-  if ($null -eq $crawl -or $null -eq $ledgerRaw -or $null -eq $candRaw) { Stop-Safe "状態ファイルの中身が空です" }
-  if (@(1, 2) -notcontains (Get-Int $ledgerRaw.schemaVersion) -or @(1, 2) -notcontains (Get-Int $candRaw.schemaVersion)) { Stop-Safe "状態ファイルの schemaVersion が不正です" }
-  foreach ($k in @("retryChannelIds", "skippedChannels", "permanentFailures")) { if ($null -eq $crawl[$k]) { $crawl[$k] = @() } }
+# 巡回状態の読み込み(長期保存は playlist-crawl-state.json だけ。無ければ初回。壊れている場合は安全停止)
+$existCount = $(if (Test-Path -LiteralPath $crawlPath) { 1 } else { 0 })
+foreach ($lp in @("playlist-ledger.json", "discovered-playlist-candidates.json")) { if (Test-Path -LiteralPath (Join-Path $StateDir $lp)) { $script:Warnings.Add("旧形式の状態ファイル($lp)は読みません(ID・API 由来の情報は期限付きの保存先で管理します。このファイルは変更しません)") } }
+if ($existCount -eq 1) {
+  try { $crawl = ConvertTo-Hash (Read-JsonFile $crawlPath) } catch { Stop-Safe "状態ファイルのJSONが読めません: $($_.Exception.Message)" }
+  if ($null -eq $crawl) { Stop-Safe "状態ファイルの中身が空です" }
+  foreach ($k in @($crawl.Keys)) { if (($script:CrawlAllowed -notcontains [string]$k) -and [string]$k -ne "retryChannelIds") { $script:Warnings.Add("巡回状態に想定外の項目があります(保存では取り除きます): $k") } }
+  $pr0 = Test-CrawlData $crawl
+  if ($pr0.Count -gt 0) { Stop-Safe ("状態ファイルの検証に失敗しました: " + (($pr0 | Select-Object -First 5) -join " / ")) }
+  foreach ($k in @("skippedChannels", "permanentFailures")) { if ($null -eq $crawl[$k]) { $crawl[$k] = @() } }
   if ($null -eq $crawl.retryCounts) { $crawl.retryCounts = [ordered]@{} }
-  $ledgerList = New-Object System.Collections.Generic.List[object]; foreach ($e in @($ledgerRaw.playlists)) { $ledgerList.Add($e) }
-  $candList = New-Object System.Collections.Generic.List[object]; foreach ($e in @($candRaw.candidates)) { $candList.Add($e) }
-  $unkList = New-Object System.Collections.Generic.List[object]; foreach ($e in @($candRaw.unknownGames)) { $unkList.Add($e) }
-  $pr = Test-StateData $crawl $ledgerList $candList $unkList
-  if ($pr.Count -gt 0) { Stop-Safe ("状態ファイルの検証に失敗しました: " + (($pr | Select-Object -First 5) -join " / ")) }
 } else {
   $crawl = [ordered]@{
     schemaVersion = $script:SchemaVersion; nextIndex = 0; lap = 1; lapStartedAt = $null; waitUntil = $null; nextStartDateJst = $null; lastLapCompletedAt = $null; completedLaps = 0
-    gameDefsHash = $gameDefsHash; classifierVersion = $script:ClassifierVersion; channelCount = $total
-    retryChannelIds = @(); retryCounts = [ordered]@{}; skippedChannels = @(); permanentFailures = @(); lastRun = $null
+    gameDefsHash = $gameDefsHash; classifierVersion = $script:ClassifierVersion; channelCount = $total; registryHash = $registryHash
+    doneStreamers = @(); retryStreamers = @(); retryCounts = [ordered]@{}; skippedChannels = @(); permanentFailures = @(); lastRun = $null
   }
-  $ledgerList = New-Object System.Collections.Generic.List[object]
-  $candList = New-Object System.Collections.Generic.List[object]
-  $unkList = New-Object System.Collections.Generic.List[object]
 }
-if ((Get-Int $crawl.channelCount) -ne $total -and $existCount -eq 3) { $script:Warnings.Add("チャンネル数が前回と違います($($crawl.channelCount) → $total)。巡回位置は範囲内に収めて続けます") }
+if ((Get-Int $crawl.channelCount) -ne $total -and $existCount -eq 1) { $script:Warnings.Add("チャンネル数が前回と違います($($crawl.channelCount) → $total)。巡回済みの名前を基準に続けます") }
+if ($existCount -eq 1 -and $crawl.registryHash -and [string]$crawl.registryHash -ne $registryHash) { $script:Warnings.Add("チャンネルの登録順・構成が前回と違います。巡回済みのチャンネル名を基準に、残りを続けます(漏れ・重複なし)") }
 $crawl.channelCount = $total
+$crawl.registryHash = $registryHash
 foreach ($k in @("lapStartedAt", "waitUntil", "lastLapCompletedAt")) { $crawl[$k] = Get-Stamp $crawl[$k] }
 # 既存の状態(waitUntil だけを持つ72時間方式)との互換: 完了日(日本時間)から nextStartDateJst を導く
 if (-not $crawl.nextStartDateJst -and $crawl.waitUntil) {
@@ -423,17 +467,64 @@ if (-not $crawl.nextStartDateJst -and $crawl.waitUntil) {
     $crawl.nextStartDateJst = Add-JstDays (Get-JstDate $basis) ($IntervalDays + 1)
   } catch { Stop-Safe "待機の日時を解釈できません(waitUntil / lastLapCompletedAt): $($_.Exception.Message)" }
 }
+$crawl.schemaVersion = $script:SchemaVersion
 
-# API 由来の項目(タイトル・本数・公開日)は期限付きの保存先から、使えるものだけを戻す。無い・期限切れ・取得日時が不明なら空にする
-# (旧形式 schemaVersion 1 の状態ファイルに残っていた値も、取得日時が分からないので使わない)
-function Set-ApiFields($e) {
-  $m = $meta[(Get-Str $e.playlistId)]
-  if ($m -and (Test-MetaUsable $m.f)) {
-    $e.title = Get-Str $m.title; $e.itemCount = $(if ($null -eq $m.itemCount) { $null } else { Get-Int $m.itemCount }); $e.publishedAt = Get-Stamp $m.publishedAt
-    $script:Rep.metaHydrated++
-  } else { $e.title = ""; $e.itemCount = $null; $e.publishedAt = $null; $script:Rep.metaMissing++ }
+# 巡回状態の名前(registry の streamer 名)を、内部で使う channelId に読み替える。旧形式(channelId で保存)も読める。登録情報から消えたものは捨てる
+$cidToName = @{}; for ($i = 0; $i -lt $total; $i++) { $cidToName[(Get-Str $channels[$i].channelId)] = (Get-Str $channels[$i].streamer) }
+function Resolve-ChannelRef([string]$ref) {
+  if ($seenCh.ContainsKey($ref)) { return $ref }
+  if ($nameIdx.ContainsKey($ref)) { return (Get-Str $channels[$nameIdx[$ref]].channelId) }
+  return $null
 }
-foreach ($lst in @($ledgerList, $candList, $unkList)) { foreach ($x in $lst) { Set-ApiFields $x } }
+$retryIds = New-Object System.Collections.Generic.List[string]
+$retryCounts = [ordered]@{}
+foreach ($x in @(@($crawl.retryStreamers) + @($crawl.retryChannelIds))) {
+  if ($null -eq $x) { continue }
+  $c = Resolve-ChannelRef ([string]$x)
+  if ($c -and -not $retryIds.Contains($c)) { $retryIds.Add($c) } elseif (-not $c) { $script:Warnings.Add("再試行リストに登録情報にないチャンネルがありました(捨てます)") }
+}
+foreach ($k in @($crawl.retryCounts.Keys)) {
+  $c = Resolve-ChannelRef ([string]$k)
+  if ($c -and (Get-Int $crawl.retryCounts[$k]) -ge 1) { $retryCounts[$c] = Get-Int $crawl.retryCounts[$k] }
+}
+function ConvertTo-NameEntries($list) {
+  # スキップ・恒久失敗の記録は streamer 名で持つ(旧形式の channelId は名前に読み替えて捨てる)
+  $out = New-Object System.Collections.Generic.List[object]
+  foreach ($e in $list) {   # List でも配列でも(@() で包むと PowerShell 5.1 は型エラーになることがある)
+    if ($null -eq $e) { continue }
+    $nm = Get-Str $e.streamer
+    if (-not $nm -and $e.channelId) { $nm = Get-Str $cidToName[(Get-Str $e.channelId)] }
+    if (-not $nameIdx.ContainsKey($nm)) { continue }
+    $out.Add([ordered]@{ streamer = $nm; errorType = Get-Str $e.errorType; lap = (Get-Int $e.lap); at = (Get-Stamp $e.at) })
+  }
+  return $out.ToArray()
+}
+$crawl.skippedChannels = [object[]]@(ConvertTo-NameEntries $crawl.skippedChannels)
+$crawl.permanentFailures = [object[]]@(ConvertTo-NameEntries $crawl.permanentFailures)
+if ($null -ne $crawl.lastLapSkippedChannels) { $crawl.lastLapSkippedChannels = [object[]]@(ConvertTo-NameEntries $crawl.lastLapSkippedChannels) }
+# 巡回済みの名前(登録順が変わっても、漏れ・重複なく続けるための基準)。旧形式(nextIndex だけ)は先頭から nextIndex 件を巡回済みとみなす
+$doneSet = New-Object System.Collections.Generic.HashSet[string]
+if ($null -ne $crawl.doneStreamers) { foreach ($n in @($crawl.doneStreamers)) { if ($nameIdx.ContainsKey([string]$n)) { [void]$doneSet.Add([string]$n) } } }
+else { $lim = [Math]::Min([int]$crawl.nextIndex, $total); for ($i = 0; $i -lt $lim; $i++) { [void]$doneSet.Add((Get-Str $channels[$i].streamer)) } }
+
+# 期限付きの保存先から、台帳・候補・未登録ゲーム候補を戻す(使えるもの=取得日時 f から29日未満だけ。f は延ばさない)
+$ledgerList = New-Object System.Collections.Generic.List[object]
+$candList = New-Object System.Collections.Generic.List[object]
+$unkList = New-Object System.Collections.Generic.List[object]
+$fAt = @{}
+foreach ($k in @($storeEntries.Keys)) {
+  $e = $storeEntries[$k]
+  $fAt[$k] = Get-Stamp $e.f
+  if ($e.ledger -is [System.Collections.IDictionary]) { $ledgerList.Add($e.ledger) }
+  if ($e.candidate -is [System.Collections.IDictionary]) { $candList.Add($e.candidate) }
+  if ($e.unknown -is [System.Collections.IDictionary]) { $unkList.Add($e.unknown) }
+}
+$spr = Test-StoreLists $ledgerList $candList $unkList
+$mism = 0; foreach ($lst in @($ledgerList, $candList, $unkList)) { foreach ($x in $lst) { if ($null -ne $x -and -not $fAt.ContainsKey((Get-Str $x.playlistId))) { $mism++ } } }
+if ($spr.Count -gt 0 -or $mism -gt 0) {
+  $script:Warnings.Add("期限付きデータの内容が不正なため使いません(次の取得で作り直します): " + (($spr | Select-Object -First 3) -join " / "))
+  $ledgerList = New-Object System.Collections.Generic.List[object]; $candList = New-Object System.Collections.Generic.List[object]; $unkList = New-Object System.Collections.Generic.List[object]; $fAt = @{}; $storeEntries = [ordered]@{}; $storePurged = -1
+}
 
 # 元の状態(保存前の不変条件チェック用)
 $oldStatus = @{}
@@ -441,21 +532,34 @@ foreach ($c in $candList) { $oldStatus[(Get-Str $c.playlistId)] = Get-Str $c.sta
 foreach ($u in $unkList) { $oldStatus[(Get-Str $u.playlistId)] = Get-Str $u.status }
 
 $script:Rep.lapNumber = [int]$crawl.lap
-$script:Rep.startIndex = [int]$crawl.nextIndex
 
-# ---- 待機(一巡完了後 -IntervalDays 日間はAPIを使わない)----
-$retryIds = New-Object System.Collections.Generic.List[string]; foreach ($x in @($crawl.retryChannelIds)) { $retryIds.Add([string]$x) }
-$retryCounts = $crawl.retryCounts
+# ---- 長期保存(Git)する巡回状態の文書。許可リストの項目だけを、登録情報の名前で持つ(ID・API 由来の項目は含めない)----
+function New-CrawlDoc($retry, $counts, $skip, $permList, $done) {
+  $rn = New-Object System.Collections.Generic.List[string]
+  foreach ($cid in $retry) { $rn.Add((Get-Str $channels[$seenCh[[string]$cid]].streamer)) }
+  $rc = [ordered]@{}
+  foreach ($k in @($counts.Keys)) { $rc[(Get-Str $channels[$seenCh[[string]$k]].streamer)] = (Get-Int $counts[$k]) }
+  $dn = New-Object System.Collections.Generic.List[string]
+  for ($i = 0; $i -lt $total; $i++) { $nm = Get-Str $channels[$i].streamer; if ($done.Contains($nm)) { $dn.Add($nm) } }
+  $doc = [ordered]@{
+    schemaVersion = $script:SchemaVersion; nextIndex = $crawl.nextIndex; lap = $crawl.lap; lapStartedAt = $crawl.lapStartedAt; waitUntil = $crawl.waitUntil; nextStartDateJst = $crawl.nextStartDateJst
+    lastLapCompletedAt = $crawl.lastLapCompletedAt; completedLaps = $crawl.completedLaps; gameDefsHash = $crawl.gameDefsHash; classifierVersion = $crawl.classifierVersion
+    channelCount = $total; registryHash = $registryHash; doneStreamers = [object[]]$dn.ToArray(); retryStreamers = [object[]]$rn.ToArray(); retryCounts = $rc
+    skippedChannels = [object[]]@(ConvertTo-NameEntries $skip); permanentFailures = [object[]]@(ConvertTo-NameEntries $permList)
+  }
+  if ($null -ne $crawl.lastLapSkippedChannels) { $doc.lastLapSkippedChannels = [object[]]@(ConvertTo-NameEntries $crawl.lastLapSkippedChannels) }
+  $doc.lastRun = $crawl.lastRun
+  return $doc
+}
 $trial = [bool]$TrialIndexes
 if ($InitState) {
   if ($existCount -ne 0) { Stop-Safe "-InitState: 状態ファイルがすでにあります(上書きしません): $StateDir" }
   New-Item -ItemType Directory -Path $StateDir -Force | Out-Null
-  $initLedger = [ordered]@{ schemaVersion = $script:DurableSchema; note = "登録済み以外で見た再生リストの台帳(DISCOVER-187)。登録済みは data-playlists.js が正本。API 由来の項目(タイトル等)は含まない"; updatedAt = $nowStr; playlists = @() }
-  $initCand = [ordered]@{ schemaVersion = $script:DurableSchema; note = "確認待ち候補(自動登録しない)。status: pending / held / registered / rejected。API 由来の項目(タイトル等)は含まない"; updatedAt = $nowStr; candidates = @(); unknownGames = @() }
-  [IO.File]::WriteAllText($ledgerPath, (ConvertTo-JsonText $initLedger), $utf8)
-  [IO.File]::WriteAllText($candPath, (ConvertTo-JsonText $initCand), $utf8)
-  [IO.File]::WriteAllText($crawlPath, (ConvertTo-JsonText $crawl), $utf8)
-  $script:Rep.saveResult = "initialized"; $script:Rep.saved = $true
+  $initDoc = New-CrawlDoc @() ([ordered]@{}) @() @() $doneSet
+  $ib = @(Test-DurableAllowlist $initDoc)
+  if ($ib.Count -gt 0) { Stop-Safe ("初期状態の検査に失敗しました: " + ($ib -join " / ")) }
+  [IO.File]::WriteAllText($crawlPath, (ConvertTo-JsonText $initDoc), $utf8)
+  $script:Rep.saveResult = "initialized"; $script:Rep.saved = $true; $script:Rep.durableGuard = "ok"
   Write-Output "初期状態を書き出しました: $StateDir"
   Write-Report "initialized" 0
   exit 0
@@ -466,7 +570,7 @@ if ($crawl.nextStartDateJst -and $retryIds.Count -eq 0 -and -not $trial) {
   if ([string]::CompareOrdinal($todayJst, [string]$crawl.nextStartDateJst) -lt 0) {
     $script:Rep.waiting = $true; $script:Rep.waitUntil = "$($crawl.nextStartDateJst) (JST)"; $script:Rep.endIndex = [int]$crawl.nextIndex
     $script:Rep.candidatesTotal = $candList.Count; $script:Rep.unknownGamesTotal = $unkList.Count; $script:Rep.ledgerTotal = $ledgerList.Count
-    Save-MetaOnly
+    Save-StoreOnly
     $script:Rep.saveResult = "no-change (waiting)"
     Write-Output "一巡完了後の待機中です(日本時間 $($crawl.nextStartDateJst) から再開。今日は $todayJst)。APIは使いません。"
     Write-Report "waiting" 0
@@ -475,10 +579,11 @@ if ($crawl.nextStartDateJst -and $retryIds.Count -eq 0 -and -not $trial) {
 }
 
 # ---- 取得対象の組み立て(再試行チャンネル → 巡回位置から最後まで)----
-$nextIndex = [int]$crawl.nextIndex
 $retryIdx = @(foreach ($cid in $retryIds) { $seenCh[$cid] })
-$cursorIdx = @(if ($nextIndex -lt $total) { $nextIndex..($total - 1) })
-$allIdx = @($retryIdx + $cursorIdx | Select-Object -Unique)
+$orderIdx = @(for ($i = 0; $i -lt $total; $i++) { if (-not $doneSet.Contains((Get-Str $channels[$i].streamer))) { $i } })   # 巡回済みの名前を除いたチャンネルを登録順に
+$nextIndex = $(if ($orderIdx.Count -gt 0) { [int]$orderIdx[0] } else { $total })
+$script:Rep.startIndex = $nextIndex
+$allIdx = @($retryIdx + $orderIdx | Select-Object -Unique)
 if ($trial) {
   $allIdx = @()
   foreach ($tok in ($TrialIndexes -split ',')) {
@@ -541,7 +646,7 @@ try {
     $n = (Get-Int $retryCounts[$cid]) + 1
     if ($n -gt $MaxRetries) {
       $retryCounts.Remove($cid); [void]$retryIds.Remove($cid)
-      $skipped.Add([ordered]@{ channelId = $cid; streamer = $name; errorType = $errType; lap = [int]$crawl.lap; at = $nowStr })
+      $skipped.Add([ordered]@{ streamer = $name; errorType = $errType; lap = [int]$crawl.lap; at = $nowStr })
       $script:Rep.channelsSkipped++
     } else {
       $retryCounts[$cid] = $n
@@ -551,6 +656,9 @@ try {
     $script:Rep.channelsFailed++
   }
 
+  $doneNow = New-Object System.Collections.Generic.HashSet[string]
+  foreach ($n in $doneSet) { [void]$doneNow.Add($n) }
+  $p = 0
   if ($trial) {
     # 限定試験: 巡回位置・再試行は扱わず、成功したチャンネルだけを判定する(状態は保存しない)
     $cursor = $nextIndex
@@ -571,28 +679,29 @@ try {
       $script:Rep.channelsNotReached++
     } elseif (@("CHANNEL_NOT_FOUND", "API_ERROR_channelNotFound") -contains [string]$r.errorType) {
       $retryCounts.Remove($cid); [void]$retryIds.Remove($cid)
-      $perm.Add([ordered]@{ channelId = $cid; streamer = $name; errorType = "CHANNEL_NOT_FOUND"; lap = [int]$crawl.lap; at = $nowStr }); $script:Rep.channelsPermanentFailure++; $script:Rep.channelsFailed++
+      $perm.Add([ordered]@{ streamer = $name; errorType = "CHANNEL_NOT_FOUND"; lap = [int]$crawl.lap; at = $nowStr }); $script:Rep.channelsPermanentFailure++; $script:Rep.channelsFailed++
     } else { Register-Failure $cid ([string]$r.errorType) $name }
   }
 
-  # 巡回位置のチャンネル(先頭から順に確定し、未確定のところで止める)
-  $cursor = $nextIndex
-  while ($cursor -lt $total) {
-    $cid = Get-Str $channels[$cursor].channelId; $name = Get-Str $channels[$cursor].streamer
-    if ($retryIds.Contains($cid) -and -not ($byIdx.ContainsKey($cursor))) { $cursor++; continue }   # 再試行リストで管理中
-    if (-not $byIdx.ContainsKey($cursor)) { break }
-    $r = $byIdx[$cursor]
-    if ($r.status -eq "success" -and (Get-Str $r.channelId) -eq $cid) { $completed.Add($r); $script:Rep.channelsCompleted++; $cursor++; continue }
+  # 巡回の続き(巡回済みの名前を除いたチャンネルを登録順に。先頭から順に確定し、未確定のところで止める)
+  while ($p -lt $orderIdx.Count) {
+    $ix = $orderIdx[$p]
+    $cid = Get-Str $channels[$ix].channelId; $name = Get-Str $channels[$ix].streamer
+    if ($retryIds.Contains($cid) -and -not ($byIdx.ContainsKey($ix))) { [void]$doneNow.Add($name); $p++; continue }   # 再試行リストで管理中
+    if (-not $byIdx.ContainsKey($ix)) { break }
+    $r = $byIdx[$ix]
+    if ($r.status -eq "success" -and (Get-Str $r.channelId) -eq $cid) { $completed.Add($r); $script:Rep.channelsCompleted++; [void]$doneNow.Add($name); $p++; continue }
     if ($r.errorType -in @("API_BUDGET_EXCEEDED", "QUOTA_ERROR", "API_KEY_INVALID")) { break }
     if ($isGlobalStop -and $stopReason -eq "consecutive-failures") { break }   # 全体障害の巻き込みを個別失敗として数えない
     if (@("CHANNEL_NOT_FOUND", "API_ERROR_channelNotFound") -contains [string]$r.errorType) {
-      $perm.Add([ordered]@{ channelId = $cid; streamer = $name; errorType = "CHANNEL_NOT_FOUND"; lap = [int]$crawl.lap; at = $nowStr }); $script:Rep.channelsPermanentFailure++; $script:Rep.channelsFailed++
-      $cursor++; continue
+      $perm.Add([ordered]@{ streamer = $name; errorType = "CHANNEL_NOT_FOUND"; lap = [int]$crawl.lap; at = $nowStr }); $script:Rep.channelsPermanentFailure++; $script:Rep.channelsFailed++
+      [void]$doneNow.Add($name); $p++; continue
     }
     Register-Failure $cid ([string]$r.errorType) $name
-    $cursor++
+    [void]$doneNow.Add($name); $p++
   }
-  $script:Rep.channelsNotReached += [Math]::Max(0, $total - $cursor)
+  $script:Rep.channelsNotReached += [Math]::Max(0, $orderIdx.Count - $p)
+  $cursor = $total; for ($i = 0; $i -lt $total; $i++) { if (-not $doneNow.Contains((Get-Str $channels[$i].streamer))) { $cursor = $i; break } }
   $script:Rep.endIndex = $cursor
   }
 
@@ -610,17 +719,17 @@ try {
   $candMap = @{}; foreach ($c in $candList) { $candMap[(Get-Str $c.playlistId)] = $c }
   $unkMap = @{}; foreach ($u in $unkList) { $unkMap[(Get-Str $u.playlistId)] = $u }
   $fetchedIds = @{}
-  $metaNew = @{}
   $toClassify = New-Object System.Collections.Generic.List[object]
   $classifyIds = @{}
   $newIds = @{}
-  $hashChanged = ($existCount -eq 3 -and ((Get-Str $crawl.gameDefsHash) -ne $gameDefsHash -or (Get-Int $crawl.classifierVersion) -ne $script:ClassifierVersion))
+  $hashChanged = ($existCount -eq 1 -and ((Get-Str $crawl.gameDefsHash) -ne $gameDefsHash -or (Get-Int $crawl.classifierVersion) -ne $script:ClassifierVersion))
   function Add-Classify($streamer, $channelId, $id, $title, $desc, $itemCount, $publishedAt) {
     if ($classifyIds.ContainsKey($id)) { return }
     $classifyIds[$id] = $true
     $toClassify.Add([ordered]@{ playlistId = $id; streamer = $streamer; channelId = $channelId; title = $title; description = $desc; itemCount = $itemCount; publishedAt = $publishedAt })
   }
   foreach ($r in $completed) {
+    $rsn = Get-Str $r.streamer; if ($nameIdx.ContainsKey($rsn)) { $chanFetch[$rsn] = $nowStr }   # このチャンネルの再生リストを取得し終えた日時(確認済みの根拠。期限つき)
     foreach ($pl in @($r.playlists)) {
       $id = Get-Str $pl.playlistId
       if (-not $id) { continue }
@@ -639,15 +748,14 @@ try {
         if ($ledger.ContainsKey($id)) { $ledger.Remove($id) }
         continue
       }
-      $metaNew[$id] = [ordered]@{ title = $title; itemCount = $itemCount; publishedAt = $pub; f = $nowStr }
+      $fAt[$id] = $nowStr   # 取得し直したので取得日時を更新する(取得できなかった分の取得日時は変えない)
       $known = $ledger.ContainsKey($id) -or $candMap.ContainsKey($id) -or $unkMap.ContainsKey($id)
       if ($known) {
         $script:Rep.knownSeen++
         $le = $ledger[$id]
         $oldTitle = if ($le) { Get-Str $le.title } elseif ($candMap[$id]) { Get-Str $candMap[$id].title } else { Get-Str $unkMap[$id].title }
         $oldCount = if ($le) { $le.itemCount } else { $null }
-        $noMeta = ($oldTitle -eq "")   # 期限付きデータが無い(期限切れ・キャッシュ削除)ときは、前の名前を比べられないので再判定する
-        $renamedNow = (-not $noMeta -and $title -ne $oldTitle)
+        $renamedNow = ($title -ne $oldTitle)
         if ($renamedNow) { $script:Rep.renamed++ }
         foreach ($rec in @($le, $candMap[$id], $unkMap[$id])) {
           if ($rec) {
@@ -656,8 +764,7 @@ try {
         }
         if ($le) { $le.lastSeenAt = $nowStr; $le.streamer = Get-Str $r.streamer; $le.channelId = Get-Str $r.channelId }
         # 再判定: 名前が変わった / 空だったplaylistに動画が入った(除外済み・保留・登録済みは対象外)
-        $reeval = $le -and (@("ignored", "unknown") -contains (Get-Str $le.status)) -and ($renamedNow -or $noMeta -or ($oldCount -eq 0 -and $itemCount -gt 0))
-        if ($reeval -and $noMeta -and -not $renamedNow) { $script:Rep.reevalNoMeta++ }
+        $reeval = $le -and (@("ignored", "unknown") -contains (Get-Str $le.status)) -and ($renamedNow -or ($oldCount -eq 0 -and $itemCount -gt 0))
         if ($reeval -and $unkMap.ContainsKey($id) -and (Get-Str $unkMap[$id].status) -ne "pending") { $reeval = $false }
         if ($reeval) { $script:Rep.reevaluated++; Add-Classify (Get-Str $r.streamer) (Get-Str $r.channelId) $id $title $desc $itemCount $pub }
         continue
@@ -674,7 +781,6 @@ try {
       if (@("ignored", "unknown") -notcontains (Get-Str $le.status)) { continue }
       if ($unkMap.ContainsKey($id) -and (Get-Str $unkMap[$id].status) -ne "pending") { continue }
       if ($classifyIds.ContainsKey($id)) { continue }
-      if (-not (Get-Str $le.title)) { $script:Rep.reevalSkippedNoMeta++; continue }   # タイトルが使えない(期限切れ)ものは、次に取得したときに判定する
       $script:Rep.reevaluated++
       Add-Classify (Get-Str $le.streamer) (Get-Str $le.channelId) $id (Get-Str $le.title) "" $le.itemCount (Get-Str $le.publishedAt)
     }
@@ -807,8 +913,6 @@ try {
   foreach ($le in $ledger.Values) { if ((Get-Str $le.reason) -eq "pending-classification") { $le.status = "ignored"; $le.reason = "unclassified" } }
 
   # ---- 巡回位置・一巡完了の更新 ----
-  $crawl.retryChannelIds = [object[]]@($retryIds | ForEach-Object { $_ })
-  $crawl.retryCounts = $retryCounts
   $crawl.skippedChannels = [object[]]$skipped.ToArray()
   $crawl.permanentFailures = [object[]]$perm.ToArray()
   $crawl.nextIndex = $cursor
@@ -821,6 +925,7 @@ try {
     $crawl.nextStartDateJst = Add-JstDays (Get-JstDate $nowDto) ($IntervalDays + 1)
     $crawl.waitUntil = Get-Stamp ([DateTimeOffset]::new([datetime]::ParseExact($crawl.nextStartDateJst, "yyyy-MM-dd", [Globalization.CultureInfo]::InvariantCulture), [TimeSpan]::FromHours(9)))   # 参考値(再開する日の 0:00 JST の UTC 表記)
     $crawl.nextIndex = 0
+    $doneNow = New-Object System.Collections.Generic.HashSet[string]   # 次の周回は全チャンネルが未巡回
     $crawl.lap = [int]$crawl.lap + 1
     $crawl.lapStartedAt = $null
     $crawl.lastLapSkippedChannels = [object[]]$skipped.ToArray()
@@ -839,52 +944,56 @@ try {
   $ledgerOut = New-Object System.Collections.Generic.List[object]
   $sortedIds = [string[]]@($ledger.Keys); [Array]::Sort($sortedIds, [StringComparer]::Ordinal)
   foreach ($id in $sortedIds) { $ledgerOut.Add($ledger[$id]) }
-  # 長期保存(Git)用: API 由来の項目(タイトル・本数・公開日)を除いた文書。それらは期限付きの保存先(-CacheDir)に取得日時つきで置く
-  $ledgerDoc = [ordered]@{ schemaVersion = $script:DurableSchema; note = "登録済み以外で見た再生リストの台帳(DISCOVER-187)。登録済みは data-playlists.js が正本。API 由来の項目(タイトル等)は含まない"; updatedAt = $nowStr; playlists = [object[]]@($ledgerOut | ForEach-Object { Remove-ApiFields $_ }) }
-  $candDoc = [ordered]@{ schemaVersion = $script:DurableSchema; note = "確認待ち候補(自動登録しない)。status: pending / held / registered / rejected。API 由来の項目(タイトル等)は含まない"; updatedAt = $nowStr; candidates = [object[]]@($candList | ForEach-Object { Remove-ApiFields $_ }); unknownGames = [object[]]@($unkList | ForEach-Object { Remove-ApiFields $_ }) }
-  # 期限付きの保存先に置く内容(取得日時 f つき。審査に必要なものだけ残す)
-  $keepMeta = @{}
-  foreach ($x in $ledgerOut) { if (@("ignored", "unknown", "candidate") -contains (Get-Str $x.status)) { $keepMeta[(Get-Str $x.playlistId)] = $true } }
-  $cuAll = New-Object System.Collections.Generic.List[object]; foreach ($x in $candList) { $cuAll.Add($x) }; foreach ($x in $unkList) { $cuAll.Add($x) }
-  foreach ($x in $cuAll) { if (@("pending", "held") -contains (Get-Str $x.status)) { $keepMeta[(Get-Str $x.playlistId)] = $true } }
-  $mergedMeta = @{}
-  foreach ($k in $meta.Keys) { $mergedMeta[$k] = $meta[$k] }
-  foreach ($k in $metaNew.Keys) { $mergedMeta[$k] = $metaNew[$k] }
-  $metaOut = [ordered]@{}
-  $mk = [string[]]@($mergedMeta.Keys | Where-Object { $keepMeta.ContainsKey($_) }); [Array]::Sort($mk, [StringComparer]::Ordinal)
-  foreach ($k in $mk) { $metaOut[$k] = $mergedMeta[$k] }
-  $metaDoc = [ordered]@{ schemaVersion = 1; kind = "playlist-meta-cache"; note = "API 由来の再生リスト情報(タイトル・本数・公開日)。取得日時 f から29日を超えて保存しない(21日で更新対象)。Git に置かない"; updatedAt = $nowStr; entries = $metaOut }
+  # 長期保存(Git)用: 巡回状態だけ。許可リストの項目と登録情報の名前で持ち、ID・API 由来の項目は含めない
+  $crawlDoc = New-CrawlDoc $retryIds $retryCounts $skipped $perm $doneNow
+  # 期限付きの保存先に置く内容: 台帳・候補・未登録ゲーム候補を、再生リストごとに取得日時 f つきで(f は取得し直したときだけ更新。再保存では延ばさない)
+  $candById = @{}; foreach ($x in $candList) { $candById[(Get-Str $x.playlistId)] = $x }
+  $unkById = @{}; foreach ($x in $unkList) { $unkById[(Get-Str $x.playlistId)] = $x }
+  $allIds = @{}; foreach ($k in $ledger.Keys) { $allIds[$k] = $true }; foreach ($k in $candById.Keys) { $allIds[$k] = $true }; foreach ($k in $unkById.Keys) { $allIds[$k] = $true }
+  $aid = [string[]]@($allIds.Keys); [Array]::Sort($aid, [StringComparer]::Ordinal)
+  $storeOut = [ordered]@{}
+  foreach ($id in $aid) {
+    $ff = $fAt[$id]
+    if (-not $ff -or -not (Test-MetaUsable $ff)) { $script:Warnings.Add("取得日時が使えないため期限付きデータに残しません"); continue }
+    $storeOut[$id] = [ordered]@{ f = $ff; ledger = $ledger[$id]; candidate = $candById[$id]; unknown = $unkById[$id] }
+  }
+  $chanOut = [ordered]@{}
+  for ($i = 0; $i -lt $total; $i++) { $nm = Get-Str $channels[$i].streamer; if ($chanFetch.Contains($nm) -and (Test-MetaUsable $chanFetch[$nm])) { $chanOut[$nm] = $chanFetch[$nm] } }
+  $storeDoc = New-StoreDoc $storeOut $chanOut
   $viewItems = New-Object System.Collections.Generic.List[object]
-  foreach ($x in $cuAll) {
-    if (@("pending", "held") -notcontains (Get-Str $x.status)) { continue }
-    $mm = $metaOut[(Get-Str $x.playlistId)]
-    $vi = [ordered]@{ kind = $(if ($x.Contains("game")) { "candidate" } else { "unknownGame" }); playlistId = $x.playlistId; streamer = $x.streamer; status = $x.status }
-    if ($mm -and (Get-MetaState $mm.f) -eq "fresh") { $vi.title = $mm.title; $vi.itemCount = $mm.itemCount; $vi.publishedAt = $mm.publishedAt; $vi.fetchedAt = $mm.f; $vi.expiresAt = ([DateTimeOffset]::Parse([string]$mm.f, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AssumeUniversal).AddDays($script:RetDays.purge).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")) } else { $vi.title = $null; $vi.fetchedAt = $null; $vi.expiresAt = $null }
-    foreach ($k in @("game", "confidence", "reviewClass", "classReason", "priority")) { if ($x.Contains($k)) { $vi[$k] = $x[$k] } }
-    $viewItems.Add($vi)
+  foreach ($lst in @($candList, $unkList)) {
+    foreach ($x in $lst) {
+      if (@("pending", "held") -notcontains (Get-Str $x.status)) { continue }
+      $ff = $fAt[(Get-Str $x.playlistId)]
+      if (-not $ff -or (Get-MetaState $ff) -ne "fresh") { continue }   # 7日の Artifacts に出すのは取得21日未満だけ(21+7=28日で29日の期限内)
+      $vi = [ordered]@{ kind = $(if ($x.Contains("game")) { "candidate" } else { "unknownGame" }); playlistId = $x.playlistId; streamer = $x.streamer; status = $x.status; title = $x.title; itemCount = $x.itemCount; publishedAt = $x.publishedAt; fetchedAt = $ff; expiresAt = ([DateTimeOffset]::Parse([string]$ff, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AssumeUniversal).AddDays($script:RetDays.purge).ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")) }
+      foreach ($k in @("game", "confidence", "reviewClass", "classReason", "priority")) { if ($x.Contains($k)) { $vi[$k] = $x[$k] } }
+      $viewItems.Add($vi)
+    }
   }
   $viewDoc = [ordered]@{ schemaVersion = 1; kind = "playlist-candidates-view"; note = "審査用の一覧(API 由来のタイトル等を含む)。取得日時から29日を超えて保存しない。Git に置かない"; updatedAt = $nowStr; items = [object[]]$viewItems.ToArray() }
-  $script:Rep.metaWritten = $metaOut.Count
+  $script:Rep.storeWritten = $storeOut.Count
   $script:Rep.candidatesTotal = $candList.Count; $script:Rep.unknownGamesTotal = $unkList.Count; $script:Rep.ledgerTotal = $ledgerOut.Count
 
   $problems = New-Object System.Collections.Generic.List[string]
-  foreach ($p in (Test-StateData $crawl $ledgerOut $candList $unkList)) { $problems.Add($p) }
+  foreach ($pp in (Test-CrawlData $crawl)) { $problems.Add($pp) }
+  foreach ($pp in (Test-StoreLists $ledgerOut $candList $unkList)) { $problems.Add($pp) }
   foreach ($id in @($oldStatus.Keys)) {
     $newSt = $null
     if ($candMap.ContainsKey($id)) { $newSt = Get-Str $candMap[$id].status } elseif ($unkMap.ContainsKey($id)) { $newSt = Get-Str $unkMap[$id].status }
     if ($null -eq $newSt) {
       # 再判定で「対象外(C)」になった pending の未登録ゲーム候補だけは、台帳に理由を残して未登録ゲーム候補から外れてよい
       if ($oldStatus[$id] -eq "pending" -and $ledger.ContainsKey($id) -and (Get-Str $ledger[$id].status) -eq "ignored" -and ((Get-Str $ledger[$id].reason) -like "non-game:*" -or (Get-Str $ledger[$id].reason) -eq "empty")) { continue }
-      $problems.Add("既存の候補が無くなりました: $id"); continue
+      $problems.Add("既存の候補が無くなりました (再生リストIDはログに出しません)"); continue
     }
     $o = $oldStatus[$id]
-    if ($newSt -ne $o -and -not ($newSt -eq "registered" -and $registered.Contains($id))) { $problems.Add("候補の状態が変わりました($o → $newSt): $id") }
+    if ($newSt -ne $o -and -not ($newSt -eq "registered" -and $registered.Contains($id))) { $problems.Add("候補の状態が変わりました($o → $newSt) (再生リストIDはログに出しません)") }
   }
-  foreach ($id in $registered) { if ($candMap.ContainsKey($id) -and (Get-Str $candMap[$id].status) -eq "pending") { $problems.Add("登録済みの再生リストが pending の候補にあります: $id") } }
+  foreach ($id in $registered) { if ($candMap.ContainsKey($id) -and (Get-Str $candMap[$id].status) -eq "pending") { $problems.Add("登録済みの再生リストが pending の候補にあります (再生リストIDはログに出しません)") } }
   $sumNew = $script:Rep.newCandidates + $script:Rep.newUnknownGames + $script:Rep.newIgnored + $script:Rep.newRejected
   if ($sumNew -ne $script:Rep.newPlaylists) { $problems.Add("新規の分類件数の合計($sumNew)が新規件数($($script:Rep.newPlaylists))と一致しません") }
-  $apiBad = @(Find-ApiFieldKeys ([ordered]@{ ledger = $ledgerDoc; candidates = $candDoc; crawl = $crawl }))
-  if ($apiBad.Count -gt 0) { $problems.Add("長期保存するファイルに API 由来の項目が含まれています: " + (($apiBad | Select-Object -First 5) -join ", ")) } else { $script:Rep.durableGuard = "ok" }
+  $apiBad = @(Test-DurableAllowlist $crawlDoc)
+  if ($apiBad.Count -gt 0) { $problems.Add("長期保存するファイルの検査に失敗しました(許可リスト): " + (($apiBad | Select-Object -First 5) -join ", ")) } else { $script:Rep.durableGuard = "ok" }
   if ($problems.Count -gt 0) { Stop-Safe ("保存前の検証に失敗しました(保存しません): " + (($problems | Select-Object -First 5) -join " / ")) }
 
   # ---- 保存(試験運転では保存しない)----
@@ -892,39 +1001,28 @@ try {
     $script:Rep.saveResult = "dry-run (not saved)"
     if ($PreviewDir) {
       New-Item -ItemType Directory -Path $PreviewDir -Force | Out-Null
-      [IO.File]::WriteAllText((Join-Path $PreviewDir "playlist-ledger.json"), (ConvertTo-JsonText $ledgerDoc), $utf8)
-      [IO.File]::WriteAllText((Join-Path $PreviewDir "discovered-playlist-candidates.json"), (ConvertTo-JsonText $candDoc), $utf8)
-      [IO.File]::WriteAllText((Join-Path $PreviewDir "playlist-crawl-state.json"), (ConvertTo-JsonText $crawl), $utf8)
-      # 期限付きの内容(7日で消える Artifacts に置く用。保存期限 29日以内)
-      $pvEntries = [ordered]@{}; foreach ($k in $metaOut.Keys) { if ((Get-MetaState $metaOut[$k].f) -eq "fresh") { $pvEntries[$k] = $metaOut[$k] } }   # 取得21日未満だけ(21+7=28日で29日の期限内)
-      $pvDoc = [ordered]@{ schemaVersion = 1; kind = "playlist-meta-cache"; note = $metaDoc.note; updatedAt = $nowStr; entries = $pvEntries }
-      [IO.File]::WriteAllText((Join-Path $PreviewDir "playlist-meta-cache.json"), (ConvertTo-JsonText $pvDoc), $utf8)
+      [IO.File]::WriteAllText((Join-Path $PreviewDir "playlist-crawl-state.json"), (ConvertTo-JsonText $crawlDoc), $utf8)
+      # 期限付きの内容(7日で消える Artifacts に置く用。保存期限 29日以内)。取得21日未満の分だけ(21+7=28日)
+      $pvEntries = [ordered]@{}; foreach ($k in $storeOut.Keys) { if ((Get-MetaState $storeOut[$k].f) -eq "fresh") { $pvEntries[$k] = $storeOut[$k] } }
+      $pvChan = [ordered]@{}; foreach ($k in $chanOut.Keys) { if ((Get-MetaState $chanOut[$k]) -eq "fresh") { $pvChan[$k] = $chanOut[$k] } }
+      [IO.File]::WriteAllText((Join-Path $PreviewDir "playlist-discovery-store.json"), (ConvertTo-JsonText (New-StoreDoc $pvEntries $pvChan)), $utf8)
       [IO.File]::WriteAllText((Join-Path $PreviewDir "playlist-candidates-view.json"), (ConvertTo-JsonText $viewDoc), $utf8)
       $script:Rep.saveResult = "dry-run (not saved; preview written)"
     }
   } else {
     if (-not (Test-Path -LiteralPath $StateDir)) { New-Item -ItemType Directory -Path $StateDir -Force | Out-Null }
-    $files = @(
-      @{ path = $ledgerPath; text = (ConvertTo-JsonText $ledgerDoc) },
-      @{ path = $candPath; text = (ConvertTo-JsonText $candDoc) },
-      @{ path = $crawlPath; text = (ConvertTo-JsonText $crawl) }
-    )
     # 期限付きデータを先に保存する(失敗したら長期保存の状態には触れずに停止)
-    Write-CacheJson $metaPath (ConvertTo-JsonText $metaDoc)
+    Write-CacheJson $storePath (ConvertTo-JsonText $storeDoc)
     Write-CacheJson $viewPath (ConvertTo-JsonText $viewDoc)
-    $tmpPaths = @()
+    $tp = $crawlPath + ".tmp"
     try {
-      # 1) すべて一時ファイルに書いて読み戻して検証する(失敗したら元のファイルには触れない)
-      foreach ($f in $files) {
-        $tp = $f.path + ".tmp"; $tmpPaths += $tp
-        [IO.File]::WriteAllText($tp, $f.text, $utf8)
-        $null = Read-JsonFile $tp
-      }
-      # 2) 置き換え(巡回位置のファイルは最後。データが先に保存されている状態を保つ)
-      foreach ($f in $files) { Move-Item -LiteralPath ($f.path + ".tmp") -Destination $f.path -Force }
+      # 一時ファイルに書いて読み戻して検証してから置き換える(失敗したら元のファイルには触れない)
+      [IO.File]::WriteAllText($tp, (ConvertTo-JsonText $crawlDoc), $utf8)
+      $null = Read-JsonFile $tp
+      Move-Item -LiteralPath $tp -Destination $crawlPath -Force
       $script:Rep.saved = $true; $script:Rep.saveResult = "saved"
     } catch {
-      foreach ($tp in $tmpPaths) { if (Test-Path -LiteralPath $tp -PathType Leaf) { Remove-Item -LiteralPath $tp -Force -ErrorAction SilentlyContinue } }
+      if (Test-Path -LiteralPath $tp -PathType Leaf) { Remove-Item -LiteralPath $tp -Force -ErrorAction SilentlyContinue }
       Stop-Safe ("状態ファイルの保存に失敗しました(既存のファイルは変更していません): " + $_.Exception.Message)
     }
   }

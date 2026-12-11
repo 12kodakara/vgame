@@ -1,0 +1,43 @@
+# playlist discovery が Actions のキャッシュに置く API 由来データ(playlist-discovery-store-*)を、作成から7日を超えたら削除する(DISCOVER-187F-F)。
+# - GitHub の cache は「最後に使われてから7日」で自動削除されるだけで、作成日時で期限を切る仕組みがない。
+#   playlist discovery を止めている間も、保存期限(取得から30日以内)を守るために、別のワークフローで毎日削除する。
+# - 対象は playlist-discovery-store-* だけ(prune-discovery-cache.ps1 が他の接頭辞を拒否する)。他のキャッシュ・ワークフロー・Artifacts・state は触らない。
+# - 必要な権限は actions: write(キャッシュの削除)と contents: read(スクリプトの取り出し)だけ。Secret・API は使わない。
+# - 通常運用(毎日の discovery が新しいキャッシュを保存し古いものを消す)では、7日を超えるキャッシュは存在しないので何も削除しない。
+# - 注意: 公開リポジトリのスケジュール実行は、60日間リポジトリの活動が無いと GitHub が自動で無効にする(再有効化が必要)。
+name: playlist discovery cache janitor
+
+on:
+  schedule:
+    - cron: "41 3 * * *"   # 毎日 03:41 UTC = 日本時間 12:41(毎時0分の混雑と他のワークフローを避けた時刻)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: playlist-discovery-janitor
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout tools (main, read only)
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Delete playlist-discovery-store caches older than 7 days
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./prune-discovery-cache.ps1 -OlderThanDays 7 -Delete | Tee-Object -Variable out
+          $code = $LASTEXITCODE
+          "### playlist discovery cache janitor`n- $($out -join ' ')" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          if ($code -ne 0) { throw "古いキャッシュの削除に失敗したか、古いキャッシュが残っている(終了コード $code)" }

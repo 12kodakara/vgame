@@ -75,12 +75,23 @@ $CP = Join-Path $tmp "cand.json"; [IO.File]::WriteAllText($CP, (ConvertTo-Json -
 $mapP = Join-Path $tmp "map.json"; [IO.File]::WriteAllText($mapP, (ConvertTo-Json -InputObject ([ordered]@{ entries = @([ordered]@{ videoId = "vidMAP00001"; playlistId = "PLx" }) }) -Depth 4), $utf8)
 $allIds = @($C | ForEach-Object { $_.videoId })
 $verP = Join-Path $tmp "verified.json"; [IO.File]::WriteAllText($verP, (ConvertTo-Json -InputObject ([ordered]@{ checkedAt = "2026-12-10"; verified = [object[]]$allIds }) -Depth 4), $utf8)
-function New-PState([string]$name, $crawlOverride = @{}, $candidates = @(), $unknown = @()) {
+function New-PState([string]$name, $crawlOverride = @{}, $candidates = @(), $unknown = @(), $entryF = "2026-12-09T00:00:00Z", $fetch = $null, [switch]$NoStore) {
+  # 187F-E: Git(playlist-state)には巡回状態だけ。候補・未登録ゲーム候補・チャンネルごとの取得完了日時は期限付きの保存先(<name>-cache)のストアにある
   $d = Join-Path $tmp $name; New-Item -ItemType Directory -Path $d -Force | Out-Null
-  $cs = [ordered]@{ schemaVersion = 1; nextIndex = 0; lap = 1; lapStartedAt = $null; waitUntil = $null; nextStartDateJst = $null; lastLapCompletedAt = $null; completedLaps = 0; retryChannelIds = @(); retryCounts = [ordered]@{}; skippedChannels = @(); permanentFailures = @() }
+  $cs = [ordered]@{ schemaVersion = 2; nextIndex = 0; lap = 1; lapStartedAt = $null; waitUntil = $null; nextStartDateJst = $null; lastLapCompletedAt = $null; completedLaps = 0; doneStreamers = @(); retryStreamers = @(); retryCounts = [ordered]@{}; skippedChannels = @(); permanentFailures = @() }
   foreach ($k in $crawlOverride.Keys) { $cs[$k] = $crawlOverride[$k] }
   [IO.File]::WriteAllText((Join-Path $d "playlist-crawl-state.json"), (ConvertTo-Json -InputObject $cs -Depth 6), $utf8)
-  [IO.File]::WriteAllText((Join-Path $d "discovered-playlist-candidates.json"), (ConvertTo-Json -InputObject ([ordered]@{ schemaVersion = 1; candidates = [object[]]$candidates; unknownGames = [object[]]$unknown }) -Depth 8), $utf8)
+  if (-not $NoStore) {
+    $cf = [ordered]@{}
+    if ($null -ne $fetch) { foreach ($k in $fetch.Keys) { $cf[$k] = $fetch[$k] } }
+    elseif ([int]$cs.completedLaps -ge 1 -and $cs.lastLapCompletedAt) { foreach ($n in @("甲", "乙", "丙")) { $cf[$n] = $cs.lastLapCompletedAt } }
+    elseif ($cs.lapStartedAt -and [int]$cs.nextIndex -gt 0) { $nm = @("甲", "乙", "丙"); for ($i = 0; $i -lt [int]$cs.nextIndex -and $i -lt 3; $i++) { $cf[$nm[$i]] = $cs.lapStartedAt } }
+    $en = [ordered]@{}
+    foreach ($c in @($candidates)) { $en[[string]$c.playlistId] = [ordered]@{ f = $entryF; ledger = $null; candidate = $c; unknown = $null } }
+    foreach ($u in @($unknown)) { $en[[string]$u.playlistId] = [ordered]@{ f = $entryF; ledger = $null; candidate = $null; unknown = $u } }
+    $cd = $d + "-cache"; New-Item -ItemType Directory -Path $cd -Force | Out-Null
+    [IO.File]::WriteAllText((Join-Path $cd "playlist-discovery-store.json"), (ConvertTo-Json -InputObject ([ordered]@{ schemaVersion = 1; kind = "playlist-discovery-store"; channelFetch = $cf; entries = $en }) -Depth 10), $utf8)
+  }
   return $d
 }
 $psDone = New-PState "ps-done" @{ completedLaps = 1; lastLapCompletedAt = "2026-12-09T00:00:00Z"; nextIndex = 0; lap = 2 }
@@ -88,6 +99,9 @@ $psDone = New-PState "ps-done" @{ completedLaps = 1; lastLapCompletedAt = "2026-
 function Run-Plan([string[]]$extra = @(), [string]$out = "", [string]$now = "2026-12-10T04:00:00Z") {
   $a = @("-RssCandidatesPath", $CP, "-DataDir", $DATA, "-Today", "2026-12-10", "-Now", $now) + $extra
   if ($out) { $a += @("-OutDir", $out) }
+  # 187F-E: -PlaylistStateDir を指定したとき、期限付きの保存先(<state>-cache)も同時に渡す(明示した場合はそちらを使う)
+  $ix = [Array]::IndexOf($a, "-PlaylistStateDir")
+  if ($ix -ge 0 -and $a -notcontains "-PlaylistCacheDir") { $a += @("-PlaylistCacheDir", ([string]$a[$ix + 1] + "-cache")) }
   $old = $ErrorActionPreference; $ErrorActionPreference = "Continue"
   $o = & $psExe @psArgs -File (Join-Path $sb "plan-series-registrations.ps1") @a 2>&1 | Out-String
   $code = $LASTEXITCODE; $ErrorActionPreference = $old
@@ -154,7 +168,7 @@ try {
   Check "チャンネルの巡回が未完了なら「再生リストの有無は未確認」と明示し、登録可能にしない" ($a1c[0].playlistCheck.coverage -eq "not-crawled-yet" -and $a1c[0].registrable -eq $false)
   $psThis = New-PState "ps-thislap" @{ nextIndex = 2; lap = 1; lapStartedAt = "2026-12-08T00:00:00Z" }
   $r3b = Run-Plan @("-PlaylistStateDir", $psThis, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o3c")
-  Check "今回の周回で巡回済みのチャンネル(index < nextIndex)も確認済みとして扱う" ((Grp $r3b.Plan "甲" "ゲームA1")[0].playlistCheck.coverage -eq "crawled-this-lap")
+  Check "今回の周回で取得を終えたチャンネル(取得完了日時あり・最新投稿日より後)も確認済みとして扱う" ((Grp $r3b.Plan "甲" "ゲームA1")[0].playlistCheck.coverage -eq "channel-fetched")
   $psCand = New-PState "ps-cand" @{ completedLaps = 1; lastLapCompletedAt = "2026-12-09T00:00:00Z"; lap = 2 } @([ordered]@{ playlistId = "PLnew0000000000000000000000000001"; streamer = "甲"; game = "ゲームA1"; status = "pending"; title = "ゲームA1 全部" })
   $r4 = Run-Plan @("-PlaylistStateDir", $psCand, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o4")
   $a1d = Grp $r4.Plan "甲" "ゲームA1"
@@ -162,47 +176,57 @@ try {
   $psUnk = New-PState "ps-unk" @{ completedLaps = 1; lastLapCompletedAt = "2026-12-09T00:00:00Z"; lap = 2 } @() @([ordered]@{ playlistId = "PLunk0000000000000000000000000001"; streamer = "甲"; title = "ゲームA1 まとめ"; status = "pending" })
   $r5 = Run-Plan @("-PlaylistStateDir", $psUnk, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o5")
   Check "未登録ゲームの再生リスト候補(unknownGames)に同じ名前があれば、登録可能にしない" ((Grp $r5.Plan "甲" "ゲームA1")[0].playlistCheck.status -eq "possible-in-unknown-queue" -and (Grp $r5.Plan "甲" "ゲームA1")[0].registrable -eq $false)
-  $bad = Join-Path $tmp "ps-bad"; New-Item -ItemType Directory -Path $bad | Out-Null; [IO.File]::WriteAllText((Join-Path $bad "playlist-crawl-state.json"), "{ broken", $utf8); [IO.File]::WriteAllText((Join-Path $bad "discovered-playlist-candidates.json"), "{}", $utf8)
+  $bad = Join-Path $tmp "ps-bad"; New-Item -ItemType Directory -Path $bad | Out-Null; [IO.File]::WriteAllText((Join-Path $bad "playlist-crawl-state.json"), "{ broken", $utf8)
   $r6 = Run-Plan @("-PlaylistStateDir", $bad) (Join-Path $tmp "o6")
   Check "playlist-state が不正でも止まらず、確認未完了として警告する" ($r6.Code -eq 0 -and $r6.Plan.summary.playlistState.status -eq "invalid" -and @($r6.Plan.summary.warnings).Count -ge 1 -and (Grp $r6.Plan "甲" "ゲームA1")[0].registrable -eq $false)
   $r7 = Run-Plan @("-PlaylistStateDir", (Join-Path $tmp "no-such-dir")) (Join-Path $tmp "o7")
   Check "playlist-state が欠損(フォルダなし)でも止まらず、確認未完了として扱う" ($r7.Code -eq 0 -and $r7.Plan.summary.playlistState.status -eq "invalid")
   $r8 = Run-Plan @("-PlaylistStateDir", $psDone) (Join-Path $tmp "o8")
   Check "公開状態が未確認の動画があると登録可能にしない" ((Grp $r8.Plan "甲" "ゲームA1")[0].registrable -eq $false -and (@((Grp $r8.Plan "甲" "ゲームA1")[0].blockers) -join "") -match "公開状態")
-  # ---- 187F-A: schemaVersion 2(API 由来のタイトルは期限付きの保存先 -PlaylistCacheDir にだけある)との互換 ----
-  function New-PState2([string]$name, $crawlOverride = @{}, $candidates = @(), $unknown = @(), $metaEntries = $null) {
-    $d = New-PState $name $crawlOverride @() @()
-    [IO.File]::WriteAllText((Join-Path $d "discovered-playlist-candidates.json"), (ConvertTo-Json -InputObject ([ordered]@{ schemaVersion = 2; candidates = [object[]]$candidates; unknownGames = [object[]]$unknown }) -Depth 8), $utf8)
-    $cd = $d + "-cache"
-    if ($null -ne $metaEntries) { New-Item -ItemType Directory -Path $cd -Force | Out-Null; [IO.File]::WriteAllText((Join-Path $cd "playlist-meta-cache.json"), (ConvertTo-Json -InputObject ([ordered]@{ schemaVersion = 1; kind = "playlist-meta-cache"; entries = $metaEntries }) -Depth 6), $utf8) }
-    return $d
-  }
+  # ---- 187F-E: 保存方式 D(候補・タイトル・取得完了日時は期限付きの保存先のストアにだけある)との連携 ----
   $doneC = @{ completedLaps = 1; lastLapCompletedAt = "2026-12-09T00:00:00Z"; lap = 2 }
-  $u2 = @([ordered]@{ playlistId = "PLunk0000000000000000000000000002"; streamer = "甲"; status = "pending"; reviewClass = "B" })
-  $p2a = New-PState2 "ps2-notitle" $doneC @() $u2
+  $u2 = @([ordered]@{ playlistId = "PLunk0000000000000000000000000002"; streamer = "甲"; status = "pending"; reviewClass = "B"; title = "ゲームA1 まとめ" })
+  $p2a = New-PState "ps2-nostore" $doneC @() @() -NoStore
   $r9 = Run-Plan @("-PlaylistStateDir", $p2a, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o9")
   $g9 = (Grp $r9.Plan "甲" "ゲームA1")[0]
-  Check "v2: タイトルが使えない(キャッシュなし)未登録ゲーム候補がある VTuber は、同名か判定できないので登録可能にしない" ($r9.Code -eq 0 -and $g9.playlistCheck.status -eq "possible-in-unknown-queue" -and $g9.playlistCheck.titleUnavailable -ge 1 -and $g9.registrable -eq $false)
-  $p2b = New-PState2 "ps2-fresh" $doneC @() $u2 ([ordered]@{ "PLunk0000000000000000000000000002" = [ordered]@{ title = "ゲームA1 まとめ"; itemCount = 3; publishedAt = "2026-12-01T00:00:00Z"; f = "2026-12-09T00:00:00Z" } })
-  $r10 = Run-Plan @("-PlaylistStateDir", $p2b, "-PlaylistCacheDir", ($p2b + "-cache"), "-VerifiedVideosPath", $verP) (Join-Path $tmp "o10")
+  Check "期限付きの保存先にストアが無い(期限切れ・削除)と、候補の有無を確認できないので登録可能にしない(store-unavailable)・安全側に止める" ($r9.Code -eq 0 -and $g9.playlistCheck.coverage -eq "store-unavailable" -and $g9.registrable -eq $false -and $r9.Plan.summary.playlistState.store -eq "missing")
+  $p2n = New-PState "ps2-nodir" $doneC
+  $r9n = Run-Plan @("-PlaylistStateDir", $p2n, "-PlaylistCacheDir", (Join-Path $tmp "no-such-cache"), "-VerifiedVideosPath", $verP) (Join-Path $tmp "o9n")
+  Check "-PlaylistCacheDir に存在しないフォルダを指定しても止まらず、確認未完了(登録可能にしない)" ($r9n.Code -eq 0 -and (Grp $r9n.Plan "甲" "ゲームA1")[0].registrable -eq $false)
+  $p2i = New-PState "ps2-badstore" $doneC
+  [IO.File]::WriteAllText((Join-Path ($p2i + "-cache") "playlist-discovery-store.json"), "{ broken", $utf8)
+  $r9i = Run-Plan @("-PlaylistStateDir", $p2i, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o9i")
+  Check "ストアが壊れていても止まらず、警告して確認未完了にする" ($r9i.Code -eq 0 -and $r9i.Plan.summary.playlistState.store -eq "invalid" -and @($r9i.Plan.summary.warnings).Count -ge 1 -and (Grp $r9i.Plan "甲" "ゲームA1")[0].registrable -eq $false)
+  $p2b = New-PState "ps2-fresh" $doneC @() $u2
+  $r10 = Run-Plan @("-PlaylistStateDir", $p2b, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o10")
   $g10 = (Grp $r10.Plan "甲" "ゲームA1")[0]
-  Check "v2: 取得29日以内のタイトルが同名なら unknown キューの一致として扱い、登録可能にしない" ($g10.playlistCheck.status -eq "possible-in-unknown-queue" -and @($g10.playlistCheck.unknownQueueMatches).Count -eq 1 -and $g10.registrable -eq $false)
-  $p2c = New-PState2 "ps2-other" $doneC @() $u2 ([ordered]@{ "PLunk0000000000000000000000000002" = [ordered]@{ title = "全然別の作品"; itemCount = 3; publishedAt = "2026-12-01T00:00:00Z"; f = "2026-12-09T00:00:00Z" } })
-  $r11 = Run-Plan @("-PlaylistStateDir", $p2c, "-PlaylistCacheDir", ($p2c + "-cache"), "-VerifiedVideosPath", $verP) (Join-Path $tmp "o11")
+  Check "取得29日以内のタイトルが同名なら unknown キューの一致として扱い、登録可能にしない" ($g10.playlistCheck.status -eq "possible-in-unknown-queue" -and @($g10.playlistCheck.unknownQueueMatches).Count -eq 1 -and $g10.registrable -eq $false)
+  $u3 = @([ordered]@{ playlistId = "PLunk0000000000000000000000000002"; streamer = "甲"; status = "pending"; reviewClass = "B"; title = "全然別の作品" })
+  $p2c = New-PState "ps2-other" $doneC @() $u3
+  $r11 = Run-Plan @("-PlaylistStateDir", $p2c, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o11")
   $g11 = (Grp $r11.Plan "甲" "ゲームA1")[0]
-  Check "v2: 取得29日以内で別作品のタイトルなら、確認済み(none-observed)で登録可能になる(従来と同じ判定)" ($g11.playlistCheck.status -eq "none-observed" -and $g11.registrable -eq $true)
-  $p2d = New-PState2 "ps2-expired" $doneC @() $u2 ([ordered]@{ "PLunk0000000000000000000000000002" = [ordered]@{ title = "全然別の作品"; itemCount = 3; publishedAt = "2026-12-01T00:00:00Z"; f = "2026-11-11T04:00:00Z" } })
-  $r12 = Run-Plan @("-PlaylistStateDir", $p2d, "-PlaylistCacheDir", ($p2d + "-cache"), "-VerifiedVideosPath", $verP) (Join-Path $tmp "o12")
+  Check "取得29日以内で別作品のタイトルなら、確認済み(none-observed)で登録可能になる(従来と同じ判定)" ($g11.playlistCheck.status -eq "none-observed" -and $g11.playlistCheck.coverage -eq "channel-fetched" -and $g11.registrable -eq $true)
+  $p2d = New-PState "ps2-expired" $doneC @() $u2 "2026-11-11T04:00:00Z" ([ordered]@{ "甲" = "2026-11-11T04:00:00Z"; "乙" = "2026-11-11T04:00:00Z"; "丙" = "2026-11-11T04:00:00Z" })
+  $r12 = Run-Plan @("-PlaylistStateDir", $p2d, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o12")
   $g12 = (Grp $r12.Plan "甲" "ゲームA1")[0]
-  Check "v2: 取得から29日を過ぎたタイトル(2026-11-11T04:00Z は 29日前)は使わず、登録可能にしない" ($g12.playlistCheck.status -eq "possible-in-unknown-queue" -and $g12.registrable -eq $false)
-  $p2e = New-PState2 "ps2-oldlap" @{ completedLaps = 1; lastLapCompletedAt = "2026-10-01T00:00:00Z"; lap = 2 } @() @() $null
+  Check "取得から29日を過ぎたストア(2026-11-11T04:00Z は 29日前)は使わず、チャンネルの確認も期限切れ(check-expired)で登録可能にしない" ($g12.playlistCheck.coverage -eq "check-expired" -and $g12.registrable -eq $false)
+  $p2e = New-PState "ps2-oldfetch" $doneC @() @() "2026-12-09T00:00:00Z" ([ordered]@{ "甲" = "2026-12-01T00:00:00Z"; "乙" = "2026-12-09T00:00:00Z"; "丙" = "2026-12-09T00:00:00Z" })
   $r13 = Run-Plan @("-PlaylistStateDir", $p2e, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o13")
   $g13 = (Grp $r13.Plan "甲" "ゲームA1")[0]
-  Check "巡回の確認記録(一巡完了日時)が29日を超えて古いときは確認済みにせず(check-expired)、登録可能にしない" ($g13.playlistCheck.coverage -eq "check-expired" -and $g13.registrable -eq $false)
-  $p2f = New-PState2 "ps2-cand" $doneC @([ordered]@{ playlistId = "PLnew0000000000000000000000000002"; streamer = "甲"; game = "ゲームA1"; status = "pending"; confidence = "HIGH" }) @() $null
+  Check "チャンネルの取得完了日時が対象の最新投稿日より前なら確認済みにしない(not-crawled-yet)" ($g13.playlistCheck.coverage -eq "not-crawled-yet" -and $g13.registrable -eq $false)
+  $p2f = New-PState "ps2-cand" $doneC @([ordered]@{ playlistId = "PLnew0000000000000000000000000002"; streamer = "甲"; game = "ゲームA1"; status = "held"; confidence = "HIGH" }) @()
   $r14 = Run-Plan @("-PlaylistStateDir", $p2f, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o14")
   $g14 = (Grp $r14.Plan "甲" "ゲームA1")[0]
-  Check "v2: タイトルが無くても、同じVTuber×ゲームの再生リスト候補があれば C1(再生リストを優先)" ($g14.classification -eq "C1" -and $g14.playlistCheck.status -eq "discovered-candidate" -and $g14.registrable -eq $false)
+  Check "同じVTuber×ゲームの再生リスト候補があれば(held でも)C1(再生リストを優先)・自動承認しない" ($g14.classification -eq "C1" -and $g14.playlistCheck.status -eq "discovered-candidate" -and $g14.registrable -eq $false)
+  $p2g = New-PState "ps2-retry" ($doneC + @{ retryStreamers = @("甲"); retryCounts = [ordered]@{ "甲" = 1 } })
+  $r15 = Run-Plan @("-PlaylistStateDir", $p2g, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o15")
+  Check "取得を再試行待ちのチャンネル(名前で記録)は確認済みにしない(crawl-retry-pending)" ((Grp $r15.Plan "甲" "ゲームA1")[0].playlistCheck.coverage -eq "crawl-retry-pending" -and (Grp $r15.Plan "甲" "ゲームA1")[0].registrable -eq $false)
+  $p2h = New-PState "ps2-skip" ($doneC + @{ skippedChannels = @([ordered]@{ streamer = "甲"; errorType = "x"; lap = 1; at = "2026-12-09T00:00:00Z" }) })
+  $r16 = Run-Plan @("-PlaylistStateDir", $p2h, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o16")
+  Check "取得をスキップしたチャンネル(名前で記録)は確認済みにしない(crawl-skipped)" ((Grp $r16.Plan "甲" "ゲームA1")[0].playlistCheck.coverage -eq "crawl-skipped" -and (Grp $r16.Plan "甲" "ゲームA1")[0].registrable -eq $false)
+  $p2l = New-PState "ps2-legacy" ($doneC + @{ schemaVersion = 1; retryChannelIds = @((Cid 0)) })
+  $r17 = Run-Plan @("-PlaylistStateDir", $p2l, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o17")
+  Check "旧形式(schemaVersion 1・channelId で再試行を記録)の巡回状態も読め、再試行待ちは確認済みにしない" ((Grp $r17.Plan "甲" "ゲームA1")[0].playlistCheck.coverage -eq "crawl-retry-pending")
 
   # ===== 4) 審査記録 =====
   Write-Output "-- 審査記録"
