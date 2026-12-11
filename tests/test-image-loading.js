@@ -112,8 +112,8 @@ const common = read('common.js'), search = read('search.js'), streamer = read('s
 check('3a. .streamer-card-icon は 64px 四方 = createStreamerCard の指定', cssPx('.streamer-card-icon', 'width') === 64 && cssPx('.streamer-card-icon', 'height') === 64 && /setIconImageSource\(img, s\.icon, 64\)/.test(common));
 check('3b. .streamer-icon(VTuber詳細の見出し)は 72px 四方 = streamer.js の指定', cssPx('.streamer-icon', 'width') === 72 && cssPx('.streamer-icon', 'height') === 72 && /setIconImageSource\(iconEl, roster\.icon, 72\)/.test(streamer));
 check('3c. .search-result-icon は 36px 四方 = search.js の指定', cssPx('.search-result-icon', 'width') === 36 && /setIconImageSource\(img, s\.icon, 36\)/.test(search));
-// .playlist-card-thumb はカード幅に応じて 120〜180px(clamp)。アイコン代替は最大幅(180px)向けの画像を game.js が指定する
-check('3d. サムネイル枠 .row-thumb は幅 120px、.playlist-card-thumb は 120〜180px(アイコン代替は最大幅の180pxを指定)', cssPx('.row-thumb', 'width') === 120 && /\n\.playlist-card-thumb\{[^}]*width:clamp\(120px,45%,180px\)/.test(css) && /width: 180,\s*height: 101,\s*containerTag: "div",\s*containerClass: "playlist-card-thumb"/.test(read('game.js')) && /setIconImageSource\(img, iconUrl, width\)/.test(common));
+// .playlist-card-thumb はカード幅に応じて 120〜180px(clamp)。アイコン代替は最大幅(180px)向けの画像を 共通の createPlaylistCard が指定する
+check('3d. サムネイル枠 .row-thumb は幅 120px、.playlist-card-thumb は 120〜180px(アイコン代替は最大幅の180pxを指定)', cssPx('.row-thumb', 'width') === 120 && /\n\.playlist-card-thumb\{[^}]*width:clamp\(120px,45%,180px\)/.test(css) && /width: 180,\s*height: 101,\s*containerTag: "div",\s*containerClass: "playlist-card-thumb"/.test(read('common.js')) && /setIconImageSource\(img, iconUrl, width\)/.test(common));
 check('3e. アイコンを直接 src に入れる箇所が残っていない(表示サイズ版を経由する)',
   !/\.src = (s\.icon|iconUrl|roster\.icon)/.test(common + search + streamer));
 check('3f. VTuber詳細の見出しアイコン(ファーストビュー)は lazy にしない', !/iconEl\.loading/.test(streamer) && !/id="streamer-icon"[^>]*loading=/.test(read('streamer.html')));

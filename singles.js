@@ -226,7 +226,7 @@
       if (f.agency && agencyOf(item.streamer) !== f.agency) return false;
       if (f.streamer && item.streamer !== f.streamer) return false;
       if (!q) return true;
-      return normalizeSearchText([item.title, item.streamer, gameSearchText(item.game), item.note].filter(Boolean).join(" ")).includes(q);
+      return matchesAllTokens(normalizeSearchText([item.title, item.streamer, gameSearchText(item.game), item.note].filter(Boolean).join(" ")), searchTokens(q));
     });
     total = filtered.length;
     setPageItems(sortRows(filtered), { page: page || 1 });
