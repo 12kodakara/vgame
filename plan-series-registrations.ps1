@@ -8,6 +8,8 @@
     -RssCandidatesPath  rss-state の discovered-standalone-rss.json(status = pending の候補だけを対象にする。held / rejected / registered は対象外)
     -DataDir            data-standalone.js / data-playlists.js / streamer-channel-ids.json のあるフォルダ(既定はこのスクリプトのフォルダ)
     -PlaylistStateDir   playlist-state の3ファイル(任意。無い・不正なときは「再生リストの確認が未完了」として扱う)
+    -PlaylistCacheDir   再生リストのタイトル等(API 由来。期限付き)のフォルダ(任意。playlist-meta-cache.json。DISCOVER-187F-A)。schemaVersion 2 の playlist-state では、
+                        未登録ゲーム候補のタイトルをここからだけ読む。無い・期限切れ(取得日時から29日)の候補は「同名の再生リストがあるか判定できない」として登録可能にしない
     -PlaylistVideoMapPath / -VerifiedVideosPath  再生リスト収録動画の対応表(186B 形式)/ 公開状態を確認済みの動画ID(任意)
 
   動画を「同じVTuber×ゲーム」ごとに、さらに種類(通常 / 大会・コラボ・企画 / 版違い=リメイク・DLC・RTA・2周目 など)ごとのグループに分け、
@@ -30,6 +32,7 @@ param(
   [Parameter(Mandatory = $true)][string]$RssCandidatesPath,
   [string]$DataDir = "",
   [string]$PlaylistStateDir = "",
+  [string]$PlaylistCacheDir = "",
   [string]$PlaylistVideoMapPath = "",
   [string]$VerifiedVideosPath = "",
   [string]$DecisionsPath = "",
@@ -170,6 +173,14 @@ if ($VerifiedVideosPath) {
   try { $vj = Read-JsonFile $VerifiedVideosPath; foreach ($id in @($vj.verified)) { $verified[(Get-Str $id)] = $true }; $verifiedAt = Get-Str $vj.checkedAt } catch { Stop-Plan "-VerifiedVideosPath を読めません: $($_.Exception.Message)" }
 }
 
+# API 由来の確認記録の期限(取得日時から29日。DISCOVER-187F-A。189C-1A と同じ基準。未来・不明は使わない)
+function Test-PlFresh([string]$at) {
+  if (-not $at) { return $false }
+  $dt = [DateTimeOffset]::MinValue
+  if (-not [DateTimeOffset]::TryParse($at, $inv, [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$dt)) { return $false }
+  $age = ($nowDto - $dt).TotalDays
+  return ($age -ge -1 -and $age -lt 29)
+}
 # ---- playlist-state(任意・読み取り専用。無い・不正でも止めず「未確認」として扱う)----
 $pstate = [ordered]@{ status = "not-provided"; reason = ""; crawl = $null; candByPair = @{}; unknownByStreamer = @{}; ledgerChannels = @{} }
 if ($PlaylistStateDir) {
@@ -177,9 +188,22 @@ if ($PlaylistStateDir) {
   try {
     if (-not (Test-Path -LiteralPath $cp) -or -not (Test-Path -LiteralPath $dp)) { throw "状態ファイルが見つかりません" }
     $cs = ConvertTo-Hash (Read-JsonFile $cp); $cd = ConvertTo-Hash (Read-JsonFile $dp)
-    if ($null -eq $cs -or $null -eq $cd -or (Get-Int $cs.schemaVersion) -ne 1 -or (Get-Int $cd.schemaVersion) -ne 1) { throw "schemaVersion が不正です" }
+    if ($null -eq $cs -or $null -eq $cd -or (Get-Int $cs.schemaVersion) -ne 1 -or @(1, 2) -notcontains (Get-Int $cd.schemaVersion)) { throw "schemaVersion が不正です" }
     if ($cs.nextIndex -isnot [int] -and $cs.nextIndex -isnot [long]) { throw "nextIndex が不正です" }
     $pstate.crawl = $cs
+    # schemaVersion 2: タイトルは長期保存側に無い。期限付きの保存先(-PlaylistCacheDir)から、取得日時が29日以内のものだけ読む(旧形式 1 は従来どおり)
+    $metaEntries = $null
+    if ((Get-Int $cd.schemaVersion) -eq 2 -and $PlaylistCacheDir) {
+      $mp = Join-Path $PlaylistCacheDir "playlist-meta-cache.json"
+      if (Test-Path -LiteralPath $mp) { try { $mr = ConvertTo-Hash (Read-JsonFile $mp); if ($mr.kind -eq "playlist-meta-cache" -and $null -ne $mr.entries) { $metaEntries = $mr.entries } else { $script:Warnings.Add("playlist-meta-cache.json の形式が不正です(タイトルは使いません)") } } catch { $script:Warnings.Add("playlist-meta-cache.json を読めません(タイトルは使いません): $($_.Exception.Message)") } }
+    }
+    if ((Get-Int $cd.schemaVersion) -eq 2) {
+      foreach ($it in @(@($cd.candidates) + @($cd.unknownGames))) {
+        if ($null -eq $it) { continue }
+        $mm = $null; if ($metaEntries) { $mm = $metaEntries[(Get-Str $it.playlistId)] }
+        if ($mm -and (Test-PlFresh (Get-Str $mm.f))) { $it.title = Get-Str $mm.title } else { $it.title = ""; $it.titleUnavailable = $true }
+      }
+    }
     foreach ($c in @($cd.candidates)) { $k = (Get-Str $c.streamer) + "|" + (Get-Str $c.game); if (-not $pstate.candByPair.ContainsKey($k)) { $pstate.candByPair[$k] = New-Object System.Collections.Generic.List[object] }; $pstate.candByPair[$k].Add($c) }
     foreach ($u in @($cd.unknownGames)) { $k = Get-Str $u.streamer; if (-not $pstate.unknownByStreamer.ContainsKey($k)) { $pstate.unknownByStreamer[$k] = New-Object System.Collections.Generic.List[object] }; $pstate.unknownByStreamer[$k].Add($u) }
     $pstate.status = "ok"
@@ -195,8 +219,10 @@ function Get-ChannelCoverage([string]$channelId, [string]$newestDate) {
   if (@(@($cs.skippedChannels) + @($cs.lastLapSkippedChannels) | Where-Object { $_ -and (Get-Str $_.channelId) -eq $channelId }).Count -gt 0) { return [ordered]@{ coverage = "crawl-skipped"; positive = $false } }
   $nd = [datetime]::ParseExact($newestDate, "yyyy-MM-dd", $inv)
   $lc = Get-Str $cs.lastLapCompletedAt
+  if ((Get-Int $cs.completedLaps) -ge 1 -and $lc -and -not (Test-PlFresh $lc)) { return [ordered]@{ coverage = "check-expired"; positive = $false; at = $lc } }   # 一巡の確認記録が29日を超えた(または不明)ものは確認済みの根拠にしない
   if ((Get-Int $cs.completedLaps) -ge 1 -and $lc) { if ([DateTimeOffset]::Parse($lc, $inv, [Globalization.DateTimeStyles]::AssumeUniversal).UtcDateTime.Date -ge $nd.Date) { return [ordered]@{ coverage = "lap-complete"; positive = $true; at = $lc } } }
   $ls = Get-Str $cs.lapStartedAt
+  if ($ls -and -not (Test-PlFresh $ls)) { return [ordered]@{ coverage = "check-expired"; positive = $false; at = $ls } }
   if ($ls -and $idx -lt (Get-Int $cs.nextIndex)) { if ([DateTimeOffset]::Parse($ls, $inv, [Globalization.DateTimeStyles]::AssumeUniversal).UtcDateTime.Date -ge $nd.Date) { return [ordered]@{ coverage = "crawled-this-lap"; positive = $true; at = $ls } } }
   return [ordered]@{ coverage = "not-crawled-yet"; positive = $false }
 }
@@ -284,6 +310,7 @@ foreach ($b in $buckets.Values) {
   $stCands = @(); if ($pstate.candByPair.ContainsKey($pair)) { $stCands = $pstate.candByPair[$pair].ToArray() }
   $gameNorm = (Get-NormTitle $b.game).ToLowerInvariant() -replace '[\s\p{P}\p{S}]', ''
   $unkMatches = @(); if ($pstate.unknownByStreamer.ContainsKey($b.streamer)) { $unkMatches = @($pstate.unknownByStreamer[$b.streamer] | Where-Object { $gameNorm.Length -ge 3 -and ((Get-NormTitle (Get-Str $_.title)).ToLowerInvariant() -replace '[\s\p{P}\p{S}]', '').Contains($gameNorm) }) }
+  $unkNoTitle = @(); if ($pstate.unknownByStreamer.ContainsKey($b.streamer)) { $unkNoTitle = @($pstate.unknownByStreamer[$b.streamer] | Where-Object { $_.titleUnavailable -and (Get-Str $_.status) -eq "pending" }) }
   $cov = Get-ChannelCoverage $b.channelId $last
   $reasons = New-Object System.Collections.Generic.List[string]
   $class = ""; $sub = ""; $conf = "medium"; $existingId = ""
@@ -323,6 +350,7 @@ foreach ($b in $buckets.Values) {
   if ($pls.Count -gt 0) { $plCheck.status = "registered-playlist" }
   elseif ($stCands.Count -gt 0) { $plCheck.status = "discovered-candidate" }
   elseif ($unkMatches.Count -gt 0) { $plCheck.status = "possible-in-unknown-queue" }
+  elseif ($unkNoTitle.Count -gt 0) { $plCheck.status = "possible-in-unknown-queue"; $plCheck.titleUnavailable = $unkNoTitle.Count }   # タイトルが期限切れ・無いので同名か判定できない → 登録可能にしない
   elseif ($cov.positive) { $plCheck.status = "none-observed"; $plCheck.checkedAt = $cov.at }
   $unverifiedVideos = @($ids | Where-Object { -not $verified.ContainsKey($_) })
   $blockers = New-Object System.Collections.Generic.List[string]

@@ -9,6 +9,10 @@
 # - API は 1 回 MAX_API_UNITS(既定 300)まで。ページ送り・失敗した呼び出しも数える。上限・利用枠超過・障害では安全に止め、
 #   取得できなかったチャンネルは次回その先頭から取り直す(再試行は最大3回、超えたらその周回ではスキップ)
 # - 一巡が終わったら3日間は何もしない(API を使わず正常終了)
+# - API 由来の情報(再生リストのタイトル・本数・公開日)は Git(playlist-state)に置かない(DISCOVER-187F-A)。
+#     playlist-state には巡回位置・台帳・候補の「独自管理情報」だけを保存する(API 由来の項目名があれば保存せず停止する)。
+#     API 由来の情報は Actions のキャッシュ(playlist-meta-*)に取得日時つきで置く。取得日時から29日で削除・21日で更新対象(スクリプトが毎回判定)。
+#     審査用の一覧(playlist-candidates-view.json)は Artifacts(7日)にだけ置く。出すのは取得21日未満の分だけ(21日+7日 = 28日で、29日の期限内)
 # - 保存前の検証(JSON・状態の整合・既存候補の状態維持)に失敗したら保存しない。push が競合したら強制 push せずに止める
 # - 既存のワークフロー(home-data / refresh-playlist-meta / rss-crawl / search-console-weekly / rss-pwsh-check)とは独立
 #
@@ -141,6 +145,15 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      # API 由来の情報の期限付きキャッシュ(Git には置かない)。7日間使われなかった・または古い分は GitHub が削除する。復元できなくても巡回は続けられる
+      - name: Restore API-data cache (expires with fetch time)
+        if: ${{ steps.pre.outputs.state_exists == 'true' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/playlist-cache
+          key: playlist-meta-${{ github.run_id }}
+          restore-keys: playlist-meta-
+
       - name: Discover playlists
         id: discover
         if: ${{ steps.pre.outputs.state_exists == 'true' }}
@@ -153,6 +166,7 @@ jobs:
           New-Item -ItemType Directory -Path $out -Force | Out-Null
           $a = @("-NoProfile", "-File", (Join-Path $ws "tools/watch-playlists.ps1"),
                  "-StateDir", (Join-Path $ws "state"),
+                 "-CacheDir", (Join-Path $env:RUNNER_TEMP "playlist-cache"),
                  "-ChannelIdsFile", (Join-Path $ws "tools/streamer-channel-ids.json"),
                  "-MaxApiUnits", [string][int]$env:MAX_API_UNITS,
                  "-ReportFile", (Join-Path $out "report.json"),
@@ -180,6 +194,16 @@ jobs:
           path: ${{ runner.temp }}/playlist-discovery/
           retention-days: 7
           if-no-files-found: warn
+
+      # 審査用の一覧(タイトル等を含む)。取得21日未満の分だけ入っている。保存期間は7日(取得から最大28日で、29日の期限内)
+      - name: Upload review list
+        if: ${{ steps.pre.outputs.state_exists == 'true' && steps.discover.outcome == 'success' && env.SAVE_RESULTS == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playlist-review-${{ github.run_id }}
+          path: ${{ runner.temp }}/playlist-cache/playlist-candidates-view.json
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Dry run (not saved)
         if: ${{ steps.pre.outputs.state_exists == 'true' && env.SAVE_RESULTS != 'true' }}
@@ -209,3 +233,11 @@ jobs:
           fi
           echo "playlist-state に保存した: $(git rev-parse --short HEAD)"
           echo "- playlist-state に保存した: $(git rev-parse --short HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      # 状態の保存に成功したときだけ、期限付きキャッシュを新しいキーで保存する(古いキャッシュは使われなくなり GitHub が削除する)
+      - name: Save API-data cache
+        if: ${{ steps.pre.outputs.state_exists == 'true' && steps.discover.outcome == 'success' && env.SAVE_RESULTS == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/playlist-cache
+          key: playlist-meta-${{ github.run_id }}

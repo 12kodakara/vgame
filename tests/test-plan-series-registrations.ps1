@@ -169,6 +169,40 @@ try {
   Check "playlist-state が欠損(フォルダなし)でも止まらず、確認未完了として扱う" ($r7.Code -eq 0 -and $r7.Plan.summary.playlistState.status -eq "invalid")
   $r8 = Run-Plan @("-PlaylistStateDir", $psDone) (Join-Path $tmp "o8")
   Check "公開状態が未確認の動画があると登録可能にしない" ((Grp $r8.Plan "甲" "ゲームA1")[0].registrable -eq $false -and (@((Grp $r8.Plan "甲" "ゲームA1")[0].blockers) -join "") -match "公開状態")
+  # ---- 187F-A: schemaVersion 2(API 由来のタイトルは期限付きの保存先 -PlaylistCacheDir にだけある)との互換 ----
+  function New-PState2([string]$name, $crawlOverride = @{}, $candidates = @(), $unknown = @(), $metaEntries = $null) {
+    $d = New-PState $name $crawlOverride @() @()
+    [IO.File]::WriteAllText((Join-Path $d "discovered-playlist-candidates.json"), (ConvertTo-Json -InputObject ([ordered]@{ schemaVersion = 2; candidates = [object[]]$candidates; unknownGames = [object[]]$unknown }) -Depth 8), $utf8)
+    $cd = $d + "-cache"
+    if ($null -ne $metaEntries) { New-Item -ItemType Directory -Path $cd -Force | Out-Null; [IO.File]::WriteAllText((Join-Path $cd "playlist-meta-cache.json"), (ConvertTo-Json -InputObject ([ordered]@{ schemaVersion = 1; kind = "playlist-meta-cache"; entries = $metaEntries }) -Depth 6), $utf8) }
+    return $d
+  }
+  $doneC = @{ completedLaps = 1; lastLapCompletedAt = "2026-12-09T00:00:00Z"; lap = 2 }
+  $u2 = @([ordered]@{ playlistId = "PLunk0000000000000000000000000002"; streamer = "甲"; status = "pending"; reviewClass = "B" })
+  $p2a = New-PState2 "ps2-notitle" $doneC @() $u2
+  $r9 = Run-Plan @("-PlaylistStateDir", $p2a, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o9")
+  $g9 = (Grp $r9.Plan "甲" "ゲームA1")[0]
+  Check "v2: タイトルが使えない(キャッシュなし)未登録ゲーム候補がある VTuber は、同名か判定できないので登録可能にしない" ($r9.Code -eq 0 -and $g9.playlistCheck.status -eq "possible-in-unknown-queue" -and $g9.playlistCheck.titleUnavailable -ge 1 -and $g9.registrable -eq $false)
+  $p2b = New-PState2 "ps2-fresh" $doneC @() $u2 ([ordered]@{ "PLunk0000000000000000000000000002" = [ordered]@{ title = "ゲームA1 まとめ"; itemCount = 3; publishedAt = "2026-12-01T00:00:00Z"; f = "2026-12-09T00:00:00Z" } })
+  $r10 = Run-Plan @("-PlaylistStateDir", $p2b, "-PlaylistCacheDir", ($p2b + "-cache"), "-VerifiedVideosPath", $verP) (Join-Path $tmp "o10")
+  $g10 = (Grp $r10.Plan "甲" "ゲームA1")[0]
+  Check "v2: 取得29日以内のタイトルが同名なら unknown キューの一致として扱い、登録可能にしない" ($g10.playlistCheck.status -eq "possible-in-unknown-queue" -and @($g10.playlistCheck.unknownQueueMatches).Count -eq 1 -and $g10.registrable -eq $false)
+  $p2c = New-PState2 "ps2-other" $doneC @() $u2 ([ordered]@{ "PLunk0000000000000000000000000002" = [ordered]@{ title = "全然別の作品"; itemCount = 3; publishedAt = "2026-12-01T00:00:00Z"; f = "2026-12-09T00:00:00Z" } })
+  $r11 = Run-Plan @("-PlaylistStateDir", $p2c, "-PlaylistCacheDir", ($p2c + "-cache"), "-VerifiedVideosPath", $verP) (Join-Path $tmp "o11")
+  $g11 = (Grp $r11.Plan "甲" "ゲームA1")[0]
+  Check "v2: 取得29日以内で別作品のタイトルなら、確認済み(none-observed)で登録可能になる(従来と同じ判定)" ($g11.playlistCheck.status -eq "none-observed" -and $g11.registrable -eq $true)
+  $p2d = New-PState2 "ps2-expired" $doneC @() $u2 ([ordered]@{ "PLunk0000000000000000000000000002" = [ordered]@{ title = "全然別の作品"; itemCount = 3; publishedAt = "2026-12-01T00:00:00Z"; f = "2026-11-11T04:00:00Z" } })
+  $r12 = Run-Plan @("-PlaylistStateDir", $p2d, "-PlaylistCacheDir", ($p2d + "-cache"), "-VerifiedVideosPath", $verP) (Join-Path $tmp "o12")
+  $g12 = (Grp $r12.Plan "甲" "ゲームA1")[0]
+  Check "v2: 取得から29日を過ぎたタイトル(2026-11-11T04:00Z は 29日前)は使わず、登録可能にしない" ($g12.playlistCheck.status -eq "possible-in-unknown-queue" -and $g12.registrable -eq $false)
+  $p2e = New-PState2 "ps2-oldlap" @{ completedLaps = 1; lastLapCompletedAt = "2026-10-01T00:00:00Z"; lap = 2 } @() @() $null
+  $r13 = Run-Plan @("-PlaylistStateDir", $p2e, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o13")
+  $g13 = (Grp $r13.Plan "甲" "ゲームA1")[0]
+  Check "巡回の確認記録(一巡完了日時)が29日を超えて古いときは確認済みにせず(check-expired)、登録可能にしない" ($g13.playlistCheck.coverage -eq "check-expired" -and $g13.registrable -eq $false)
+  $p2f = New-PState2 "ps2-cand" $doneC @([ordered]@{ playlistId = "PLnew0000000000000000000000000002"; streamer = "甲"; game = "ゲームA1"; status = "pending"; confidence = "HIGH" }) @() $null
+  $r14 = Run-Plan @("-PlaylistStateDir", $p2f, "-VerifiedVideosPath", $verP) (Join-Path $tmp "o14")
+  $g14 = (Grp $r14.Plan "甲" "ゲームA1")[0]
+  Check "v2: タイトルが無くても、同じVTuber×ゲームの再生リスト候補があれば C1(再生リストを優先)" ($g14.classification -eq "C1" -and $g14.playlistCheck.status -eq "discovered-candidate" -and $g14.registrable -eq $false)
 
   # ===== 4) 審査記録 =====
   Write-Output "-- 審査記録"

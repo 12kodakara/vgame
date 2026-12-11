@@ -80,7 +80,7 @@ if (-not (Test-Path -LiteralPath $portFile)) { Write-Output "  [FAIL] モック�
 $base = "http://127.0.0.1:" + (Get-Content -LiteralPath $portFile -Raw).Trim()
 function Log-Count { return @(Get-Content -LiteralPath $logFile | Where-Object { $_.Trim() -ne "" }).Count }
 
-function New-State([string]$name) { $d = Join-Path $tmp $name; if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force }; return $d }
+function New-State([string]$name) { $d = Join-Path $tmp $name; foreach ($x in @($d, ($d + "-cache"))) { if (Test-Path -LiteralPath $x) { Remove-Item -LiteralPath $x -Recurse -Force } }; return $d }
 function Run-Watch([string]$stateDir, [string[]]$extra = @(), [string]$now = "2026-12-01T00:00:00Z") {
   $rp = Join-Path $tmp "report.json"; $sp = Join-Path $tmp "summary.md"
   Remove-Item -LiteralPath $rp, $sp -Force -ErrorAction SilentlyContinue
@@ -96,9 +96,20 @@ function Run-Watch([string]$stateDir, [string[]]$extra = @(), [string]$now = "20
 $script:dateKind = ($PSVersionTable.PSVersion.Major -ge 7 -and (Get-Command ConvertFrom-Json).Parameters.ContainsKey("DateKind"))
 function ConvertFrom-JsonText([string]$text) { if ($script:dateKind) { return ($text | ConvertFrom-Json -DateKind String) } else { return ($text | ConvertFrom-Json) } }
 function Read-J([string]$p) { return (ConvertFrom-JsonText (Get-Content -LiteralPath $p -Raw -Encoding UTF8)) }
-function Cands([string]$d) { return @((Read-J (Join-Path $d "discovered-playlist-candidates.json")).candidates) }
-function Unks([string]$d) { return @((Read-J (Join-Path $d "discovered-playlist-candidates.json")).unknownGames) }
-function Ledger([string]$d) { return @((Read-J (Join-Path $d "playlist-ledger.json")).playlists) }
+# 187F-A: タイトル・本数・公開日は長期保存側(StateDir)に無く、期限付き側(<StateDir>-cache)にある。既存の確認が読めるよう、使える分だけ戻して返す
+function Meta([string]$d) { $p = Join-Path ($d + "-cache") "playlist-meta-cache.json"; if (Test-Path -LiteralPath $p) { return (Read-J $p).entries } return $null }
+function Hyd($items, [string]$d) {
+  $m = Meta $d
+  foreach ($x in @($items)) {
+    $e = $null; if ($m) { $e = $m.PSObject.Properties[[string]$x.playlistId] }
+    $t = ""; $ic = $null; $pa = $null; if ($e) { $t = $e.Value.title; $ic = $e.Value.itemCount; $pa = $e.Value.publishedAt }
+    $x | Add-Member -NotePropertyName title -NotePropertyValue $t -Force; $x | Add-Member -NotePropertyName itemCount -NotePropertyValue $ic -Force; $x | Add-Member -NotePropertyName publishedAt -NotePropertyValue $pa -Force
+  }
+  return @($items)
+}
+function Cands([string]$d) { return (Hyd @((Read-J (Join-Path $d "discovered-playlist-candidates.json")).candidates) $d) }
+function Unks([string]$d) { return (Hyd @((Read-J (Join-Path $d "discovered-playlist-candidates.json")).unknownGames) $d) }
+function Ledger([string]$d) { return (Hyd @((Read-J (Join-Path $d "playlist-ledger.json")).playlists) $d) }
 function Crawl([string]$d) { return (Read-J (Join-Path $d "playlist-crawl-state.json")) }
 function Hashes([string]$d) { return ((Get-ChildItem -LiteralPath $d -File | Sort-Object Name | ForEach-Object { $_.Name + ":" + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }) -join ",") }
 function Edit-Json([string]$path, [scriptblock]$fn) { $o = Read-J $path; & $fn $o; [IO.File]::WriteAllText($path, (ConvertTo-Json -InputObject $o -Depth 12), $utf8) }
@@ -401,7 +412,7 @@ try {
   # 試験運転のプレビュー出力(StateDir には書かない)
   $pv = Join-Path $tmp "preview"; $dpv = New-State "s9p"
   $r = Run-Watch $dpv @("-PreviewDir", $pv)
-  Check "試験運転の -PreviewDir には3ファイルが出力され、StateDir は作られない" ($r.Code -eq 0 -and @(Get-ChildItem -LiteralPath $pv -File).Count -eq 3 -and -not (Test-Path -LiteralPath $dpv))
+  Check "試験運転の -PreviewDir には5ファイル(長期3+期限付き2)が出力され、StateDir は作られない" ($r.Code -eq 0 -and @(Get-ChildItem -LiteralPath $pv -File).Count -eq 5 -and -not (Test-Path -LiteralPath $dpv))
   $r = Run-Watch $dpv @("-Save", "-PreviewDir", $pv)
   Check "-Save と -PreviewDir の同時指定は拒否する" ($r.Code -eq 1)
   # dry-run は保存しない
@@ -440,6 +451,101 @@ try {
   $o = & $psExe @psArgs -File (Join-Path $sb "discover-playlists.ps1") -ChannelIdsFile (Join-Path $sb "streamer-channel-ids.json") -ChannelIndexes "9" -OutFile $out1 -ApiBaseUrl $base 2>&1 | Out-String
   $code = $LASTEXITCODE; $ErrorActionPreference = $old
   Check "範囲外の -ChannelIndexes は拒否する" ($code -ne 0)
+  # ===== 12) API 由来データの保存方式(DISCOVER-187F-A): Git の状態と期限付きキャッシュの分離・保存期限 =====
+  Write-Output "-- API 由来データの保存方式・保存期限(187F-A)"
+  $d12 = New-State "s12"; $c12 = $d12 + "-cache"
+  $r = Run-Watch $d12 @("-Save")
+  $durNames = @("playlist-crawl-state.json", "playlist-ledger.json", "discovered-playlist-candidates.json")
+  $durText = ($durNames | ForEach-Object { Get-Content -LiteralPath (Join-Path $d12 $_) -Raw -Encoding UTF8 }) -join "`n"
+  Check "保存先が2つに分かれる(長期=3ファイルだけ / 期限付き=別フォルダ)" ($r.Code -eq 0 -and @(Get-ChildItem -LiteralPath $d12 -File).Count -eq 3 -and (Test-Path -LiteralPath (Join-Path $c12 "playlist-meta-cache.json")) -and (Test-Path -LiteralPath (Join-Path $c12 "playlist-candidates-view.json")))
+  Check "長期保存側(Git)にタイトル・本数・公開日・説明欄・APIキーが無い" ($durText -notmatch '"(title|itemCount|publishedAt|description|thumbnails|snippet)"' -and $durText -notmatch [regex]::Escape($KEY) -and $durText -notmatch "未知の作品|ファンタジアRPG\】実況プレイ") $durText.Substring(0, [Math]::Min(300, $durText.Length))
+  Check "長期保存側の schemaVersion: 台帳・候補は 2 / 巡回状態は 1" ((Read-J (Join-Path $d12 "playlist-ledger.json")).schemaVersion -eq 2 -and (Read-J (Join-Path $d12 "discovered-playlist-candidates.json")).schemaVersion -eq 2 -and (Crawl $d12).schemaVersion -eq 1)
+  $m12 = (Read-J (Join-Path $c12 "playlist-meta-cache.json"))
+  $mv = @($m12.entries.PSObject.Properties | ForEach-Object { $_.Value })
+  Check "期限付き側に取得日時 f とタイトルがある(再生リスト情報はここだけ)" ($mv.Count -gt 0 -and @($mv | Where-Object { $_.f -ne "2026-12-01T00:00:00Z" -or -not $_.title }).Count -eq 0) "n=$($mv.Count)"
+  Check "取得日時 f から29日後の削除期限がレビュー一覧(view)に付く" (((Read-J (Join-Path $c12 "playlist-candidates-view.json")).items | Where-Object { $_.fetchedAt -eq "2026-12-01T00:00:00Z" -and $_.expiresAt -eq "2026-12-30T00:00:00Z" }).Count -ge 1)
+  Check "報告に保存方式の検査結果(durableGuard=ok)と期限付きの件数が出る" ($r.Rep.durableGuard -eq "ok" -and $r.Rep.metaWritten -eq $mv.Count)
+  $candBefore = (Cands $d12 | ForEach-Object { $_.playlistId + ":" + $_.status }) -join ","
+  $unkBefore = (Unks $d12 | ForEach-Object { $_.playlistId + ":" + $_.reviewClass }) -join ","
+
+  # 審査状態の保護(held)と、キャッシュ削除後の再開
+  $held = (Cands $d12)[0].playlistId
+  Edit-Json (Join-Path $d12 "discovered-playlist-candidates.json") { param($o) $o.candidates[0].status = "held" }
+  Remove-Item -LiteralPath $c12 -Recurse -Force
+  $c0 = Log-Count
+  $r = Run-Watch $d12 @("-Save") "2026-12-05T00:00:00Z"
+  $candAfter = Cands $d12
+  Check "キャッシュを消しても巡回が破綻しない(終了コード0・一巡して完了)" ($r.Code -eq 0 -and $r.Rep.lapCompleted -eq $true) "exit=$($r.Code) $($r.Out.Substring([Math]::Max(0, $r.Out.Length - 600)))"
+  Check "キャッシュ削除後も候補は重複せず増えない(ID一覧が同じ)" ((($candAfter | ForEach-Object { $_.playlistId } | Sort-Object) -join ",") -eq (($candBefore -split "," | ForEach-Object { ($_ -split ":")[0] } | Sort-Object) -join ",") -and @($candAfter | Select-Object -ExpandProperty playlistId -Unique).Count -eq $candAfter.Count)
+  Check "キャッシュ削除後も held の審査状態を維持し、pending に戻さない" (@($candAfter | Where-Object { $_.playlistId -eq $held -and $_.status -eq "held" }).Count -eq 1 -and $r.Rep.promotedFromUnknown -eq 0)
+  Check "キャッシュ削除後は取得できた分から期限付きデータを作り直す(f=今回)" ((Test-Path -LiteralPath (Join-Path $c12 "playlist-meta-cache.json")) -and @((Read-J (Join-Path $c12 "playlist-meta-cache.json")).entries.PSObject.Properties | Where-Object { $_.Value.f -eq "2026-12-05T00:00:00Z" }).Count -gt 0)
+  Check "未登録ゲーム候補の分類(A/B)もキャッシュ削除前後で同じ" (((Unks $d12 | ForEach-Object { $_.playlistId + ":" + $_.reviewClass }) -join ",") -eq $unkBefore)
+
+  # 期限切れ・不正な取得日時は使わず削除する(待機中の実行でも削除される)
+  $d12b = New-State "s12b"; $c12b = $d12b + "-cache"
+  $null = Run-Watch $d12b @("-Save")
+  $mp = Join-Path $c12b "playlist-meta-cache.json"
+  $ks = @((Read-J $mp).entries.PSObject.Properties | ForEach-Object { $_.Name })
+  Edit-Json $mp { param($o)
+    $o.entries.($ks[0]).f = "2026-11-03T00:00:00Z"       # 29日ちょうど(2026-12-02T00:00:00Z の 29日前) → 削除
+    $o.entries.($ks[1]).f = "2026-11-03T00:00:01Z"       # 29日未満(28日23時間59分59秒)→ 警告として使える
+    $o.entries.($ks[2]).f = "2026-11-11T00:00:00Z"       # 21日 → 更新対象だが使える
+    $o.entries.($ks[3]).f = "garbage"                     # 不正 → 削除
+    $o.entries.($ks[4]).PSObject.Properties.Remove("f")    # 取得日時なし → 削除
+    $o.entries.($ks[5]).f = "2026-12-10T00:00:00Z"        # 未来(1日超) → 削除
+  }
+  $c0 = Log-Count
+  $r = Run-Watch $d12b @("-Save") "2026-12-02T00:00:00Z"
+  $after = (Read-J $mp).entries
+  $left = @($after.PSObject.Properties | ForEach-Object { $_.Name })
+  Check "待機中の実行でも期限切れを削除する(API未使用・終了コード0)" ($r.Code -eq 0 -and $r.Rep.waiting -eq $true -and ((Log-Count) - $c0) -eq 0)
+  Check "29日ちょうど・不正な日時・日時なし・未来の日時は削除し、28日23時間59分59秒と21日は残す" ($left -notcontains $ks[0] -and $left -notcontains $ks[3] -and $left -notcontains $ks[4] -and $left -notcontains $ks[5] -and $left -contains $ks[1] -and $left -contains $ks[2] -and $r.Rep.metaPurged -eq 4) "purged=$($r.Rep.metaPurged) left=$($left.Count)"
+  # 期限切れの情報は判定に使わない(取得し直すまで空)
+  $d12c = New-State "s12c"; $c12c = $d12c + "-cache"
+  $null = Run-Watch $d12c @("-Save")
+  Remove-Item -LiteralPath (Join-Path $c12c "playlist-meta-cache.json") -Force
+  $r = Run-Watch $d12c @("-MaxApiUnits", "1") "2026-12-05T00:00:00Z"
+  Check "キャッシュが無い状態で読んでも停止せず、使える情報なしとして続ける(metaMissing > 0・metaHydrated = 0)" ($r.Code -eq 0 -and $r.Rep.metaMissing -gt 0 -and $r.Rep.metaHydrated -eq 0)
+
+  # 更新失敗(取得できなかった分)は取得日時を変えない
+  $d12d = New-State "s12d"; $c12d = $d12d + "-cache"
+  $null = Run-Watch $d12d @("-Save")
+  $before = @{}; foreach ($p in (Read-J (Join-Path $c12d "playlist-meta-cache.json")).entries.PSObject.Properties) { $before[$p.Name] = $p.Value.f }
+  $r = Run-Watch $d12d @("-Save", "-MaxApiUnits", "1") "2026-12-05T00:00:00Z"
+  $afterM = (Read-J (Join-Path $c12d "playlist-meta-cache.json")).entries
+  $unchanged = @($afterM.PSObject.Properties | Where-Object { $_.Value.f -eq "2026-12-01T00:00:00Z" }).Count
+  $renewed = @($afterM.PSObject.Properties | Where-Object { $_.Value.f -eq "2026-12-05T00:00:00Z" }).Count
+  Check "予算切れで取得できなかったチャンネルの取得日時は変わらない(取得できた分だけ今回の日時になる)" ($r.Code -eq 0 -and $r.Rep.stopReason -eq "budget" -and $unchanged -gt 0 -and $renewed -gt 0) "unchanged=$unchanged renewed=$renewed"
+
+  # 旧形式(schemaVersion 1・タイトル入り)の状態: 取得日時が分からないので使わず、次の保存で長期側から消える
+  $d12e = New-State "s12e"; $c12e = $d12e + "-cache"
+  $null = Run-Watch $d12e @("-Save")
+  Remove-Item -LiteralPath $c12e -Recurse -Force
+  Edit-Json (Join-Path $d12e "playlist-ledger.json") { param($o) $o.schemaVersion = 1; foreach ($x in $o.playlists) { $x | Add-Member -NotePropertyName title -NotePropertyValue "旧形式のタイトル" -Force; $x | Add-Member -NotePropertyName itemCount -NotePropertyValue 9 -Force } }
+  Edit-Json (Join-Path $d12e "discovered-playlist-candidates.json") { param($o) $o.schemaVersion = 1; foreach ($x in $o.candidates) { $x | Add-Member -NotePropertyName title -NotePropertyValue "旧形式のタイトル" -Force } }
+  $r = Run-Watch $d12e @("-Save") "2026-12-05T00:00:00Z"
+  $durText = ($durNames | ForEach-Object { Get-Content -LiteralPath (Join-Path $d12e $_) -Raw -Encoding UTF8 }) -join "`n"
+  Check "旧形式の状態を読んで保存すると、API 由来の項目が長期側から取り除かれ schemaVersion 2 になる" ($r.Code -eq 0 -and $durText -notmatch "旧形式のタイトル" -and $durText -notmatch '"(title|itemCount|publishedAt)"' -and (Read-J (Join-Path $d12e "playlist-ledger.json")).schemaVersion -eq 2)
+
+  # 保存失敗・入力の安全停止
+  $d12f = New-State "s12f"; $c12f = $d12f + "-cache"
+  $null = Run-Watch $d12f @("-Save")
+  $hf = Hashes $d12f
+  Remove-Item -LiteralPath $c12f -Recurse -Force
+  [IO.File]::WriteAllText($c12f, "this is a file, not a folder", $utf8)   # キャッシュの場所をファイルで塞ぐ
+  $r = Run-Watch $d12f @("-Save") "2026-12-05T00:00:00Z"
+  Check "期限付きデータを保存できないときは安全停止し、長期保存の状態は変えない(終了コード1)" ($r.Code -eq 1 -and (Hashes $d12f) -eq $hf) "exit=$($r.Code)"
+  Remove-Item -LiteralPath $c12f -Force
+  $r = Run-Watch (New-State "s12g") @("-CacheDir", (Join-Path $tmp "s12g\inner"))
+  Check "-CacheDir が -StateDir の中にあるときは拒否する(混ぜない)" ($r.Code -eq 1 -and $r.Out -match "別のフォルダ")
+  $r = Run-Watch (Join-Path $tmp "s12h") @("-CacheDir", (Join-Path $tmp "s12h"))
+  Check "-CacheDir と -StateDir が同じときは拒否する" ($r.Code -eq 1 -and $r.Out -match "別のフォルダ")
+
+  # 試験運転のプレビューにも期限付きの内容が分かれて出る
+  # ワークフロー(ローカル修正)の確認: Git に保存するのは3ファイルだけ・キャッシュは state の外
+  $wf = Get-Content -LiteralPath (Join-Path $repo ".github/workflows/playlist-discovery.yml") -Raw -Encoding UTF8
+  Check "ワークフローは playlist-state に3ファイルだけを add し、キャッシュは state の外(RUNNER_TEMP)に置く" ($wf -match 'git add -- playlist-crawl-state.json playlist-ledger.json discovered-playlist-candidates.json' -and $wf -match 'playlist-cache' -and $wf -notmatch 'git add[^\n]*cache' -and $wf -match 'cron: "17 20 \* \* \*"' -and $wf -match 'group: playlist-discovery')
+
 }
 finally {
   try { Invoke-RestMethod -Uri "$base/quit" -TimeoutSec 3 | Out-Null } catch { }
