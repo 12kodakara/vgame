@@ -106,9 +106,24 @@ const sitemap = new Set([...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)
 // ---- 1〜3. 全VTuberで描画して検査 ----
 const problems = []; let totalLinks = 0; const cases = { zero: 0, upTo10: 0, over10: 0, over100: 0 };
 let listenerRenders = 0;
+// ページ内ジャンプリンク(QUALITY-06D): いま表示されているセクションだけにリンクし、リンク先は実在・表示中。移動先が2つ未満ならメニューを出さない
+const JUMP_IDS = ["streamer-playlist-section","standalone-section","streamer-popular-section","streamer-games-section","streamer-agency-section","streamer-genres-section","streamer-related-section"];
+const jumpProblems = [];
+let jumpShown = 0, jumpHidden = 0;
+function checkJumpNav(r, name) {
+  const nav = r.doc.getElementById('page-jump-nav'), list = r.doc.getElementById('page-jump-list');
+  const links = list.querySelectorAll('a').map((a) => a.getAttribute('href'));
+  const expected = JUMP_IDS.filter((id) => { const e = r.doc.getElementById(id); return e && !e.hidden; }).map((id) => '#' + id);
+  if (JSON.stringify(links) !== JSON.stringify(expected)) jumpProblems.push(name + ': リンク ' + links.join(',') + ' ≠ 表示中 ' + expected.join(','));
+  if (links.some((h) => { const e = r.doc.getElementById(h.slice(1)); return !e || e.hidden; })) jumpProblems.push(name + ': 存在しない/非表示の移動先');
+  if (new Set(links).size !== links.length) jumpProblems.push(name + ': 重複');
+  if (nav.hidden !== (links.length < 2)) jumpProblems.push(name + ': メニューの表示状態');
+  if (nav.hidden) jumpHidden++; else jumpShown++;
+}
 for (const s of STREAMERS) {
   let r;
   try { r = renderFor(s.name); } catch (e) { problems.push(s.name + ': 描画エラー ' + e.message); continue; }
+  checkJumpNav(r, s.name);
   const exp = played[s.name] || new Set();
   const sec = r.doc.getElementById('streamer-games-section');
   const first = r.doc.getElementById('streamer-games-list').querySelectorAll('a');
@@ -139,6 +154,15 @@ for (const s of STREAMERS) {
   }
 }
 check('1a. 全VTuber(' + STREAMERS.length + ')を描画し、実況したゲームが全件 <a href> として DOM に入る(計 ' + totalLinks + ' リンク)', problems.length === 0, problems.slice(0, 5).join('\n         '));
+check('Q06D-1. 全VTuber(' + STREAMERS.length + ')でページ内ジャンプリンクは表示中のセクションだけ・リンク先は実在(メニュー表示 ' + jumpShown + ' / 非表示 ' + jumpHidden + ')', jumpProblems.length === 0 && jumpShown > 0, jumpProblems.slice(0, 5).join(' | '));
+{
+  const labelsOf = (n) => renderFor(n).doc.getElementById('page-jump-list').querySelectorAll('a').map((x) => x.textContent);
+  const aq = labelsOf('湊あくあ');
+  check('Q06D-2. 湊あくあ: 再生リスト・(単発)・動画数の多い実況・実況したゲームの順にリンク', aq[0] === '再生リスト' && aq.includes('動画数の多い実況') && aq.includes('実況したゲーム') && aq.indexOf('動画数の多い実況') < aq.indexOf('実況したゲーム'), aq.join(','));
+  const fewest = STREAMERS.filter((x) => (played[x.name] || new Set()).size > 0).sort((x, y) => PLAYLISTS.filter((p) => p.streamer === x.name).length - PLAYLISTS.filter((p) => p.streamer === y.name).length)[0];
+  const fl = labelsOf(fewest.name);
+  check('Q06D-3. 登録実況が少ないVTuber(' + fewest.name + '): 動画数の多い実況など非表示のセクションへはリンクしない', !fl.includes('動画数の多い実況') || PLAYLISTS.filter((p) => p.streamer === fewest.name).length > 1, fl.join(','));
+}
 check('1b. 末尾の「閉じる」は details を閉じるだけで、リンクを作り直さない', listenerRenders === 0, listenerRenders + ' 件');
 const js = read('streamer.js');
 const gamesBlock = (/\/\/ ---------- このVTuberが実況したゲーム一覧 ----------([\s\S]*?)\/\/ ---------- よく実況しているジャンル/.exec(js) || [])[1] || '';
@@ -209,6 +233,21 @@ for (const s of STREAMERS) {
 check('6f. 鏑木ろこ以外の ' + (STREAMERS.length - 1) + ' 人は title・description・H1 が従来どおりで、説明文は出ない', otherProblems.length === 0, otherProblems.slice(0, 5).join(' / '));
 const rolesSrc = (js.match(/const STREAMER_PAGE_ROLES = \{[\s\S]*?\n\};/) || [''])[0];
 check('6g. 個別の文言は鏑木ろこ1件だけ(他のVTuberへの一括適用なし)', (rolesSrc.match(/^\s{2}"[^"]+": \{/gm) || []).length === 1 && rolesSrc.includes('"鏑木ろこ": {'));
+
+// 「動画数の多い実況」(QUALITY-06C): VTuber詳細(上位5件)も見出しと動画数を実際の基準に合わせる。選定・件数・並び順は従来どおり
+{
+  const pop = (p) => p.popularity || p.videoCount || 0;
+  const name = '湊あくあ';
+  const page = renderFor(name);
+  const list = page.doc.getElementById('streamer-popular-list'), section = page.doc.getElementById('streamer-popular-section');
+  const exp = PLAYLISTS.filter((x) => x.streamer === name).slice().sort((a, b) => pop(b) - pop(a)).slice(0, 5);
+  const rows = list.children.map((li) => li.textContent);
+  const comma = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  check('Q06C-5. ' + name + ': 動画数の多い実況(上位5件)に順位・タイトル・ゲーム名・動画数(登録データの videoCount)・更新日を表示し、並びは従来のまま',
+    !section.hidden && rows.length === 5 && rows.every((t, i) => t.includes(exp[i].title) && t.includes('#' + (i + 1)) && t.includes('動画数 ' + comma(exp[i].videoCount) + '本')
+      && t.includes(exp[i].game) && /\d{4}\/\d+\/\d+ 更新/.test(t)) && !/NaN|undefined|null/.test(rows.join('')), rows.join(' | '));
+  check('Q06C-6. streamer.html の見出しは「動画数の多い実況」で「人気実況」は残っていない', /<h2>動画数の多い実況<\/h2>/.test(read('streamer.html')) && !/人気実況/.test(read('streamer.html')));
+}
 
 console.log('');
 console.log('PASS: ' + pass + '  FAIL: ' + fail);

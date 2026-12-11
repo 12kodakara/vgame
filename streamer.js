@@ -196,7 +196,7 @@ function applyStreamerPageRole(streamer, role) {
       initFavoriteButton(document.getElementById("favorite-btn"), "streamer", { key: streamer, label: streamer, url: streamerUrl(streamer) });
     }
 
-    // 補助セクション(人気実況)が「すべての再生リスト」と実質同じ内容に
+    // 補助セクション(動画数の多い実況)が「すべての再生リスト」と実質同じ内容に
     // なる場合、その補助セクションごと非表示にする。件数の一致ではなく、
     // 一意なplaylist id集合が完全に一致するか(＝メイン一覧に無い項目も、
     // メイン一覧にしか無い項目も無いか)で判定するため、データが増減しても
@@ -207,14 +207,14 @@ function applyStreamerPageRole(streamer, role) {
       return subset.every((p) => mainIds.has(p.id));
     }
 
-    // ---------- 人気実況(このVTuberの再生リストのうち人気度が高い上位5件) ----------
+    // ---------- 動画数の多い実況(このVTuberの再生リストのうち上位5件。基準は calculatePopularity = 実際は登録動画数) ----------
     const popularItems = items
       .slice()
       .sort((a, b) => calculatePopularity(b) - calculatePopularity(a))
       .slice(0, 5);
     if (document.getElementById("streamer-popular-section") && popularItems.length && !isSameItemSet(popularItems, items)) {
       document.getElementById("streamer-popular-section").hidden = false;
-      renderPlaylistDiscoverList("streamer-popular-list", popularItems, "", { showStreamer: false });
+      renderPlaylistDiscoverList("streamer-popular-list", popularItems, "", { showStreamer: false, showVideoCount: true });
     }
 
     // ---------- 同じ事務所・グループのVTuber ----------
@@ -360,5 +360,16 @@ function applyStreamerPageRole(streamer, role) {
       // 同じゲームの実況を表示上1カードにまとめ、最新の動画投稿日が新しい順に10件ずつ並べる(common.js)
       initStandaloneGroupList(standalone, { showGame: true });
     }
+
+    // ---------- ページ内ジャンプリンク(いま表示されているセクションだけ) ----------
+    initPageJumpNav([
+      { id: "streamer-playlist-section", label: "再生リスト" },
+      { id: "standalone-section", label: "単発・PLなし実況" },
+      { id: "streamer-popular-section", label: "動画数の多い実況" },
+      { id: "streamer-games-section", label: "実況したゲーム" },
+      { id: "streamer-agency-section", label: "同じ事務所のVTuber" },
+      { id: "streamer-genres-section", label: "よく実況するジャンル" },
+      { id: "streamer-related-section", label: "同じゲームのVTuber" },
+    ]);
   }
 })();

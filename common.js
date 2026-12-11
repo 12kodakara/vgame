@@ -346,6 +346,63 @@ function listingCountOfGame(name) {
   return ((typeof PLAYLIST_COUNTS_BY_GAME !== "undefined" && PLAYLIST_COUNTS_BY_GAME[name]) || 0) +
     ((typeof STANDALONE_COUNTS_BY_GAME !== "undefined" && STANDALONE_COUNTS_BY_GAME[name]) || 0);
 }
+/**
+ * 関連ゲームの選定(QUALITY-06B)。ブラウザ・派生データ生成(generate-detail-data.js)の両方で同じ関数を使う。
+ * 純粋関数(DOMに触れない)。ページ閲覧時に全データを集計しないよう、通常は生成済みの結果を使う。
+ *
+ *   スコア = 共通する実況者数 ÷ √(このゲームの実況者数 × 候補ゲームの実況者数)(コサイン類似度)
+ *            × 同じジャンルなら 1.5 × 同じシリーズなら 2.0(両方に当てはまれば掛け合わせる)
+ *   実況者は 再生リスト + 単発実況(専用再生リストなし連続実況を含む)の実況者を、ゲームごとに重複なく数える。
+ *   ジャンル「その他」は同ジャンル扱いにしない。シリーズは GAMES の series 欄(「◯◯のゲーム」という
+ *   会社・ブランドのまとまりはシリーズ扱いにしない)。タイトルの部分一致では判定しない。
+ *   実況者が5組以上のゲームでは、共通実況者が1組だけの候補は偶然の一致として除く(同じシリーズなら残す)。
+ *   並びは スコア降順 → 掲載件数の多い順 → ゲーム名(文字コード順)で固定。ランダム要素なし。
+ *   戻り値: [[ゲーム名, 掲載件数(再生リスト+単発実況)], ...] を最大 limit 件(候補が少なければ少ないまま)。
+ */
+const RELATED_GAMES_CANDIDATES = 9;   // 表示は最大6件。まとめ版・収録作品の先頭固定分(最大3件)を除いても6件残る数
+function buildRelatedGamesIndex(playlists, standalone, games) {
+  const sets = new Map(), listing = new Map(), votes = new Map(), seriesOf = new Map();
+  (games || []).forEach((g) => {
+    const s = g && g.series;
+    if (g && s && !/のゲーム$/.test(s)) seriesOf.set(g.name, s);
+  });
+  const add = (p) => {
+    if (!p || !p.game || !p.streamer) return;
+    if (!sets.has(p.game)) sets.set(p.game, new Set());
+    sets.get(p.game).add(p.streamer);
+    listing.set(p.game, (listing.get(p.game) || 0) + 1);
+    const v = votes.get(p.game) || {};
+    if (p.genre) v[p.genre] = (v[p.genre] || 0) + 1;
+    votes.set(p.game, v);
+  };
+  (playlists || []).forEach(add);
+  (standalone || []).forEach(add);
+  const genreOf = new Map();
+  votes.forEach((v, game) => {
+    const top = Object.keys(v).sort((a, b) => v[b] - v[a] || (a < b ? -1 : 1))[0];
+    if (top && top !== "other") genreOf.set(game, top);
+  });
+  return { sets, listing, genreOf, seriesOf };
+}
+function relatedGamesOf(index, game, limit) {
+  const mine = index.sets.get(game);
+  if (!mine || !mine.size) return [];
+  const out = [];
+  index.sets.forEach((theirs, other) => {
+    if (other === game) return;
+    let shared = 0;
+    mine.forEach((s) => { if (theirs.has(s)) shared++; });
+    if (!shared) return;
+    const sameSeries = !!index.seriesOf.get(game) && index.seriesOf.get(game) === index.seriesOf.get(other);
+    const sameGenre = !!index.genreOf.get(game) && index.genreOf.get(game) === index.genreOf.get(other);
+    if (mine.size >= 5 && shared === 1 && !sameSeries) return;
+    const score = (shared / Math.sqrt(mine.size * theirs.size)) * (sameGenre ? 1.5 : 1) * (sameSeries ? 2 : 1);
+    out.push({ name: other, score: Math.round(score * 1e9), count: index.listing.get(other) || 0 });
+  });
+  out.sort((a, b) => b.score - a.score || b.count - a.count || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return out.slice(0, limit || RELATED_GAMES_CANDIDATES).map((x) => [x.name, x.count]);
+}
+
 function listingCountOfStreamer(name) {
   return ((typeof PLAYLIST_COUNTS_BY_STREAMER !== "undefined" && PLAYLIST_COUNTS_BY_STREAMER[name]) || 0) +
     ((typeof STANDALONE_COUNTS_BY_STREAMER !== "undefined" && STANDALONE_COUNTS_BY_STREAMER[name]) || 0);
@@ -1468,12 +1525,41 @@ function createPlaylistEventLabel(ev) {
  *                      無ければaddedDate)または "added"(常にaddedDateを表示。
  *                      「最近追加された実況」のように追加日そのものを見せたい場合)。
  */
+/**
+ * ページ内ジャンプリンク(QUALITY-06D)。ゲーム詳細・VTuber詳細の上部にある <nav id="page-jump-nav"> へ、
+ * 「いま実際に表示されているセクション」だけのリンクを作る(非表示・存在しないセクションにはリンクしない)。
+ * リンクは通常のアンカー(href="#セクションID")なので、URLのクエリ・ページネーション・絞り込みの状態は変わらない。
+ * 移動先が2つ未満ならメニュー自体を出さない。描画の最後(各セクションの表示・非表示が決まった後)に呼ぶ。
+ * defs: [{ id: セクション要素のid, label: リンクの文字 }, ...](表示順)
+ */
+function initPageJumpNav(defs) {
+  const nav = document.getElementById("page-jump-nav");
+  const list = document.getElementById("page-jump-list");
+  if (!nav || !list) return 0;
+  list.innerHTML = "";
+  defs.forEach((d) => {
+    const target = document.getElementById(d.id);
+    if (!target || target.hidden) return;
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = "#" + d.id;
+    a.textContent = d.label;
+    li.appendChild(a);
+    list.appendChild(li);
+  });
+  const n = list.children.length;
+  nav.hidden = n < 2;
+  return n;
+}
+
 function renderPlaylistDiscoverList(containerId, items, emptyMessage, opts) {
   opts = opts || {};
   const showGame = opts.showGame !== false;
   const showStreamer = opts.showStreamer !== false;
   const dateLabel = opts.dateLabel || " 更新";
   const dateField = opts.dateField || "updated";
+  // 動画数を出す一覧(「動画数の多い実況」)だけ true。登録データの videoCount をそのまま出し、不明なら何も書かない
+  const showVideoCount = opts.showVideoCount === true;
   const list = document.getElementById(containerId);
   if (!list) return;
   list.innerHTML = "";
@@ -1536,6 +1622,13 @@ function renderPlaylistDiscoverList(containerId, items, emptyMessage, opts) {
       streamerLink.href = streamerUrl(item.streamer);
       streamerLink.textContent = item.streamer;
       meta.appendChild(streamerLink);
+      meta.appendChild(document.createTextNode(" ／ "));
+    }
+    if (showVideoCount && Number.isInteger(item.videoCount) && item.videoCount >= 0) {
+      const count = document.createElement("span");
+      count.className = "discover-count";
+      count.textContent = "動画数 " + formatNumberJa(item.videoCount) + "本";
+      meta.appendChild(count);
       meta.appendChild(document.createTextNode(" ／ "));
     }
     const d = dateField === "added" ? item.addedDate : (item.updatedDate || item.addedDate);

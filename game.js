@@ -375,7 +375,7 @@ function buildGameDescription(game, items, standalone) {
       );
     }
 
-    // 「人気実況」が「再生リストを探す」の実データ集合と実質同じ内容になる場合、
+    // 「動画数の多い実況」が「再生リストを探す」の実データ集合と実質同じ内容になる場合、
     // セクションごと非表示にする。件数の一致ではなく、一意なplaylist id集合が
     // 完全に一致するかで判定するため、データが増減しても自動で正しく動作する。
     function isSameItemSet(subset, mainSet) {
@@ -384,8 +384,9 @@ function buildGameDescription(game, items, standalone) {
       return subset.every((p) => mainIds.has(p.id));
     }
 
-    // ---------- 人気実況(上位3件) ----------
-    // ランキングロジック自体は従来と同じ(popularity降順)で、表示件数のみ絞り込む。
+    // ---------- 動画数の多い実況(上位3件) ----------
+    // 並びは従来と同じ calculatePopularity 降順。popularity は全件未設定のため、実際の基準は登録動画数(videoCount)。
+    // 見出しを実際の基準に合わせ(QUALITY-06C)、各行に動画数を出す。選定・件数・並び順は変えない。
     // 「最近更新」は「再生リストを探す」の並び替えと役割が重複するため、
     // ゲーム詳細ページの表示からは削除した(データ・他ページの機能はそのまま)。
     const popularItems = items
@@ -397,7 +398,7 @@ function buildGameDescription(game, items, standalone) {
 
     if (featuredSection && popularItems.length && !isSameItemSet(popularItems, items)) {
       featuredSection.hidden = false;
-      renderPlaylistDiscoverList("game-popular-list", popularItems, "", { showGame: false });
+      renderPlaylistDiscoverList("game-popular-list", popularItems, "", { showGame: false, showVideoCount: true });
     }
 
     // ---------- このゲームを実況しているVTuber ----------
@@ -451,34 +452,16 @@ function buildGameDescription(game, items, standalone) {
     }
 
     // ---------- 関連ゲーム ----------
-    // 「このゲームを実況しているVTuberが、他にどのゲームを実況しているか」を
-    // PLAYLISTS全体から集計し、重複度(件数)が高いゲームを関連ゲームとして表示する。
-    // 手動登録ではなく既存データからの自動算出。対象ゲーム自身は除外する。
-    // 分割データには、この集計結果のうち15番目の件数以上の候補が入っている(並び順はここで決める)。
-    let relatedEntries;
+    // 共通する実況者の割合(コサイン類似度)を基本に、同じジャンル・同じシリーズを加味して選ぶ(QUALITY-06B)。
+    // 実況者は再生リスト + 単発実況から重複なく数える。選定は common.js の relatedGamesOf で、通常は生成済みの
+    // 分割データ(data/games/NN.js の related。関連度の高い順 [ゲーム名, 掲載件数])をそのまま使い、並べ替え・ランダム表示はしない。
+    // 分割データが使えない従来の経路(related が null)だけ、同じ関数で全データから算出する。
+    let relatedCandidates;
     if (relatedFromData) {
-      relatedEntries = relatedFromData.map(([name, count]) => ({ name: name, count: count }));
+      relatedCandidates = relatedFromData.map(([name, count]) => ({ name: name, count: count }));
     } else {
-      const relatedCounts = {};
-      const relatedOrder = [];
-      getAllPlaylists().forEach((p) => {
-        if (p.game === game || !streamerNames.has(p.streamer)) return;
-        if (!relatedCounts[p.game]) {
-          relatedCounts[p.game] = 0;
-          relatedOrder.push(p.game);
-        }
-        relatedCounts[p.game] += 1;
-      });
-      relatedEntries = relatedOrder.map((name) => ({ name: name, count: relatedCounts[name] }));
-    }
-    // 上位候補(最大15件)まではしっかり関連性を確保しつつ、その中からシャッフルして
-    // 6件だけ表示することで、毎回同じ顔ぶれにならないようにする(表示のたびに変わる)。
-    const relatedCandidates = relatedEntries
-      .sort((a, b) => b.count - a.count || gameDisplayName(a.name).localeCompare(gameDisplayName(b.name), "ja"))
-      .slice(0, 15);
-    for (let i = relatedCandidates.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [relatedCandidates[i], relatedCandidates[j]] = [relatedCandidates[j], relatedCandidates[i]];
+      const index = buildRelatedGamesIndex(getAllPlaylists(), typeof STANDALONE_PLAYS === "undefined" ? [] : STANDALONE_PLAYS, GAMES);
+      relatedCandidates = relatedGamesOf(index, game).map(([name, count]) => ({ name: name, count: count }));
     }
     // まとめ版と収録作品(GAME_COLLECTION_LINKS)は先頭に必ず出す。件数はそのゲームの掲載件数(実況が無いものは出さない)
     const collectionLinks = collectionLinksOf(game)
@@ -686,5 +669,16 @@ function buildGameDescription(game, items, standalone) {
       // 同じVTuberの実況を表示上1カードにまとめ、最新の動画投稿日が新しい順に10件ずつ並べる(common.js)
       initStandaloneGroupList(standalone, { showGame: false });
     }
+
+    // ---------- ページ内ジャンプリンク(いま表示されているセクションだけ) ----------
+    initPageJumpNav([
+      { id: "game-playlist-section", label: "再生リスト" },
+      { id: "standalone-section", label: "単発・PLなし実況" },
+      { id: "game-streamer-section", label: "実況VTuber" },
+      { id: "game-featured-section", label: "動画数の多い実況" },
+      { id: "game-editorial-section", label: "実況について・探し方" },
+      { id: "game-affiliate-section", label: "関連商品" },
+      { id: "game-related-section", label: "関連ゲーム" },
+    ]);
   }
 })();

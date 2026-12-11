@@ -46,7 +46,7 @@ class El {
   all() { const out = []; const walk = (e) => { for (const c of e.children) { out.push(c); walk(c); } }; walk(this); return out; }
   querySelectorAll(sel) { const tag = /^[a-z]+$/i.test(sel) ? sel.toUpperCase() : null; return tag ? this.all().filter((e) => e.tagName === tag) : []; }
   querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
-  closest() { return null; } matches() { return false; } contains() { return false; }
+  closest(sel) { return sel === 'section' && this.id === 'grid' ? (this.doc.byId['game-playlist-section'] || null) : null; } matches() { return false; } contains() { return false; }
   getBoundingClientRect() { return { top: 0, left: 0, width: 0, height: 0, bottom: 0, right: 0 }; } getClientRects() { return []; }
   focus() {} blur() {} scrollIntoView() {} click() { (this.listeners.click || []).forEach((f) => f({ preventDefault() {}, target: this })); }
   cloneNode() { return new El(this.tagName, this.doc); }
@@ -75,7 +75,7 @@ function makeDocument(html) {
 const gameHtml = read('game.html');
 // details 内の summary / 閉じるボタン(id を持たない summary は details の子として用意する)
 // seriesPages を渡すと、data-series.js の代わりにその定義(テスト用 fixture)を使う。本番ファイルは書き換えない
-function renderFor(name, seriesPages) {
+function renderFor(name, seriesPages, withStandalone) {
   const doc = makeDocument(gameHtml);
   const details = doc.getElementById('game-streamer-more');
   const summary = new El('summary', doc); details.appendChild(summary);
@@ -90,7 +90,7 @@ function renderFor(name, seriesPages) {
   vm.createContext(ctx);
   // game.html と同じく data-series.js を読む。fixture のときは読まずに同名のグローバルとして置く(const は上書きできないため)
   if (seriesPages) ctx.SERIES_PAGES = seriesPages;
-  for (const f of ['data-core.js', 'data-counts.js', 'data-playlists.js'].concat(seriesPages ? [] : ['data-series.js'], ['common.js'])) vm.runInContext(read(f), ctx, { filename: f });
+  for (const f of ['data-core.js', 'data-counts.js', 'data-playlists.js'].concat(withStandalone ? ['data-standalone.js'] : [], seriesPages ? [] : ['data-series.js'], ['common.js'])) vm.runInContext(read(f), ctx, { filename: f });
   // 分割データの読み込み(非同期)を省き、全件データから同じ関数で渡す
   vm.runInContext('startDetailPage = function (kind, key, getItems, render) { render(getItems(key), null); };', ctx);
   vm.runInContext('Math.random = () => 0.42;', ctx); // 関連ゲームのシャッフルを固定(このテストの対象外)
@@ -111,10 +111,26 @@ const sitemap = new Set([...read('sitemap.xml').matchAll(/<loc>([^<]*)<\/loc>/g)
 const problems = []; let totalLinks = 0; const cases = { zero: 0, upTo10: 0, over10: 0, over100: 0 };
 let listenerRenders = 0;
 const renderedTitles = new Map();
+// ページ内ジャンプリンク(QUALITY-06D): いま表示されているセクションだけにリンクし、リンク先は実在・表示中。移動先が2つ未満ならメニューを出さない
+const JUMP_IDS = ["game-playlist-section","standalone-section","game-streamer-section","game-featured-section","game-editorial-section","game-affiliate-section","game-related-section"];
+const jumpProblems = [];
+let jumpShown = 0, jumpHidden = 0;
+function checkJumpNav(r, name) {
+  const nav = r.doc.getElementById('page-jump-nav'), list = r.doc.getElementById('page-jump-list');
+  const links = list.querySelectorAll('a').map((a) => a.getAttribute('href'));
+  const expected = JUMP_IDS.filter((id) => { const e = r.doc.getElementById(id); return e && !e.hidden; }).map((id) => '#' + id);
+  if (JSON.stringify(links) !== JSON.stringify(expected)) jumpProblems.push(name + ': リンク ' + links.join(',') + ' ≠ 表示中 ' + expected.join(','));
+  if (links.some((h) => { const e = r.doc.getElementById(h.slice(1)); return !e || e.hidden; })) jumpProblems.push(name + ': 存在しない/非表示の移動先');
+  if (new Set(links).size !== links.length) jumpProblems.push(name + ': 重複');
+  if (nav.hidden !== (links.length < 2)) jumpProblems.push(name + ': メニューの表示状態');
+  if (nav.hidden) jumpHidden++; else jumpShown++;
+}
+
 for (const g of GAMES) {
   let r;
   try { r = renderFor(g.name); } catch (e) { problems.push(g.name + ': 描画エラー ' + e.message); continue; }
   renderedTitles.set(g.name, r.doc.title);
+  checkJumpNav(r, g.name);
   const exp = played[g.name] || new Set();
   const sec = r.doc.getElementById('game-streamer-section');
   const first = r.doc.getElementById('game-streamer-grid').querySelectorAll('a');
@@ -145,6 +161,7 @@ for (const g of GAMES) {
   }
 }
 check('1a. 全ゲーム(' + GAMES.length + ')を描画し、実況しているVTuberが全員 <a href> として DOM に入る(計 ' + totalLinks + ' リンク)', problems.length === 0, problems.slice(0, 5).join('\n         '));
+check('Q06D-1. 全ゲーム(' + GAMES.length + ')でページ内ジャンプリンクは表示中のセクションだけ・リンク先は実在(メニュー表示 ' + jumpShown + ' / 非表示 ' + jumpHidden + ')', jumpProblems.length === 0 && jumpShown > 0, jumpProblems.slice(0, 5).join(' | '));
 check('1b. 末尾の「閉じる」は details を閉じるだけで、リンクを作り直さない', listenerRenders === 0, listenerRenders + ' 件');
 const js = read('game.js');
 const block = (/const STREAMERS_SHOWN_INITIALLY = 10;([\s\S]*?)\/\/ ---------- 関連ゲーム/.exec(js) || [])[1] || '';
@@ -206,6 +223,49 @@ check('5f2. Apex Legends: title は「Apex LegendsのVTuber実況者一覧 | 再
   && apexPage.doc.getElementById('page-lead').textContent === 'VTuberによるApex Legends実況・再生リストをまとめています。'
   && apexCanon && apexCanon.getAttribute('href') === 'https://vgame-navi.jp/game.html?game=' + encodeURIComponent('Apex Legends')
   && apexDesc && apexDesc.getAttribute('content').startsWith('Apex Legendsを実況するVTuberを一覧で探せます。'), apexPage.doc.title + ' / ' + (apexDesc && apexDesc.getAttribute('content')));
+// ページ内ジャンプリンクの具体例(QUALITY-06D)
+{
+  const labelsOf = (g) => renderFor(g, undefined, true).doc.getElementById('page-jump-list').querySelectorAll('a').map((a) => a.textContent);
+  const apexL = labelsOf('Apex Legends');
+  check('Q06D-2. Apex Legends: 再生リスト・単発・PLなし実況・実況VTuber・動画数の多い実況・関連ゲームの順にリンク(表示されているセクションのみ)',
+    JSON.stringify(apexL.slice(0, 4)) === JSON.stringify(['再生リスト', '単発・PLなし実況', '実況VTuber', '動画数の多い実況']) && apexL[apexL.length - 1] === '関連ゲーム', apexL.join(','));
+  const sdctx = {}; vm.createContext(sdctx); vm.runInContext(read('data-standalone.js'), sdctx);
+  const SA = vm.runInContext('STANDALONE_PLAYS', sdctx);
+  const soloGame = GAMES.find((x) => SA.some((p) => p.game === x.name) && !PLAYLISTS.some((p) => p.game === x.name));
+  const soloL = soloGame ? labelsOf(soloGame.name) : null;
+  check('Q06D-3. 単発実況のみのゲーム(' + (soloGame && soloGame.name) + '): 非表示の「再生リスト」へはリンクしない', soloL && !soloL.includes('再生リスト') && soloL.includes('単発・PLなし実況'), soloL && soloL.join(','));
+  const nonAff = GAMES.find((x) => (played[x.name] || new Set()).size > 5 && !renderFor(x.name, undefined, true).doc.getElementById('page-jump-list').querySelectorAll('a').some((a) => a.textContent === '関連商品'));
+  check('Q06D-4. 関連商品がないゲームには「関連商品」リンクを出さない', !!nonAff && !labelsOf(nonAff.name).includes('関連商品'), nonAff && nonAff.name);
+  const gjs2 = read('game.js'), cjs = read('common.js');
+  check('Q06D-5. 通常のアンカー(href="#ID")だけで、移動時にクエリ・ページネーションを触らない(history / location / scrollTo を使わない)・固定表示にしない',
+    /a\.href = "#" \+ d\.id;/.test(cjs) && !/function initPageJumpNav[\s\S]*?(history\.|location\.|scrollTo|scrollIntoView|addEventListener)/.test(cjs.slice(cjs.indexOf('function initPageJumpNav'), cjs.indexOf('function renderPlaylistDiscoverList')))
+    && /initPageJumpNav\(\[/.test(gjs2) && !/page-jump-nav[^{]*\{[^}]*position:\s*(fixed|sticky)/.test(read('style.css')));
+}
+// 「動画数の多い実況」(QUALITY-06C): 見出しを実際の基準(登録動画数)に合わせ、各行に動画数を出す。選定・件数・並び順は従来どおり
+{
+  const pop = (p) => p.popularity || p.videoCount || 0;
+  const checkGame = (g, n) => {
+    const page = renderFor(g);
+    const list = page.doc.getElementById('game-popular-list'), section = page.doc.getElementById('game-featured-section');
+    const exp = PLAYLISTS.filter((p) => p.game === g).slice().sort((a, b) => pop(b) - pop(a)).slice(0, 3);
+    const rows = list.children.map((li) => li.textContent);
+    return { page, rows, exp, ok: !section.hidden && rows.length === n && rows.every((t, i) => t.includes(exp[i].title) && t.includes('#' + (i + 1))
+      && t.includes('動画数 ' + String(exp[i].videoCount).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '本') && t.includes(exp[i].streamer) && /\d{4}\/\d+\/\d+ 更新/.test(t)) };
+  };
+  const apexP = checkGame('Apex Legends', 3), mcP = checkGame('Minecraft', 3), erP = checkGame('ELDEN RING', 3);
+  check('Q06C-1. 動画数の多い実況(上位3件): 順位・タイトル・VTuber名・動画数(登録データの videoCount)・更新日を表示し、並びは従来(登録動画数の降順)のまま(Apex Legends / Minecraft / ELDEN RING)',
+    apexP.ok && mcP.ok && erP.ok, apexP.rows.concat(mcP.rows).join(' | '));
+  check('Q06C-2. 動画数の表示は区切り付きの実数(Apex 1位=' + apexP.exp[0].videoCount + '本)で、動画数が不明な再生リストには推測して出さない',
+    apexP.rows[0].includes('動画数 ' + String(apexP.exp[0].videoCount).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '本')
+    && !/NaN|undefined|null/.test(apexP.rows.join('')) && /opts\.showVideoCount === true/.test(read('common.js')) && /Number\.isInteger\(item\.videoCount\) && item\.videoCount >= 0/.test(read('common.js')));
+  const gjs = read('game.js'), sjs = read('streamer.js'), shtml = read('streamer.html');
+  check('Q06C-3. 見出しは game.html / streamer.html とも「動画数の多い実況」で、「人気実況」の表記は残っていない。サイドバーの「人気コンテンツ」・人気ランキングへのリンクは従来どおり',
+    /<h2>動画数の多い実況<\/h2>/.test(gameHtml) && /<h2>動画数の多い実況<\/h2>/.test(shtml) && !/人気実況/.test(gameHtml + shtml)
+    && /人気コンテンツ/.test(gameHtml) && /人気ランキング/.test(gameHtml));
+  check('Q06C-4. 選定ロジックは従来どおり(calculatePopularity 降順・ゲーム3件/VTuber5件・単発実況は追加しない)・動画数表示はこの2か所だけ',
+    /\.sort\(\(a, b\) => calculatePopularity\(b\) - calculatePopularity\(a\)\)\s*\.slice\(0, 3\)/.test(gjs) && /\.sort\(\(a, b\) => calculatePopularity\(b\) - calculatePopularity\(a\)\)\s*\.slice\(0, 5\)/.test(sjs)
+    && /showVideoCount: true/.test(gjs) && /showVideoCount: true/.test(sjs) && !/showVideoCount/.test(read('home.js') + read('genre.js') + read('series.js')));
+}
 // 全ゲームの描画結果で確認: title が変わるのは役割を明記するページ(GAME_PAGE_ROLES)とスト6・Apex Legendsだけ
 const titleExceptions = new Set(['ポケモンシリーズ', '星のカービィシリーズ', 'パラノマサイト', SF6, 'Apex Legends']);
 const titleChanged = [...renderedTitles].filter(([g, t]) => !titleExceptions.has(g) && t !== g + 'を実況しているVTuber一覧 | ぶいゲー').map(([g, t]) => g + ' → ' + t);

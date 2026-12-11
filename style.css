@@ -1560,6 +1560,13 @@ main:has(#grid:empty) #pagination {
 .search-suggest-item:has(.search-suggest-badge--game) .search-suggest-main{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.35}
 
 /* ---------- 統計タイル(ゲーム別ページ・実況者別ページ共通) ---------- */
+/* ページ内ジャンプリンク(ゲーム詳細・VTuber詳細。固定表示にはしない) */
+.page-jump-nav{margin:0 0 18px;padding:8px 12px;background:var(--sidebar-bg);border:1px solid var(--border);border-radius:8px;font-size:.84rem}
+.page-jump-nav[hidden]{display:none}
+.page-jump-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.page-jump-nav a{color:var(--link);text-decoration:none}
+.page-jump-nav a:hover,.page-jump-nav a:focus-visible{text-decoration:underline}
+.section-box{scroll-margin-top:12px}
 .stat-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0 22px}
 .stat-tile{padding:14px 16px;background:var(--sidebar-bg);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-md)}
 .stat-tile-value{display:block;font-size:1.4rem;font-weight:700;color:var(--text);line-height:1.25}

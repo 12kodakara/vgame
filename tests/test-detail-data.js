@@ -93,13 +93,13 @@ check('4b. 再生リスト0件のゲームにはエントリが無い(ページ�
 const byCountThenName = (display) => (a, b) => b.count - a.count || display(a.name).localeCompare(display(b.name), 'ja');
 const relFail = [];
 const gameNames = new Set([...PLAYLISTS.map((p) => p.game), ...STANDALONE.map((p) => p.game)]);
+// 関連ゲームは common.js の relatedGamesOf(QUALITY-06B。コサイン類似度×ジャンル・シリーズ補正。順序そのものが表示順)。
+// 選定の定義そのものは tests/test-related-games.js が独立に検証する。ここでは生成物が元データと一致していることを確認する
+const relIndex = vm.runInContext('buildRelatedGamesIndex(PLAYLISTS, STANDALONE_PLAYS, GAMES)', ctx);
 for (const game of gameNames) {
-  const streamerNames = new Set([...PLAYLISTS.filter((p) => p.game === game), ...STANDALONE.filter((p) => p.game === game)].map((p) => p.streamer));
-  const counts = {}, order = [];
-  PLAYLISTS.forEach((p) => { if (p.game === game || !streamerNames.has(p.streamer)) return; if (!counts[p.game]) { counts[p.game] = 0; order.push(p.game); } counts[p.game]++; });
-  const brute = order.map((n) => ({ name: n, count: counts[n] })).sort(byCountThenName(gameDisplayName)).slice(0, 15);
-  const fromData = ((all.games[game] || {}).related || []).map(([n, c]) => ({ name: n, count: c })).sort(byCountThenName(gameDisplayName)).slice(0, 15);
-  if (JSON.stringify(brute) !== JSON.stringify(fromData)) relFail.push('game:' + game);
+  const expected = JSON.stringify(vm.runInContext('relatedGamesOf', ctx)(relIndex, game));
+  const fromData = JSON.stringify((all.games[game] || {}).related || []);
+  if (expected !== fromData) relFail.push('game:' + game);
 }
 const streamerNamesAll = new Set([...PLAYLISTS.map((p) => p.streamer), ...STANDALONE.map((p) => p.streamer)]);
 for (const s of streamerNamesAll) {
@@ -110,7 +110,7 @@ for (const s of streamerNamesAll) {
   const fromData = ((all.streamers[s] || {}).related || []).map(([n, c]) => ({ name: n, count: c })).sort(byCountThenName((x) => x)).slice(0, 10);
   if (JSON.stringify(brute) !== JSON.stringify(fromData)) relFail.push('streamer:' + s);
 }
-check('5. 関連ゲーム上位15(' + gameNames.size + 'ゲーム)・関連VTuber上位10(' + streamerNamesAll.size + '人)が全件集計と一致', relFail.length === 0, relFail.slice(0, 5).join(', '));
+check('5. 関連ゲーム(' + gameNames.size + 'ゲーム。relatedGamesOf の結果そのもの)・関連VTuber上位10(' + streamerNamesAll.size + '人)が全件集計と一致', relFail.length === 0, relFail.slice(0, 5).join(', '));
 
 // ---- 6. ページの読み込み構成 ----
 for (const [page, js, kind] of [['game.html', 'game.js', 'games'], ['streamer.html', 'streamer.js', 'streamers']]) {

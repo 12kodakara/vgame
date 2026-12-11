@@ -9,9 +9,10 @@
  *
  * 各エントリの内容:
  *   playlists … そのゲーム(またはVTuber)の再生リスト(data-playlists.js のレコードそのまま・元の順序)
- *   related   … 関連ゲーム / 同じゲームを実況しているVTuber の候補と件数([名前, 件数] の配列)。
- *               game.js / streamer.js と同じ定義で全再生リストから集計し、表示件数(15 / 10)番目の
- *               件数以上をすべて残す(同点の並び順はブラウザ側で従来どおり決めるため)。
+ *   related   … 関連ゲーム([ゲーム名, 掲載件数] の配列。関連度の高い順に最大9件・そのまま表示順)/
+ *               同じゲームを実況しているVTuber の候補と件数([名前, 件数] の配列)。
+ *               関連ゲームは common.js の relatedGamesOf(共通実況者・ジャンル・シリーズ)、VTuberは streamer.js と同じ定義で、
+ *               表示件数(10)番目の件数以上をすべて残す(同点の並び順はブラウザ側で従来どおり決めるため)。
  *
  * 使い方(リポジトリのルートで実行):
  *   node generate-detail-data.js           … data/games・data/streamers を書き出す(同じ内容なら書き換えない)
@@ -25,7 +26,7 @@ const vm = require('vm');
 const ROOT = __dirname;
 const DETAIL_SHARD_COUNT = 64;           // common.js の DETAIL_SHARD_COUNT と同じ値
 const DETAIL_DATA_VERSION = 1;           // common.js の DETAIL_DATA_VERSION と同じ値
-const GAME_RELATED_LIMIT = 15;           // game.js: 関連ゲームの候補数
+// 関連ゲームの選定は common.js の buildRelatedGamesIndex / relatedGamesOf(ブラウザと同じ関数。QUALITY-06B)
 const STREAMER_RELATED_LIMIT = 10;       // streamer.js: 同じゲームを実況しているVTuberの表示数
 const KINDS = { games: 'games', streamers: 'streamers' };
 
@@ -46,7 +47,21 @@ function loadData() {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   }
   const pick = (name) => JSON.parse(JSON.stringify(vm.runInContext('typeof ' + name + ' === "undefined" ? [] : ' + name, ctx)));
-  return { playlists: pick('PLAYLISTS'), standalone: pick('STANDALONE_PLAYS') };
+  // 関連ゲームの選定関数(common.js)を使うため、ブラウザの代わりに最小限のダミーDOMで common.js も読み込む
+  const stub = () => new Proxy(function () {}, { get: (t, k) => (k === 'length' ? 0 : stub()), apply: () => stub() });
+  const storage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+  const bctx = {
+    console, localStorage: storage,
+    window: { __LIST_DATA_GENERATOR__: true, addEventListener() {}, localStorage: storage, location: { href: '' } },
+    document: { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, createElement: () => stub(), body: null, head: stub() },
+  };
+  vm.createContext(bctx);
+  for (const f of ['data-core.js', 'data-playlists.js', 'data-standalone.js', 'common.js']) {
+    vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), bctx, { filename: f });
+  }
+  const relatedByGame = JSON.parse(JSON.stringify(vm.runInContext(
+    '(function () { const idx = buildRelatedGamesIndex(PLAYLISTS, typeof STANDALONE_PLAYS === "undefined" ? [] : STANDALONE_PLAYS, GAMES); const o = {}; idx.sets.forEach((v, g) => { o[g] = relatedGamesOf(idx, g); }); return o; })()', bctx)));
+  return { playlists: pick('PLAYLISTS'), standalone: pick('STANDALONE_PLAYS'), relatedByGame };
 }
 
 /** 件数の多い順で limit 番目の件数以上の候補をすべて返す(同点は切らない)。順序は元データの出現順。 */
@@ -57,26 +72,16 @@ function keepTopWithTies(order, counts, limit) {
   return order.filter((k) => counts[k] >= threshold).map((k) => [k, counts[k]]);
 }
 
-function buildEntries(playlists, standalone) {
+function buildEntries(playlists, standalone, relatedByGame) {
   const byGame = new Map(), byStreamer = new Map();
   const push = (m, k, p) => { if (!m.has(k)) m.set(k, []); m.get(k).push(p); };
   playlists.forEach((p) => { push(byGame, p.game, p); push(byStreamer, p.streamer, p); });
 
-  // game.js: streamerNames = そのゲームの再生リスト・単発実況の実況者。
-  //          関連ゲーム = 全再生リストのうち「別のゲーム かつ 実況者が streamerNames に含まれる」をゲームごとに数える。
+  // 関連ゲーム = common.js の relatedGamesOf(実況者は再生リスト + 単発実況。コサイン類似度 × ジャンル・シリーズ補正)。
   const gameNames = new Set([...byGame.keys(), ...standalone.map((p) => p.game)]);
   const games = {};
   for (const game of gameNames) {
-    const streamerNames = new Set();
-    (byGame.get(game) || []).forEach((p) => streamerNames.add(p.streamer));
-    standalone.filter((p) => p.game === game).forEach((p) => streamerNames.add(p.streamer));
-    const counts = {}, order = [];
-    playlists.forEach((p) => {
-      if (p.game === game || !streamerNames.has(p.streamer)) return;
-      if (!counts[p.game]) { counts[p.game] = 0; order.push(p.game); }
-      counts[p.game] += 1;
-    });
-    games[game] = { playlists: byGame.get(game) || [], related: keepTopWithTies(order, counts, GAME_RELATED_LIMIT) };
+    games[game] = { playlists: byGame.get(game) || [], related: relatedByGame[game] || [] };
   }
 
   // streamer.js: myGames = その実況者の再生リスト・単発実況のゲーム。
@@ -109,9 +114,9 @@ function renderShard(kind, index, entries) {
 }
 
 function buildFiles() {
-  const { playlists, standalone } = loadData();
+  const { playlists, standalone, relatedByGame } = loadData();
   if (!playlists.length) throw new Error('PLAYLISTS が空です。data-playlists.js を確認してください。');
-  const { games, streamers } = buildEntries(playlists, standalone);
+  const { games, streamers } = buildEntries(playlists, standalone, relatedByGame);
   const files = new Map();
   for (const [kind, map] of [[KINDS.games, games], [KINDS.streamers, streamers]]) {
     const shards = Array.from({ length: DETAIL_SHARD_COUNT }, () => ({}));
