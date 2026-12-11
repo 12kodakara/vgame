@@ -89,7 +89,7 @@ check('5a. 両ページの検索欄・絞り込み(折りたたみ)・表示件�
 check('5b. 表示件数の初期値は20件', /<option value="20" selected>20件表示<\/option>/.test(controls[0]));
 check('5c. 両ページの表の列(見出し)が同じ', theads[0] && theads[0] === theads[1]);
 check('5d. 両ページとも表の上にもページ送りがあり、下のページ送りも残る', tops[0] && tops[0] === tops[1] && PAGES.every((p) => read(p).includes('id="pagination"')));
-check('5e. 両ページとも同じ表のスタイル(body.playlists-page)', PAGES.every((p) => /<body class="playlists-page"/.test(read(p))));
+check('5e. 両ページとも同じ表のスタイル(body.playlists-page)', PAGES.every((p) => /<body class="playlists-page(?: is-loading)?"/.test(read(p))));
 const newScripts = [...read('new.html').matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
 check('5f. new.html は data-playlists.js を初期読み込みせず、件数索引(data-counts.js)で選択肢を作る', !newScripts.includes('data-playlists.js') && newScripts.includes('data-counts.js'));
 const newJs = read('new.js');

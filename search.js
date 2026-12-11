@@ -348,12 +348,11 @@
     })).filter((x) => x.score).sort((a, b) => b.score - a.score);
 
     const sts = STREAMERS.map((s) => {
-      const nameNorm = normalizeSearchText(s.name);
-      const hay = normalizeSearchText([s.name, s.kana, s.aliases && s.aliases.join(" ")].filter(Boolean).join(" "));
-      const score = nameNorm === q ? 100
-        : nameNorm.startsWith(q) ? 90
-        : hay.includes(q) ? 70
-        : tokens.length > 1 && matchesAllTokens(normalizeSearchText([hay, s.group].filter(Boolean).join(" ")), tokens) ? 50
+      const sx = streamerSearchIndex(s);
+      const score = sx.nameNorm === q ? 100
+        : sx.nameNorm.startsWith(q) ? 90
+        : sx.hay.includes(q) ? 70
+        : tokens.length > 1 && matchesAllTokens(sx.hayGroup, tokens) ? 50
         : 0;
       return { s, score };
     }).filter((x) => x.score).sort((a, b) => b.score - a.score).map((x) => x.s);
@@ -407,4 +406,5 @@
     render();
   });
   render();
+  markContentReady();
 })();

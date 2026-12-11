@@ -109,6 +109,7 @@ function computeNewList(playlists, limit) {
       render();
     });
     triggerSort();
+    markContentReady();
   }
 
   if (typeof PLAYLISTS !== "undefined") {

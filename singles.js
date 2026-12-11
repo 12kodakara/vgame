@@ -288,4 +288,5 @@
   });
   updateSortIndicators();
   render(readPageFromUrl("page"));
+  markContentReady();
 })();

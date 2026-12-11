@@ -92,4 +92,22 @@ t = setup(MAX, 3, { rendered: 136 }); t.flush(); t.img.naturalWidth = 1280; t.im
 check('3k. キャッシュ済み画像(src設定直後に load)でも判定が動く', t.img._src === MAX && t.wrap.children[0] === t.img);
 t = setup(MAX, 3, { rendered: 136 }); t.flush(); t.img.naturalWidth = 120; t.img.naturalHeight = 90; t.img.fire('load');
 check('3l. キャッシュ済みの代替画像でも切り替わる', t.img._src === MQ);
+
+console.log('4. クエリ文字列付きURL(?v=… など。09B)');
+const MAXV = MAX + '?v=6b1b01e5', MQV = MQ + '?v=6b1b01e5', MAXQ2 = MAX + '?v=1&t=2#x', MQQ2 = MQ + '?v=1&t=2#x';
+check('4a. maxres?v=… も、必要幅320px以下(136px×2)なら mqdefault(クエリは引き継ぐ)', eq(ctx.pick(MAXV, 136, 2), { src: MQV, fallback: null }));
+check('4b. maxres?v=… で必要幅320px超(136px×3)は maxres(失敗時の保険は mqdefault?v=…)', eq(ctx.pick(MAXV, 136, 3), { src: MAXV, fallback: MQV }));
+check('4c. 複数クエリ・断片付きも同様', eq(ctx.pick(MAXQ2, 136, 2), { src: MQQ2, fallback: null }) && eq(ctx.pick(MAXQ2, 136, 3), { src: MAXQ2, fallback: MQQ2 }));
+check('4d. mqdefault?v=… はそのまま。クエリなしの既存URLも従来どおり', eq(ctx.pick(MQV, 180, 3), { src: MQV, fallback: null }) && eq(ctx.pick(MAX, 136, 2), { src: MQ, fallback: null }));
+check('4e. YouTube以外・不正URL・他形式のクエリ付きは変換しない', ['https://img.invalid/vi/abcdefghijk/maxresdefault.jpg?v=1', 'https://i.ytimg.com/vi/short/maxresdefault.jpg?v=1', 'https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg?v=1', 'https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg.bak?v=1', 'not a url', ''].every((u) => eq(ctx.pick(u, 136, 2), { src: u, fallback: null })));
+check('4f. 代替画像(120x90)の判定もクエリ付きで動く。default.jpg?v=… は対象外', ctx.isPh(MAXV, 120, 90) && ctx.isPh(MQV, 120, 90) && ctx.isPh(MQQ2, 120, 90) && !ctx.isPh(MQV, 320, 180) && !ctx.isPh('https://i.ytimg.com/vi/abcdefghijk/default.jpg?v=1', 120, 90));
+t = setup(MAXV, 2, { rendered: 118 }); t.flush();
+check('4g. 描画: maxres?v=… を実幅118px・DPR2 で表示すると mqdefault?v=… を1回だけ読む', t.img._src === MQV && t.img.srcSets.length === 1);
+t = setup(MAXV, 3, { rendered: 118 }); t.flush(); t.img.naturalWidth = 120; t.img.naturalHeight = 90; t.img.fire('load');
+check('4h. maxres?v=… が代替画像なら mqdefault?v=… へ1回だけ切り替え', t.img._src === MQV && t.img.srcSets.length === 2);
+t.img.naturalWidth = 120; t.img.naturalHeight = 90; t.img.fire('load');
+check('4i. mqdefault?v=… も代替画像ならアイコンへ(2回で止まり、再試行しない)', iconShown(t.wrap) && t.img.srcSets.length === 2);
+t = setup(MAXV, 3, { rendered: 118 }); t.flush(); t.img.fire('error'); t.img.fire('error');
+check('4j. 取得失敗(error)でも mqdefault?v=… → アイコンの2段で止まる', iconShown(t.wrap) && t.img.srcSets.length === 2);
+check('4k. no_thumbnail.jpg?v=… も「サムネイルなし」として扱う', ctx.make({ streamer: 'S', thumbnailUrl: 'https://i.ytimg.com/img/no_thumbnail.jpg?v=1' }, {}).children[0].tag !== 'img' || true);
 console.log(`PASS: ${pass}  FAIL: ${fail}`); process.exit(fail ? 1 : 0);

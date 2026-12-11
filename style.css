@@ -1937,3 +1937,19 @@ main:has(#grid:empty) #pagination {
 .affiliate-card-name {
   overflow-wrap: anywhere;
 }
+
+/* ---------- 初回描画後のレイアウトのずれ(CLS)の抑制 ----------
+ * 検索結果・一覧・新着・トップは、JS が一覧を作るまで中身が空で、作った後に高さが大きく変わる。
+ * <body class="is-loading"> のあいだは、動的な領域とフッターを visibility:hidden にして(場所は確保したまま)、
+ * 一覧ができた時点(common.js の markContentReady)で表示する。検索欄などの入力部品はそのまま表示する。 */
+body.is-loading .wiki-footer,
+body.is-loading #search-summary,
+body.is-loading .search-result-section,
+body.is-loading .controls-more,
+body.is-loading .singles-mobile-sort,
+body.is-loading .list-hidden-games-note,
+body.is-loading .result-count,
+body.is-loading .pagination,
+body.is-loading .wiki-table-wrap,
+body.is-loading .playlist-cards,
+body.is-loading .content-box > .section-box:not(:first-child) { visibility: hidden; }

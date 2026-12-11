@@ -34,4 +34,5 @@
   }, "updatedDate", -1);
 
   triggerSort();
+  markContentReady();
 })();
