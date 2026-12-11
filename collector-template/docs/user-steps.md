@@ -5,6 +5,6 @@
 3. **Private** を選ぶ。
 4. 「Add a README」「.gitignore」「license」は**すべて選ばない**(空のリポジトリで作る)。
 5. **Create repository** を押す。作成できたら Claude Code に「作成した」と伝える。
-**B. APIキーの登録**: `secrets-setup.md` を参照(ユーザーが自分で入力。Claude Code に見せない)。
+**B. APIキーの登録**: `api-key-setup.md` を参照(ユーザーが自分で入力。Claude Code に見せない)。
 **C. 初期設定の確認**: 登録後、Actions → verify setup を実行して Summary を確認する。
 **D. 費用の確認**: `budget-checklist.md`。
