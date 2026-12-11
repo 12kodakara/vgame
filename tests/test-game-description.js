@@ -122,41 +122,58 @@ check('4b. 評価を表す言葉(人気・代表・有名・おすすめ・注�
 
 // ---- 5. ケース ----
 const d1 = ctx.buildGameDescription('ELDEN RING', [{ streamer: '一人', videoCount: 21, updatedDate: '2026-01-02' }], []);
-check('5a. VTuber 1人', d1 === 'ELDEN RINGのVTuber実況をまとめたページです。一人の再生リスト1件(動画21本・最終更新 2026/1/2)を掲載しています。', d1);
+check('5a. VTuber 1人', d1 === 'ELDEN RINGを実況するVTuberを探せます。一人の再生リスト1件(動画21本・最終更新 2026/1/2)を掲載しています。', d1);
 const d2 = ctx.buildGameDescription('G', [{ streamer: 'A', videoCount: 2 }, { streamer: 'B', videoCount: 1 }], []);
-check('5b. VTuber 2人は「AとB」・日付が無ければ書かない', d2 === 'GのVTuber実況をまとめたページです。AとBの再生リスト2件(動画3本)を掲載しています。', d2);
+check('5b. VTuber 2人は「AとB」・日付が無ければ書かない', d2 === 'Gを実況するVTuberを一覧で探せます。AとBの再生リスト2件(動画3本)を掲載しています。', d2);
 const d3 = ctx.buildGameDescription('G', [{ streamer: 'A', videoCount: 3 }, { streamer: 'B', videoCount: 2 }, { streamer: 'C', videoCount: 1 }], []);
-check('5c. VTuber 3人は全員を列挙(「など」なし)', d3 === 'GのVTuber実況をまとめたページです。A、B、Cの再生リスト3件(動画6本)を掲載しています。', d3);
+check('5c. VTuber 3人は全員を列挙(「など」なし)', d3 === 'Gを実況するVTuberを一覧で探せます。A、B、Cの再生リスト3件(動画6本)を掲載しています。', d3);
 const many = target.slice().sort((a, b) => b.streamers.size - a.streamers.size)[0];
 check('5d. VTuber多数(' + many.name + ' ' + many.streamers.size + '組)は3名 + 「など' + many.streamers.size + '組」', many.d.includes('など' + many.streamers.size + '組の再生リスト') && pick(many.name).slice(0, 3).every((s) => many.d.includes(s)), many.d);
 const dNone = ctx.buildGameDescription('G', [{ streamer: 'A' }], []);
-check('5e. 動画本数・日付が無ければ括弧ごと書かない', dNone === 'GのVTuber実況をまとめたページです。Aの再生リスト1件を掲載しています。', dNone);
+check('5e. 動画本数・日付が無ければ括弧ごと書かない', dNone === 'Gを実況するVTuberを探せます。Aの再生リスト1件を掲載しています。', dNone);
 const special = target.filter((r) => /['"&<>]/.test(r.d));
 check('5f. 特殊文字(\' 等)を含むゲーム名・VTuber名もそのまま生成(' + special.length + '件。setAttribute で設定するため HTML として解釈されない)',
   special.length > 0 && special.every((r) => r.d.startsWith(r.name)) && /upsertMeta\('meta\[name="description"\]', \{ name: "description", content: description \}\)/.test(read('common.js')));
 const longest = target.slice().sort((a, b) => b.name.length - a.name.length)[0];
-check('5g. 最も長いゲーム名(' + longest.name.length + '字)も切らずに先頭に入る', longest.d.startsWith(longest.name + 'のVTuber実況をまとめたページです。'));
+check('5g. 最も長いゲーム名(' + longest.name.length + '字)も切らずに先頭に入る', longest.d.startsWith(longest.name + 'を実況するVTuberを'));
 const dMix = ctx.buildGameDescription('G', [{ streamer: 'A', videoCount: 2 }], [{ streamer: 'B', videos: [{ url: 'u' }] }]);
-check('5h. 再生リスト+単発実況: 両方の件数を書く', dMix === 'GのVTuber実況をまとめたページです。AとBの再生リスト1件・単発実況1件(動画3本)を掲載しています。', dMix);
+check('5h. 再生リスト+単発実況: 両方の件数を書く', dMix === 'Gを実況するVTuberを一覧で探せます。AとBの再生リスト1件・単発実況1件(動画3本)を掲載しています。', dMix);
 const dSingle = ctx.buildGameDescription('G', [], [{ streamer: 'B', videos: [{ url: 'u' }] }]);
-check('5i. 単発実況のみ: 「再生リスト」と書かない', dSingle === 'GのVTuber実況をまとめたページです。Bの単発実況1件(動画1本)を掲載しています。', dSingle);
+check('5i. 単発実況のみ: 「再生リスト」と書かない', dSingle === 'Gを実況するVTuberを探せます。Bの単発実況1件(動画1本)を掲載しています。', dSingle);
 
 // ---- 6. 従来の文面を維持するもの ----
 const noPlays = rows.filter((r) => !r.items.length && !r.sa.length);
 check('6a. 再生リストも単発実況も0件(noindex ' + noPlays.length + '件)は従来の文面', noPlays.length > 0 && noPlays.every((r) => r.d === legacyText(r.name)));
 check('6b. 正規名の設計を保留中のゲーム(' + LEGACY.join(' / ') + ')は従来の文面', LEGACY.every((g) => rows.some((r) => r.name === g) && build(g) === legacyText(g)));
 
+// ---- 10. QUALITY-05B: 探せることを先に伝える書き出し・Apex の title ----
+const APEX = 'Apex Legends', apexD = build(APEX);
+check('10a. 全ゲーム(保留・0件を除く)の description は「◯◯を実況するVTuberを…探せます。」(役割・略称ページは subject)で始まり、旧文面「まとめたページです」を使わない',
+  target.every((r) => /探せます。/.test(r.d) && !/まとめたページです/.test(r.d)) && target.filter((r) => !roleOf(r.name) && r.name !== 'ストリートファイター6').every((r) => r.d.startsWith(r.name + 'を実況するVTuberを')));
+check('10b. Apex Legends: 件数(再生リスト・単発実況)・本数・VTuber名は元データから、再生リストと単発実況を混同しない',
+  apexD.startsWith('Apex Legendsを実況するVTuberを一覧で探せます。') && apexD.includes('再生リスト' + itemsOf(APEX).length + '件・単発実況' + saOf(APEX).length + '件') && pick(APEX).slice(0, 3).every((x) => apexD.includes(x)), apexD);
+check('10c. VTuberが1組のときは「一覧で」と書かない/2組以上は「一覧で」', !/一覧で/.test(d1) && /一覧で/.test(d2));
+check('10d. 長さが極端でない(最長でも160字以内)・省略記号なし', target.every((r) => r.d.length <= 160), target.filter((r) => r.d.length > 160).map((r) => r.name + ':' + r.d.length).slice(0, 3).join(','));
+const TO = vm.runInContext('GAME_TITLE_OVERRIDES', ctx);
+check('10e. title を個別に差し替えるのは Apex Legends だけ(正式名称のまま・略称なし)。他のゲーム・崩壊：スターレイルは従来の title',
+  JSON.stringify(Object.keys(TO)) === JSON.stringify([APEX]) && TO[APEX].title === 'Apex LegendsのVTuber実況者一覧 | 再生リスト・単発実況' && !Object.prototype.hasOwnProperty.call(TO, '崩壊：スターレイル'));
+const homeHtml = read('index.html');
+const homeDescs = [/<meta name="description" content="([^"]*)"/, /<meta property="og:description" content="([^"]*)"/, /<meta name="twitter:description" content="([^"]*)"/].map((re) => (re.exec(homeHtml) || [])[1]);
+check('10f. トップの description / og / twitter は同じ文で、再生リストと単発実況の両方に触れ、変動する数字(件数・本数)を含まない・title / H1 は従来どおり',
+  homeDescs.every((x) => x && x === homeDescs[0]) && /再生リストや単発実況/.test(homeDescs[0]) && !/[0-9０-９]/.test(homeDescs[0])
+  && /<title>ぶいゲー｜VTuberゲーム実況・再生リストまとめ<\/title>/.test(homeHtml) && /<h1 class="hero-title">VTuberのゲーム実況を探す<\/h1>/.test(homeHtml), homeDescs[0]);
+
 // ---- 7. game.js での使い方 ----
 const js = read('game.js');
 check('7a. description は buildGameDescription、title / canonical / og:image の引数は従来どおり(GAME_PAGE_ROLES・GAME_ABBREVIATION_META のゲームだけ title を差し替え)',
-  /setPageMeta\(\s*abbr \? abbr\.title \+ "｜" \+ SITE_NAME : \(role \? role\.title : gameDisplayName\(game\) \+ "を実況しているVTuber一覧"\) \+ " \| " \+ SITE_NAME,\s*buildGameDescription\(game, items, standalone\),\s*"\/game\.html\?game=" \+ encodeURIComponent\(game\),\s*representativeThumb \? getPlaylistThumbnailUrl\(representativeThumb\) : null\s*\);/.test(js));
+  /setPageMeta\(\s*abbr \? abbr\.title \+ "｜" \+ SITE_NAME : titleOverride \? titleOverride\.title \+ " \| " \+ SITE_NAME : \(role \? role\.title : gameDisplayName\(game\) \+ "を実況しているVTuber一覧"\) \+ " \| " \+ SITE_NAME,\s*buildGameDescription\(game, items, standalone\),\s*"\/game\.html\?game=" \+ encodeURIComponent\(game\),\s*representativeThumb \? getPlaylistThumbnailUrl\(representativeThumb\) : null\s*\);/.test(js));
 // ---- 8. 役割を明記するページ(GAME_PAGE_ROLES) ----
 const roleKeys = Object.keys(ROLES);
 check('8a. GAME_PAGE_ROLES のキーはすべて GAMES にあるゲーム', roleKeys.length > 0 && roleKeys.every((g) => GAMES.some((x) => x.name === g)), roleKeys.join(','));
 check('8b. 役割の文面(heading / title / lead / subject)はすべてあり、件数などの数字を直書きしない',
   roleKeys.every((g) => ['heading', 'title', 'lead', 'subject'].every((k) => typeof ROLES[g][k] === 'string' && ROLES[g][k] && !/[0-9０-９]/.test(ROLES[g][k]))));
 check('8c. 役割を明記するページの description も件数・VTuber名は自動生成(元データと一致)',
-  roleKeys.every((g) => { const it = itemsOf(g); const d = build(g); return d.startsWith(ROLES[g].subject + 'をまとめたページです。') && d.includes('再生リスト' + it.length + '件') && pick(g).some((s) => d.includes(s)); }));
+  roleKeys.every((g) => { const it = itemsOf(g); const d = build(g); return d.startsWith(ROLES[g].subject + 'を') && /探せます。/.test(d) && d.includes('再生リスト' + it.length + '件') && pick(g).some((s) => d.includes(s)); }));
 // 「◯◯シリーズ」という名前の受け皿は同名のシリーズページと検索意図が重なるため、元のゲーム名を文面に使わない。
 // 作品名そのものが受け皿のシリーズ総合ページ(パラノマサイト)は 8h で別に確認する
 const seriesNamedRoleKeys = roleKeys.filter((g) => /シリーズ$/.test(g));
@@ -166,7 +183,7 @@ check('8e. 役割を明記するページは旧ポケモン・旧カービィ・
   JSON.stringify(roleKeys.slice().sort()) === JSON.stringify(['ポケモンシリーズ', '星のカービィシリーズ', 'パラノマサイト'].sort()), roleKeys.join(','));
 const KIRBY_HUB = '星のカービィシリーズ', kirbyHubItems = itemsOf(KIRBY_HUB);
 check('8f. 旧「星のカービィシリーズ」: description は役割(複数作品にわたる実況)で始まり、件数・VTuber名は元データから(再生リスト' + kirbyHubItems.length + '件)',
-  kirbyHubItems.length > 0 && build(KIRBY_HUB).startsWith('複数のカービィ作品にわたるVTuber実況をまとめたページです。')
+  kirbyHubItems.length > 0 && build(KIRBY_HUB).startsWith('複数のカービィ作品にわたるVTuber実況を')
   && build(KIRBY_HUB).includes('再生リスト' + kirbyHubItems.length + '件') && pick(KIRBY_HUB).some((s) => build(KIRBY_HUB).includes(s)), build(KIRBY_HUB));
 check('8g. 旧カービィの文面はポケモンの流用ではなく、掲載していない「企画」を書かない',
   ['heading', 'title', 'lead', 'subject'].every((k) => ROLES[KIRBY_HUB][k] !== ROLES['ポケモンシリーズ'][k] && !/ポケモン|企画/.test(ROLES[KIRBY_HUB][k])));
@@ -174,7 +191,7 @@ const PARA_HUB = 'パラノマサイト', paraHubItems = itemsOf(PARA_HUB);
 check('8h. 「パラノマサイト」はシリーズ総合ページ: 文面はシリーズ総合であることを示し(作品名FILE23/FILE38は使わない)、description の件数・VTuber名は元データから(再生リスト' + paraHubItems.length + '件)',
   paraHubItems.length > 0 && ['heading', 'title', 'subject'].every((k) => ROLES[PARA_HUB][k].includes('パラノマサイト') && !/本所|伊勢|FILE/.test(ROLES[PARA_HUB][k]))
   && /シリーズ総合/.test(ROLES[PARA_HUB].heading) && /シリーズ総合/.test(ROLES[PARA_HUB].title)
-  && build(PARA_HUB).startsWith('パラノマサイトシリーズのVTuber実況をまとめたページです。') && build(PARA_HUB).includes('再生リスト' + paraHubItems.length + '件'),
+  && build(PARA_HUB).startsWith('パラノマサイトシリーズのVTuber実況を') && build(PARA_HUB).includes('再生リスト' + paraHubItems.length + '件'),
   build(PARA_HUB));
 
 // ---- 9. 略称を添えるページ(GAME_ABBREVIATION_META) ----
@@ -183,7 +200,7 @@ const SF6 = 'ストリートファイター6', sf6Items = itemsOf(SF6), sf6 = bu
 check('9a. 略称を添えるページはストリートファイター6の1件だけ(GAME_PAGE_ROLES とは重ならない)',
   JSON.stringify(Object.keys(ABBR)) === JSON.stringify([SF6]) && !roleOf(SF6), Object.keys(ABBR).join(','));
 check('9b. スト6: description は正式名称と略称で始まり、件数・VTuber名・動画本数は元データから(再生リスト' + sf6Items.length + '件)',
-  sf6Items.length > 0 && sf6.startsWith('ストリートファイター6（スト6）のVTuber実況をまとめたページです。') && sf6.split('（スト6）').length === 2
+  sf6Items.length > 0 && sf6.startsWith('ストリートファイター6（スト6）のVTuber実況を') && sf6.split('（スト6）').length === 2
   // 動画本数は game.js と同じく 再生リストの videoCount + 単発実況の本数(standalonePlayCount)
   && sf6.includes('再生リスト' + sf6Items.length + '件') && sf6.includes('動画' + (sf6Items.reduce((a, p) => a + (p.videoCount || 0), 0) + saOf(SF6).reduce((a, p) => a + ctx.standalonePlayCount(p), 0)) + '本')
   && pick(SF6).some((s) => sf6.includes(s)) && !/undefined|null|NaN/.test(sf6), sf6);
@@ -193,8 +210,8 @@ const savedSf6 = ABBR[SF6]; delete ABBR[SF6];
 const withoutAbbr = GAMES.map((g) => build(g.name));
 ABBR[SF6] = savedSf6;
 const changed = GAMES.map((g, i) => (withAbbr[i] !== withoutAbbr[i] ? g.name : null)).filter(Boolean);
-check('9c. 略称の表で変わる description はスト6だけで、変わるのは書き出しの略称の部分だけ',
-  JSON.stringify(changed) === JSON.stringify([SF6]) && withoutAbbr[GAMES.findIndex((g) => g.name === SF6)] === sf6.replace('（スト6）', ''), changed.join(','));
+check('9c. 略称の表で変わる description はスト6だけで、変わるのは書き出し(1文目)だけで、件数・VTuber名の2文目は同じ',
+  JSON.stringify(changed) === JSON.stringify([SF6]) && withoutAbbr[GAMES.findIndex((g) => g.name === SF6)].split('探せます。')[1] === sf6.split('探せます。')[1], changed.join(','));
 
 check('7b. og:description / twitter:description は setPageMeta で meta description と同じ文', /upsertMeta\('meta\[property="og:description"\]', \{ property: "og:description", content: description \}\)/.test(read('common.js')) && /upsertMeta\('meta\[name="twitter:description"\]', \{ name: "twitter:description", content: description \}\)/.test(read('common.js')));
 

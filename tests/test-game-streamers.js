@@ -159,8 +159,8 @@ check('4b. 旧「もっと見る」ボタン(クリックで一覧を作り直�
 check('4c. CSS: 折りたたみ内の streamer-grid にも余白', /\.more-details > \.index-list,\s*\.more-details > \.streamer-grid \{/.test(read('style.css')));
 
 // ---- 5. メタデータ ----
-check('5a. title / description / canonical の生成(setPageMeta 呼び出し)は従来どおり(GAME_PAGE_ROLES・GAME_ABBREVIATION_META のゲームだけ title を差し替え)',
-  /setPageMeta\(\s*abbr \? abbr\.title \+ "｜" \+ SITE_NAME : \(role \? role\.title : gameDisplayName\(game\) \+ "を実況しているVTuber一覧"\) \+ " \| " \+ SITE_NAME,\s*buildGameDescription\(game, items, standalone\),\s*"\/game\.html\?game=" \+ encodeURIComponent\(game\),/.test(js));
+check('5a. title / description / canonical の生成(setPageMeta 呼び出し)は従来どおり(GAME_PAGE_ROLES・GAME_ABBREVIATION_META・GAME_TITLE_OVERRIDES のゲームだけ title を差し替え)',
+  /setPageMeta\(\s*abbr \? abbr\.title \+ "｜" \+ SITE_NAME : titleOverride \? titleOverride\.title \+ " \| " \+ SITE_NAME : \(role \? role\.title : gameDisplayName\(game\) \+ "を実況しているVTuber一覧"\) \+ " \| " \+ SITE_NAME,\s*buildGameDescription\(game, items, standalone\),\s*"\/game\.html\?game=" \+ encodeURIComponent\(game\),/.test(js));
 check('5b. 見出しは従来どおり(元のHTMLに canonical なし)', /<h2>このゲームを実況しているVTuber<\/h2>/.test(gameHtml) && !/<link rel="canonical"/.test(gameHtml));
 const sample = renderFor('Minecraft');
 check('5c. 描画後の title / canonical(最大件数のゲームで確認)',
@@ -192,13 +192,22 @@ const sf6Head = (tag, attr, val) => sf6Page.doc.head.children.find((e) => e.tagN
 const sf6Desc = sf6Head('META', 'name', 'description'), sf6Canonical = sf6Head('LINK', 'rel', 'canonical');
 check('5f. スト6: title は正式名称と略称(ストリートファイター6（スト6）のVTuber実況一覧｜ぶいゲー)、description も略称を含む。H1・パンくず・冒頭文・canonical は従来どおり',
   sf6Page.doc.title === 'ストリートファイター6（スト6）のVTuber実況一覧｜ぶいゲー'
-  && sf6Desc && sf6Desc.getAttribute('content').startsWith('ストリートファイター6（スト6）のVTuber実況をまとめたページです。')
+  && sf6Desc && sf6Desc.getAttribute('content').startsWith('ストリートファイター6（スト6）のVTuber実況を')
   && sf6Page.doc.getElementById('page-title').textContent === SF6 && sf6Page.doc.getElementById('breadcrumb-current').textContent === SF6
   && sf6Page.doc.getElementById('page-lead').textContent === 'VTuberによる' + SF6 + '実況・再生リストをまとめています。'
   && sf6Canonical && sf6Canonical.getAttribute('href') === 'https://vgame-navi.jp/game.html?game=' + encodeURIComponent(SF6),
   sf6Page.doc.title + ' / ' + (sf6Desc && sf6Desc.getAttribute('content')) + ' / ' + sf6Page.doc.getElementById('page-title').textContent);
-// 全ゲームの描画結果で確認: title が変わるのは役割を明記するページ(GAME_PAGE_ROLES)とスト6だけ
-const titleExceptions = new Set(['ポケモンシリーズ', '星のカービィシリーズ', 'パラノマサイト', SF6]);
+// Apex Legends(QUALITY-05B): title だけを個別に差し替える。H1・冒頭文・canonical・description の件数はそのまま
+const apexPage = renderFor('Apex Legends');
+const apexCanon = apexPage.doc.head.children.find((e) => e.tagName === 'LINK' && e.getAttribute('rel') === 'canonical');
+const apexDesc = apexPage.doc.head.children.find((e) => e.tagName === 'META' && e.getAttribute('name') === 'description');
+check('5f2. Apex Legends: title は「Apex LegendsのVTuber実況者一覧 | 再生リスト・単発実況 | ぶいゲー」、H1・冒頭文・canonical は従来どおり、description は「探せます」で始まる',
+  apexPage.doc.title === 'Apex LegendsのVTuber実況者一覧 | 再生リスト・単発実況 | ぶいゲー' && apexPage.doc.getElementById('page-title').textContent === 'Apex Legends'
+  && apexPage.doc.getElementById('page-lead').textContent === 'VTuberによるApex Legends実況・再生リストをまとめています。'
+  && apexCanon && apexCanon.getAttribute('href') === 'https://vgame-navi.jp/game.html?game=' + encodeURIComponent('Apex Legends')
+  && apexDesc && apexDesc.getAttribute('content').startsWith('Apex Legendsを実況するVTuberを一覧で探せます。'), apexPage.doc.title + ' / ' + (apexDesc && apexDesc.getAttribute('content')));
+// 全ゲームの描画結果で確認: title が変わるのは役割を明記するページ(GAME_PAGE_ROLES)とスト6・Apex Legendsだけ
+const titleExceptions = new Set(['ポケモンシリーズ', '星のカービィシリーズ', 'パラノマサイト', SF6, 'Apex Legends']);
 const titleChanged = [...renderedTitles].filter(([g, t]) => !titleExceptions.has(g) && t !== g + 'を実況しているVTuber一覧 | ぶいゲー').map(([g, t]) => g + ' → ' + t);
 check('5g. 他のゲーム(' + (renderedTitles.size - titleExceptions.size) + ')の title は従来どおり「◯◯を実況しているVTuber一覧 | ぶいゲー」',
   renderedTitles.size === GAMES.length && titleChanged.length === 0, titleChanged.slice(0, 5).join('\n         '));

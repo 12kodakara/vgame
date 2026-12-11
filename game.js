@@ -151,6 +151,13 @@ const GAME_ABBREVIATION_META = {
     subject: "ストリートファイター6（スト6）のVTuber実況",
   },
 };
+// 検索結果での見え方(Search Console の実績で確認した検索語句)に合わせて、title だけを個別に差し替えるゲーム。
+// ゲーム名は正式名称のまま・略称は添えない。他のゲームの title は変えない。description・H1・canonical は共通の生成のまま。
+//   title: <title>(" | サイト名" は自動)
+const GAME_TITLE_OVERRIDES = {
+  "Apex Legends": { title: "Apex LegendsのVTuber実況者一覧 | 再生リスト・単発実況" },
+};
+const gameTitleOverrideOf = (game) => (Object.prototype.hasOwnProperty.call(GAME_TITLE_OVERRIDES, game) ? GAME_TITLE_OVERRIDES[game] : null);
 const gameAbbreviationMetaOf = (game) => (Object.prototype.hasOwnProperty.call(GAME_ABBREVIATION_META, game) ? GAME_ABBREVIATION_META[game] : null);
 // 複数作品をまとめた収録版(キー)と、その収録作品。どちらも独立したゲームのまま、関連ゲーム欄の先頭で互いへ案内する
 // (まとめ版 → 収録作品すべて / 収録作品 → まとめ版)。自動で選ぶ関連ゲームはこれまでどおり後ろに並べる。
@@ -230,7 +237,11 @@ function buildGameDescription(game, items, standalone) {
   if (standaloneCount) contents.push("単発実況" + standaloneCount + "件");
   const role = gamePageRoleOf(game);
   const abbr = gameAbbreviationMetaOf(game);
-  return (role ? role.subject : abbr ? abbr.subject : gameDisplayName(game) + "のVTuber実況") + "をまとめたページです。" + who + "の" + contents.join("・") +
+  // 書き出しは「探せること」を先に伝える。VTuberが1組だけのときは「一覧」と言わない。
+  // 役割を明記するページ・略称を添えるページは、従来どおりそれぞれの subject を主語にする。
+  const finder = (streamers.length > 1 ? "一覧で" : "") + "探せます。";
+  const opening = role || abbr ? (role ? role.subject : abbr.subject) + "を" + finder : gameDisplayName(game) + "を実況するVTuberを" + finder;
+  return opening + who + "の" + contents.join("・") +
     (details.length ? "(" + details.join("・") + ")" : "") + "を掲載しています。";
 }
 
@@ -355,8 +366,9 @@ function buildGameDescription(game, items, standalone) {
     if (game) {
       const representativeThumb = items.find((p) => getPlaylistThumbnailUrl(p));
       const abbr = gameAbbreviationMetaOf(game);
+      const titleOverride = gameTitleOverrideOf(game);
       setPageMeta(
-        abbr ? abbr.title + "｜" + SITE_NAME : (role ? role.title : gameDisplayName(game) + "を実況しているVTuber一覧") + " | " + SITE_NAME,
+        abbr ? abbr.title + "｜" + SITE_NAME : titleOverride ? titleOverride.title + " | " + SITE_NAME : (role ? role.title : gameDisplayName(game) + "を実況しているVTuber一覧") + " | " + SITE_NAME,
         buildGameDescription(game, items, standalone),
         "/game.html?game=" + encodeURIComponent(game),
         representativeThumb ? getPlaylistThumbnailUrl(representativeThumb) : null
