@@ -1,20 +1,137 @@
 (function () {
   const input = document.getElementById("q");
   const form = document.getElementById("search-form");
-  const pagesizeSelect = document.getElementById("pagesize-select");
-  const playTbody = document.getElementById("play-results");
+  const playGrid = document.getElementById("play-results");
   input.value = getQueryParam("q") || "";
 
-  let currentPlaylistMatches = [];
-  let currentPlaylistEmptyMessage = "該当する再生リストが見つかりませんでした。";
-  const renderPlaylistTable = initColumnSort((sortKey, dir) => {
-    renderTable(playTbody, sortByColumn(currentPlaylistMatches, sortKey, dir), currentPlaylistEmptyMessage, { showAgency: true });
-  }, "updatedDate", -1);
+  // 検索結果の種類(ゲーム・VTuber・再生リスト・単発実況)ごとに独立したページ送り。初期10件・10/20/50/100件から選べる。
+  // 再生リストと単発実況には並び替えもある(関連度順が初期値)。全件を描画せず、表示するページ分だけをDOMに作る。
+  const PAGE_SIZES = [10, 20, 50, 100];
+  let pagerSeq = 0;
 
-  function pageSize() {
-    const raw = pagesizeSelect ? parseInt(pagesizeSelect.value, 10) : 20;
-    return raw > 0 ? raw : 20;
+  function createResultPager(o) {
+    const uid = "sp" + (++pagerSeq);
+    const heading = o.list.closest(".search-result-section").querySelector("h2");
+    let countEl = o.countEl;
+    if (!countEl) {
+      countEl = document.createElement("p");
+      countEl.className = "result-count";
+      o.list.parentNode.insertBefore(countEl, o.list);
+    }
+
+    const controls = document.createElement("div");
+    controls.className = "controls-row search-pager-controls";
+    const sizeSelect = document.createElement("select");
+    sizeSelect.setAttribute("aria-label", o.label + "の表示件数");
+    PAGE_SIZES.forEach((n) => {
+      const opt = document.createElement("option");
+      opt.value = String(n);
+      opt.textContent = n + "件表示";
+      sizeSelect.appendChild(opt);
+    });
+    controls.appendChild(sizeSelect);
+    let sortSelect = null;
+    if (o.sorts) {
+      sortSelect = document.createElement("select");
+      sortSelect.setAttribute("aria-label", o.label + "の並び順");
+      o.sorts.forEach(([value, text]) => {
+        const opt = document.createElement("option");
+        opt.value = value;
+        opt.textContent = text;
+        sortSelect.appendChild(opt);
+      });
+      controls.appendChild(sortSelect);
+    }
+    countEl.parentNode.insertBefore(controls, countEl);
+
+    const bar = document.createElement("div");
+    bar.className = "pagination";
+    const prev = document.createElement("button");
+    prev.type = "button";
+    prev.textContent = "← 前へ";
+    const indicator = document.createElement("span");
+    const next = document.createElement("button");
+    next.type = "button";
+    next.textContent = "次へ →";
+    const jumpForm = document.createElement("form");
+    jumpForm.className = "page-jump";
+    const jumpLabel = document.createElement("label");
+    jumpLabel.htmlFor = uid + "-jump";
+    jumpLabel.textContent = "ページ指定";
+    const jumpInput = document.createElement("input");
+    jumpInput.type = "number";
+    jumpInput.id = uid + "-jump";
+    jumpInput.min = "1";
+    jumpInput.setAttribute("inputmode", "numeric");
+    const jumpBtn = document.createElement("button");
+    jumpBtn.type = "submit";
+    jumpBtn.textContent = "移動";
+    jumpForm.append(jumpLabel, jumpInput, jumpBtn);
+    bar.append(prev, indicator, next, jumpForm);
+    o.after.parentNode.insertBefore(bar, o.after.nextSibling);
+
+    let total = 0;
+    const setItems = initPagination((pageItems, start) => {
+      o.renderItems(pageItems);
+      const size = parseInt(sizeSelect.value, 10) || PAGE_SIZES[0];
+      countEl.textContent = (!total ? "0 件"
+        : total <= size ? total + " 件"
+        : total + " 件中 " + (start + 1) + "～" + (start + pageItems.length) + " 件を表示") + (total && o.note ? o.note() : "");
+      // .pagination / .controls-row は display:flex で hidden 属性が効かないので、style で隠す
+      bar.style.display = total <= size ? "none" : "";
+      sizeSelect.style.display = total <= PAGE_SIZES[0] ? "none" : "";
+      controls.style.display = total <= PAGE_SIZES[0] && !sortSelect ? "none" : "";
+    }, PAGE_SIZES[0], { elements: { pagesize: sizeSelect, prev: prev, next: next, indicator: indicator, jumpForm: jumpForm, jumpInput: jumpInput }, scrollTarget: heading });
+
+    return {
+      sortSelect: sortSelect,
+      setItems(items) { total = items.length; setItems(items); },
+    };
   }
+
+  let currentPlaylistAll = [];
+  let currentPlaylistEmptyMessage = "該当する再生リストが見つかりませんでした。";
+  let standaloneAll = [];      // 集約後のカード(同じゲーム×同じVTuber)。ページ分割・並び替えの単位
+  let standaloneEntryCount = 0; // 集約前の、検索に一致した登録件数
+
+  const gamePager = createResultPager({ label: "ゲーム", list: document.getElementById("game-results"), after: document.getElementById("game-results"),
+    renderItems: (items) => renderResults(document.getElementById("game-results"), items, (x) => {
+      const a = document.createElement("a");
+      a.href = gameUrl(x.g.name);
+      a.textContent = gameDisplayName(x.g.name);
+      return resultItem(a, x.g.series ? "シリーズ: " + x.g.series : "");
+    }) });
+  const streamerPager = createResultPager({ label: "VTuber", list: document.getElementById("streamer-results"), after: document.getElementById("streamer-results"),
+    renderItems: (items) => renderResults(document.getElementById("streamer-results"), items, streamerResultItem) });
+  const playlistPager = createResultPager({ label: "再生リスト", list: playGrid, after: playGrid,
+    countEl: document.getElementById("play-result-count"),
+    sorts: [["relevance", "関連度順"], ["updated-desc", "更新日が新しい順"], ["updated-asc", "更新日が古い順"], ["videos-desc", "動画数が多い順"]],
+    renderItems: (items) => {
+      playGrid.innerHTML = "";
+      if (!items.length) { renderEmpty(playGrid, currentPlaylistEmptyMessage); return; }
+      const fragment = document.createDocumentFragment();
+      items.forEach((p) => fragment.appendChild(createPlaylistCard(p, { showGame: true })));
+      playGrid.appendChild(fragment);
+    } });
+  const standalonePager = createResultPager({ label: "単発実況", list: document.getElementById("standalone-results"), after: document.getElementById("standalone-results"),
+    countEl: document.getElementById("standalone-result-count"),
+    // 表示件数(集約後のカード数)・元の登録件数・動画本数を区別して示す
+    note: () => "(同じゲーム×同じVTuberを1件にまとめて表示 / 登録 " + standaloneEntryCount + " 件・動画 " + standaloneAll.reduce((n, g) => n + g.videos.length, 0) + " 本)",
+    sorts: [["relevance", "関連度順"], ["posted-desc", "投稿日が新しい順"], ["posted-asc", "投稿日が古い順"], ["updated-desc", "更新日が新しい順"], ["updated-asc", "更新日が古い順"], ["videos-desc", "動画数が多い順"]],
+    renderItems: (items) => {
+      const box = document.getElementById("standalone-results");
+      box.innerHTML = "";
+      items.forEach((g) => box.appendChild(createStandaloneGroupCard(g, { showBoth: true })));
+    } });
+
+  function applyPlaylistSort() {
+    playlistPager.setItems(sortSearchEntries(currentPlaylistAll, playlistPager.sortSelect.value));
+  }
+  function applyStandaloneSort() {
+    standalonePager.setItems(sortSearchEntries(standaloneAll, standalonePager.sortSelect.value));
+  }
+  playlistPager.sortSelect.addEventListener("change", applyPlaylistSort);
+  standalonePager.sortSelect.addEventListener("change", applyStandaloneSort);
 
   function renderEmpty(el, msg) {
     el.innerHTML = "";
@@ -88,55 +205,6 @@
       return;
     }
     items.forEach((item) => el.appendChild(buildItem(item)));
-  }
-
-  function createStandaloneSearchCard(item) {
-    const article = document.createElement("article");
-    // 単発実況一覧と同じ見た目(先頭にサムネイル。common.js の createStandaloneThumbnail)。画像は遅延読み込み
-    article.className = "play-card singles-card";
-    const thumbUrl = standalonePrimaryUrl(item);
-    if (thumbUrl) article.appendChild(createStandaloneThumbnail(item, thumbUrl, false));
-
-    const h3 = document.createElement("h3");
-    const gameLink = document.createElement("a");
-    gameLink.href = gameUrl(item.game);
-    gameLink.textContent = gameDisplayName(item.game);
-    h3.appendChild(gameLink);
-    h3.appendChild(document.createTextNode(" "));
-    const badge = document.createElement("span");
-    badge.className = "format-badge";
-    badge.textContent = playFormatLabel(item.format);
-    h3.appendChild(badge);
-    article.appendChild(h3);
-
-    const pStreamer = document.createElement("p");
-    const streamerLink = document.createElement("a");
-    streamerLink.href = streamerUrl(item.streamer);
-    streamerLink.textContent = item.streamer;
-    pStreamer.appendChild(streamerLink);
-    article.appendChild(pStreamer);
-
-    const pTitle = document.createElement("p");
-    pTitle.textContent = item.title || "";
-    article.appendChild(pTitle);
-
-    const actions = document.createElement("div");
-    actions.className = "play-actions";
-    const url = standalonePrimaryUrl(item);
-    if (url) {
-      const a = document.createElement("a");
-      a.href = url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.textContent = "YouTubeで見る";
-      actions.appendChild(a);
-    }
-    article.appendChild(actions);
-    // 複数回・PLなし(multi)は「全○本を見る」で全動画へのリンクを開ける(common.js と共通)
-    const videoList = createStandaloneVideoList(item);
-    if (videoList) article.appendChild(videoList);
-
-    return article;
   }
 
   /** 2文字列の最長共通部分文字列(連続一致)の長さ。0件検索時の「近い候補」提案に使う簡易な近似一致。 */
@@ -248,19 +316,22 @@
     const se = document.getElementById("streamer-results");
     const playCount = document.getElementById("play-result-count");
     const standaloneSection = document.getElementById("standalone-section");
-    const standaloneResults = document.getElementById("standalone-results");
-    const standaloneCount = document.getElementById("standalone-result-count");
 
     document.title = raw ? "「" + raw + "」の検索結果 | " + SITE_NAME : "サイト内検索 | " + SITE_NAME;
 
     const emptySection = document.getElementById("search-empty-section");
 
     if (!q) {
+      currentPlaylistEmptyMessage = "検索語を入力してください。";
+      currentPlaylistAll = [];
+      standaloneAll = [];
+      standaloneEntryCount = 0;
+      gamePager.setItems([]);
+      streamerPager.setItems([]);
+      applyPlaylistSort();
       renderEmpty(ge, "検索語を入力してください。");
       renderEmpty(se, "検索語を入力してください。");
-      currentPlaylistEmptyMessage = "検索語を入力してください。";
-      currentPlaylistMatches = [];
-      renderPlaylistTable();
+      document.getElementById("game-results").parentNode.querySelectorAll(".result-count").forEach((el) => { el.textContent = ""; });
       playCount.textContent = "";
       standaloneSection.hidden = true;
       document.getElementById("search-summary").textContent = "";
@@ -268,15 +339,13 @@
       return;
     }
 
-    const limit = pageSize();
+    // 複数キーワード(空白区切り)は、各項目(ゲーム・VTuber・実況)ごとにすべての語を含むものだけを表示する
+    const tokens = searchTokens(q);
 
     const games = GAMES.map((g) => ({
       g,
-      score: normalizeSearchText(g.name) === q ? 100
-        : normalizeSearchText(g.name).startsWith(q) ? 90
-        : gameSearchText(g.name).includes(q) ? 70
-        : 0,
-    })).filter((x) => x.score).sort((a, b) => b.score - a.score).slice(0, limit);
+      score: scoreGameForSearch(g, q, tokens),
+    })).filter((x) => x.score).sort((a, b) => b.score - a.score);
 
     const sts = STREAMERS.map((s) => {
       const nameNorm = normalizeSearchText(s.name);
@@ -284,9 +353,10 @@
       const score = nameNorm === q ? 100
         : nameNorm.startsWith(q) ? 90
         : hay.includes(q) ? 70
+        : tokens.length > 1 && matchesAllTokens(normalizeSearchText([hay, s.group].filter(Boolean).join(" ")), tokens) ? 50
         : 0;
       return { s, score };
-    }).filter((x) => x.score).sort((a, b) => b.score - a.score).map((x) => x.s).slice(0, limit);
+    }).filter((x) => x.score).sort((a, b) => b.score - a.score).map((x) => x.s);
 
     const scoredEntries = allPlayEntries()
       .map((p) => ({ p, score: searchScore(p, raw) }))
@@ -295,33 +365,26 @@
 
     const playlistMatches = scoredEntries
       .filter((x) => x.p.sourceType === "playlist")
-      .map((x) => x.p)
-      .slice(0, limit);
+      .map((x) => x.p);
 
     const standaloneMatches = scoredEntries
       .filter((x) => x.p.sourceType === "standalone")
-      .map((x) => x.p)
-      .slice(0, limit);
+      .map((x) => x.p);
 
-    renderResults(ge, games, (x) => {
-      const a = document.createElement("a");
-      a.href = gameUrl(x.g.name);
-      a.textContent = gameDisplayName(x.g.name);
-      return resultItem(a, x.g.series ? "シリーズ: " + x.g.series : "");
-    });
-
-    renderResults(se, sts, streamerResultItem);
+    // 検索語が変わったので、種類ごとに先頭ページから表示し直す(件数の打ち切りはせず、総件数をそのまま出す)
+    gamePager.setItems(games);
+    streamerPager.setItems(sts);
 
     currentPlaylistEmptyMessage = "該当する再生リストが見つかりませんでした。";
-    currentPlaylistMatches = playlistMatches;
-    renderPlaylistTable();
-    playCount.textContent = playlistMatches.length + " 件";
+    currentPlaylistAll = playlistMatches;
+    applyPlaylistSort();
 
-    standaloneResults.innerHTML = "";
+    // 検索に一致した実況だけを、同じゲーム×同じVTuberごとに1カードへ集約する(一致順=関連度順を保ち、並び替え・ページ分割は集約後)
+    standaloneEntryCount = standaloneMatches.length;
+    standaloneAll = groupStandaloneByGameStreamer(standaloneMatches);
     if (standaloneMatches.length) {
       standaloneSection.hidden = false;
-      standaloneCount.textContent = standaloneMatches.length + " 件";
-      standaloneMatches.forEach((x) => standaloneResults.appendChild(createStandaloneSearchCard(x)));
+      applyStandaloneSort();
     } else {
       standaloneSection.hidden = true;
     }
@@ -343,6 +406,5 @@
     history.replaceState(null, "", "search.html?q=" + encodeURIComponent(term));
     render();
   });
-  if (pagesizeSelect) pagesizeSelect.addEventListener("change", render);
   render();
 })();

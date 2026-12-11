@@ -23,11 +23,7 @@
   }
 
   function scoreGame(g, q) {
-    const nameNorm = normalizeSearchText(g.name);
-    if (nameNorm === q) return 100;
-    if (nameNorm.startsWith(q)) return 90;
-    if (gameSearchText(g.name).includes(q)) return 70;
-    return 0;
+    return scoreGameForSearch(g, q);
   }
 
   // 検索条件(q・sort)とページ番号は URL に残し、戻る・進む・再読み込みで復元する

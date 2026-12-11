@@ -304,10 +304,31 @@ function katakanaToHiragana(str) {
  * (例: 「サイレン」⇔「さいれん」)も吸収し、大文字小文字も吸収する。
  */
 function normalizeSearchText(value) {
-  return katakanaToHiragana(String(value == null ? "" : value).normalize("NFKC"))
+  return foldVuSounds(katakanaToHiragana(String(value == null ? "" : value).normalize("NFKC")))
     .toLowerCase()
     .trim()
     .replace(/\s+/g, " ");
+}
+
+/**
+ * 「ヴ」行をバ行に揃える(検索専用。ヴァ→ば・ヴィ→び・ヴ→ぶ・ヴェ→べ・ヴォ→ぼ)。
+ * ひらがな化の後に行うので、ゔぁ/ゔぃ/ゔぇ/ゔぉ(小書き)を先に、単独の ゔ を最後に置き換える。
+ * 例: 「ヴァロラント」と「バロラント」「ばろらんと」を同じ語として照合する。
+ */
+function foldVuSounds(str) {
+  return str
+    .replace(/ゔぁ/g, "ば").replace(/ゔぃ/g, "び").replace(/ゔぇ/g, "べ").replace(/ゔぉ/g, "ぼ")
+    .replace(/ゔ/g, "ぶ");
+}
+
+/** 正規化済みの検索語を空白で区切った語の配列にする(空なら空配列)。 */
+function searchTokens(normalizedQuery) {
+  return String(normalizedQuery || "").split(" ").filter(Boolean);
+}
+
+/** 語がすべて文字列(正規化済み)に含まれるか(AND検索。語の順序・どの項目に含まれるかは問わない)。 */
+function matchesAllTokens(normalizedText, tokens) {
+  return tokens.length > 0 && tokens.every((t) => normalizedText.includes(t));
 }
 
 const gameByName = Object.fromEntries(GAMES.map((g) => [g.name, g]));
@@ -328,6 +349,22 @@ function gameSearchText(gameName) {
     ...(game.aliases || []),
     game.series,
   ].filter(Boolean).join(" "));
+}
+
+/** ゲームの検索スコア(完全一致100 > 前方一致90 > 別名・読み等の部分一致70 > 複数語AND 50)。q は正規化済み。 */
+function scoreGameForSearch(g, q, tokens) {
+  const nameNorm = normalizeSearchText(g.name);
+  if (nameNorm === q) return 100;
+  if (nameNorm.startsWith(q)) return 90;
+  // 登録済みの別名・日本語名・読みと完全一致/前方一致(例: マイクラ)も、名前に準じて高く扱う
+  const alt = [g.nameJa, g.kana].concat(g.aliases || []).filter(Boolean).map(normalizeSearchText);
+  if (alt.indexOf(q) >= 0) return 95;
+  if (alt.some((a) => a.startsWith(q))) return 85;
+  const text = gameSearchText(g.name);
+  if (text.includes(q)) return 70;
+  const t = tokens || searchTokens(q);
+  if (t.length > 1 && matchesAllTokens(text, t)) return 50;
+  return 0;
 }
 
 function playFormatLabel(format) {
@@ -444,6 +481,30 @@ function standaloneLatestDate(item) {
 }
 
 /**
+ * 検索結果(再生リスト・単発実況)の並び替え。entries は関連度順で渡す。元の配列は変えない。
+ *   mode: relevance(渡された順) / updated-desc・updated-asc(更新日。再生リストは updatedDate、単発実況は最新の動画投稿日)
+ *         / posted-desc・posted-asc(投稿日。単発実況の最古の動画投稿日。再生リストには定義が無いので全件不明=順序は変わらない)
+ *         / videos-desc(動画数が多い順)
+ * 日付・動画数が不明な実況は昇順・降順とも末尾に置き、推測で補わない。同じ値は渡された順のまま(安定)。
+ */
+function sortSearchEntries(entries, mode) {
+  const list = entries || [];
+  const isStandalone = (e) => e.sourceType === "standalone" || Array.isArray(e.sections); // 集約したグループ(sections を持つ)も単発実況扱い
+  const keyOf = {
+    "updated-desc": [(e) => (isStandalone(e) ? standaloneDateRange(e).latest : standaloneValidDate(e.updatedDate)), -1],
+    "updated-asc": [(e) => (isStandalone(e) ? standaloneDateRange(e).latest : standaloneValidDate(e.updatedDate)), 1],
+    "posted-desc": [(e) => (isStandalone(e) ? standaloneDateRange(e).oldest : null), -1],
+    "posted-asc": [(e) => (isStandalone(e) ? standaloneDateRange(e).oldest : null), 1],
+    "videos-desc": [(e) => { const n = isStandalone(e) ? standalonePlayCount(e) : e.videoCount; return typeof n === "number" && n > 0 ? n : null; }, -1],
+  }[mode];
+  if (!keyOf) return list.slice();
+  const get = keyOf[0], dir = keyOf[1];
+  return list.map((e, i) => ({ e: e, i: i, v: get(e) }))
+    .sort((a, b) => ((a.v === null) - (b.v === null)) || (a.v === b.v || a.v === null ? 0 : (a.v < b.v ? -1 : 1) * dir) || a.i - b.i)
+    .map((x) => x.e);
+}
+
+/**
  * 最新の動画投稿日が新しい順に並べた新しい配列を返す(元の配列は変えない)。
  * 日付が不明な実況は末尾。同じ日付(不明同士を含む)は渡された順のまま(安定)。
  */
@@ -535,6 +596,14 @@ function searchScore(item, rawQuery) {
   if (gameName.startsWith(q) || streamer.startsWith(q) || title.startsWith(q)) return 80;
   if (game.includes(q)) return 70;
   if (title.includes(q) || streamer.includes(q)) return 60;
+  // 複数キーワード(空白区切り)は、ゲーム・タイトル・実況者・事務所のどこかにすべて含まれるものだけ(語順は問わない)。
+  // 上のフレーズ一致より下に置くので、単一語・従来のフレーズ一致の結果と順位は変わらない。
+  const tokens = searchTokens(q);
+  if (tokens.length > 1) {
+    const s = streamerByName[item.streamer];
+    const hay = [game, title, streamer, normalizeSearchText(s && s.group)].join(" ");
+    if (matchesAllTokens(hay, tokens)) return 50;
+  }
   return 0;
 }
 function gameDisplayName(gameName) {
@@ -986,11 +1055,15 @@ function createStandaloneGroupCard(group, opts) {
   }
   body.appendChild(h3);
 
-  const who = document.createElement("a");
-  who.className = "playlist-card-streamer";
-  who.href = opts.showGame ? gameUrl(group.game) : streamerUrl(group.streamer);
-  who.textContent = opts.showGame ? gameDisplayName(group.game) : group.streamer;
-  body.appendChild(who);
+  // opts.showBoth: ゲーム名とVTuber名の両方(検索結果用)。それ以外は showGame でどちらか一方
+  const whos = opts.showBoth ? [["game", group.game], ["streamer", group.streamer]] : [[opts.showGame ? "game" : "streamer", opts.showGame ? group.game : group.streamer]];
+  whos.forEach(([kind, name]) => {
+    const who = document.createElement("a");
+    who.className = "playlist-card-streamer";
+    who.href = kind === "game" ? gameUrl(name) : streamerUrl(name);
+    who.textContent = kind === "game" ? gameDisplayName(name) : name;
+    body.appendChild(who);
+  });
 
   const meta = document.createElement("p");
   meta.className = "playlist-card-meta";
@@ -1005,6 +1078,102 @@ function createStandaloneGroupCard(group, opts) {
 
   const videos = createStandaloneGroupVideos(group);
   if (videos) article.appendChild(videos);
+  return article;
+}
+
+/**
+ * 再生リスト1件分のカード(ゲーム詳細の「再生リストを探す」と検索結果で共通)。左にサムネイル・右にジャンル・タイトル・VTuber名、下に動画数。
+ * opts.showGame: true ならゲーム名のリンクも出す(検索結果用)。クリック・Enter でYouTubeの再生リストを新しいタブで開く。
+ */
+function createPlaylistCard(item, opts) {
+  opts = opts || {};
+  const genre = genreById[item.genre] || genreById.other;
+
+  const article = document.createElement("article");
+  article.className = "playlist-card";
+  article.tabIndex = 0;
+  article.setAttribute("role", "button");
+  article.setAttribute("aria-label", item.title + " を開く");
+
+  // サムネイル優先順位: ①再生リストのサムネイル → ②VTuberアイコン → ③頭文字。
+  // (優先順位・失敗時の切り替えは createPlaylistThumbnail 側で共通管理)
+  article.appendChild(createPlaylistThumbnail(item, {
+    width: 180,
+    height: 101,
+    containerTag: "div",
+    containerClass: "playlist-card-thumb",
+    placeholderClass: "playlist-card-thumb-placeholder",
+  }));
+
+  const body = document.createElement("div");
+  body.className = "playlist-card-body";
+
+  const top = document.createElement("div");
+  top.className = "playlist-card-top";
+  const badge = document.createElement("span");
+  badge.className = "badge badge--" + genre.color;
+  badge.textContent = genre.label;
+  top.appendChild(badge);
+  const dateSpan = document.createElement("span");
+  dateSpan.className = "playlist-card-date";
+  const d = item.updatedDate || item.addedDate;
+  dateSpan.textContent = d ? formatDate(d) + " 更新" : "";
+  top.appendChild(dateSpan);
+  body.appendChild(top);
+
+  const h3 = document.createElement("h3");
+  h3.className = "playlist-card-title";
+  h3.textContent = item.title;
+  body.appendChild(h3);
+
+  // 企画の再生リストは「企画: ◯◯ 使用ゲーム: ゲーム名」を補足する(判定は common.js の playlistEventOf)
+  const ev = playlistEventOf(item);
+  if (ev) {
+    const evLine = document.createElement("p");
+    evLine.className = "playlist-card-event";
+    evLine.appendChild(createPlaylistEventLabel(ev));
+    evLine.appendChild(document.createTextNode(" 使用ゲーム: " + gameDisplayName(ev.game)));
+    body.appendChild(evLine);
+  }
+
+  // 検索結果など、ゲームとVTuberの両方を見分ける必要がある場所では、ゲーム名も出す(opts.showGame)
+  if (opts.showGame) {
+    const gameLink = document.createElement("a");
+    gameLink.className = "playlist-card-streamer";
+    gameLink.href = gameUrl(item.game);
+    gameLink.textContent = gameDisplayName(item.game);
+    body.appendChild(gameLink);
+  }
+  const streamerLink = document.createElement("a");
+  streamerLink.className = "playlist-card-streamer";
+  streamerLink.href = streamerUrl(item.streamer);
+  streamerLink.textContent = item.streamer;
+  body.appendChild(streamerLink);
+
+  const meta = document.createElement("p");
+  meta.className = "playlist-card-meta";
+  meta.textContent = "動画数: " + (item.videoCount ? item.videoCount + "本" : "-");
+
+  article.appendChild(body);
+  // 動画数はサムネイルの下まで使う全幅の1行(style.css の .playlist-card > .playlist-card-meta)
+  article.appendChild(meta);
+
+  const open = () => {
+    recordRecentlyViewed("playlist", playlistRecentEntry(item));
+    window.open(playlistUrl(item), "_blank", "noopener");
+  };
+  article.addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
+    open();
+  });
+  article.addEventListener("keydown", (e) => {
+    if (e.target.closest("a")) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      open();
+    }
+  });
+
   return article;
 }
 
@@ -2105,7 +2274,7 @@ function filterPlaylistsForList(items, filters) {
         gameSearchText(item.game),
         ...listHiddenGameKeywords(item.game),
       ].filter(Boolean).join(" "));
-      if (!haystack.includes(q)) return;
+      if (!matchesAllTokens(haystack, searchTokens(q))) return;
     }
     if (isListHiddenGame(item.game) && !revealed.has(item.game)) {
       hiddenCount++;
@@ -2296,7 +2465,10 @@ function initColumnSort(render, defaultKey, defaultDir) {
     });
   });
 
-  return () => render(sortKey, dir);
+  const trigger = () => render(sortKey, dir);
+  // 列見出しの並び替えを解除する(別の並び替え手段に切り替えるとき用。render は呼ばない)
+  trigger.reset = () => { sortKey = null; dir = 0; updateIndicators(); };
+  return trigger;
 }
 
 /**
@@ -2412,6 +2584,8 @@ function searchSuggestPlaylistIndex() {
     _searchSuggestPlaylistIndexCache = getAllPlaylists().map((p) => ({
       p: p,
       normTitle: normalizeSearchText(p.title),
+      normGame: gameSearchText(p.game),
+      normStreamer: normalizeSearchText(p.streamer + " " + ((streamerByName[p.streamer] || {}).group || "")),
     }));
   }
   return _searchSuggestPlaylistIndexCache;
@@ -2426,30 +2600,43 @@ function buildSearchSuggestions(rawQuery, limit) {
   if (!raw) return [];
   const q = normalizeSearchText(raw);
   if (!q) return [];
+  const tokens = searchTokens(q);
 
   const results = [];
 
   GAMES.forEach((g) => {
-    const nameNorm = normalizeSearchText(g.name);
-    const score = nameNorm === q ? 100
-      : nameNorm.startsWith(q) ? 90
-      : gameSearchText(g.name).includes(q) ? 70
-      : 0;
+    const score = scoreGameForSearch(g, q, tokens);
     if (!score) return;
     results.push({ type: "game", label: gameDisplayName(g.name), sub: g.series || "", score: score, key: g.name });
   });
 
   STREAMERS.forEach((s) => {
-    const hay = normalizeSearchText([s.name, s.kana, s.aliases && s.aliases.join(" ")].filter(Boolean).join(" "));
-    if (!hay.includes(q)) return;
     const nameNorm = normalizeSearchText(s.name);
-    const score = nameNorm === q ? 100 : nameNorm.startsWith(q) ? 90 : 70;
+    const hay = normalizeSearchText([s.name, s.kana, s.aliases && s.aliases.join(" ")].filter(Boolean).join(" "));
+    let score = 0;
+    if (nameNorm === q) score = 100;
+    else if (nameNorm.startsWith(q)) score = 90;
+    else if (hay.includes(q)) score = 70;
+    else if (tokens.length > 1 && matchesAllTokens(hay + " " + normalizeSearchText(s.group), tokens)) score = 50;
+    if (!score) return;
     results.push({ type: "streamer", label: s.name, sub: s.group || "", score: score, key: s.name });
   });
 
+  // 再生リストは、同じタイトル(正規化後)を1件にまとめる。候補だけの処理で、検索結果ページには影響しない。
+  const seenTitles = new Set();
+  const playlistHits = [];
   searchSuggestPlaylistIndex().forEach((entry) => {
-    if (!entry.normTitle.includes(q)) return;
-    const score = entry.normTitle === q ? 100 : entry.normTitle.startsWith(q) ? 90 : 60;
+    let score = 0;
+    if (entry.normTitle === q) score = 100;
+    else if (entry.normTitle.startsWith(q)) score = 90;
+    else if (entry.normTitle.includes(q)) score = 60;
+    else if (tokens.length > 1 && matchesAllTokens(entry.normTitle + " " + entry.normGame + " " + entry.normStreamer, tokens)) score = 50;
+    if (score) playlistHits.push({ entry: entry, score: score });
+  });
+  playlistHits.sort((x, y) => y.score - x.score || (y.entry.p.videoCount || 0) - (x.entry.p.videoCount || 0));
+  playlistHits.forEach(({ entry, score }) => {
+    if (seenTitles.has(entry.normTitle)) return;
+    seenTitles.add(entry.normTitle);
     results.push({
       type: "playlist",
       label: entry.p.title,
@@ -2459,7 +2646,9 @@ function buildSearchSuggestions(rawQuery, limit) {
     });
   });
 
-  results.sort((a, b) => b.score - a.score);
+  // 関連度順。同点ならゲーム > VTuber > 再生リスト(sortは安定なので同種内は元の順)
+  const typeRank = { game: 0, streamer: 1, playlist: 2 };
+  results.sort((a, b) => b.score - a.score || typeRank[a.type] - typeRank[b.type]);
 
   const perTypeCap = { game: 5, streamer: 5, playlist: 5 };
   const counts = { game: 0, streamer: 0, playlist: 0 };

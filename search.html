@@ -41,23 +41,12 @@
 <section class="search-result-section"><h2>VTuber</h2><div id="streamer-results" class="search-result-list"></div></section>
 <section class="search-result-section">
   <h2>再生リスト</h2>
-  <div class="controls-row"><select id="pagesize-select"><option value="20" selected>20件まで表示</option><option value="50">50件まで表示</option></select></div>
   <p class="result-count" id="play-result-count"></p>
-  <div class="wiki-table-wrap">
-  <table class="wiki-table">
-    <thead>
-      <tr>
-        <th class="sortable" data-sort="genre"><span class="th-label">ジャンル</span><span class="sort-arrow"></span></th><th class="sortable" data-sort="title"><span class="th-label">タイトル</span><span class="sort-arrow"></span></th><th class="sortable" data-sort="game"><span class="th-label">ゲーム</span><span class="sort-arrow"></span></th><th class="sortable" data-sort="agency"><span class="th-label">事務所</span><span class="sort-arrow"></span></th><th class="sortable" data-sort="streamer"><span class="th-label">実況者</span><span class="sort-arrow"></span></th><th class="sortable" data-sort="videoCount"><span class="th-label">動画数</span><span class="sort-arrow"></span></th>
-        <th class="sortable" data-sort="updatedDate"><span class="th-label">更新日</span><span class="sort-arrow"></span></th>
-      </tr>
-    </thead>
-    <tbody id="play-results"></tbody>
-  </table>
-  </div>
+  <div id="play-results" class="playlist-cards"></div>
 </section>
 <section class="search-result-section" id="standalone-section" hidden>
   <h2>単発・専用再生リストなし実況</h2>
   <p class="result-count" id="standalone-result-count"></p>
-  <div id="standalone-results" class="play-cards"></div>
+  <div id="standalone-results" class="playlist-cards standalone-cards"></div>
 </section>
 </div></main></div><footer class="wiki-footer"><p>ぶいゲー｜VTuberのゲーム実況・再生リストをゲーム別・実況者別にまとめています。</p><nav class="footer-nav" aria-label="サイト情報"><a href="about.html">サイトについて</a><a href="operator.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a><a href="contact.html">お問い合わせ</a></nav></footer><script src="data-core.js"></script><script src="data-counts.js"></script><script src="data-playlists.js"></script><script src="data-standalone.js"></script><script src="common.js"></script><script src="search.js"></script></body></html>
