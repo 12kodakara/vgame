@@ -285,14 +285,45 @@ function Test-NeedsThumb($e) {
   return (-not $e.ThumbnailUrl) -or ($e.ThumbnailUrl -match $placeholderRe)
 }
 
-# medium > standard > high > default(fetch-thumbnails.ps1 と同じ優先順)。no_thumbnail は採用しない。
+# maxres > medium > standard > high > default。no_thumbnail は採用しない。
+# maxres(1280x720)は API が返したときだけ使う(URL の組み立てによる推測はしない)。
+# medium(320x180)は 16:9 のまま。standard / high は 4:3 で上下に黒帯が入るため、medium が無いときだけ使う。
 function Select-Thumb($thumbs) {
   if (-not $thumbs) { return $null }
-  foreach ($k in @("medium", "standard", "high", "default")) {
+  foreach ($k in @("maxres", "medium", "standard", "high", "default")) {
     $t = $thumbs.$k
     if ($t -and $t.url -and ($t.url -notmatch $placeholderRe)) { return [string]$t.url }
   }
   return $null
+}
+
+# 再生リストの代表動画(最新の公開動画)を playlistItems の全ページから決める。
+# 公開日時は contentDetails.videoPublishedAt だけを使う(snippet.publishedAt は「リストへの追加日時」、並び順も公開日と無関係)。
+# 戻り値: @{ ok = 確定できたか; videoId; thumb }。確定できないとき(公開日時が読めない動画がある、有効な動画が1本もない)は
+# ok = false を返し、呼び出し側は既存のサムネイルを維持する。
+#   除外(確定の妨げにならない): 非公開・削除済み(タイトルが Private video / Deleted video)、videoId が不正、公開日時が未来
+#   不明(確定できない): 上記以外で videoPublishedAt が無い・読めない動画
+function Select-LatestVideo($items) {
+  $best = $null; $bestUtc = $null; $uncertain = $false
+  foreach ($item in @($items)) {
+    $title = [string]$item.snippet.title
+    if ($title -eq "Private video" -or $title -eq "Deleted video") { continue }
+    $vid = [string]$item.contentDetails.videoId
+    if ($vid -notmatch '^[A-Za-z0-9_-]{11}$') { continue }
+    $raw = $item.contentDetails.videoPublishedAt
+    $utc = $null
+    try {
+      if ($raw -is [datetime]) { $utc = ([datetime]$raw).ToUniversalTime() }
+      elseif ($raw) { $utc = [datetimeoffset]::Parse([string]$raw, [System.Globalization.CultureInfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::RoundtripKind).UtcDateTime }
+    } catch { $utc = $null }
+    if (-not $utc -or $utc.Year -lt 2005) { $uncertain = $true; continue }
+    if ($utc -gt [datetime]::UtcNow) { continue }   # 配信予定など未来の公開日時
+    $t = Select-Thumb $item.snippet.thumbnails
+    if (-not $t) { continue }                        # 画像を取れない動画は代表にしない
+    if (-not $bestUtc -or $utc -gt $bestUtc) { $bestUtc = $utc; $best = @{ videoId = $vid; thumb = $t } }
+  }
+  if ($uncertain -or -not $best) { return @{ ok = $false } }
+  return @{ ok = $true; videoId = $best.videoId; thumb = $best.thumb }
 }
 
 # ---- キャッシュ ----
@@ -568,11 +599,11 @@ if (-not $ApplyOnly) {
     } else {
       if ($stopped -or $units + $need -gt ($MaxUnits - $reserve)) { $stopped = $true; continue }
     }
-    $latest = $null; $rep = $null; $pageToken = $null; $ok = $true; $cut = $false; $badDate = $false
+    $latest = $null; $rep = $null; $allItems = New-Object System.Collections.ArrayList; $pageToken = $null; $ok = $true; $cut = $false; $badDate = $false
     do {
       # 本数の見積もりよりページが多くても、定期再取得では上限を超えない
       if ($isPeriodic -and ($units -ge $MaxUnits -or ($need -le $PeriodicMaxUnits -and $report.periodic.units -ge $PeriodicMaxUnits))) { $ok = $false; $cut = $true; break }
-      $url = "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=$([uri]::EscapeDataString($t.PlaylistId))&key=$ApiKey"
+      $url = "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=$([uri]::EscapeDataString($t.PlaylistId))&key=$ApiKey"
       if ($pageToken) { $url += "&pageToken=$([uri]::EscapeDataString($pageToken))" }
       $r = Invoke-YouTube $url
       $units++
@@ -592,6 +623,7 @@ if (-not $ApplyOnly) {
         $d = ConvertTo-JstDate $item.snippet.publishedAt
         if (-not $d) { $badDate = $true } elseif (-not $latest -or $d -gt $latest) { $latest = $d }
         if (-not $rep) { $rep = Select-Thumb $item.snippet.thumbnails }
+        [void]$allItems.Add($item)
       }
       $pageToken = $r.resp.nextPageToken
     } while ($pageToken)
@@ -605,6 +637,10 @@ if (-not $ApplyOnly) {
     if ($badDate) { $report.invalidDateIds++ }
     elseif ($latest) { $c["date"] = $latest }   # 既に "yyyy-MM-dd"(JST)
     if ($rep) { $c["videoThumb"] = $rep }
+    # 全ページを取得できたときだけ最新の公開動画を確定する。確定できなければ前回の値も消し、既存の画像を維持する。
+    $lv = Select-LatestVideo $allItems
+    if ($lv.ok) { $c["latestThumb"] = $lv.thumb; $c["latestVideoId"] = $lv.videoId }
+    else { [void]$c.Remove("latestThumb"); [void]$c.Remove("latestVideoId") }
     # サムネイルを埋められなかった再生リストは、30日間は再試行しない(上の Test-ThumbRetryDue)
     if (-not $rep -and -not $c["playlistThumb"]) { $c["thumbTriedAt"] = $today }
     [void]$doneIds.Add([string]$t.PlaylistId)
@@ -636,7 +672,7 @@ if (-not $ApplyOnly) {
 $report.phase = "apply"
 $sb = New-Object System.Text.StringBuilder
 $prevEnd = 0
-$stat = @{ dateChanged = 0; dateAdded = 0; thumbReplaced = 0; thumbAdded = 0; thumbFromVideo = 0; countUp = 0; countDown = 0 }
+$stat = @{ dateChanged = 0; dateAdded = 0; thumbReplaced = 0; thumbAdded = 0; thumbFromVideo = 0; thumbLatest = 0; countUp = 0; countDown = 0 }
 $zeroIds = New-Object System.Collections.Generic.List[string]
 foreach ($m in $objectMatches) {
   [void]$sb.Append($arrayInner.Substring($prevEnd, $m.Index - $prevEnd))
@@ -675,7 +711,24 @@ foreach ($m in $objectMatches) {
       }
     }
     $cur = Get-Field $block "thumbnailUrl"
-    if ((-not $cur) -or ($cur -match $placeholderRe)) {
+    $needs = (-not $cur) -or ($cur -match $placeholderRe)
+    # 最新の公開動画を確定できているときは、その画像を代表にする(現在値と同じなら何も書かない)。
+    # 確定できていないときは従来どおり、欠落・no_thumbnail の場合だけ補う。
+    $latestThumb = [string]$c["latestThumb"]
+    if ($latestThumb -and ($latestThumb -match $placeholderRe)) { $latestThumb = "" }
+    if ($latestThumb -and -not $ThumbOnly -and $cur -cne $latestThumb) {
+      $tm = [regex]::Match($block, 'thumbnailUrl:\s*"([^"]*)"')
+      if ($tm.Success) {
+        $g = $tm.Groups[1]
+        $block = $block.Substring(0, $g.Index) + $latestThumb + $block.Substring($g.Index + $g.Length)
+        $stat.thumbReplaced++; $stat.thumbLatest++
+      } else {
+        $pm = [regex]::Match($block, 'playlistId:\s*"[^"]*",')
+        $at = $pm.Index + $pm.Length
+        $block = $block.Substring(0, $at) + "$nl    thumbnailUrl: `"$latestThumb`"," + $block.Substring($at)
+        $stat.thumbAdded++; $stat.thumbLatest++
+      }
+    } elseif ($needs) {
       $newThumb = if ($c["playlistThumb"]) { $c["playlistThumb"] } else { $c["videoThumb"] }
       if ($newThumb) {
         if (-not $c["playlistThumb"]) { $stat.thumbFromVideo++ }
@@ -704,7 +757,7 @@ if ($newFull -ne $full) {
   $report.dataWritten = $true
 }
 $report.countUp = $stat.countUp; $report.countDown = $stat.countDown
-Write-Output ("反映: updatedDate 更新 {0} / 追加 {1}、thumbnailUrl 置換 {2} / 追加 {3}(うち代表動画 {4})" -f $stat.dateChanged, $stat.dateAdded, $stat.thumbReplaced, $stat.thumbAdded, $stat.thumbFromVideo)
+Write-Output ("反映: updatedDate 更新 {0} / 追加 {1}、thumbnailUrl 置換 {2} / 追加 {3}(うち代表動画 {4} / 最新動画への更新 {5})" -f $stat.dateChanged, $stat.dateAdded, $stat.thumbReplaced, $stat.thumbAdded, $stat.thumbFromVideo, $stat.thumbLatest)
 Write-Output ("反映: videoCount 増加 {0} / 減少 {1} / 0本のため保留 {2}" -f $stat.countUp, $stat.countDown, $zeroIds.Count)
 if ($zeroIds.Count -gt 0) { Write-Warning "0本と取得された再生リスト(videoCount は変更していません。要確認): $($zeroIds -join ', ')" }
 $report.phase = "done"

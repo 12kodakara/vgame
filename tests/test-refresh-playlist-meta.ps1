@@ -60,6 +60,13 @@ function global:Invoke-RestMethod {
     }
     return (('{"items":[' + ($items -join ",") + ']}') | ConvertFrom-Json)
   }
+  if ($global:RM.pageItems -and $global:RM.pageItems[$key]) {
+    $pg = [int]([regex]::Match($Uri, '[?&]pageToken=(\d+)').Groups[1].Value)
+    $global:RM.partSeen = [regex]::Match($Uri, '[?&]part=([^&]*)').Groups[1].Value
+    $np = $global:RM.pageItems[$key]; $nx = ''
+    if ($pg + 1 -lt $np.Count) { $nx = ',"nextPageToken":"' + ($pg + 1) + '"' }
+    return (('{"items":[' + ($np[$pg] -join ",") + ']' + $nx + '}') | ConvertFrom-Json)
+  }
   $date = $global:RM.dates[$key]; if ($global:RM.pageDates) { $date = $global:RM.pageDates[[int]([regex]::Match($Uri, '[?&]pageToken=(\d+)').Groups[1].Value)] }; if (-not $date) { $date = "2026-01-10T00:00:00Z" }
   $next = ''
   if ($global:RM.pages[$key]) { $n = 1 + [int]([regex]::Match($Uri, '[?&]pageToken=(\d+)').Groups[1].Value); if ($n -lt $global:RM.pages[$key]) { $next = ',"nextPageToken":"' + $n + '"' } }
@@ -475,6 +482,66 @@ try {
   $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(503, 503)
   $r = Run-Periodic $c "u-retry" @("PLa")
   Check "11f. 再試行は unit に数えない(HTTP 試行回数には数える)" ($r.rep.summary.apiUnits -eq 4 -and $r.rep.summary.httpAttempts -eq 6) "$($r.rep.summary.apiUnits) $($r.rep.summary.httpAttempts)"
+
+  Write-Output "12. 最新動画のサムネイル(QUALITY-04B)"
+  function Thumbs([string]$v, [bool]$maxres = $false) { $t = '{"medium":{"url":"https://i.ytimg.com/vi/' + $v + '/mqdefault.jpg"}'; if ($maxres) { $t += ',"maxres":{"url":"https://i.ytimg.com/vi/' + $v + '/maxresdefault.jpg"}' }; return $t + '}' }
+  function VItem([string]$v, [string]$pub, [string]$title = "t", [bool]$maxres = $false) {
+    $cd = '"videoId":"' + $v + '"'; if ($pub) { $cd += ',"videoPublishedAt":"' + $pub + '"' }
+    return '{"snippet":{"title":"' + $title + '","publishedAt":"2026-05-01T00:00:00Z","thumbnails":' + (Thumbs $v $maxres) + '},"contentDetails":{' + $cd + '}}'
+  }
+  $OLD = "https://i.ytimg.com/vi/keep0000000/mqdefault.jpg"
+  function Thumb-Of([string]$text) { return [regex]::Match($text, 'thumbnailUrl: "([^"]*)"').Groups[1].Value }
+  function Run-Latest([string[][]]$pages, [string]$name, [string]$cur = $OLD, [int]$count = 5, [int]$newCount = 6) {
+    $script:lc = New-Case @((Entry "a" "PLa" $count "2026-01-10" $cur)); Reset-Mock @{ PLa = (New-Detail $newCount) }
+    $global:RM.pageItems = @{ PLa = $pages }
+    return (Invoke-Refresh $script:lc $name)
+  }
+  # 並び順(先頭が最古)と公開日時が違う: 公開日時が最大の動画を選ぶ(追加日時 snippet.publishedAt は使わない)
+  $r = Run-Latest @(,@((VItem "aaaaaaaaaaa" "2026-01-01T00:00:00Z"), (VItem "bbbbbbbbbbb" "2026-03-01T00:00:00Z"), (VItem "ccccccccccc" "2026-02-01T00:00:00Z"))) "l-order"
+  Check "12a. 並び順と公開日時が違っても公開日時が最新の動画を選ぶ" ((Thumb-Of $r.text) -ceq "https://i.ytimg.com/vi/bbbbbbbbbbb/mqdefault.jpg") (Thumb-Of $r.text)
+  Check "12b. detail は part=snippet,contentDetails(API回数は従来どおり概要1+明細1)" ($global:RM.partSeen -eq "snippet,contentDetails" -and $r.calls.Count -eq 2) "$($global:RM.partSeen) $($r.calls -join ';')"
+  Check "12c. 変わる行は videoCount / updatedDate / thumbnailUrl だけ" ((((ChangedLines $script:lc.before $r.text) -replace '^(videoCount|updatedDate|thumbnailUrl):.*$', 'OK') | Where-Object { $_ -ne 'OK' }).Count -eq 0 -and $r.text -match 'popularity: 7') ((ChangedLines $script:lc.before $r.text) -join "|")
+  # 複数ページ: 最新が最終ページ
+  $r = Run-Latest @(,@((VItem "aaaaaaaaaaa" "2026-01-01T00:00:00Z"))) "l-p1"
+  $r = Run-Latest @(@((VItem "aaaaaaaaaaa" "2026-01-01T00:00:00Z")), @((VItem "bbbbbbbbbbb" "2026-02-01T00:00:00Z")), @((VItem "ddddddddddd" "2026-04-01T00:00:00Z"))) "l-pages"
+  Check "12d. 複数ページの最終ページにある最新動画を選ぶ(3ページ=明細3回)" ((Thumb-Of $r.text) -ceq "https://i.ytimg.com/vi/ddddddddddd/mqdefault.jpg" -and (Detail $r) -eq 3) "$(Thumb-Of $r.text) $(Detail $r)"
+  # 明細取得が途中で失敗
+  $script:lc = New-Case @((Entry "a" "PLa" 5 "2026-01-10" $OLD)); Reset-Mock @{ PLa = (New-Detail 6) }
+  $global:RM.pageItems = @{ PLa = @(,@((VItem "aaaaaaaaaaa" "2026-01-01T00:00:00Z"))) }; $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(404)
+  $r = Invoke-Refresh $script:lc "l-fail"
+  Check "12e. 明細取得に失敗したら既存の画像・本数を維持" ($r.text -ceq $script:lc.before)
+  # 非公開・削除・未来・不正ID・日時不明
+  $r = Run-Latest @(,@((VItem "aaaaaaaaaaa" "2026-01-01T00:00:00Z"), (VItem "pppppppppp1" "" "Private video"), (VItem "dddddddddd1" "" "Deleted video"), (VItem "fffffffffff" "2999-01-01T00:00:00Z"), (VItem "bad" "2026-06-01T00:00:00Z"))) "l-excl"
+  Check "12f. 非公開・削除済み・未来・不正なvideoIdを除外して公開済みの最新を選ぶ" ((Thumb-Of $r.text) -ceq "https://i.ytimg.com/vi/aaaaaaaaaaa/mqdefault.jpg") (Thumb-Of $r.text)
+  foreach ($bad in @("", "not-a-date")) {
+    $r = Run-Latest @(,@((VItem "aaaaaaaaaaa" "2026-01-01T00:00:00Z"), (VItem "bbbbbbbbbbb" $bad "t"))) "l-baddate-$bad"
+    Check "12g. 公開日時が不明・不正「$bad」な動画があれば確定せず既存の画像を維持" ((Thumb-Of $r.text) -ceq $OLD -and -not (CacheOf $script:lc "PLa").latestThumb) (Thumb-Of $r.text)
+  }
+  $r = Run-Latest @(,@((VItem "pppppppppp1" "" "Private video"))) "l-none"
+  Check "12h. 有効な動画が1本もなければ既存の画像を維持" ((Thumb-Of $r.text) -ceq $OLD)
+  # 最新が同じ・追加
+  $same = "https://i.ytimg.com/vi/bbbbbbbbbbb/mqdefault.jpg"
+  $r = Run-Latest @(,@((VItem "aaaaaaaaaaa" "2026-01-01T00:00:00Z"), (VItem "bbbbbbbbbbb" "2026-03-01T00:00:00Z"))) "l-same" $same
+  Check "12i. 最新動画が前回と同じなら thumbnailUrl の行は変わらない" ((Thumb-Of $r.text) -ceq $same -and (@(ChangedLines $script:lc.before $r.text) | Where-Object { $_ -like 'thumbnailUrl*' }).Count -eq 0)
+  $r2 = Invoke-Refresh $script:lc "l-same-again"
+  Check "12j. 再実行しても差分なし・明細取得なし" ($r2.text -ceq $r.text -and (Detail $r2) -eq 0)
+  $r = Run-Latest @(,@((VItem "aaaaaaaaaaa" "2026-01-01T00:00:00Z"), (VItem "bbbbbbbbbbb" "2026-03-01T00:00:00Z"), (VItem "eeeeeeeeeee" "2026-05-01T00:00:00Z"))) "l-new" $same
+  Check "12k. 最新動画が追加されたら新しい動画の画像に更新" ((Thumb-Of $r.text) -ceq "https://i.ytimg.com/vi/eeeeeeeeeee/mqdefault.jpg") (Thumb-Of $r.text)
+  # 高画質: maxres があれば採用、無ければ medium
+  $r = Run-Latest @(,@((VItem "aaaaaaaaaaa" "2026-01-01T00:00:00Z" "t" $true))) "l-maxres"
+  Check "12l. API が maxres を返した動画は maxresdefault を採用" ((Thumb-Of $r.text) -ceq "https://i.ytimg.com/vi/aaaaaaaaaaa/maxresdefault.jpg") (Thumb-Of $r.text)
+  $r = Run-Latest @(,@((VItem "aaaaaaaaaaa" "2026-01-01T00:00:00Z" "t" $false))) "l-nomaxres"
+  Check "12m. maxres が無い動画は mqdefault(URLを推測して作らない)" ((Thumb-Of $r.text) -ceq "https://i.ytimg.com/vi/aaaaaaaaaaa/mqdefault.jpg")
+  # OnlyMissing: 欠落分だけ対象。新規登録も同じ選定
+  $script:lc = New-Case @((Entry "a" "PLa" 5 "" "")); Reset-Mock @{ PLa = (New-Detail 5) }
+  $global:RM.pageItems = @{ PLa = @(,@((VItem "aaaaaaaaaaa" "2026-01-01T00:00:00Z"), (VItem "bbbbbbbbbbb" "2026-03-01T00:00:00Z"))) }
+  $r = Invoke-Refresh $script:lc "l-onlymissing" @{ OnlyMissing = $true }
+  Check "12n. -OnlyMissing でも同じ選定で欠落を補う(概要1+明細1)" ((Thumb-Of $r.text) -ceq "https://i.ytimg.com/vi/bbbbbbbbbbb/mqdefault.jpg" -and $r.calls.Count -eq 2) "$(Thumb-Of $r.text) $($r.calls -join ';')"
+  $r = Run-Latest @(,@((VItem "aaaaaaaaaaa" "2026-01-01T00:00:00Z"))) "l-thumbonly-pre"
+  $script:lc = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 5) }; $global:RM.pageItems = $null
+  $r = Invoke-Refresh $script:lc "l-thumbonly" @{ ThumbOnly = $true }
+  Check "12o. -ThumbOnly は明細を取得しない(thumbnailUrl 既存ならデータ不変)" ((Detail $r) -eq 0 -and $r.text -ceq $script:lc.before)
+  $global:RM.pageItems = $null
 
   Check "9. リポジトリの data-playlists.js は変更していない" ((Get-FileHash $repoData).Hash -eq $repoHash)
 }

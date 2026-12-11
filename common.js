@@ -1134,6 +1134,33 @@ function getPlaylistThumbnailUrl(item) {
 }
 
 /**
+ * 表示サイズに合う画像URLを選ぶ。保存されているURLが maxresdefault(1280x720)のとき、
+ * 表示幅 × 画面の解像度が mqdefault(320x180)で足りるなら、通信量の少ない mqdefault を使う。
+ * 保存URLが maxresdefault 以外(mqdefault など)ならそのまま返す。URLの推測で別形式へ変えることはしない。
+ * 戻り値: { src: 最初に読む画像, fallback: 失敗時の低解像度画像 or null }
+ */
+const MAXRES_THUMB_RE = /^(https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/)maxresdefault\.jpg$/;
+function pickPlaylistThumbSources(url, displayWidth, dpr) {
+  const m = MAXRES_THUMB_RE.exec(url || "");
+  if (!m) return { src: url, fallback: null };
+  const low = m[1] + "mqdefault.jpg";
+  const need = (displayWidth || 320) * (dpr || 1);
+  return need <= 320 ? { src: low, fallback: null } : { src: url, fallback: low };
+}
+
+/**
+ * YouTube は存在しない mqdefault / maxresdefault に HTTP 404 を返しつつ、120x90 の灰色画像を本体に付ける。
+ * ブラウザはこれを error ではなく load として扱うため、読み込み後の実寸で判定する(実測: 404・120x90・image/jpeg)。
+ * 正常な mqdefault は 320x180、maxresdefault は 1280x720 前後なので、幅120px以下だけを代替画像とみなす。
+ * 対象は mqdefault / maxresdefault のURLだけ(default.jpg などは 120x90 が正常なので判定しない)。
+ */
+const PLACEHOLDER_CHECK_RE = /\/(maxresdefault|mqdefault(_live)?)\.jpg$/;
+function isYoutubePlaceholderImage(url, naturalWidth, naturalHeight) {
+  if (!PLACEHOLDER_CHECK_RE.test(url || "")) return false;
+  return naturalWidth > 0 && naturalWidth <= 120 && naturalHeight <= 90;
+}
+
+/**
  * 再生リストの「人気度」を1つの値に集約する関数。現段階では手動設定の
  * popularity(データ側)を最優先し、未設定(0/undefined)の場合は動画数を
  * 代用スコアとして使う。将来的に更新日の新しさ・クリック数・閲覧数などを
@@ -1357,13 +1384,36 @@ function createPlaylistThumbnail(item, options) {
   if (thumbnailUrl) {
     const img = document.createElement("img");
     if (imgClass) img.className = imgClass;
-    img.src = thumbnailUrl;
     img.width = width;
     img.height = height;
     img.alt = alt;
     img.loading = "lazy";
     img.decoding = "async";
-    img.addEventListener("error", showIcon, { once: true });
+    // 画像を決めるのは1回だけ。表示幅は DOM に追加された後に測る(作成時点では 0)。
+    // 測れない(非表示・未追加)ときは width 属性の値で判断し、その後の画面サイズ変更では取り直さない。
+    let urls = null, stage = 0, finished = false;
+    function fail() {
+      if (finished) return;
+      stage++;
+      if (stage < urls.length) img.src = urls[stage];   // 次の候補は各1回だけ(同じURLは再試行しない)
+      else { finished = true; showIcon(); }
+    }
+    function check() {
+      if (finished) return;
+      if (isYoutubePlaceholderImage(urls[stage], img.naturalWidth, img.naturalHeight)) fail();
+      else finished = true;
+    }
+    img.addEventListener("error", fail);
+    img.addEventListener("load", check);
+    function start() {
+      const measured = (img.clientWidth || (wrap.getBoundingClientRect && wrap.getBoundingClientRect().width) || 0);
+      const dpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1;
+      const srcs = pickPlaylistThumbSources(thumbnailUrl, measured > 0 ? measured : width, dpr);
+      urls = srcs.fallback ? [srcs.src, srcs.fallback] : [srcs.src];
+      img.src = urls[0];
+    }
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(start);
+    else start();
     wrap.appendChild(img);
   } else if (iconUrl) {
     showIcon();
