@@ -3,22 +3,22 @@
    ============================================================ */
 
 :root {
-  --page-bg: #ffffff;
+  --page-bg: #fffcf6;
   --content-bg: #ffffff;
-  --sidebar-bg: #eaf7fb;
-  --border: #cdeaf2;
-  --border-strong: #7ec3dc;
-  --text: #22303a;
+  --sidebar-bg: #fff8f4;
+  --border: #ece3da;
+  --border-strong: #ba9c8c;
+  --text: #26334a;
   /* #7c8a92 から変更(白背景でコントラスト比3.55:1 → 5.47:1。WCAG AA(4.5:1)を満たすよう調整) */
   --text-dim: #5f6b73;
-  --link: #3d5aa8;
-  --accent: #14748f;
+  --link: #884039;
+  --accent: #a44c40;
   /* #c25b4f から変更(白背景/白文字でのコントラスト比4.28:1 → 4.61:1) */
-  --accent-dark: #ba574c;
-  --accent-2: #c93f8e;
-  --th-bg: #fdeeec;
-  --row-alt: #f4fbfd;
-  --row-hover: #fdeeee;
+  --accent-dark: #843a32;
+  --accent-2: #a44c40;
+  --th-bg: #fff4dc;
+  --row-alt: #fffaf6;
+  --row-hover: #fff1e9;
 
   /* ジャンルバッジの色。いずれも白文字でコントラスト比4.6:1以上になるよう
      元の色調(色相)を保ったまま明度を落として調整している。 */
@@ -86,8 +86,8 @@ select:focus-visible,
 
 /* ---------- バナー ---------- */
 .wiki-banner {
-  background: linear-gradient(120deg, var(--accent) 0%, var(--accent) 48%, var(--accent-dark) 52%, var(--accent-dark) 100%);
-  border-bottom: 3px solid var(--accent-dark);
+  background: repeating-conic-gradient(#fff9ec 0% 25%, #fcefd8 0% 50%) 0 0 / 64px 64px;
+  border-bottom: 1px solid var(--border);
 }
 
 .wiki-banner-inner {
@@ -107,10 +107,10 @@ select:focus-visible,
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: var(--content-bg);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  color: #fff;
+  color: var(--accent);
   font-size: 0.85rem;
   font-family: inherit;
   cursor: pointer;
@@ -118,7 +118,7 @@ select:focus-visible,
 }
 
 .mobile-menu-toggle:hover {
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--row-hover);
 }
 
 /* サイトロゴ(全ページ共通のバナー内表示名)。各ページの内容見出しは
@@ -126,13 +126,40 @@ select:focus-visible,
    ここは <h1> ではなく <p> にしている。 */
 .wiki-banner-title {
   margin: 0;
-  font-size: 1.4rem;
   font-weight: 700;
+  width: min(270px, 100%);
+  margin-inline: auto;
 }
 
 .wiki-banner-title a {
-  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #79675d;
+  font-size: 0.78rem;
   text-decoration: none;
+}
+
+.wiki-banner-title img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* サブタイトルは2つの語句に分け、狭い幅では「VTuberゲーム実況・」と「再生リストまとめ」の2行にする(語句の途中では切らない) */
+.wiki-banner-title a > span {
+  text-align: center;
+  line-height: 1.4;
+}
+
+.wiki-banner-title a > span > span {
+  display: inline-block;
+}
+
+@media (max-width: 600px) {
+  .wiki-banner-title { width: min(225px, 100%); }
+  .wiki-banner-title a { font-size: 0.69rem; }
 }
 
 /* ---------- 全体レイアウト ---------- */
@@ -191,8 +218,8 @@ main:has(#grid:empty) #pagination {
 .menu-box-title {
   margin: 0;
   padding: 7px 10px;
-  background: var(--accent);
-  color: #fff;
+  background: var(--row-hover);
+  color: var(--text);
   font-size: 0.82rem;
   letter-spacing: 0.03em;
 }
@@ -561,7 +588,8 @@ main:has(#grid:empty) #pagination {
   margin: 0 0 24px;
 }
 
-.section-box h2 {
+.section-box h2,
+.section-box .home-search-title {
   font-size: 0.98rem;
   margin: 0 0 8px;
   padding: 5px 10px;
@@ -1275,6 +1303,17 @@ main:has(#grid:empty) #pagination {
   .mobile-menu-toggle {
     display: inline-flex;
   }
+  .wiki-banner-title {
+    flex: 0 1 225px;
+    min-width: 0;
+    margin-inline: 0;
+  }
+  .wiki-banner-inner {
+    flex-wrap: nowrap;
+  }
+  .mobile-menu-toggle {
+    flex-shrink: 0;
+  }
   /* ゲーム名・VTuber名は長さが不定なため、幅の狭い画面では見出しと
      お気に入りボタンを横並びのまま縮めようとすると崩れることがある。
      スマホ幅では縦積みにして常に折り返す。 */
@@ -1509,19 +1548,34 @@ main:has(#grid:empty) #pagination {
 .search-box-large button:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
 
 /* ---------- トップページ ファーストビュー(キャッチコピー+大きな検索欄) ---------- */
-.hero{text-align:center;padding:34px 18px 30px;margin:0 0 26px;background:linear-gradient(180deg,var(--sidebar-bg),var(--content-bg));border:1px solid var(--border);border-radius:var(--radius-md)}
-.hero-title{margin:0 0 10px;font-size:1.7rem;font-weight:900;color:var(--accent)}
-.hero-sub{margin:0 0 20px;font-size:.92rem;color:var(--text-dim)}
-.hero-search{display:flex;gap:8px;max-width:640px;margin:0 auto;padding:6px;background:var(--content-bg);border:1px solid var(--border-strong);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
-.hero-search input{flex:1;min-width:0;padding:14px 16px;font-size:1.08rem;border:none;border-radius:4px;background:transparent}
-.hero-search button{padding:14px 24px;font-size:1rem;font-weight:700;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:4px;cursor:pointer}
-.hero-search button:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
-.hero-stats{margin:14px 0 0;font-size:.82rem;color:var(--text-dim)}
-/* 掲載件数(#hero-stats)は JS が文字を入れる前(空の間)だけ場所を確保する。幅480px以下では2行に折り返すため2行分。
-   文字が入れば確保は外れるので、どの画面幅でも描画後に余分な空白は残らない */
-.hero-stats:empty{min-height:calc(.82rem * 1.7)}
-@media (max-width:480px){.hero-stats:empty{min-height:calc(.82rem * 1.7 * 2)}}
-@media (max-width:480px){.hero-search{flex-direction:column}}
+.hero-search {
+  display: flex;
+  gap: 8px;
+}
+.hero-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--content-bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+}
+.hero-search button {
+  padding: 7px 12px;
+  font: inherit;
+  font-weight: 700;
+  background: var(--accent);
+  color: #fff;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.hero-search button:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
 
 /* ---------- トップページ 発見コンテンツ(人気のゲーム/最近追加された実況/最近更新された再生リスト) ---------- */
 .discover-list{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:2px}

@@ -2,7 +2,7 @@
  * レイアウトシフト(CLS)対策の回帰テスト。ブラウザ不要(node tests/test-layout-stability.js)。
  *
  *   1. スクロールバーの幅を常に確保する(PC で一覧描画後にスクロールバーが出てページ全体が横にずれるのを防ぐ)
- *   2. JS が後から中身を入れる要素(件数表示・VTuber見出し・掲載件数・人気コンテンツ・人気のゲーム)の場所を
+ *   2. JS が後から中身を入れる要素(件数表示・VTuber見出し・人気コンテンツ・人気のゲーム)の場所を
  *      描画前から確保し、確保量が実際の表示(件数・1行の高さ)と一致する
  *   3. 一覧の描画前はページ送りを出さず、本文を画面の高さ以上にしてフッターを画面外に置く
  *      (一覧が入れば元に戻る・見つからないページは対象外で、描画後に空白を残さない)
@@ -42,9 +42,8 @@ check('2a. body の line-height が確保量の前提(1.7)のまま', has('html,
 check('2b. #result-count は1行分(0.78rem × 1.7)を確保し、font-size は .result-count の 0.78rem のまま',
   has('#result-count', 'min-height: calc(0.78rem * 1.7)') && has('.result-count', 'font-size: 0.78rem'));
 check('2c. .page-meta は1行分(0.74rem × 1.7)を確保', has('.page-meta', 'font-size: 0.74rem') && has('.page-meta', 'min-height: calc(0.74rem * 1.7)'));
-check('2d. .hero-stats は空の間だけ1行分、480px 以下は2行分を確保(文字が入れば外れる)', /\.hero-stats\{margin:14px 0 0;font-size:\.82rem;color:var\(--text-dim\)\}/.test(noComments)
-  && /\.hero-stats:empty\{min-height:calc\(\.82rem \* 1\.7\)\}/.test(noComments)
-  && /@media \(max-width:480px\)\{\.hero-stats:empty\{min-height:calc\(\.82rem \* 1\.7 \* 2\)\}\}/.test(noComments));
+check('2d. トップの検索見出しは一覧の見出しと同じスタイルを使う',
+  /\.section-box h2,\s*\.section-box \.home-search-title\s*\{/.test(noComments));
 // 人気コンテンツ: 5件 × (1行 + 上下余白 3px×2 + 区切り線1px) − 先頭の区切り線 + ul の上下余白 4px+8px
 const li = rule('.sidebar-popular-list li') || '';
 check('2e. 人気コンテンツの確保量の前提(ul 余白 4px/8px・li 余白 3px・区切り線 1px・先頭は線なし)',
@@ -84,8 +83,10 @@ check('4d. VTuber詳細: アイコン読み込み失敗時は従来どおり隠�
 const coreCtx = {}; vm.createContext(coreCtx); vm.runInContext(read('data-core.js'), coreCtx);
 const S = vm.runInContext('STREAMERS', coreCtx);
 check('4e. 全VTuberがアイコン・所属・YouTube を持つ(最初から表示にする前提)', S.every((s) => s.icon && s.group && s.youtube), S.filter((s) => !(s.icon && s.group && s.youtube)).map((s) => s.name).join(', '));
-check('4f. トップ: 掲載件数は最初から表示し、件数が無いときだけ隠す',
-  /<p class="hero-stats" id="hero-stats"><\/p>/.test(read('index.html')) && /heroStats\.hidden = false;\s*\} else if \(heroStats\) \{\s*heroStats\.hidden = true;/.test(read('home.js')));
+const homeHtml = read('index.html');
+check('4f. トップ: 検索欄はコンパクトなセクションとして表示する',
+  /<section class="section-box" aria-labelledby="home-search-title">\s*<h1 id="home-search-title" class="home-search-title">[^<]+<\/h1>\s*<form class="hero-search"/.test(homeHtml)
+  && !/hero-stats|hero-sub/.test(homeHtml));
 
 // ---- 5. 変えていないもの ----
 const ADS = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7076920165915227"';
