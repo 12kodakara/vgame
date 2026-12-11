@@ -259,9 +259,9 @@ check('5f2. Apex Legends: title は「Apex LegendsのVTuber実況者一覧 | 再
     apexP.rows[0].includes('動画数 ' + String(apexP.exp[0].videoCount).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '本')
     && !/NaN|undefined|null/.test(apexP.rows.join('')) && /opts\.showVideoCount === true/.test(read('common.js')) && /Number\.isInteger\(item\.videoCount\) && item\.videoCount >= 0/.test(read('common.js')));
   const gjs = read('game.js'), sjs = read('streamer.js'), shtml = read('streamer.html');
-  check('Q06C-3. 見出しは game.html / streamer.html とも「動画数の多い実況」で、「人気実況」の表記は残っていない。サイドバーの「人気コンテンツ」・人気ランキングへのリンクは従来どおり',
+  check('Q06C-3. 見出しは game.html / streamer.html とも「動画数の多い実況」で、「人気実況」の表記は残っていない。サイドバーは「再生リストの多いゲーム」、メニューは「動画数の多い再生リスト」(ranking.html)',
     /<h2>動画数の多い実況<\/h2>/.test(gameHtml) && /<h2>動画数の多い実況<\/h2>/.test(shtml) && !/人気実況/.test(gameHtml + shtml)
-    && /人気コンテンツ/.test(gameHtml) && /人気ランキング/.test(gameHtml));
+    && /再生リストの多いゲーム/.test(gameHtml) && /動画数の多い再生リスト/.test(gameHtml) && !/人気コンテンツ|人気ランキング/.test(gameHtml));
   check('Q06C-4. 選定ロジックは従来どおり(calculatePopularity 降順・ゲーム3件/VTuber5件・単発実況は追加しない)・動画数表示はこの2か所だけ',
     /\.sort\(\(a, b\) => calculatePopularity\(b\) - calculatePopularity\(a\)\)\s*\.slice\(0, 3\)/.test(gjs) && /\.sort\(\(a, b\) => calculatePopularity\(b\) - calculatePopularity\(a\)\)\s*\.slice\(0, 5\)/.test(sjs)
     && /showVideoCount: true/.test(gjs) && /showVideoCount: true/.test(sjs) && !/showVideoCount/.test(read('home.js') + read('genre.js') + read('series.js')));

@@ -1,10 +1,10 @@
 /**
  * トップページ(index.html)専用スクリプト。
  * ファーストビュー下の発見コンテンツ5種を表示する。
- *   🔥 人気のゲーム / 🔄 最近更新された再生リスト / ⭐ 今週のおすすめVTuber
+ *   🔥 動画数の多いゲーム / 🔄 最近更新された再生リスト / ⭐ 今週のおすすめVTuber
  *   🎮 ゲームから探す(五十音行タイル) / 🎥 VTuberから探す(事務所タイル)
  *
- * 再生リストを使う集計(件数・人気のゲーム・最近更新・おすすめVTuberの候補)は
+ * 再生リストを使う集計(件数・動画数の多いゲーム・最近更新・おすすめVTuberの候補)は
  * computeHomeSummary() にまとめてある。トップページでは数MBある data-playlists.js を
  * 読み込まず、generate-home-data.js がこの同じ関数で事前に作った data-home.js
  * (HOME_SUMMARY)を使って表示する。HOME_SUMMARY が無い・形式が合わない場合だけ、
@@ -147,7 +147,7 @@ function computeHomeSummary(playlists, standalonePlays) {
     playlistCount: playlists.length,
     gameCount: new Set(playlists.map((p) => p.game)).size,
     streamerCount: new Set(playlists.map((p) => p.streamer)).size,
-    topGames: aggregateBy((p) => p.game).slice(0, HOME_LIST_LIMIT).map((x) => ({ key: x.key, count: x.count })),
+    topGames: aggregateBy((p) => p.game).slice(0, HOME_LIST_LIMIT).map((x) => ({ key: x.key, count: x.count, videos: x.score })),
     recentUpdated: recentUpdated,
     streamerPicks: streamerPickCandidates(),
   };
@@ -165,7 +165,7 @@ function isUsableHomeSummary(summary) {
   if (typeof window === "undefined" || window.__HOME_SUMMARY_GENERATOR__) return;
 
   /**
-   * 「人気のゲーム」用。ゲーム単位の集計(item.streamer等を持たない)なので、
+   * 「動画数の多いゲーム」用。ゲーム単位の集計(item.streamer等を持たない)なので、
    * サムネイル付きの再生リスト一覧(renderPlaylistDiscoverList、common.js)とは
    * 別に、行の中身を buildBody に委ねる簡易版として残している。
    */
@@ -200,9 +200,9 @@ function isUsableHomeSummary(summary) {
     });
   }
 
-  /** 人気のゲーム・最近更新・人気VTuberを描画する。 */
+  /** 動画数の多いゲーム・最近更新・人気VTuberを描画する。 */
   function renderPlaylistSections(summary) {
-    // 🔥 人気のゲーム(再生リストのpopularity合計が高いゲーム上位)
+    // 🔥 動画数の多いゲーム(再生リストの登録動画数の合計が多いゲーム上位。単発実況は含まない)
     renderDiscoverList("discover-popular-games", summary.topGames, "まだ再生リストが登録されていません。", (body, item) => {
       const a = document.createElement("a");
       a.className = "discover-title";
@@ -212,7 +212,7 @@ function isUsableHomeSummary(summary) {
 
       const meta = document.createElement("div");
       meta.className = "discover-meta";
-      meta.textContent = "再生リスト " + item.count + "件";
+      meta.textContent = "登録動画:" + item.videos.toLocaleString("ja-JP") + "本";
       body.appendChild(meta);
     });
 
@@ -290,7 +290,7 @@ function isUsableHomeSummary(summary) {
     }
   }
 
-  // 件数・人気のゲーム・最近更新・人気VTuber:
+  // 件数・動画数の多いゲーム・最近更新・人気VTuber:
   //   通常は事前集計(data-home.js)を使う。data-playlists.js が既に読み込まれている場合や、
   //   事前集計が使えない場合は、全再生リストから同じ関数で集計する。
   if (typeof PLAYLISTS !== "undefined") {

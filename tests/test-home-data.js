@@ -44,9 +44,10 @@ check('2d. VTuber数が PLAYLISTS の実況者種類数と一致', s.streamerCou
 const scoreBy = (key) => { const m = new Map(); for (const p of playlists) { const k = p[key]; const v = m.get(k) || { score: 0, count: 0 }; v.score += popularity(p); v.count++; m.set(k, v); } return m; };
 const gameScore = scoreBy('game'), streamerScore = scoreBy('streamer');
 const sortedDesc = (arr, m) => arr.every((x, i) => i === 0 || m.get(arr[i - 1].key).score >= m.get(x.key).score);
-check('2e. 人気のゲームは5件・人気スコア降順・件数が実データと一致', s.topGames.length === 5 && sortedDesc(s.topGames, gameScore) && s.topGames.every((x) => gameScore.get(x.key).count === x.count));
+check('2e. 動画数の多いゲームは5件・動画数降順・件数が実データと一致', s.topGames.length === 5 && sortedDesc(s.topGames, gameScore) && s.topGames.every((x) => gameScore.get(x.key).count === x.count));
 const maxGame = Math.max(...[...gameScore.values()].map((v) => v.score));
-check('2f. 人気のゲーム1位が全ゲーム中の最高スコア', gameScore.get(s.topGames[0].key).score === maxGame);
+check('2f. 動画数の多いゲーム1位が全ゲーム中の最高スコア', gameScore.get(s.topGames[0].key).score === maxGame);
+check('2g. トップの「登録動画:N本」は順位決定に使った動画数(再生リストの動画数合計)と一致', s.topGames.every((x) => gameScore.get(x.key).score === x.videos));
 // 2g(人気VTuber上位10件)は 7. へ移した(「今週のおすすめVTuber」の週替わり選出に置き換えた)
 const dateOf = (p) => new Date(p.updatedDate || p.addedDate).getTime();
 const recentExcluded = new Set(['博衣こより']);

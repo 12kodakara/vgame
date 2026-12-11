@@ -1,5 +1,5 @@
 /**
- * 人気ランキング(ranking.html)用の上位50件(自動生成ファイル。手編集しないこと)。
+ * 動画数の多い再生リスト(ranking.html)用の上位50件(自動生成ファイル。手編集しないこと)。
  * generate-list-data.js が data-playlists.js から ranking.js の computeRankingList() で生成する。
  */
 const RANKING_LIST = {

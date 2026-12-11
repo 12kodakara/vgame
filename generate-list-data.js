@@ -1,5 +1,5 @@
 /**
- * 人気ランキング・新着ページ用の事前集計 data-ranking.js / data-new.js を生成する
+ * 動画数の多い再生リスト・新着ページ用の事前集計 data-ranking.js / data-new.js を生成する
  * (自動生成物。手編集しないこと)。
  *
  * ranking.html / new.html は数MBある data-playlists.js を読み込まず、ここで作る上位50件で表示する。
@@ -18,7 +18,7 @@ const vm = require('vm');
 const ROOT = __dirname;
 const OUTPUTS = [
   { file: 'data-ranking.js', variable: 'RANKING_LIST', version: 1, compute: 'computeRankingList(getAllPlaylists())',
-    title: '人気ランキング(ranking.html)用の上位50件', source: 'ranking.js の computeRankingList()' },
+    title: '動画数の多い再生リスト(ranking.html)用の上位50件', source: 'ranking.js の computeRankingList()' },
   { file: 'data-new.js', variable: 'NEW_LIST', version: 1, compute: 'computeNewList(getAllPlaylists())',
     title: '新着再生リスト(new.html)用の50件', source: 'new.js の computeNewList()' },
 ];

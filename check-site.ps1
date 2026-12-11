@@ -401,7 +401,7 @@ if ((Test-Path (Join-Path $targetDir "data-home.js")) -and (Test-Path $homeGen))
     }
     $listGen = Join-Path $targetDir "generate-list-data.js"
     if (Test-Path $listGen) {
-      if (-not (Test-GeneratedDataFresh $listGen)) { Add-CheckError "人気ランキング・新着用データ(data-ranking.js / data-new.js)が data-playlists.js と一致しません。node generate-list-data.js を実行してください。" }
+      if (-not (Test-GeneratedDataFresh $listGen)) { Add-CheckError "動画数の多い再生リスト・新着用データ(data-ranking.js / data-new.js)が data-playlists.js と一致しません。node generate-list-data.js を実行してください。" }
     }
     $genreGen = Join-Path $targetDir "generate-genre-data.js"
     if (Test-Path $genreGen) {

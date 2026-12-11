@@ -1,5 +1,5 @@
 /**
- * 人気ランキング(ranking.html)。
+ * 動画数の多い再生リスト(ranking.html)。
  * 上位50件の選び方は computeRankingList() にまとめてある。ページでは数MBある data-playlists.js を
  * 読み込まず、generate-list-data.js がこの同じ関数で事前に作った data-ranking.js(RANKING_LIST)を使う。
  * RANKING_LIST が使えない場合だけ data-playlists.js を読み込んで同じ関数で集計する(表示は同じ)。
@@ -34,7 +34,7 @@ function computeRankingList(playlists) {
     const sortLabels = { genre: "ジャンル", title: "タイトル", game: "ゲーム", agency: "事務所", streamer: "実況者", videoCount: "動画数", updatedDate: "更新日" };
     const render = initColumnSort((sortKey, dir) => {
       setPageItems(sortByColumn(topRanked, sortKey, dir));
-      resultCount.textContent = "上位" + topRanked.length + "件を" + (sortKey ? sortLabels[sortKey] + "順" : "人気順") + "に表示中";
+      resultCount.textContent = "上位" + topRanked.length + "件を" + (sortKey ? sortLabels[sortKey] + "順" : "動画数順") + "に表示中";
     });
     render();
   }

@@ -2116,9 +2116,9 @@ function filterPlaylistsForList(items, filters) {
   return { items: shown, hiddenCount: hiddenCount };
 }
 
-/** 件数表示に添える「人気5ゲーム n 件は非表示」(外したものが無ければ空文字) */
+/** 件数表示に添える「大型5ゲーム n 件は非表示」(外したものが無ければ空文字) */
 function listHiddenNote(hiddenCount) {
-  return hiddenCount > 0 ? "・人気5ゲーム " + hiddenCount + " 件は非表示" : "";
+  return hiddenCount > 0 ? "・大型5ゲーム " + hiddenCount + " 件は非表示" : "";
 }
 
 /**
@@ -2300,7 +2300,7 @@ function initColumnSort(render, defaultKey, defaultDir) {
 }
 
 /**
- * サイドバー「人気コンテンツ」の上位5ゲームを data-counts.js の
+ * サイドバー「再生リストの多いゲーム」の上位5ゲームを data-counts.js の
  * PLAYLIST_COUNTS_BY_GAME(件数索引)から描画する。全ページで軽量に動くよう、
  * 数MBある data-playlists.js には依存しない(未読み込みのページでは何も表示しない)。
  */

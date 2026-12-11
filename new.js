@@ -5,7 +5,7 @@
  * NEW_LIST が使えない場合だけ data-playlists.js を読み込んで同じ関数で集計する(表示は同じ)。
  * 「NEW」バッジ(追加から14日以内)は閲覧した日を基準にするため、従来どおりページ側で判定する。
  *
- * 検索・絞り込み・人気5ゲームの通常非表示・ページ送りは再生リスト一覧(playlists.js)と共通(common.js)。
+ * 検索・絞り込み・大型5ゲームの通常非表示・ページ送りは再生リスト一覧(playlists.js)と共通(common.js)。
  * 検索語・絞り込みを指定したときだけ data-playlists.js を読み込み(1回だけ)、全再生リストを追加日の新しい順で
  * 絞り込む。条件をすべて外すと新着50件の表示に戻る。並び替え・ページ送り・表示件数の変更では読み込まない。
  */
@@ -84,7 +84,7 @@ function computeNewList(playlists, limit) {
       const seq = ++requestSeq;
       const filters = controls.getFilters();
       if (!hasPlaylistListFilters(filters)) {
-        // 条件なし: 新着50件(人気5ゲームは外す)。全件データは読み込まない
+        // 条件なし: 新着50件(大型5ゲームは外す)。全件データは読み込まない
         const result = filterPlaylistsForList(byAddedDate, filters);
         show(result.items, false, result.hiddenCount);
         return;

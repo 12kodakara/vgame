@@ -2,7 +2,7 @@
  * レイアウトシフト(CLS)対策の回帰テスト。ブラウザ不要(node tests/test-layout-stability.js)。
  *
  *   1. スクロールバーの幅を常に確保する(PC で一覧描画後にスクロールバーが出てページ全体が横にずれるのを防ぐ)
- *   2. JS が後から中身を入れる要素(件数表示・VTuber見出し・人気コンテンツ・人気のゲーム)の場所を
+ *   2. JS が後から中身を入れる要素(件数表示・VTuber見出し・再生リストの多いゲーム・動画数の多いゲーム)の場所を
  *      描画前から確保し、確保量が実際の表示(件数・1行の高さ)と一致する
  *   3. 一覧の描画前はページ送りを出さず、本文を画面の高さ以上にしてフッターを画面外に置く
  *      (一覧が入れば元に戻る・見つからないページは対象外で、描画後に空白を残さない)
@@ -44,16 +44,16 @@ check('2b. #result-count は1行分(0.78rem × 1.7)を確保し、font-size は 
 check('2c. .page-meta は1行分(0.74rem × 1.7)を確保', has('.page-meta', 'font-size: 0.74rem') && has('.page-meta', 'min-height: calc(0.74rem * 1.7)'));
 check('2d. トップの検索見出しは一覧の見出しと同じスタイルを使う',
   /\.section-box h2,\s*\.section-box \.home-search-title\s*\{/.test(noComments));
-// 人気コンテンツ: 5件 × (1行 + 上下余白 3px×2 + 区切り線1px) − 先頭の区切り線 + ul の上下余白 4px+8px
+// 再生リストの多いゲーム: 5件 × (1行 + 上下余白 3px×2 + 区切り線1px) − 先頭の区切り線 + ul の上下余白 4px+8px
 const li = rule('.sidebar-popular-list li') || '';
-check('2e. 人気コンテンツの確保量の前提(ul 余白 4px/8px・li 余白 3px・区切り線 1px・先頭は線なし)',
+check('2e. 再生リストの多いゲームの確保量の前提(ul 余白 4px/8px・li 余白 3px・区切り線 1px・先頭は線なし)',
   has('.sidebar-popular-list', 'padding: 4px 0 8px') && has('.sidebar-popular-list', 'font-size: 0.78rem') && /padding: 3px 12px/.test(li) && /border-top: 1px solid/.test(li) && has('.sidebar-popular-list li:first-child', 'border-top: none'));
-check('2f. 人気コンテンツは空の間だけ5件分を確保', has('.sidebar-popular-list:empty', 'min-height: calc(12px + 5 * (0.78rem * 1.7 + 7px) - 1px)'));
+check('2f. 再生リストの多いゲームは空の間だけ5件分を確保', has('.sidebar-popular-list:empty', 'min-height: calc(12px + 5 * (0.78rem * 1.7 + 7px) - 1px)'));
 const common = read('common.js');
-check('2g. 人気コンテンツは JS が常に上位5件を描画する(確保量の前提)', /\.slice\(0, 5\);[\s\S]{0,200}list\.innerHTML = "";/.test(common) && /function initSidebarPopular\(\)/.test(common));
-check('2h. 「人気のゲーム」は空の間だけ 356px(5件)を確保', /#discover-popular-games:empty\{min-height:356px\}/.test(noComments));
+check('2g. 再生リストの多いゲームは JS が常に上位5件を描画する(確保量の前提)', /\.slice\(0, 5\);[\s\S]{0,200}list\.innerHTML = "";/.test(common) && /function initSidebarPopular\(\)/.test(common));
+check('2h. 「動画数の多いゲーム」は空の間だけ 356px(5件)を確保', /#discover-popular-games:empty\{min-height:356px\}/.test(noComments));
 const summaryCtx = {}; vm.createContext(summaryCtx); vm.runInContext(read('data-home.js'), summaryCtx);
-check('2i. data-home.js の人気のゲームは5件(確保量の前提)', vm.runInContext('HOME_SUMMARY.topGames.length', summaryCtx) === 5);
+check('2i. data-home.js の動画数の多いゲームは5件(確保量の前提)', vm.runInContext('HOME_SUMMARY.topGames.length', summaryCtx) === 5);
 
 // ---- 3. 一覧の描画前 ----
 check('3a. 一覧(#grid)が空の間はページ送りを出さない', has('main:has(#grid:empty) #pagination', 'display: none'));

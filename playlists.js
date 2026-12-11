@@ -1,6 +1,6 @@
 /**
  * 再生リスト一覧(playlists.html)。全再生リスト(data-playlists.js)を対象に、更新日の新しい順で表示する。
- * 検索・絞り込み・人気5ゲームの通常非表示・ページ送りは新着再生リスト(new.js)と共通(common.js)。
+ * 検索・絞り込み・大型5ゲームの通常非表示・ページ送りは新着再生リスト(new.js)と共通(common.js)。
  */
 (function () {
   const grid = document.getElementById("grid");

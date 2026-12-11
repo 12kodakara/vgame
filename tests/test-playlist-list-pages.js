@@ -1,8 +1,8 @@
 /**
- * 再生リスト一覧(playlists.html)・新着再生リスト(new.html)の統一と、人気5ゲームの通常非表示の回帰テスト。
+ * 再生リスト一覧(playlists.html)・新着再生リスト(new.html)の統一と、大型5ゲームの通常非表示の回帰テスト。
  * ブラウザ不要(node tests/test-playlist-list-pages.js)。
  *
- *   1. 人気5ゲームは正式名の完全一致で通常表示から外し、別作品(Minecraft Dungeons など)は外さない
+ *   1. 大型5ゲームは正式名の完全一致で通常表示から外し、別作品(Minecraft Dungeons など)は外さない
  *   2. ゲームの絞り込み・ゲーム名/別名の検索では表示に戻し、VTuber名・ジャンルなどの条件では外したまま
  *   3. 外した件数(hiddenCount)・件数計算はページ送りの前に正しく出る
  *   4. 新着: computeNewList の既定(50件)は従来どおりで、Infinity で全件を同じ順に返す

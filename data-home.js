@@ -11,23 +11,28 @@ const HOME_SUMMARY = {
   "topGames": [
     {
       "key": "Minecraft",
-      "count": 366
+      "count": 366,
+      "videos": 13452
     },
     {
       "key": "Apex Legends",
-      "count": 116
+      "count": 116,
+      "videos": 9324
     },
     {
       "key": "VALORANT",
-      "count": 91
+      "count": 91,
+      "videos": 4734
     },
     {
       "key": "Grand Theft Auto V",
-      "count": 203
+      "count": 203,
+      "videos": 3410
     },
     {
       "key": "スプラトゥーン3",
-      "count": 96
+      "count": 96,
+      "videos": 2713
     }
   ],
   "recentUpdated": [
