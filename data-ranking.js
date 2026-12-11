@@ -77,10 +77,10 @@ const RANKING_LIST = {
    "game": "VALORANT",
    "genre": "fps",
    "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
-   "thumbnailUrl": "https://i.ytimg.com/vi/YStlXqyJVYQ/mqdefault.jpg",
-   "videoCount": 414,
+   "thumbnailUrl": "https://i.ytimg.com/vi/pol6pqfgtXc/maxresdefault.jpg?v=6b1afa8a",
+   "videoCount": 416,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-09",
+   "updatedDate": "2026-12-11",
    "_rank": 6
   },
   {
@@ -376,10 +376,10 @@ const RANKING_LIST = {
    "game": "ストリートファイター6",
    "genre": "action",
    "playlistId": "PLyqh3naVl78Gi4C504n43RNBJGjdx1lP9",
-   "thumbnailUrl": "https://i.ytimg.com/vi/2m9N5_KnRDE/mqdefault.jpg",
-   "videoCount": 227,
+   "thumbnailUrl": "https://i.ytimg.com/vi/VOoieXi2x30/maxresdefault.jpg",
+   "videoCount": 228,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-06",
+   "updatedDate": "2026-12-11",
    "_rank": 29
   },
   {
@@ -545,10 +545,10 @@ const RANKING_LIST = {
    "game": "遊戯王マスターデュエル",
    "genre": "other",
    "playlistId": "PLWRt-KFHLtpdw-d19RIsq0dKRQqre09nl",
-   "thumbnailUrl": "https://i.ytimg.com/vi/8lBLmn7W7CA/mqdefault.jpg",
-   "videoCount": 195,
+   "thumbnailUrl": "https://i.ytimg.com/vi/DDhfAvxsBvo/maxresdefault.jpg",
+   "videoCount": 196,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-04",
+   "updatedDate": "2026-12-11",
    "_rank": 42
   },
   {
@@ -584,10 +584,10 @@ const RANKING_LIST = {
    "game": "Apex Legends",
    "genre": "fps",
    "playlistId": "PLrZeo6egs0S58nURtU_2if7FkTYlrEaD1",
-   "thumbnailUrl": "https://i.ytimg.com/vi/hGqHSYZ3-Bw/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/t8UUpTW5_yY/maxresdefault.jpg",
    "videoCount": 191,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-27",
+   "updatedDate": "2026-11-28",
    "_rank": 45
   },
   {

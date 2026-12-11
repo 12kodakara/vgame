@@ -12,10 +12,10 @@ const NEW_LIST = {
    "game": "魔法少女ノ魔女裁判",
    "genre": "horror",
    "playlistId": "PLRB-MhaHRr84",
-   "thumbnailUrl": "https://i.ytimg.com/vi/yBJnghJ4qjI/mqdefault.jpg",
-   "videoCount": 11,
+   "thumbnailUrl": "https://i.ytimg.com/vi/F74yeYkKydc/maxresdefault.jpg?v=6b1b91b8",
+   "videoCount": 12,
    "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-08"
+   "updatedDate": "2026-12-11"
   },
   {
    "id": "gap1011",

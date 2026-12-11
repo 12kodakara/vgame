@@ -10,7 +10,7 @@ const GENRE_PAGES = {
     "games": 123,
     "streamers": 173,
     "playlists": 657,
-    "videos": 4291
+    "videos": 4293
    },
    "games": [
     [
@@ -1498,6 +1498,30 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "gap1008",
+     "title": "魔法少女ノ魔女裁判",
+     "streamer": "胡桃のあ",
+     "game": "魔法少女ノ魔女裁判",
+     "genre": "horror",
+     "playlistId": "PLRB-MhaHRr84",
+     "thumbnailUrl": "https://i.ytimg.com/vi/F74yeYkKydc/maxresdefault.jpg?v=6b1b91b8",
+     "videoCount": 12,
+     "addedDate": "2026-12-10",
+     "updatedDate": "2026-12-11"
+    },
+    {
+     "id": "gap1006",
+     "title": "魔法少女ノ魔女裁判",
+     "streamer": "白砂あやね",
+     "game": "魔法少女ノ魔女裁判",
+     "genre": "horror",
+     "playlistId": "PLF74GEJMvXC8",
+     "thumbnailUrl": "https://i.ytimg.com/vi/aiuu8mtTtWQ/maxresdefault.jpg",
+     "videoCount": 13,
+     "addedDate": "2026-10-26",
+     "updatedDate": "2026-12-10"
+    },
+    {
      "id": "vspo-totokogara-21",
      "title": "DBD",
      "streamer": "小雀とと",
@@ -1508,18 +1532,6 @@ const GENRE_PAGES = {
      "videoCount": 46,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-12-09"
-    },
-    {
-     "id": "gap1008",
-     "title": "魔法少女ノ魔女裁判",
-     "streamer": "胡桃のあ",
-     "game": "魔法少女ノ魔女裁判",
-     "genre": "horror",
-     "playlistId": "PLRB-MhaHRr84",
-     "thumbnailUrl": "https://i.ytimg.com/vi/yBJnghJ4qjI/mqdefault.jpg",
-     "videoCount": 11,
-     "addedDate": "2026-12-10",
-     "updatedDate": "2026-12-08"
     },
     {
      "id": "gap1011",
@@ -1579,18 +1591,6 @@ const GENRE_PAGES = {
      "thumbnailUrl": "https://i.ytimg.com/vi/PIxBRTRR5Bg/mqdefault.jpg",
      "videoCount": 23,
      "addedDate": "2026-09-08",
-     "updatedDate": "2026-12-04"
-    },
-    {
-     "id": "gap1006",
-     "title": "魔法少女ノ魔女裁判",
-     "streamer": "白砂あやね",
-     "game": "魔法少女ノ魔女裁判",
-     "genre": "horror",
-     "playlistId": "PLF74GEJMvXC8",
-     "thumbnailUrl": "https://i.ytimg.com/vi/naA9AkJ9OWM/mqdefault.jpg",
-     "videoCount": 12,
-     "addedDate": "2026-10-26",
      "updatedDate": "2026-12-04"
     },
     {
