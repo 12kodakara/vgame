@@ -82,7 +82,8 @@ $seoFiles = @("robots.txt", "sitemap.xml", "ads.txt")
 $optionalFiles = @(
   "og-image.png", "og-image.jpg",
   "favicon.ico", "favicon.png", "favicon.svg",
-  "apple-touch-icon.png"
+  "apple-touch-icon.png",
+  "vgame-logo.png", "vgame-controller-touch.png"
 )
 
 # 公開に含めない主な開発・運営専用ファイル(レポート表示用。実際の除外は
