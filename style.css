@@ -1953,3 +1953,10 @@ body.is-loading .pagination,
 body.is-loading .wiki-table-wrap,
 body.is-loading .playlist-cards,
 body.is-loading .content-box > .section-box:not(:first-child) { visibility: hidden; }
+
+/* ---------- ゲーム一覧(行別): 文字を選ぶ前の案内 ---------- */
+.kana-guide {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
