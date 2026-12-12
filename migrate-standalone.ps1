@@ -179,7 +179,7 @@ switch ($Action) {
     Write-Output '適用(-Action apply -Apply)で変わるもの:'
     Write-Output '  - data-playlists.js(new-playlist のとき1件追加)/ data-standalone.js(1件削除)'
     Write-Output '  - reports\standalone-migration\ の approvals.json・log.jsonl・backups\(git 管理外)'
-    Write-Output '  - 適用後に自動で作り直す派生データ: data-counts.js / data-home.js / data-ranking.js / data-new.js / data-genres.js / data\(詳細ページ用)'
+    Write-Output '  - 適用後に自動で作り直す派生データ: data-counts.js / data-home.js / data-new.js / data-genres.js / data\(詳細ページ用)'
     Write-Output '  - 新しい再生リストの追加日(新着・NEW の基準)は、移行した日ではなく単発実況の追加日を引き継ぐ'
     Write-Output '  - 変わらないもの: data-core.js・data-series.js・sitemap.xml・robots.txt・HTML(ゲーム・VTuberの URL と index は変わらない)'
     Write-Output "確認の結果: $(if ($ng) { "NG $ng 件(このままでは適用しない)" } else { 'すべて OK(適用時は YouTube API で移行先を確認し直す)' })。データ・状態ファイルは変更していません(API ユニット 0)"
@@ -194,7 +194,7 @@ switch ($Action) {
     if ($Apply) {
       if (-not $useApi) { Write-Error '-Apply には YouTube APIキー(移行先の再確認)が必要です。何も変更していません'; exit 1 }
       # 適用で書き換えるファイル(データ・作り直す派生データ)に未コミットの変更があれば止める(適用結果を git diff で確認・取り消せるように)
-      $dirty = @(& git -C $scriptDir status --porcelain -- data-playlists.js data-standalone.js data-counts.js data-home.js data-new.js data-ranking.js data-genres.js data)
+      $dirty = @(& git -C $scriptDir status --porcelain -- data-playlists.js data-standalone.js data-counts.js data-home.js data-new.js data-genres.js data)
       if ($LASTEXITCODE -ne 0) { Write-Error 'git の状態を確認できません。何も変更していません'; exit 1 }
       if ($dirty.Count) { Write-Error "データ・派生データに未コミットの変更があります。先に確認してください。何も変更していません: $($dirty -join ', ')"; exit 1 }
     }

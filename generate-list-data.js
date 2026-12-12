@@ -1,9 +1,9 @@
 /**
- * 動画数の多い再生リスト・新着ページ用の事前集計 data-ranking.js / data-new.js を生成する
+ * 新着ページ用の事前集計 data-new.js を生成する(DISCOVER-187F-R: 動画数の多い再生リスト data-ranking.js の生成は廃止した)
  * (自動生成物。手編集しないこと)。
  *
- * ranking.html / new.html は数MBある data-playlists.js を読み込まず、ここで作る上位50件で表示する。
- * 選び方はブラウザと同じ ranking.js の computeRankingList() / new.js の computeNewList() をそのまま使う
+ * new.html は数MBある data-playlists.js を読み込まず、ここで作る50件で表示する。
+ * 選び方はブラウザと同じ new.js の computeNewList() をそのまま使う
  * (人気度は common.js の calculatePopularity())。選び方のロジックをここに複製しない。
  *
  * 使い方(リポジトリのルートで実行):
@@ -17,8 +17,6 @@ const vm = require('vm');
 
 const ROOT = __dirname;
 const OUTPUTS = [
-  { file: 'data-ranking.js', variable: 'RANKING_LIST', version: 1, compute: 'computeRankingList(getAllPlaylists())',
-    title: '動画数の多い再生リスト(ranking.html)用の上位50件', source: 'ranking.js の computeRankingList()' },
   { file: 'data-new.js', variable: 'NEW_LIST', version: 1, compute: 'computeNewList(getAllPlaylists())',
     title: '新着再生リスト(new.html)用の50件', source: 'new.js の computeNewList()' },
 ];
@@ -37,7 +35,7 @@ function loadContext() {
       createElement: () => stubElement(), body: null, head: stubElement() },
   };
   vm.createContext(ctx);
-  for (const f of ['data-core.js', 'data-playlists.js', 'common.js', 'ranking.js', 'new.js']) {
+  for (const f of ['data-core.js', 'data-playlists.js', 'common.js', 'new.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   }
   if (!vm.runInContext('getAllPlaylists().length', ctx)) throw new Error('PLAYLISTS が空です。data-playlists.js を確認してください。');

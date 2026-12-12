@@ -1,5 +1,5 @@
 # 派生データ(トップページ用 data-home.js・詳細ページ用 data/games・data/streamers・
-# 人気ランキング / 新着用 data-ranking.js・data-new.js)を、元データの変更に自動で追従させる。
+# 新着用 data-new.js)を、元データの変更に自動で追従させる。
 # data-playlists.js などが人の push で更新された場合に generate-*.js で作り直し、
 # 差分があれば commit して GitHub Pages のビルドを要求する。
 # (1日1回の playlist metadata refresh は自分の中で同じ再生成を行うため、ここでは扱わない。
@@ -59,7 +59,7 @@ jobs:
       - name: 差分を検査
         id: diff
         run: |
-          if git diff --quiet -- data-home.js data-ranking.js data-new.js data-genres.js data && [ -z "$(git ls-files --others --exclude-standard -- data)" ]; then
+          if git diff --quiet -- data-home.js data-new.js data-genres.js data && [ -z "$(git ls-files --others --exclude-standard -- data)" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "派生データは最新です。commit しません。" >> "$GITHUB_STEP_SUMMARY"
           else
@@ -72,9 +72,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- data-home.js data-ranking.js data-new.js data-genres.js data
+          git add -A -- data-home.js data-new.js data-genres.js data
           git commit -m "data: regenerate top page and detail page data" \
-            -m "GitHub Actions (${{ github.workflow }} #${{ github.run_number }}) による自動生成。data-playlists.js 等の更新に合わせて派生データ(data-home.js / data-ranking.js / data-new.js / data/)を作り直した。"
+            -m "GitHub Actions (${{ github.workflow }} #${{ github.run_number }}) による自動生成。data-playlists.js 等の更新に合わせて派生データ(data-home.js / data-new.js / data/)を作り直した。"
           for i in 1 2 3; do
             if git push origin HEAD:main; then exit 0; fi
             git pull --rebase origin main
@@ -82,7 +82,7 @@ jobs:
             node generate-detail-data.js
             node generate-list-data.js
             node generate-genre-data.js
-            git add -A -- data-home.js data-ranking.js data-new.js data-genres.js data
+            git add -A -- data-home.js data-new.js data-genres.js data
             if ! git diff --cached --quiet; then git commit --amend --no-edit; fi
           done
           echo "::error::push できませんでした。"

@@ -18,7 +18,7 @@ function Check([string]$name, [bool]$ok, [string]$detail = '') {
 Write-Output '=== 単発実況 → 再生リスト 移行後の派生データ(新着・NEW・件数バッジ)テスト ==='
 
 # リポジトリのファイルが変わらないことを最後に確かめる
-$guard = @('data-playlists.js', 'data-standalone.js', 'data-core.js', 'data-counts.js', 'data-home.js', 'data-new.js', 'data-ranking.js', 'data-genres.js', 'sitemap.xml', 'robots.txt')
+$guard = @('data-playlists.js', 'data-standalone.js', 'data-core.js', 'data-counts.js', 'data-home.js', 'data-new.js', 'data-genres.js', 'sitemap.xml', 'robots.txt')
 $repoHash = @{}; foreach ($f in $guard) { $repoHash[$f] = (Get-FileHash -LiteralPath (Join-Path $scriptDir $f) -Algorithm SHA256).Hash }
 
 # ---- 実データ・サイトのスクリプトを一時フォルダへ(テストファイル・reports\ は除く)----

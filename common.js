@@ -1232,7 +1232,7 @@ function createPlaylistCard(item, opts) {
 
   const meta = document.createElement("p");
   meta.className = "playlist-card-meta";
-  meta.textContent = "動画数: " + (item.videoCount ? item.videoCount + "本" : "-");
+  meta.textContent = "YouTube上の動画数: " + (item.videoCount ? item.videoCount + "本" : "-");
 
   article.appendChild(body);
   // 動画数はサムネイルの下まで使う全幅の1行(style.css の .playlist-card > .playlist-card-meta)
@@ -1775,6 +1775,7 @@ function createPlaylistEventLabel(ev) {
  * opts.dateField    : 表示する日付フィールド。"updated"(既定、updatedDate優先・
  *                      無ければaddedDate)または "added"(常にaddedDateを表示。
  *                      「最近追加された実況」のように追加日そのものを見せたい場合)。
+ * opts.showRank     : false で「#1」等の番号を出さない(既定 true。順位ではない並びの一覧用)。
  */
 /**
  * ページ内ジャンプリンク(QUALITY-06D)。ゲーム詳細・VTuber詳細の上部にある <nav id="page-jump-nav"> へ、
@@ -1828,10 +1829,12 @@ function renderPlaylistDiscoverList(containerId, items, emptyMessage, opts) {
     li.className = "discover-item";
     setTrackContext(li, item.game, item.streamer);
 
-    const rank = document.createElement("span");
-    rank.className = "discover-rank";
-    rank.textContent = "#" + (i + 1);
-    li.appendChild(rank);
+    if (opts.showRank !== false) {
+      const rank = document.createElement("span");
+      rank.className = "discover-rank";
+      rank.textContent = "#" + (i + 1);
+      li.appendChild(rank);
+    }
 
     li.appendChild(createPlaylistThumbnail(item, {
       width: 120,
@@ -1879,7 +1882,7 @@ function renderPlaylistDiscoverList(containerId, items, emptyMessage, opts) {
     if (showVideoCount && Number.isInteger(item.videoCount) && item.videoCount >= 0) {
       const count = document.createElement("span");
       count.className = "discover-count";
-      count.textContent = "動画数 " + formatNumberJa(item.videoCount) + "本";
+      count.textContent = "YouTube上の動画数 " + formatNumberJa(item.videoCount) + "本";
       meta.appendChild(count);
       meta.appendChild(document.createTextNode(" ／ "));
     }
@@ -1931,6 +1934,8 @@ function formatNumberJa(n) {
  * 再生リスト1件分の <tr> を作成する。
  * opts.rank          : 数値を渡すとランキング番号列を表示
  * opts.showNewBadge  : trueでタイトル横に「NEW」バッジを表示
+ * opts.showCount     : false で「動画数」列を出さない(おすすめ実況など、YouTube由来の数値を並べない表示用)
+ * opts.showDate      : false で「更新日」列を出さない(同上)
  */
 function createRow(item, opts) {
   opts = opts || {};
@@ -2045,18 +2050,22 @@ function createRow(item, opts) {
     cells.push(streamerTd);
   }
 
-  const countTd = document.createElement("td");
-  countTd.className = "col-count";
-  countTd.setAttribute("data-label", "動画数");
-  countTd.textContent = item.videoCount ? item.videoCount + "本" : "-";
-  cells.push(countTd);
+  if (opts.showCount !== false) {
+    const countTd = document.createElement("td");
+    countTd.className = "col-count";
+    countTd.setAttribute("data-label", "YouTube動画数");
+    countTd.textContent = item.videoCount ? item.videoCount + "本" : "-";
+    cells.push(countTd);
+  }
 
-  const dateTd = document.createElement("td");
-  dateTd.className = "col-date";
-  dateTd.setAttribute("data-label", "更新日");
-  const updateDate = item.updatedDate || item.addedDate;
-  dateTd.textContent = updateDate ? formatDate(updateDate) : "-";
-  cells.push(dateTd);
+  if (opts.showDate !== false) {
+    const dateTd = document.createElement("td");
+    dateTd.className = "col-date";
+    dateTd.setAttribute("data-label", "更新日");
+    const updateDate = item.updatedDate || item.addedDate;
+    dateTd.textContent = updateDate ? formatDate(updateDate) : "-";
+    cells.push(dateTd);
+  }
 
   cells.forEach((td) => tr.appendChild(td));
 
@@ -3180,4 +3189,23 @@ function trackSuggestSelect(item) {
   if (item.type === "game") trackEvent("select_content", { content_type: "game", item_id: item.key, game_name: item.key, source_page: "suggest" });
   else if (item.type === "streamer") trackEvent("select_content", { content_type: "vtuber", item_id: item.key, vtuber_name: item.key, source_page: "suggest" });
   else if (item.type === "playlist" && item.playlist) trackEvent("select_content", { content_type: "playlist", item_id: item.playlist.playlistId, game_name: item.playlist.game, vtuber_name: item.playlist.streamer, source_page: "suggest" });
+}
+
+/**
+ * 情報の出所の注記(DISCOVER-187F-R)。全ページのフッターに1行だけ表示する。
+ * YouTube から取得した情報と、ぶいゲー独自の情報を区別して示す(詳細は about.html)。
+ */
+const SOURCE_NOTE_TEXT = "動画タイトル・サムネイル・動画数・更新日などは YouTube から取得した情報です。ゲーム名・ジャンル・シリーズ・登録件数・おすすめなどはぶいゲー独自の情報で、YouTube・Google 公式の情報ではありません。";
+function addSourceNote() {
+  const footer = document.querySelector(".wiki-footer");
+  if (!footer || footer.querySelector(".footer-source-note")) return;
+  const p = document.createElement("p");
+  p.className = "footer-source-note";
+  p.textContent = SOURCE_NOTE_TEXT;
+  const nav = footer.querySelector(".footer-nav");
+  if (nav) footer.insertBefore(p, nav); else footer.appendChild(p);
+}
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addSourceNote);
+  else addSourceNote();
 }

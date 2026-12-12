@@ -9,8 +9,7 @@ const GENRE_PAGES = {
    "stats": {
     "games": 123,
     "streamers": 173,
-    "playlists": 657,
-    "videos": 4294
+    "playlists": 657
    },
    "games": [
     [

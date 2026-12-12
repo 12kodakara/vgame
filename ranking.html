@@ -17,7 +17,7 @@
   var gaCfg = {};
   try {
     var gaU = new URL(location.href);
-    if (gaU.searchParams.has('q')) { gaU.searchParams.delete('q'); gaCfg.page_location = gaU.href; gaCfg.page_title = "動画数の多い再生リスト | ぶいゲー"; }
+    if (gaU.searchParams.has('q')) { gaU.searchParams.delete('q'); gaCfg.page_location = gaU.href; gaCfg.page_title = "おすすめ実況 | ぶいゲー"; }
     if (document.referrer) { var gaR = new URL(document.referrer); if (gaR.searchParams.has('q')) { gaR.searchParams.delete('q'); gaCfg.page_referrer = gaR.href; } }
   } catch (e) {}
   gtag('config', 'G-D3FY26G29X', gaCfg);
@@ -29,8 +29,8 @@
 <meta name="google-adsense-account" content="ca-pub-7076920165915227">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="VTuberのゲーム実況の再生リストを、登録されている動画数の多い順に並べたページです。再生回数ではなく登録動画数による並び順です。">
-<title>動画数の多い再生リスト | ぶいゲー</title>
+<meta name="description" content="VTuberのゲーム実況を探すための入口です。ぶいゲーの運営者が選んだおすすめ実況(順位はありません)と、ジャンル・五十音・新着・VTuber・単発実況からの探し方を案内します。">
+<title>おすすめ実況 | ぶいゲー</title>
 <link rel="canonical" href="https://vgame-navi.jp/ranking.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,15 +41,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ぶいゲー">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="動画数の多い再生リスト | ぶいゲー">
-<meta property="og:description" content="VTuberのゲーム実況の再生リストを、登録されている動画数の多い順に並べたページです。再生回数ではなく登録動画数による並び順です。">
+<meta property="og:title" content="おすすめ実況 | ぶいゲー">
+<meta property="og:description" content="VTuberのゲーム実況を探すための入口です。ぶいゲーの運営者が選んだおすすめ実況(順位はありません)と、ジャンル・五十音・新着・VTuber・単発実況からの探し方を案内します。">
 <meta property="og:url" content="https://vgame-navi.jp/ranking.html">
 <meta property="og:image" content="https://vgame-navi.jp/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="動画数の多い再生リスト | ぶいゲー">
-<meta name="twitter:description" content="VTuberのゲーム実況の再生リストを、登録されている動画数の多い順に並べたページです。再生回数ではなく登録動画数による並び順です。">
+<meta name="twitter:title" content="おすすめ実況 | ぶいゲー">
+<meta name="twitter:description" content="VTuberのゲーム実況を探すための入口です。ぶいゲーの運営者が選んだおすすめ実況(順位はありません)と、ジャンル・五十音・新着・VTuber・単発実況からの探し方を案内します。">
 <meta name="twitter:image" content="https://vgame-navi.jp/og-image.png">
 </head>
 <body data-lazy-playlists>
@@ -81,7 +81,7 @@
     <div class="menu-box">
       <h2 class="menu-box-title">見つける</h2>
       <ul class="menu-list">
-        <li><a href="ranking.html" class="active">🏆 動画数の多い再生リスト</a></li>
+        <li><a href="ranking.html" class="active">⭐ おすすめ実況</a></li>
         <li><a href="new.html">🆕 新着／最近更新</a></li>
         <li><button type="button" class="menu-action" id="sidebar-random-btn">🎲 ランダムで実況を探す</button></li>
       </ul>
@@ -96,44 +96,44 @@
 
   <main class="wiki-content">
     <div class="content-box">
-      <nav class="breadcrumb-wiki"><a href="index.html">トップページ</a> › 動画数の多い再生リスト</nav>
-      <h1 class="page-title">動画数の多い再生リスト</h1>
-      <p class="page-lead">登録動画数の多い順に、上位50件の再生リストを表示しています。</p>
+      <nav class="breadcrumb-wiki"><a href="index.html">トップページ</a> › おすすめ実況</nav>
+      <h1 class="page-title">おすすめ実況</h1>
+      <p class="page-lead">ぶいゲーの運営者が選んだおすすめ実況と、見たいゲーム実況の探し方の入口です。順位ではありません。</p>
 
-      <div class="note-box-wrap">
-        <p class="note-box">
-          ※ 各再生リストに登録されている動画数の多い順に並べています。
-          実際の再生回数やチャンネル登録者数を反映したものではありません。
-        </p>
+      <!-- 運営者おすすめ(data/picks.js に再生リストを登録したときだけ表示。ranking.js が切り替える) -->
+      <div id="picks-view" hidden>
+        <p class="result-count" id="result-count"></p>
+        <div class="wiki-table-wrap">
+          <table class="wiki-table">
+            <thead>
+              <tr>
+                <th>ジャンル</th><th>タイトル</th><th>ゲーム</th><th>事務所</th><th>実況者</th>
+              </tr>
+            </thead>
+            <tbody id="grid"></tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="controls-row">
-        <select id="pagesize-select">
-          <option value="20" selected>20件表示</option>
-          <option value="50">50件表示</option>
-        </select>
-      </div>
-      <p class="result-count" id="result-count"></p>
-      <div class="wiki-table-wrap">
-        <table class="wiki-table">
-          <thead>
-            <tr>
-              <th>順位</th><th class="sortable" data-sort="genre"><button type="button" class="th-sort-btn"><span class="th-label">ジャンル</span><span class="sort-arrow"></span></button></th><th class="sortable" data-sort="title"><button type="button" class="th-sort-btn"><span class="th-label">タイトル</span><span class="sort-arrow"></span></button></th><th class="sortable" data-sort="game"><button type="button" class="th-sort-btn"><span class="th-label">ゲーム</span><span class="sort-arrow"></span></button></th><th class="sortable" data-sort="agency"><button type="button" class="th-sort-btn"><span class="th-label">事務所</span><span class="sort-arrow"></span></button></th><th class="sortable" data-sort="streamer"><button type="button" class="th-sort-btn"><span class="th-label">実況者</span><span class="sort-arrow"></span></button></th><th class="sortable" data-sort="videoCount"><button type="button" class="th-sort-btn"><span class="th-label">動画数</span><span class="sort-arrow"></span></button></th>
-              <th class="sortable" data-sort="updatedDate"><button type="button" class="th-sort-btn"><span class="th-label">更新日</span><span class="sort-arrow"></span></button></th>
-            </tr>
-          </thead>
-          <tbody id="grid"></tbody>
-        </table>
-      </div>
-      <div class="pagination" id="pagination">
-        <button type="button" id="page-prev">← 前へ</button>
-        <span id="page-indicator"></span>
-        <button type="button" id="page-next">次へ →</button>
-        <form id="page-jump-form" class="page-jump">
-          <label for="page-jump-input">ページ指定</label>
-          <input type="number" id="page-jump-input" min="1" inputmode="numeric">
-          <button type="submit">移動</button>
-        </form>
+      <!-- 探し方の入口(おすすめが未登録のときに表示。静的なHTMLなので、更新しなくても空白にならない) -->
+      <div id="picks-hub">
+        <p class="page-lead">おすすめの実況は準備中です。次の方法で、見たいゲーム実況を探せます。</p>
+        <div class="section-box">
+          <h2>ゲームから探す</h2>
+          <ul class="index-list">
+            <li><a href="games.html">🎮 ゲーム一覧(五十音順)</a></li>
+          </ul>
+        </div>
+        <div class="section-box">
+          <h2>VTuber・新着から探す</h2>
+          <ul class="index-list">
+            <li><a href="streamers.html">🎥 VTuber一覧</a></li>
+            <li><a href="new.html">🆕 新着の再生リスト</a></li>
+            <li><a href="playlists.html">📺 再生リスト一覧</a></li>
+            <li><a href="singles.html">🎬 単発実況</a></li>
+            <li><a href="search.html">🔎 ゲーム名・VTuber名で検索</a></li>
+          </ul>
+        </div>
       </div>
     </div>
   </main>
@@ -152,7 +152,7 @@
 
 <script src="data-core.js"></script>
 <script src="data-counts.js"></script>
-<script src="data-ranking.js"></script>
+<script src="data/picks.js"></script>
 <script src="common.js"></script>
 <script src="ranking.js"></script>
 </body>

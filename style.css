@@ -1581,7 +1581,6 @@ main:has(#grid:empty) #pagination {
 .discover-list{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:2px}
 /* トップの「人気のゲーム」は JS が常に5件描画し、1件の高さは画面幅によらず一定(約70px・計356px)。
    描画前も同じ高さを確保し、下の各セクションが押し下げられないようにする(他の一覧は高さが画面幅で変わるため対象外)。 */
-#discover-popular-games:empty{min-height:356px}
 .discover-item{display:flex;align-items:flex-start;gap:10px;padding:10px 6px;border-bottom:1px solid var(--border)}
 .discover-item:last-child{border-bottom:none}
 .discover-rank{flex:0 0 auto;min-width:1.8em;padding-top:1px;font-weight:700;color:var(--accent-2);text-align:center}
@@ -1960,3 +1959,6 @@ body.is-loading .content-box > .section-box:not(:first-child) { visibility: hidd
   color: var(--text-dim);
   font-size: 0.9rem;
 }
+
+/* 情報の出所の注記(フッター。common.js の addSourceNote が挿入する) */
+.footer-source-note{margin:6px auto 10px;max-width:46em;line-height:1.6;color:var(--text-dim)}

@@ -241,30 +241,29 @@ check('5f2. Apex Legends: title は「Apex LegendsのVTuber実況者一覧 | 再
     /a\.href = "#" \+ d\.id;/.test(cjs) && !/function initPageJumpNav[\s\S]*?(history\.|location\.|scrollTo|scrollIntoView|addEventListener)/.test(cjs.slice(cjs.indexOf('function initPageJumpNav'), cjs.indexOf('function renderPlaylistDiscoverList')))
     && /initPageJumpNav\(\[/.test(gjs2) && !/page-jump-nav[^{]*\{[^}]*position:\s*(fixed|sticky)/.test(read('style.css')));
 }
-// 「動画数の多い実況」(QUALITY-06C): 見出しを実際の基準(登録動画数)に合わせ、各行に動画数を出す。選定・件数・並び順は従来どおり
+// 「最近追加された実況」(DISCOVER-187F-R): 旧「動画数の多い実況」(YouTube の動画数の降順)を、ぶいゲーに登録した日(addedDate)の新しい順に置き換えた
 {
-  const pop = (p) => p.popularity || p.videoCount || 0;
   const checkGame = (g, n) => {
     const page = renderFor(g);
     const list = page.doc.getElementById('game-popular-list'), section = page.doc.getElementById('game-featured-section');
-    const exp = PLAYLISTS.filter((p) => p.game === g).slice().sort((a, b) => pop(b) - pop(a)).slice(0, 3);
+    const exp = PLAYLISTS.filter((p) => p.game === g).map((p, i) => ({ p, i }))
+      .sort((x, y) => String(y.p.addedDate || '').localeCompare(String(x.p.addedDate || '')) || x.i - y.i).map((x) => x.p).slice(0, 3);
     const rows = list.children.map((li) => li.textContent);
-    return { page, rows, exp, ok: !section.hidden && rows.length === n && rows.every((t, i) => t.includes(exp[i].title) && t.includes('#' + (i + 1))
-      && t.includes('動画数 ' + String(exp[i].videoCount).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '本') && t.includes(exp[i].streamer) && /\d{4}\/\d+\/\d+ 更新/.test(t)) };
+    return { page, rows, exp, ok: !section.hidden && rows.length === n && rows.every((t, i) => t.includes(exp[i].title) && t.includes(exp[i].streamer)
+      && !t.includes('#' + (i + 1)) && !/動画数/.test(t) && /\d{4}\/\d+\/\d+ 追加/.test(t)) };
   };
   const apexP = checkGame('Apex Legends', 3), mcP = checkGame('Minecraft', 3), erP = checkGame('ELDEN RING', 3);
-  check('Q06C-1. 動画数の多い実況(上位3件): 順位・タイトル・VTuber名・動画数(登録データの videoCount)・更新日を表示し、並びは従来(登録動画数の降順)のまま(Apex Legends / Minecraft / ELDEN RING)',
+  check('Q06C-1. 最近追加された実況(上位3件): タイトル・VTuber名・追加日を表示し、並びは追加日の新しい順(YouTube の動画数・順位番号は出さない)(Apex Legends / Minecraft / ELDEN RING)',
     apexP.ok && mcP.ok && erP.ok, apexP.rows.concat(mcP.rows).join(' | '));
-  check('Q06C-2. 動画数の表示は区切り付きの実数(Apex 1位=' + apexP.exp[0].videoCount + '本)で、動画数が不明な再生リストには推測して出さない',
-    apexP.rows[0].includes('動画数 ' + String(apexP.exp[0].videoCount).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '本')
-    && !/NaN|undefined|null/.test(apexP.rows.join('')) && /opts\.showVideoCount === true/.test(read('common.js')) && /Number\.isInteger\(item\.videoCount\) && item\.videoCount >= 0/.test(read('common.js')));
+  check('Q06C-2. 「動画数」を表示・並べ替えに使わない(game.js の最近追加された実況は calculatePopularity・videoCount を参照しない)',
+    !/動画数/.test(apexP.rows.join('')) && !/NaN|undefined|null/.test(apexP.rows.join('')) && /opts\.showRank !== false/.test(read('common.js')));
   const gjs = read('game.js'), sjs = read('streamer.js'), shtml = read('streamer.html');
-  check('Q06C-3. 見出しは game.html / streamer.html とも「動画数の多い実況」で、「人気実況」の表記は残っていない。サイドバーは「再生リストの多いゲーム」、メニューは「動画数の多い再生リスト」(ranking.html)',
-    /<h2>動画数の多い実況<\/h2>/.test(gameHtml) && /<h2>動画数の多い実況<\/h2>/.test(shtml) && !/人気実況/.test(gameHtml + shtml)
-    && /再生リストの多いゲーム/.test(gameHtml) && /動画数の多い再生リスト/.test(gameHtml) && !/人気コンテンツ|人気ランキング/.test(gameHtml));
-  check('Q06C-4. 選定ロジックは従来どおり(calculatePopularity 降順・ゲーム3件/VTuber5件・単発実況は追加しない)・動画数表示はこの2か所だけ',
-    /\.sort\(\(a, b\) => calculatePopularity\(b\) - calculatePopularity\(a\)\)\s*\.slice\(0, 3\)/.test(gjs) && /\.sort\(\(a, b\) => calculatePopularity\(b\) - calculatePopularity\(a\)\)\s*\.slice\(0, 5\)/.test(sjs)
-    && /showVideoCount: true/.test(gjs) && /showVideoCount: true/.test(sjs) && !/showVideoCount/.test(read('home.js') + read('genre.js') + read('series.js')));
+  check('Q06C-3. 見出しは game.html が「最近追加された実況」、streamer.html は「動画数の多い実況」(単一チャンネルの範囲)で、「人気実況」の表記は残っていない。サイドバーは「再生リストの多いゲーム」、メニューは「おすすめ実況」',
+    /<h2>最近追加された実況<\/h2>/.test(gameHtml) && /<h2>動画数の多い実況<\/h2>/.test(shtml) && !/人気実況/.test(gameHtml + shtml)
+    && /再生リストの多いゲーム/.test(gameHtml) && /おすすめ実況/.test(gameHtml) && !/動画数の多い再生リスト/.test(gameHtml) && !/人気コンテンツ|人気ランキング/.test(gameHtml));
+  check('Q06C-4. 選定ロジック: ゲームは addedDate 降順(3件・calculatePopularity を使わない)、VTuber は従来どおり(calculatePopularity 降順・5件・単発実況は追加しない)・動画数表示は streamer.js だけ',
+    /\.sort\(\(x, y\) => String\(y\.p\.addedDate/.test(gjs) && !/calculatePopularity/.test(gjs) && /\.sort\(\(a, b\) => calculatePopularity\(b\) - calculatePopularity\(a\)\)\s*\.slice\(0, 5\)/.test(sjs)
+    && !/showVideoCount/.test(gjs) && /showVideoCount: true/.test(sjs) && !/showVideoCount/.test(read('home.js') + read('genre.js') + read('series.js')));
 }
 // 全ゲームの描画結果で確認: title が変わるのは役割を明記するページ(GAME_PAGE_ROLES)とスト6・Apex Legendsだけ
 const titleExceptions = new Set(['ポケモンシリーズ', '星のカービィシリーズ', 'パラノマサイト', SF6, 'Apex Legends']);

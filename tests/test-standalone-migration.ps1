@@ -117,7 +117,7 @@ try {
 }
 
 # ---- 本番データで実行しても何も変わらない(読み取り専用) ----
-$watched = @("data-core.js", "data-playlists.js", "data-standalone.js", "data-home.js", "data-new.js", "data-ranking.js", "data-genres.js", "data-counts.js", "sitemap.xml") | ForEach-Object { Join-Path $scriptDir $_ } | Where-Object { Test-Path $_ }
+$watched = @("data-core.js", "data-playlists.js", "data-standalone.js", "data-home.js", "data-new.js", "data-genres.js", "data-counts.js", "sitemap.xml") | ForEach-Object { Join-Path $scriptDir $_ } | Where-Object { Test-Path $_ }
 $watched += @(Get-ChildItem (Join-Path $scriptDir "data") -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
 $before = @{}; foreach ($f in $watched) { $before[$f] = (Get-FileHash $f -Algorithm SHA256).Hash }
 $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $scriptDir "audit-standalone-migration.ps1") -Offline

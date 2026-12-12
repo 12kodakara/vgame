@@ -43,7 +43,7 @@ function computeNewList(playlists, limit) {
       return { showNewBadge: days <= NEW_WITHIN_DAYS, showAgency: true };
     }
 
-    const sortLabels = { genre: "ジャンル", title: "タイトル", game: "ゲーム", agency: "事務所", streamer: "実況者", videoCount: "動画数", updatedDate: "更新日" };
+    const sortLabels = { genre: "ジャンル", title: "タイトル", game: "ゲーム", agency: "事務所", streamer: "実況者", videoCount: "YouTube動画数", updatedDate: "更新日" };
     let sortKey = null;
     let sortDir = 0;
     let allByAddedDate = null; // 全件を追加日順に並べたもの(読み込み後に1回だけ作る)

@@ -1,10 +1,10 @@
 /**
  * トップページ(index.html)専用スクリプト。
  * ファーストビュー下の発見コンテンツ5種を表示する。
- *   🔥 動画数の多いゲーム / 🔄 最近更新された再生リスト / ⭐ 今週のおすすめVTuber
+ *   ⭐ 今週のおすすめゲーム(運営者が選んだときだけ) / 🔄 最近更新された再生リスト / ⭐ 今週のおすすめVTuber
  *   🎮 ゲームから探す(五十音行タイル) / 🎥 VTuberから探す(事務所タイル)
  *
- * 再生リストを使う集計(件数・動画数の多いゲーム・最近更新・おすすめVTuberの候補)は
+ * 再生リストを使う集計(件数・最近更新・おすすめVTuberの候補)は
  * computeHomeSummary() にまとめてある。トップページでは数MBある data-playlists.js を
  * 読み込まず、generate-home-data.js がこの同じ関数で事前に作った data-home.js
  * (HOME_SUMMARY)を使って表示する。HOME_SUMMARY が無い・形式が合わない場合だけ、
@@ -15,7 +15,7 @@
 const HOME_LIST_LIMIT = 5;
 const HOME_STREAMER_LIMIT = 10;
 // 3: 「最近更新された再生リスト」から除外する VTuber を追加(古い data-home.js が残っていても使わず、その場で集計し直す)
-const HOME_SUMMARY_VERSION = 3;
+const HOME_SUMMARY_VERSION = 4;   // 4: 動画数の合算によるゲーム別の集計(トップのランキング用)を廃止
 // 「最近更新された再生リスト」に表示しない VTuber(STREAMERS の name と完全一致で判定する)。
 // この欄だけの除外で、VTuberページ・ゲームページ・検索・登録データには影響しない
 const HOME_RECENT_UPDATED_EXCLUDED_STREAMERS = new Set(["博衣こより"]);
@@ -98,29 +98,28 @@ function weeklyStreamerPicks(candidates, nowMs, groupOf) {
 }
 
 /**
+ * 今週のおすすめゲーム(DISCOVER-187F-R): 運営者が data/picks.js に書いたゲームから、今週表示する分を返す(DOMに触れない純粋関数)。
+ *   - 実在するゲーム(knownNames)だけ・重複なし・書いた順。数値(動画数・件数・人気)は使わない。
+ *   - 候補が表示数(limit)以下ならそのまま。多いときだけ、週ごとに先頭の位置をずらして入れ替える。
+ *   - 候補が無ければ空配列(呼び出し側が欄ごと非表示にする)。
+ */
+function weeklyPickedGames(picks, knownNames, nowMs, limit) {
+  const list = picks && Array.isArray(picks.games) ? picks.games : [];
+  const seen = new Set();
+  const approved = list.filter((e) => e && typeof e.name === "string" && knownNames.has(e.name) && !seen.has(e.name) && seen.add(e.name));
+  const n = approved.length;
+  if (!n) return [];
+  const start = n <= limit ? 0 : (weeklyPickWeekIndex(nowMs) * limit) % n;
+  const shown = [];
+  for (let i = 0; i < Math.min(n, limit); i++) shown.push(approved[(start + i) % n]);
+  return shown;
+}
+
+/**
  * 再生リスト一覧からトップページ用の集計を作る(DOMに触れない純粋関数)。
  * generate-home-data.js(ビルド時)と、HOME_SUMMARY が使えない場合のページ側の両方から呼ぶ。
  */
 function computeHomeSummary(playlists, standalonePlays) {
-  /** playlists を getKey(playlist) の返り値でグルーピングし、popularity合計・件数の多い順に並べる。 */
-  function aggregateBy(getKey) {
-    const stats = {};
-    const order = [];
-    playlists.forEach((p) => {
-      const key = getKey(p);
-      if (!key) return;
-      if (!stats[key]) {
-        stats[key] = { key: key, score: 0, count: 0 };
-        order.push(key);
-      }
-      stats[key].score += calculatePopularity(p);
-      stats[key].count += 1;
-    });
-    return order
-      .map((k) => stats[k])
-      .sort((a, b) => b.score - a.score || b.count - a.count);
-  }
-
   // ⭐ 今週のおすすめVTuber の候補: 再生リストか単発実況が1件以上あるVTuber全員(名前順)。
   //   [名前, 掲載件数(再生リスト+単発実況), 掲載作品数, 初回掲載日]。選出は表示時に週ごとに行う(weeklyStreamerPicks)。
   function streamerPickCandidates() {
@@ -147,7 +146,6 @@ function computeHomeSummary(playlists, standalonePlays) {
     playlistCount: playlists.length,
     gameCount: new Set(playlists.map((p) => p.game)).size,
     streamerCount: new Set(playlists.map((p) => p.streamer)).size,
-    topGames: aggregateBy((p) => p.game).slice(0, HOME_LIST_LIMIT).map((x) => ({ key: x.key, count: x.count, videos: x.score })),
     recentUpdated: recentUpdated,
     streamerPicks: streamerPickCandidates(),
   };
@@ -156,7 +154,7 @@ function computeHomeSummary(playlists, standalonePlays) {
 /** HOME_SUMMARY がこのページで使える形かどうか(古い形式・生成失敗を検出する)。 */
 function isUsableHomeSummary(summary) {
   return !!summary && summary.version === HOME_SUMMARY_VERSION
-    && Array.isArray(summary.topGames) && Array.isArray(summary.recentUpdated)
+    && Array.isArray(summary.recentUpdated)
     && Array.isArray(summary.streamerPicks) && typeof summary.playlistCount === "number";
 }
 
@@ -165,56 +163,44 @@ function isUsableHomeSummary(summary) {
   if (typeof window === "undefined" || window.__HOME_SUMMARY_GENERATOR__) return;
 
   /**
-   * 「動画数の多いゲーム」用。ゲーム単位の集計(item.streamer等を持たない)なので、
-   * サムネイル付きの再生リスト一覧(renderPlaylistDiscoverList、common.js)とは
-   * 別に、行の中身を buildBody に委ねる簡易版として残している。
+   * 運営者おすすめのゲームを週替わりで並べる(DISCOVER-187F-R)。選ぶのは運営者(data/picks.js)で、ここでは数値を使わない。
+   * 候補が表示数(HOME_LIST_LIMIT)以下ならそのまま、多いときは週ごとに先頭の位置をずらして入れ替える。
    */
-  function renderDiscoverList(containerId, items, emptyMessage, buildBody) {
-    const list = document.getElementById(containerId);
-    if (!list) return;
+  function renderPickedGames() {
+    const section = document.getElementById("picked-games-section");
+    const list = document.getElementById("discover-picked-games");
+    if (!section || !list) return;
+    const known = new Set((typeof GAMES !== "undefined" ? GAMES : []).map((g) => g.name));
+    const shown = weeklyPickedGames(typeof PICKS !== "undefined" ? PICKS : null, known, Date.now(), HOME_LIST_LIMIT);
+    if (!shown.length) { section.hidden = true; return; }
     list.innerHTML = "";
-
-    if (!items.length) {
-      const li = document.createElement("li");
-      li.className = "empty-state";
-      li.textContent = emptyMessage;
-      list.appendChild(li);
-      return;
-    }
-
-    items.forEach((item, i) => {
+    shown.forEach((e) => {
       const li = document.createElement("li");
       li.className = "discover-item";
-
-      const rank = document.createElement("span");
-      rank.className = "discover-rank";
-      rank.textContent = "#" + (i + 1);
-      li.appendChild(rank);
-
       const body = document.createElement("div");
       body.className = "discover-body";
-      buildBody(body, item);
-      li.appendChild(body);
-
-      list.appendChild(li);
-    });
-  }
-
-  /** 動画数の多いゲーム・最近更新・人気VTuberを描画する。 */
-  function renderPlaylistSections(summary) {
-    // 🔥 動画数の多いゲーム(再生リストの登録動画数の合計が多いゲーム上位。単発実況は含まない)
-    renderDiscoverList("discover-popular-games", summary.topGames, "まだ再生リストが登録されていません。", (body, item) => {
       const a = document.createElement("a");
       a.className = "discover-title";
-      a.href = gameUrl(item.key);
-      a.textContent = gameDisplayName(item.key);
+      a.href = gameUrl(e.name);
+      a.textContent = gameDisplayName(e.name);
       body.appendChild(a);
-
-      const meta = document.createElement("div");
-      meta.className = "discover-meta";
-      meta.textContent = "登録動画:" + item.videos.toLocaleString("ja-JP") + "本";
-      body.appendChild(meta);
+      const note = typeof e.note === "string" ? e.note.trim() : "";
+      if (note) {
+        const meta = document.createElement("div");
+        meta.className = "discover-meta";
+        meta.textContent = note;
+        body.appendChild(meta);
+      }
+      li.appendChild(body);
+      list.appendChild(li);
     });
+    section.hidden = false;
+  }
+
+  /** 最近更新・おすすめVTuber・おすすめゲームを描画する。 */
+  function renderPlaylistSections(summary) {
+    // ⭐ 今週のおすすめゲーム(運営者が data/picks.js に書いたゲームだけ。順位・数値は出さない。未登録なら欄ごと非表示)
+    renderPickedGames();
 
     // 🔄 最近更新された再生リスト
     renderPlaylistDiscoverList("discover-recent-updated", summary.recentUpdated, "更新された再生リストはまだありません。");
@@ -290,7 +276,7 @@ function isUsableHomeSummary(summary) {
     }
   }
 
-  // 件数・動画数の多いゲーム・最近更新・人気VTuber:
+  // 件数・最近更新・おすすめVTuber:
   //   通常は事前集計(data-home.js)を使う。data-playlists.js が既に読み込まれている場合や、
   //   事前集計が使えない場合は、全再生リストから同じ関数で集計する。
   if (typeof PLAYLISTS !== "undefined") {

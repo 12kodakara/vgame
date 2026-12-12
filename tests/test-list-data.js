@@ -1,10 +1,10 @@
 /**
- * 動画数の多い再生リスト・新着ページ軽量化(data-ranking.js / data-new.js)の回帰テスト。ブラウザ不要(node tests/test-list-data.js)。
+ * 新着ページ軽量化(data-new.js)の回帰テスト。動画数の多い再生リスト(data-ranking.js)は廃止した(DISCOVER-187F-R。ranking.html のテストは tests/test-picks.js)。ブラウザ不要(node tests/test-list-data.js)。
  *
- *   1. data-ranking.js / data-new.js が data-playlists.js から生成した最新の内容と一致する(鮮度)
- *   2. ランキング上位50件が、全再生リストから人気順に並べた結果と一致する(順位・並び順・レコード)
+ *   1. data-new.js が data-playlists.js から生成した最新の内容と一致する(鮮度)
+ *   2. (廃止)ランキング上位50件の集計は作らない。data-ranking.js が存在しない・生成しない
  *   3. 新着50件が、全再生リストから追加日順(同日は更新日順)に並べた結果と一致する
- *   4. ranking.html / new.html は data-playlists.js を初期読み込みせず、事前集計を使う
+ *   4. new.html は data-playlists.js を初期読み込みせず、事前集計を使う
  *      (事前集計が使えない場合は data-playlists.js を読み込んで同じ関数で集計する)
  *   5. SEO(noindex でない・canonical・sitemap・robots)が変わっていない
  *   6. 事前集計が軽量である
@@ -28,26 +28,17 @@ console.log('=== 動画数の多い再生リスト・新着ページ軽量化 �
 let freshMsg = '';
 try { execFileSync(process.execPath, [path.join(ROOT, 'generate-list-data.js'), '--check'], { stdio: 'pipe' }); }
 catch (e) { freshMsg = String(e.stderr || e.stdout || e.message).trim() || 'NG'; }
-check('1. data-ranking.js / data-new.js が最新の data-playlists.js と一致する', !freshMsg, freshMsg);
+check('1. data-new.js が最新の data-playlists.js と一致する', !freshMsg, freshMsg);
 
 // ---- データの読み込み(ページのスクリプトは使わず、全件から独立に計算して照合する) ----
 const ctx = {}; vm.createContext(ctx);
-for (const f of ['data-core.js', 'data-playlists.js', 'data-ranking.js', 'data-new.js']) vm.runInContext(read(f), ctx, { filename: f });
+for (const f of ['data-core.js', 'data-playlists.js', 'data-new.js']) vm.runInContext(read(f), ctx, { filename: f });
 const J = (e) => JSON.parse(JSON.stringify(vm.runInContext(e, ctx)));
-const PLAYLISTS = J('PLAYLISTS'), RANKING = J('RANKING_LIST'), NEWL = J('NEW_LIST');
+const PLAYLISTS = J('PLAYLISTS'), NEWL = J('NEW_LIST');
 const common = read('common.js');
-// 人気度の定義が common.js の calculatePopularity と同じであること(テストの前提)
-check('2a. calculatePopularity の定義がテストの前提(popularity || videoCount)と同じ', /function calculatePopularity\(item\) \{\s*return \(item && \(item\.popularity \|\| item\.videoCount\)\) \|\| 0;\s*\}/.test(common));
+// ---- 2. ランキング(廃止の確認) ----
+check('2a. 動画数の多い再生リストの生成物(data-ranking.js)が存在せず、generate-list-data.js も生成しない', !fs.existsSync(path.join(ROOT, 'data-ranking.js')) && !/file: 'data-ranking\.js'/.test(read('generate-list-data.js')) && !/computeRankingList|RANKING_LIST/.test(read('generate-list-data.js') + read('ranking.js') + read('ranking.html')) && !/<script src="data-ranking\.js"/.test(read('ranking.html')));
 const popularity = (p) => (p && (p.popularity || p.videoCount)) || 0;
-
-// ---- 2. ランキング ----
-const expectedRanking = PLAYLISTS.slice().sort((a, b) => popularity(b) - popularity(a)).slice(0, 50)
-  .map((p, i) => Object.assign({}, p, { _rank: i + 1 }));
-check('2b. RANKING_LIST は version 1・50件', RANKING.version === 1 && RANKING.items.length === 50, RANKING.items && RANKING.items.length);
-check('2c. 上位50件の順位・並び順・レコードが全件からの人気順と完全一致', JSON.stringify(RANKING.items) === JSON.stringify(expectedRanking));
-check('2d. 上位50件の人気度は降順で、51位以下に上位より人気の再生リストが無い',
-  RANKING.items.every((p, i) => i === 0 || popularity(RANKING.items[i - 1]) >= popularity(p))
-  && PLAYLISTS.every((p) => RANKING.items.some((r) => r.id === p.id) || popularity(p) <= popularity(RANKING.items[49])));
 
 // ---- 3. 新着 ----
 const expectedNew = PLAYLISTS.slice().filter((p) => p.addedDate).sort((a, b) => {
@@ -60,10 +51,9 @@ const newestAdded = PLAYLISTS.filter((p) => p.addedDate).map((p) => p.addedDate)
 check('3c. 新着の先頭が全体の最新追加日', NEWL.items[0].addedDate === newestAdded, NEWL.items[0].addedDate + ' / ' + newestAdded);
 const byId = new Map(PLAYLISTS.map((p) => [p.id, p]));
 check('3d. 新着の各レコードが元データと完全一致(表示・リンクに必要な項目の欠落なし)', NEWL.items.every((p) => JSON.stringify(byId.get(p.id)) === JSON.stringify(p)));
-check('3e. ランキングの各レコードも順位以外は元データと完全一致', RANKING.items.every((p) => { const c = Object.assign({}, p); delete c._rank; return JSON.stringify(byId.get(p.id)) === JSON.stringify(c); }));
 
 // ---- 4. ページの読み込み構成 ----
-for (const [page, data, js, variable] of [['ranking.html', 'data-ranking.js', 'ranking.js', 'RANKING_LIST'], ['new.html', 'data-new.js', 'new.js', 'NEW_LIST']]) {
+for (const [page, data, js, variable] of [['new.html', 'data-new.js', 'new.js', 'NEW_LIST']]) {
   const html = read(page);
   const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
   check('4a. ' + page + ' は data-playlists.js を初期読み込みしない', !scripts.includes('data-playlists.js'), scripts.join(', '));
@@ -87,7 +77,7 @@ for (const page of ['ranking.html', 'new.html']) {
 check('5d. robots.txt はサイト全体を許可している', /^Allow: \/$/m.test(robots) && !/^Disallow: \/$/m.test(robots));
 
 // ---- 6. サイズ ----
-for (const f of ['data-ranking.js', 'data-new.js']) check('6. ' + f + ' は 60KB 未満(全データは約2.4MB)', Buffer.byteLength(read(f)) < 60 * 1024, Buffer.byteLength(read(f)) + ' bytes');
+for (const f of ['data-new.js']) check('6. ' + f + ' は 60KB 未満(全データは約2.4MB)', Buffer.byteLength(read(f)) < 60 * 1024, Buffer.byteLength(read(f)) + ' bytes');
 
 console.log('');
 console.log('PASS: ' + pass + '  FAIL: ' + fail);

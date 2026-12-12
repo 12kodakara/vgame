@@ -105,7 +105,7 @@
     renderItems: (items) => renderResults(document.getElementById("streamer-results"), items, streamerResultItem) });
   const playlistPager = createResultPager({ label: "再生リスト", list: playGrid, after: playGrid,
     countEl: document.getElementById("play-result-count"),
-    sorts: [["relevance", "関連度順"], ["updated-desc", "更新日が新しい順"], ["updated-asc", "更新日が古い順"], ["videos-desc", "動画数が多い順"]],
+    sorts: [["relevance", "関連度順"], ["updated-desc", "更新日が新しい順"], ["updated-asc", "更新日が古い順"], ["videos-desc", "YouTube上の動画数が多い順"]],
     renderItems: (items) => {
       playGrid.innerHTML = "";
       if (!items.length) { renderEmpty(playGrid, currentPlaylistEmptyMessage); return; }

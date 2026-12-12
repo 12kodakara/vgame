@@ -2,7 +2,7 @@
  * ゲーム詳細の meta description(buildGameDescription)の回帰テスト。ブラウザ不要(node tests/test-game-description.js)。
  *
  *   1. 全ゲームで生成でき、正規ゲーム名で始まる。完全一致の重複が無い
- *   2. 挙げる VTuber は再生リスト件数 → 動画本数 → 最終更新日 → 名前(文字コード順)で決まり、実行ごとに変わらない
+ *   2. 挙げる VTuber は再生リスト件数 → 最終更新日 → 名前(文字コード順)で決まり、実行ごとに変わらない(DISCOVER-187F-R: YouTube の動画数では順位をつけない)
  *   3. VTuber は実際にそのゲームの再生リストがある正規 VTuber のみ・重複なし・途中で切らない
  *   4. 件数・本数・組数が元データと一致し、評価を表す言葉を含まない
  *   5. VTuber 1人 / 2人 / 3人 / 多数 / 長い名前 / 特殊文字の各ケース
@@ -50,9 +50,8 @@ const legacyText = (g) => {
   // 実装の関数は使わず、元データ(PLAYLISTS / STANDALONE_PLAYS)から独立に数える。
   const it = itemsOf(g); const sa = saOf(g);
   const st = new Set(it.map((p) => p.streamer).concat(sa.map((p) => p.streamer)));
-  const v = it.reduce((a, p) => a + (p.videoCount || 0), 0) + sa.reduce((a, p) => a + (p.videoCount || (p.videos || []).length), 0);
   const lu = it.reduce((l, p) => { const d = p.updatedDate || p.addedDate || ''; return d && d > l ? d : l; }, '');
-  return g + 'を実況しているVTuberの再生リスト・動画をまとめて紹介。実況VTuber' + st.size + '組・再生リスト' + it.length + '件' + (v ? '・動画' + v + '本' : '') + (lu ? '(最終更新: ' + ctx.formatDate(lu) + ')' : '') + '。';
+  return g + 'を実況しているVTuberの再生リスト・動画をまとめて紹介。実況VTuber' + st.size + '組・再生リスト' + it.length + '件' + (lu ? '(最終更新: ' + ctx.formatDate(lu) + ')' : '') + '。';
 };
 
 // ---- 1. 全件生成 ----
@@ -72,18 +71,18 @@ check('2a. 別の実行環境で作り直しても全件同じ(決定的)', rows
 // 単発実況も1件として数える(本数は動画数、日付は addedDate)
 const expectedOrder = (items, sa) => {
   const m = new Map();
-  const add = (name, v, dt) => { const s = m.get(name) || { name, c: 0, v: 0, d: '' }; s.c++; s.v += v; if (dt > s.d) s.d = dt; m.set(name, s); };
+  const add = (name, v, dt) => { const s = m.get(name) || { name, c: 0, d: '' }; s.c++; if (dt > s.d) s.d = dt; m.set(name, s); };
   for (const p of items) add(p.streamer, p.videoCount || 0, p.updatedDate || p.addedDate || '');
   for (const p of sa || []) add(p.streamer, ctx.standalonePlayCount(p), p.addedDate || '');
-  return [...m.values()].sort((a, b) => b.c - a.c || b.v - a.v || (a.d < b.d ? 1 : a.d > b.d ? -1 : 0) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)).map((s) => s.name);
+  return [...m.values()].sort((a, b) => b.c - a.c || (a.d < b.d ? 1 : a.d > b.d ? -1 : 0) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)).map((s) => s.name);
 };
-check('2b. 並び順 = 件数(再生リスト+単発実況) → 動画本数 → 最終更新日 → 名前(文字コード順)(全件を独立に計算して照合)', target.every((r) => JSON.stringify(pick(r.name)) === JSON.stringify(expectedOrder(r.items, r.sa))));
+check('2b. 並び順 = 件数(再生リスト+単発実況) → 最終更新日 → 名前(文字コード順)(全件を独立に計算して照合)', target.every((r) => JSON.stringify(pick(r.name)) === JSON.stringify(expectedOrder(r.items, r.sa))));
 const tie = [
   { streamer: 'B', videoCount: 5, updatedDate: '2026-01-01' }, { streamer: 'A', videoCount: 5, updatedDate: '2026-01-01' },
   { streamer: 'C', videoCount: 5, updatedDate: '2026-02-01' }, { streamer: 'D', videoCount: 9, updatedDate: '2025-01-01' }, { streamer: 'E', videoCount: 1 }, { streamer: 'E', videoCount: 1 },
 ];
-check('2c. tie-break: 件数(E=2件)→ 本数(D)→ 更新日(C)→ 名前(A,B)・入力順に左右されない',
-  JSON.stringify(ctx.pickGameDescriptionStreamers(tie, []).map((s) => s.name)) === '["E","D","C","A","B"]' && JSON.stringify(ctx.pickGameDescriptionStreamers(tie.slice().reverse(), []).map((s) => s.name)) === '["E","D","C","A","B"]');
+check('2c. tie-break: 件数(E=2件)→ 更新日(C)→ 名前(A,B)→ 古い更新日(D)。YouTube の動画数は使わない・入力順に左右されない',
+  JSON.stringify(ctx.pickGameDescriptionStreamers(tie, []).map((s) => s.name)) === '["E","C","A","B","D"]' && JSON.stringify(ctx.pickGameDescriptionStreamers(tie.slice().reverse(), []).map((s) => s.name)) === '["E","C","A","B","D"]');
 
 // ---- 3. VTuber の対応関係 ----
 const problems = [];
@@ -100,33 +99,32 @@ for (const r of target) {
 check('3a. VTuber は実際にそのゲームの再生リストか単発実況がある正規VTuberのみ・重複なし・選定順の先頭から', problems.length === 0, problems.slice(0, 5).join('\n         '));
 check('3b. 挙げるのは最大3名・名前の合計30字まで(長い名前は切らずに数を減らす)', /const GAME_DESC_MAX_STREAMERS = 3;/.test(read('game.js')) && /const GAME_DESC_STREAMER_NAMES_MAX_CHARS = 30;/.test(read('game.js')));
 const longA = 'あ'.repeat(20), longB = 'い'.repeat(15);
-const dLong = ctx.buildGameDescription('G', [{ streamer: longA, videoCount: 3 }, { streamer: longA, videoCount: 1 }, { streamer: longB, videoCount: 5 }, { streamer: 'X', videoCount: 1 }], []);
+const dLong = ctx.buildGameDescription('G', [{ streamer: longA }, { streamer: longA }, { streamer: longB }, { streamer: longB }, { streamer: 'X' }], []);
 check('3c. 長い名前: 名前を切らず、入りきらない分は挙げずに「など◯組」', dLong.includes(longA + '、Xなど3組') === false && dLong.includes(longA + 'など3組') && !dLong.includes(longB), dLong);
 
 // ---- 4. 事実との一致 ----
 const fact = [];
 for (const r of target) {
-  const v = r.items.reduce((s, p) => s + (p.videoCount || 0), 0) + r.sa.reduce((s, p) => s + ctx.standalonePlayCount(p), 0);
   const lu = r.items.reduce((l, p) => { const d = p.updatedDate || p.addedDate || ''; return d && d > l ? d : l; }, '');
   // 件数は実在するものだけ: 再生リストのみ / 再生リスト・単発実況 / 単発実況のみ
   const contents = 'の' + [r.items.length ? '再生リスト' + r.items.length + '件' : '', r.sa.length ? '単発実況' + r.sa.length + '件' : ''].filter(Boolean).join('・');
   if (!r.d.includes(contents)) fact.push(r.name + ': 件数');
   if (!r.items.length && r.d.includes('再生リスト')) fact.push(r.name + ': 再生リストが無いのに再生リストと書いている');
-  if (v && !r.d.includes('動画' + v + '本')) fact.push(r.name + ': 本数');
+  if (/動画\d+本/.test(r.d)) fact.push(r.name + ': 動画本数を書いている(YouTube の動画数の合算は書かない)');
   if (lu && !r.d.includes('最終更新 ' + ctx.formatDate(lu))) fact.push(r.name + ': 最終更新');
   const shown = pick(r.name).slice(0, 3).filter((s) => r.d.includes(s)).length;
   if (shown < r.streamers.size && !r.d.includes('など' + r.streamers.size + '組')) fact.push(r.name + ': 組数');
 }
-check('4a. 再生リスト・単発実況の件数・動画本数・最終更新日・組数が元データと一致', fact.length === 0, fact.slice(0, 5).join(', '));
+check('4a. 再生リスト・単発実況の件数・最終更新日・組数が元データと一致し、動画本数(複数チャンネルの合算)は書かない', fact.length === 0, fact.slice(0, 5).join(', '));
 check('4b. 評価を表す言葉(人気・代表・有名・おすすめ・注目)を含まない', target.every((r) => !/人気|代表|有名|おすすめ|注目/.test(r.d.replace(r.name, ''))));
 
 // ---- 5. ケース ----
 const d1 = ctx.buildGameDescription('ELDEN RING', [{ streamer: '一人', videoCount: 21, updatedDate: '2026-01-02' }], []);
-check('5a. VTuber 1人', d1 === 'ELDEN RINGを実況するVTuberを探せます。一人の再生リスト1件(動画21本・最終更新 2026/1/2)を掲載しています。', d1);
+check('5a. VTuber 1人', d1 === 'ELDEN RINGを実況するVTuberを探せます。一人の再生リスト1件(最終更新 2026/1/2)を掲載しています。', d1);
 const d2 = ctx.buildGameDescription('G', [{ streamer: 'A', videoCount: 2 }, { streamer: 'B', videoCount: 1 }], []);
-check('5b. VTuber 2人は「AとB」・日付が無ければ書かない', d2 === 'Gを実況するVTuberを一覧で探せます。AとBの再生リスト2件(動画3本)を掲載しています。', d2);
+check('5b. VTuber 2人は「AとB」・日付が無ければ書かない', d2 === 'Gを実況するVTuberを一覧で探せます。AとBの再生リスト2件を掲載しています。', d2);
 const d3 = ctx.buildGameDescription('G', [{ streamer: 'A', videoCount: 3 }, { streamer: 'B', videoCount: 2 }, { streamer: 'C', videoCount: 1 }], []);
-check('5c. VTuber 3人は全員を列挙(「など」なし)', d3 === 'Gを実況するVTuberを一覧で探せます。A、B、Cの再生リスト3件(動画6本)を掲載しています。', d3);
+check('5c. VTuber 3人は全員を列挙(「など」なし)', d3 === 'Gを実況するVTuberを一覧で探せます。A、B、Cの再生リスト3件を掲載しています。', d3);
 const many = target.slice().sort((a, b) => b.streamers.size - a.streamers.size)[0];
 check('5d. VTuber多数(' + many.name + ' ' + many.streamers.size + '組)は3名 + 「など' + many.streamers.size + '組」', many.d.includes('など' + many.streamers.size + '組の再生リスト') && pick(many.name).slice(0, 3).every((s) => many.d.includes(s)), many.d);
 const dNone = ctx.buildGameDescription('G', [{ streamer: 'A' }], []);
@@ -137,9 +135,9 @@ check('5f. 特殊文字(\' 等)を含むゲーム名・VTuber名もそのまま�
 const longest = target.slice().sort((a, b) => b.name.length - a.name.length)[0];
 check('5g. 最も長いゲーム名(' + longest.name.length + '字)も切らずに先頭に入る', longest.d.startsWith(longest.name + 'を実況するVTuberを'));
 const dMix = ctx.buildGameDescription('G', [{ streamer: 'A', videoCount: 2 }], [{ streamer: 'B', videos: [{ url: 'u' }] }]);
-check('5h. 再生リスト+単発実況: 両方の件数を書く', dMix === 'Gを実況するVTuberを一覧で探せます。AとBの再生リスト1件・単発実況1件(動画3本)を掲載しています。', dMix);
+check('5h. 再生リスト+単発実況: 両方の件数を書く', dMix === 'Gを実況するVTuberを一覧で探せます。AとBの再生リスト1件・単発実況1件を掲載しています。', dMix);
 const dSingle = ctx.buildGameDescription('G', [], [{ streamer: 'B', videos: [{ url: 'u' }] }]);
-check('5i. 単発実況のみ: 「再生リスト」と書かない', dSingle === 'Gを実況するVTuberを探せます。Bの単発実況1件(動画1本)を掲載しています。', dSingle);
+check('5i. 単発実況のみ: 「再生リスト」と書かない', dSingle === 'Gを実況するVTuberを探せます。Bの単発実況1件を掲載しています。', dSingle);
 
 // ---- 6. 従来の文面を維持するもの ----
 const noPlays = rows.filter((r) => !r.items.length && !r.sa.length);
@@ -199,10 +197,9 @@ const ABBR = vm.runInContext('GAME_ABBREVIATION_META', ctx);
 const SF6 = 'ストリートファイター6', sf6Items = itemsOf(SF6), sf6 = build(SF6);
 check('9a. 略称を添えるページはストリートファイター6の1件だけ(GAME_PAGE_ROLES とは重ならない)',
   JSON.stringify(Object.keys(ABBR)) === JSON.stringify([SF6]) && !roleOf(SF6), Object.keys(ABBR).join(','));
-check('9b. スト6: description は正式名称と略称で始まり、件数・VTuber名・動画本数は元データから(再生リスト' + sf6Items.length + '件)',
+check('9b. スト6: description は正式名称と略称で始まり、件数・VTuber名は元データから(再生リスト' + sf6Items.length + '件)',
   sf6Items.length > 0 && sf6.startsWith('ストリートファイター6（スト6）のVTuber実況を') && sf6.split('（スト6）').length === 2
-  // 動画本数は game.js と同じく 再生リストの videoCount + 単発実況の本数(standalonePlayCount)
-  && sf6.includes('再生リスト' + sf6Items.length + '件') && sf6.includes('動画' + (sf6Items.reduce((a, p) => a + (p.videoCount || 0), 0) + saOf(SF6).reduce((a, p) => a + ctx.standalonePlayCount(p), 0)) + '本')
+  && sf6.includes('再生リスト' + sf6Items.length + '件') && !/動画\d+本/.test(sf6)
   && pick(SF6).some((s) => sf6.includes(s)) && !/undefined|null|NaN/.test(sf6), sf6);
 // 表から外したときの文面と比べ、変わるのはスト6の書き出しだけ(他のゲームの description はすべて従来どおり)
 const withAbbr = rows.map((r) => r.d);

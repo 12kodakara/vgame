@@ -2,7 +2,7 @@
  * トップページ用の事前集計 data-home.js を生成する(自動生成物。手編集しないこと)。
  *
  * トップページは数MBある data-playlists.js を初期表示で読み込まず、ここで作る
- * HOME_SUMMARY(掲載件数・動画数の多いゲーム・最近更新された再生リスト・人気VTuber)で表示する。
+ * HOME_SUMMARY(掲載件数・最近更新された再生リスト・おすすめVTuberの候補)で表示する。
  * 集計はブラウザと同じ home.js の computeHomeSummary() をそのまま使う
  * (人気度は common.js の calculatePopularity())。集計ロジックをここに複製しない。
  *

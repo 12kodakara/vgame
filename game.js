@@ -202,13 +202,11 @@ function pickGameDescriptionStreamers(items, standalone) {
   items.forEach((p) => bump(p.streamer, p.videoCount || 0, p.updatedDate || p.addedDate || ""));
   (standalone || []).forEach((p) => bump(p.streamer, standalonePlayCount(p), p.addedDate || ""));
   return [...stats.values()].sort((a, b) =>
-    b.count - a.count || b.videos - a.videos || (a.latest < b.latest ? 1 : a.latest > b.latest ? -1 : 0) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+    b.count - a.count || (a.latest < b.latest ? 1 : a.latest > b.latest ? -1 : 0) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
 function buildGameDescription(game, items, standalone) {
   const streamers = pickGameDescriptionStreamers(items, standalone);
-  const totalVideos = items.reduce((sum, p) => sum + (p.videoCount || 0), 0) +
-    (standalone || []).reduce((sum, p) => sum + standalonePlayCount(p), 0);
   const lastUpdated = items.reduce((latest, p) => {
     const d = p.updatedDate || p.addedDate || "";
     return d && d > latest ? d : latest;
@@ -216,7 +214,7 @@ function buildGameDescription(game, items, standalone) {
   const standaloneCount = (standalone || []).length;
   if ((!items.length && !standaloneCount) || GAME_DESC_LEGACY_GAMES.has(game)) {
     return gameDisplayName(game) + "を実況しているVTuberの再生リスト・動画をまとめて紹介。実況VTuber" + streamers.length + "組・再生リスト" + items.length + "件" +
-      (totalVideos ? "・動画" + totalVideos + "本" : "") + (lastUpdated ? "(最終更新: " + formatDate(lastUpdated) + ")" : "") + "。";
+      (lastUpdated ? "(最終更新: " + formatDate(lastUpdated) + ")" : "") + "。";
   }
   const named = [];
   let chars = 0;
@@ -229,7 +227,6 @@ function buildGameDescription(game, items, standalone) {
     ? (named.length === 2 ? named[0] + "と" + named[1] : named.join("、"))
     : named.join("、") + "など" + streamers.length + "組";
   const details = [];
-  if (totalVideos) details.push("動画" + totalVideos + "本");
   if (lastUpdated) details.push("最終更新 " + formatDate(lastUpdated));
   // 件数は実在するものだけ書く: 再生リストのみ / 再生リスト・単発実況 / 単発実況のみ
   const contents = [];
@@ -328,10 +325,6 @@ function buildGameDescription(game, items, standalone) {
     items.forEach((p) => streamerNames.add(p.streamer));
     standalone.forEach((p) => streamerNames.add(p.streamer));
 
-    const totalVideos =
-      items.reduce((sum, p) => sum + (p.videoCount || 0), 0) +
-      standalone.reduce((sum, p) => sum + standalonePlayCount(p), 0);
-
     const lastUpdated = items.reduce((latest, p) => {
       const d = p.updatedDate || p.addedDate || "";
       return d && d > latest ? d : latest;
@@ -339,7 +332,6 @@ function buildGameDescription(game, items, standalone) {
 
     document.getElementById("stat-streamers").textContent = streamerNames.size ? formatNumberJa(streamerNames.size) + "組" : "-";
     document.getElementById("stat-playlists").textContent = formatNumberJa(items.length) + "件";
-    document.getElementById("stat-videos").textContent = totalVideos ? formatNumberJa(totalVideos) + "本" : "-";
     document.getElementById("stat-updated").textContent = lastUpdated ? formatDate(lastUpdated) : "-";
 
     // ---------- 実況データサマリー ----------
@@ -358,7 +350,6 @@ function buildGameDescription(game, items, standalone) {
         : formatNumberJa(streamerNames.size) + "名のVTuberによる" + formatNumberJa(items.length) + "件の実況再生リストを掲載しています。";
 
       const detailParts = [];
-      if (totalVideos > 0) detailParts.push("登録動画は" + formatNumberJa(totalVideos) + "本");
       if (lastUpdated) detailParts.push("最終更新は" + formatDateJa(lastUpdated) + "です");
       if (detailParts.length) summaryText += detailParts.join("、") + "。";
 
@@ -387,21 +378,20 @@ function buildGameDescription(game, items, standalone) {
       return subset.every((p) => mainIds.has(p.id));
     }
 
-    // ---------- 動画数の多い実況(上位3件) ----------
-    // 並びは従来と同じ calculatePopularity 降順。popularity は全件未設定のため、実際の基準は登録動画数(videoCount)。
-    // 見出しを実際の基準に合わせ(QUALITY-06C)、各行に動画数を出す。選定・件数・並び順は変えない。
-    // 「最近更新」は「再生リストを探す」の並び替えと役割が重複するため、
-    // ゲーム詳細ページの表示からは削除した(データ・他ページの機能はそのまま)。
+    // ---------- 最近追加された実況(上位3件) ----------
+    // 並びは、ぶいゲーに登録した日(addedDate=運営者の登録データ)の新しい順。YouTube 由来の動画数・更新日では並べない
+    // (DISCOVER-187F-R: 動画数による横断的な順位付けをやめた)。同じ日付のものは元の並びを保つ。
     const popularItems = items
-      .slice()
-      .sort((a, b) => calculatePopularity(b) - calculatePopularity(a))
+      .map((p, i) => ({ p: p, i: i }))
+      .sort((x, y) => String(y.p.addedDate || "").localeCompare(String(x.p.addedDate || "")) || x.i - y.i)
+      .map((x) => x.p)
       .slice(0, 3);
 
     const featuredSection = document.getElementById("game-featured-section");
 
     if (featuredSection && popularItems.length && !isSameItemSet(popularItems, items)) {
       featuredSection.hidden = false;
-      renderPlaylistDiscoverList("game-popular-list", popularItems, "", { showGame: false, showVideoCount: true });
+      renderPlaylistDiscoverList("game-popular-list", popularItems, "", { showGame: false, dateField: "added", dateLabel: " 追加", showRank: false });
     }
 
     // ---------- このゲームを実況しているVTuber ----------
@@ -420,7 +410,7 @@ function buildGameDescription(game, items, standalone) {
 
     const streamerList = streamerOrder
       .map((name) => ({ name: name, stat: streamerStats[name] }))
-      .sort((a, b) => b.stat.videoCount - a.stat.videoCount || a.name.localeCompare(b.name, "ja"));
+      .sort((a, b) => a.name.localeCompare(b.name, "ja"));
 
     // 実況しているVTuberは全員をリンクとして描画する。多いゲーム(最大200組超)でもページが長くならないよう、
     // 最初の10組だけを表示し、残りは <details> の中に入れて折りたたむ(開閉はブラウザ標準の機能で、

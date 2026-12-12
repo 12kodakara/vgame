@@ -36,7 +36,7 @@ function computeGenrePage(playlists, genreId) {
   const dateOf = (p) => p.updatedDate || p.addedDate || "";
   const recent = items.slice().sort((a, b) => cmpName(dateOf(b), dateOf(a)) || cmpName(a.id, b.id)).slice(0, GENRE_RECENT_LIMIT);
   return {
-    stats: { games: gameList.length, streamers: streamerList.length, playlists: items.length, videos: items.reduce((sum, p) => sum + (p.videoCount || 0), 0) },
+    stats: { games: gameList.length, streamers: streamerList.length, playlists: items.length },
     games: gameList,
     streamers: streamerList,
     recent: recent,
@@ -76,7 +76,6 @@ function buildGenreDescription(genreId, page) {
     document.getElementById("stat-games").textContent = formatNumberJa(page.stats.games) + "作品";
     document.getElementById("stat-streamers").textContent = formatNumberJa(page.stats.streamers) + "組";
     document.getElementById("stat-playlists").textContent = formatNumberJa(page.stats.playlists) + "件";
-    document.getElementById("stat-videos").textContent = page.stats.videos ? formatNumberJa(page.stats.videos) + "本" : "-";
 
     // ゲーム一覧(最初の20件を表示し、残りは <details> 内。リンクは最初から DOM にある)
     const GAMES_SHOWN = 20;

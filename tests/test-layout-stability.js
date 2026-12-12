@@ -51,9 +51,7 @@ check('2e. 再生リストの多いゲームの確保量の前提(ul 余白 4px/
 check('2f. 再生リストの多いゲームは空の間だけ5件分を確保', has('.sidebar-popular-list:empty', 'min-height: calc(12px + 5 * (0.78rem * 1.7 + 7px) - 1px)'));
 const common = read('common.js');
 check('2g. 再生リストの多いゲームは JS が常に上位5件を描画する(確保量の前提)', /\.slice\(0, 5\);[\s\S]{0,200}list\.innerHTML = "";/.test(common) && /function initSidebarPopular\(\)/.test(common));
-check('2h. 「動画数の多いゲーム」は空の間だけ 356px(5件)を確保', /#discover-popular-games:empty\{min-height:356px\}/.test(noComments));
-const summaryCtx = {}; vm.createContext(summaryCtx); vm.runInContext(read('data-home.js'), summaryCtx);
-check('2i. data-home.js の動画数の多いゲームは5件(確保量の前提)', vm.runInContext('HOME_SUMMARY.topGames.length', summaryCtx) === 5);
+check('2h. 「今週のおすすめゲーム」(旧: 動画数の多いゲーム)は運営者の登録があるときだけ表示する欄(既定は hidden)で、空の高さの確保は不要。旧 #discover-popular-games の確保は削除済み', /id="picked-games-section" hidden/.test(read('index.html')) && !/#discover-popular-games/.test(noComments));
 
 // ---- 3. 一覧の描画前 ----
 check('3a. 一覧(#grid)が空の間はページ送りを出さない', has('main:has(#grid:empty) #pagination', 'display: none'));
@@ -62,7 +60,8 @@ check('3b. 一覧(#grid / #category-list / ジャンル別ページの #genre-ga
 check('3c. .wiki-body 自体には無条件の min-height を付けない(描画後に空白を残さない)', !/min-height/.test(rule('.wiki-body') || ''));
 check('3d. フッターを常時隠すルールが無い(隠すのは body.is-loading の初回描画前だけ。09D)', !/(^|\n)\.wiki-footer[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/.test(noComments));
 check('3e. 見つからないページでは本文の高さの確保を外す(renderNotFoundPage が body に目印を付ける)', /function renderNotFoundPage\(opts\) \{[\s\S]{0,200}document\.body\.classList\.add\("is-not-found-page"\)/.test(common));
-for (const page of ['ranking.html', 'new.html', 'playlists.html', 'game.html', 'streamer.html']) {
+check('3f0. ranking.html(おすすめ実況): 静的な探し方の入口(#picks-hub)が最初から表示され、おすすめの表(#picks-view)は hidden で始まる(未登録でも空白にならない)', /<div id="picks-hub">/.test(read('ranking.html')) && /<div id="picks-view" hidden>/.test(read('ranking.html')));
+for (const page of ['new.html', 'playlists.html', 'game.html', 'streamer.html']) {
   const html = read(page);
   const main = (/<main[\s\S]*<\/main>/.exec(html) || [''])[0];
   check('3f. ' + page + ': <main> 内に空の #grid・#pagination・#result-count がある(対策の前提)',

@@ -37,17 +37,13 @@ for (const f of ['data-core.js', 'data-playlists.js', 'data-home.js']) vm.runInC
 const playlists = vm.runInContext('PLAYLISTS', ctx);
 const s = JSON.parse(JSON.stringify(vm.runInContext('HOME_SUMMARY', ctx)));
 const popularity = (p) => (p && (p.popularity || p.videoCount)) || 0;   // common.js calculatePopularity と同じ定義であることは 5. で確認
-check('2a. version = 3', s.version === 3);
+check('2a. version = 4(動画数の合算による topGames を廃止)', s.version === 4);
 check('2b. 掲載件数が PLAYLISTS の件数と一致', s.playlistCount === playlists.length, s.playlistCount + ' / ' + playlists.length);
 check('2c. ゲーム数が PLAYLISTS のゲーム種類数と一致', s.gameCount === new Set(playlists.map((p) => p.game)).size);
 check('2d. VTuber数が PLAYLISTS の実況者種類数と一致', s.streamerCount === new Set(playlists.map((p) => p.streamer)).size);
-const scoreBy = (key) => { const m = new Map(); for (const p of playlists) { const k = p[key]; const v = m.get(k) || { score: 0, count: 0 }; v.score += popularity(p); v.count++; m.set(k, v); } return m; };
-const gameScore = scoreBy('game'), streamerScore = scoreBy('streamer');
-const sortedDesc = (arr, m) => arr.every((x, i) => i === 0 || m.get(arr[i - 1].key).score >= m.get(x.key).score);
-check('2e. 動画数の多いゲームは5件・動画数降順・件数が実データと一致', s.topGames.length === 5 && sortedDesc(s.topGames, gameScore) && s.topGames.every((x) => gameScore.get(x.key).count === x.count));
-const maxGame = Math.max(...[...gameScore.values()].map((v) => v.score));
-check('2f. 動画数の多いゲーム1位が全ゲーム中の最高スコア', gameScore.get(s.topGames[0].key).score === maxGame);
-check('2g. トップの「登録動画:N本」は順位決定に使った動画数(再生リストの動画数合計)と一致', s.topGames.every((x) => gameScore.get(x.key).score === x.videos));
+check('2e. 「動画数の多いゲーム」の集計(topGames)を持たない。YouTube の動画数を合算した順位を作らない(DISCOVER-187F-R)', !('topGames' in s) && !/topGames|aggregateBy/.test(read('home.js') + read('generate-home-data.js')));
+check('2f. トップは運営者おすすめ(data/picks.js)のゲームだけを表示し、未登録なら欄ごと非表示(動画数・順位の表示なし)', /picked-games-section/.test(read('index.html')) && /id="picked-games-section" hidden/.test(read('index.html')) && /if \(!shown\.length\) \{ section\.hidden = true; return; \}/.test(read('home.js')) && !/動画数の多いゲーム|discover-popular-games/.test(read('index.html') + read('home.js')));
+check('2g. おすすめゲームの選び方に数値(videoCount・popularity・件数)を使わない(週替わりの入れ替えは位置のずらしだけ)', (() => { const f = read('home.js'); const a = f.indexOf('function weeklyPickedGames'); const b = f.indexOf('function computeHomeSummary'); const body = f.slice(a, b); return a > 0 && b > a && !/videoCount|popularity|calculatePopularity|\.sort\(/.test(body); })());
 // 2g(人気VTuber上位10件)は 7. へ移した(「今週のおすすめVTuber」の週替わり選出に置き換えた)
 const dateOf = (p) => new Date(p.updatedDate || p.addedDate).getTime();
 const recentExcluded = new Set(['博衣こより']);
@@ -63,7 +59,7 @@ const index = read('index.html');
 const scripts = [...index.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
 check('3a. index.html は data-home.js を読み込む', scripts.includes('data-home.js'), scripts.join(', '));
 check('3b. index.html は data-playlists.js を初期読み込みしない', !scripts.includes('data-playlists.js'));
-check('3c. 読み込み順が data-core → data-counts → data-home → common → home', JSON.stringify(scripts) === JSON.stringify(['data-core.js', 'data-counts.js', 'data-home.js', 'common.js', 'home.js']), scripts.join(', '));
+check('3c. 読み込み順が data-core → data-counts → data-home → data/picks.js → common → home', JSON.stringify(scripts) === JSON.stringify(['data-core.js', 'data-counts.js', 'data-home.js', 'data/picks.js', 'common.js', 'home.js']), scripts.join(', '));
 check('3d. index.html の <body> に data-lazy-playlists がある(検索サジェスト用の遅延読み込み)', /<body (?:class="is-loading" )?data-lazy-playlists>/.test(index));
 check('3e. canonical / og:url / description / og:title は従来どおり', /<link rel="canonical" href="https:\/\/vgame-navi\.jp\/">/.test(index) && /<meta property="og:url" content="https:\/\/vgame-navi\.jp\/">/.test(index) && /<meta name="description" content="VTuberのゲーム実況を探す。/.test(index) && /<meta property="og:title"/.test(index));
 
@@ -92,7 +88,7 @@ const missingTargets = localHrefs.map((h) => h.split('?')[0]).filter((h) => !fs.
 check('6a. index.html の内部リンク先がすべて存在する', missingTargets.length === 0, missingTargets.join(', '));
 check('6b. ゲーム一覧(games.html)・VTuber一覧(streamers.html)への導線がある', localHrefs.includes('games.html') && localHrefs.includes('streamers.html'));
 check('6c. ゲーム詳細・VTuber詳細・事務所別一覧への導線を home.js が描画する',
-  /a\.href = gameUrl\(item\.key\)/.test(home) && /createStreamerCard\(c\[0\], c\[1\]\)/.test(home) && /"streamers\.html\?agency="/.test(home)
+  /a\.href = gameUrl\(e\.name\)/.test(home) && /createStreamerCard\(c\[0\], c\[1\]\)/.test(home) && /"streamers\.html\?agency="/.test(home)
   && /function gameUrl\(gameName\) \{\s*return "game\.html\?game=" \+ encodeURIComponent\(gameName\);/.test(common)
   && /function streamerUrl\(streamerName\) \{\s*return "streamer\.html\?streamer=" \+ encodeURIComponent\(streamerName\);/.test(common));
 check('6d. 検索フォーム(サイドバー・トップ)は search.html へ送信する',

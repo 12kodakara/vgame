@@ -4,37 +4,10 @@
  * トップページは数MBある data-playlists.js の代わりにこれを読み込んで初期表示する。
  */
 const HOME_SUMMARY = {
-  "version": 3,
+  "version": 4,
   "playlistCount": 6803,
   "gameCount": 943,
   "streamerCount": 281,
-  "topGames": [
-    {
-      "key": "Minecraft",
-      "count": 366,
-      "videos": 13455
-    },
-    {
-      "key": "Apex Legends",
-      "count": 116,
-      "videos": 9331
-    },
-    {
-      "key": "VALORANT",
-      "count": 91,
-      "videos": 4753
-    },
-    {
-      "key": "Grand Theft Auto V",
-      "count": 203,
-      "videos": 3410
-    },
-    {
-      "key": "スプラトゥーン3",
-      "count": 96,
-      "videos": 2712
-    }
-  ],
   "recentUpdated": [
     {
       "id": "holo-043",

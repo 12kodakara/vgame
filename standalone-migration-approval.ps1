@@ -439,11 +439,11 @@ function Get-MigrationAddedDate($play, [datetime]$now) {
 # ---------------------------------------------------------------
 # 派生データの作り直し(移行を適用した後だけ呼ぶ)。既存の生成コマンドをそのまま使う:
 #   generate-counts.ps1(件数バッジ data-counts.js)/ generate-home-data.js(トップ data-home.js)/ generate-detail-data.js(data\)/
-#   generate-list-data.js(新着 data-new.js・ランキング data-ranking.js)/ generate-genre-data.js(data-genres.js)
+#   generate-list-data.js(新着 data-new.js)/ generate-genre-data.js(data-genres.js)
 #   作り直した後に node の各 --check で最新かを確かめる。どれも「内容が同じなら書き換えない」ので、再実行しても変わらない
 #   返り値: ok / steps(name・ok・output)/ changed(内容が変わったファイル)
 # ---------------------------------------------------------------
-$script:MigrationDerivedFiles = @('data-counts.js', 'data-home.js', 'data-new.js', 'data-ranking.js', 'data-genres.js')
+$script:MigrationDerivedFiles = @('data-counts.js', 'data-home.js', 'data-new.js', 'data-genres.js')
 function Get-MigrationDerivedHashes([string]$root) {
   $h = @{}
   foreach ($f in $script:MigrationDerivedFiles) { $p = Join-Path $root $f; if (Test-Path -LiteralPath $p) { $h[$f] = Get-MigrationFileHash $p } }

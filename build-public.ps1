@@ -66,7 +66,7 @@ $cssFiles = @("style.css")
 
 # ブラウザで実行されるJavaScript(データ本体 + 各ページ専用スクリプト + 共通処理)
 $jsFiles = @(
-  "data-core.js", "data-counts.js", "data-home.js", "data-ranking.js", "data-new.js", "data-genres.js", "data-playlists.js", "data-standalone.js",
+  "data-core.js", "data-counts.js", "data-home.js", "data-new.js", "data-genres.js", "data-playlists.js", "data-standalone.js",
   "data-series.js",  # ゲーム詳細が公開中のシリーズへの導線に使う(数KB。シリーズページ本体は公開シリーズがあるときだけ下で追加)
   "data-game-editorial.js",
   "data-affiliate.js",  # ゲーム詳細の関連商品(楽天アフィリエイト・手動登録)
@@ -105,7 +105,7 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
     if ($LASTEXITCODE -ne 0) { Write-Error "$gen が失敗しました。"; exit 1 }
   }
 } else {
-  Write-Warning "Node.js が見つからないため派生データ(data-home.js / data-ranking.js / data-new.js / data/)を再生成できませんでした(既存のファイルをそのまま使います)。"
+  Write-Warning "Node.js が見つからないため派生データ(data-home.js / data-new.js / data/)を再生成できませんでした(既存のファイルをそのまま使います)。"
 }
 
 # ゲームシリーズページ(series.html)は、公開するシリーズが1件以上あるときだけ含める
@@ -182,6 +182,14 @@ foreach ($kind in @("games", "streamers")) {
     $copiedCount++
   }
 }
+
+# 運営者おすすめ(data/picks.js。ranking.html とトップが読み込む。運営者が手で管理する独立ファイル)
+$picksSrc = Join-Path $scriptDir "data\picks.js"
+if (-not (Test-Path $picksSrc)) { Write-Error "運営者おすすめ data\picks.js が見つかりません。"; exit 1 }
+$picksDst = Join-Path $publicDir "data"
+New-Item -ItemType Directory -Path $picksDst -Force | Out-Null
+Copy-Item -Path $picksSrc -Destination (Join-Path $picksDst "picks.js") -Force
+$copiedCount++
 
 # サイト内でローカル画像を置く場合の慣例(例: images/streamers/○○.jpg)に備えて、
 # images フォルダが存在する場合はまるごとコピーする(現状は無くてもエラーにしない)。

@@ -54,8 +54,8 @@ const expStreamers = Object.entries(streamers).map(([k, v]) => [k, v.g.size, v.n
 const dateOf = (p) => p.updatedDate || p.addedDate || '';
 const expRecent = h.slice().sort((a, b) => cmp(dateOf(b), dateOf(a)) || cmp(a.id, b.id)).slice(0, 10);
 const H = DATA.genres.horror;
-check('3a. 統計(ゲーム・VTuber・再生リスト・動画)が全件からの計算と一致',
-  JSON.stringify(H.stats) === JSON.stringify({ games: expGames.length, streamers: expStreamers.length, playlists: h.length, videos: h.reduce((s, p) => s + (p.videoCount || 0), 0) }), JSON.stringify(H.stats));
+check('3a. 統計(ゲーム・VTuber・再生リスト)が全件からの計算と一致。複数のチャンネルの動画数の合算(videos)は持たない(DISCOVER-187F-R)',
+  JSON.stringify(H.stats) === JSON.stringify({ games: expGames.length, streamers: expStreamers.length, playlists: h.length }), JSON.stringify(H.stats));
 check('3b. ゲーム一覧 = 実況VTuber数 → 再生リスト数 → 名前(文字コード順)', JSON.stringify(H.games) === JSON.stringify(expGames));
 check('3c. VTuber一覧 = 実況した作品数 → 再生リスト数 → 名前(文字コード順)', JSON.stringify(H.streamers) === JSON.stringify(expStreamers));
 check('3d. 最近更新 = 更新日(なければ追加日)が新しい10件、同日は id 順・レコードは元データのまま', JSON.stringify(H.recent) === JSON.stringify(expRecent));
