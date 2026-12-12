@@ -211,6 +211,6 @@ function buildSeriesSummary(def, page) {
     );
   }
 
-  const standalonePlays = typeof STANDALONE_PLAYS === "undefined" ? [] : STANDALONE_PLAYS;
+  const standalonePlays = getAllStandalone();
   loadPlaylistsData().then(() => render(computeSeriesPage(getAllPlaylists(), standalonePlays, def)));
 })();

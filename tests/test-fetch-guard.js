@@ -133,12 +133,16 @@ try {
   fs.writeFileSync(dp, mockData);
   const sp = path.join(tmp, 'state.json');
   const ex = () => cp.spawnSync(process.execPath, [path.join(ROOT, 'export-fetch-record.js'), '--state', sp, '--data', dp, '--prev', rp, '--out', rp, '--now', iso(NOW)], { encoding: 'utf8' });
-  const beforeRec = fs.readFileSync(rp, 'utf8');
+  const itemsBefore = JSON.stringify(E.readFetched(fs.readFileSync(rp, 'utf8')).items);
   let x = ex();
-  check('2l. 取得状態が無い場合: 前回の記録を変えず、警告を出す(延長しない)', x.status === 0 && fs.readFileSync(rp, 'utf8') === beforeRec && /取得状態が missing/.test(x.stdout));
+  const afterFirst = fs.readFileSync(rp, 'utf8');
+  check('2l. 取得状態が無い場合: 前回の記録(items)を変えず、警告を出す(延長しない)。猶予の開始日(graceStart)だけが最初に一度記録される', x.status === 0 && JSON.stringify(E.readFetched(afterFirst).items) === itemsBefore && E.readFetched(afterFirst).graceStart === '2026-12-13' && /取得状態が missing/.test(x.stdout));
   fs.writeFileSync(sp, '{broken');
   x = ex();
-  check('2m. 取得状態が壊れている場合も同様', x.status === 0 && fs.readFileSync(rp, 'utf8') === beforeRec && /取得状態が corrupt/.test(x.stdout));
+  check('2m. 取得状態が壊れている場合も同様で、2回目以降は記録が変わらない(graceStart は変わらない)', x.status === 0 && fs.readFileSync(rp, 'utf8') === afterFirst && /取得状態が corrupt/.test(x.stdout));
+  // 猶予の開始日は後の実行で動かない(延長できない)
+  const later = cp.spawnSync(process.execPath, [path.join(ROOT, 'export-fetch-record.js'), '--state', sp, '--data', dp, '--prev', rp, '--out', rp, '--now', iso(NOW + 30 * DAY)], { encoding: 'utf8' });
+  check('2n. 後日の実行でも graceStart は動かない', later.status === 0 && E.readFetched(fs.readFileSync(rp, 'utf8')).graceStart === '2026-12-13');
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 
 // ---- 3. 表示の期限ガード(common.js): データ全体を使うページと、生成データを使うページ ----

@@ -186,7 +186,7 @@ try {
   Check "4b. 大文字小文字だけ違うIDの本数は使わない" ($r.text -ceq $c.before) (Counts $r.text)
   $c = New-Case @((Entry "a" "PLa" $null)); Reset-Mock @{ PLa = (New-Detail 22) }
   $r = Invoke-Refresh $c "no-videocount-line"
-  Check "4c. videoCount の無いエントリに行を追加しない" ($r.text -notmatch "videoCount")
+  Check "4c. videoCount の無いエントリには、取得できた本数の行を addedDate の前に追加する(期限切れで削除された動画数を戻せる。DISCOVER-187F-T-1)" ($r.text -match "videoCount: 22," -and $r.text -match "(?s)videoCount: 22,\s+addedDate:" -and ([regex]::Matches($r.text, "videoCount")).Count -eq 1)
   $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
   '{"PLa":{"itemCount":22,"date":"2026-01-10"}}' | Set-Content -Path $c.cache -Encoding UTF8
   $r = Invoke-Refresh $c "drift-backfill"
@@ -367,8 +367,8 @@ try {
   Check "7e. キャッシュは前の手順がすべて成功したときだけ保存(always を使わない)" ($save -match "if: success\(\) && steps\.secret\.outputs\.has_key == 'true'" -and $save -notmatch "always\(\)|failure\(\)" -and $save -match "actions/cache/save@v5" -and $save -match "steps\.cache\.outputs\.cache-primary-key" -and $wf -notmatch "uses: actions/cache@")
   Check "7f. 復元キーは実行ID+再実行番号、同じ接頭辞で過去分を復元" ($restore -match "actions/cache/restore@v5" -and $restore -match 'key: playlist-meta-cache-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}' -and $restore -match "restore-keys: playlist-meta-cache-")
   Check "7g. 記録は7日(30日を超えて API 由来のデータを残さない。DISCOVER-187F-T)・実行ID+再実行番号の名前・失敗時も保存" ($up -match "if: always\(\)" -and $up -match "retention-days: 7\b" -and $up -notmatch "retention-days: 90" -and $up -match 'name: playlist-refresh-report-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}' -and $up -match 'path: \$\{\{ runner\.temp \}\}/playlist-refresh-report\.json')
-  Check "7h. 失敗を隠す設定は「取得日時の記録」の1か所だけ(失敗は結果の表示に出す)で、結果の区別を表示する" (([regex]::Matches($wf, "continue-on-error")).Count -eq 1 -and $steps["取得日時の記録を更新し、29日以上の API 由来の項目を削除"] -match "continue-on-error: true" -and $res -match "steps\.record\.outcome" -and (At "データ更新と記録保存の結果を表示") -eq ($order.Count - 1) -and $res -match "steps\.upload\.outcome" -and $res -match "steps\.commit\.outcome")
-  Check "7i. 実行時刻・権限は従来のまま、commit と再生成は差分があるときだけ" ($wf -match 'cron: "0 19 \* \* \*"' -and $wf -match "permissions:\n  contents: write\n  pages: write\n\n" -and $steps["差分があれば commit して push"] -match "if: steps\.diff\.outputs\.changed == 'true' \|\| steps\.record\.outputs\.changed == 'true'" -and $steps["GitHub Pages のビルドを要求"] -match "if: steps\.diff\.outputs\.changed == 'true' \|\| steps\.record\.outputs\.changed == 'true'" -and $steps["差分があれば commit して push"] -notmatch "report")
+  Check "7h. 失敗を隠す設定は「取得日時の記録」「単発実況の取り直し」の2か所だけ(失敗は結果の表示に出す。期限切れの検査は失敗を隠さない)で、結果の区別を表示する" (([regex]::Matches($wf, "continue-on-error")).Count -eq 2 -and $steps["取得日時の記録を更新し、29日以上の API 由来の項目を削除"] -match "continue-on-error: true" -and $steps["単発実況の動画を取り直す"] -match "continue-on-error: true" -and $steps["期限切れの API 由来データが残っていないことを確認"] -notmatch "continue-on-error" -and $res -match "steps\.record\.outcome" -and $res -match "steps\.expiry_check\.outcome" -and (At "データ更新と記録保存の結果を表示") -eq ($order.Count - 1) -and $res -match "steps\.upload\.outcome" -and $res -match "steps\.commit\.outcome")
+  Check "7i. 実行時刻・権限は従来のまま、commit と再生成は差分があるときだけ" ($wf -match 'cron: "0 19 \* \* \*"' -and $wf -match "permissions:\n  contents: write\n  pages: write\n\n" -and $steps["差分があれば commit して push"] -match "if: steps\.expiry_check\.outcome != 'failure' && \(steps\.diff\.outputs\.changed == 'true' \|\| steps\.record\.outputs\.changed == 'true'\)" -and $steps["GitHub Pages のビルドを要求"] -match "if: steps\.diff\.outputs\.changed == 'true' \|\| steps\.record\.outputs\.changed == 'true'" -and $steps["差分があれば commit して push"] -notmatch "report")
 
   Write-Output "8. 取得状態の入力(-ResultPath)"
   $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 9), (Entry "z" "PLz" 3)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 0) }

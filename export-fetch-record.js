@@ -29,11 +29,12 @@ function readPlaylists(dataJs) {
   return ctx.__P.map((p) => ({ id: p.id, playlistId: p.playlistId }));
 }
 function readFetched(js) {
-  if (!js) return { version: 1, updatedAt: '', graceUntil: '', items: {} };
+  if (!js) return { version: 1, updatedAt: '', graceStart: '', graceUntil: '', items: {} };
   const ctx = {}; vm.createContext(ctx);
   vm.runInContext(js + '\nthis.__F = FETCHED;', ctx, { timeout: 5000 });
   const f = JSON.parse(JSON.stringify(ctx.__F));
   if (!f || f.version !== 1 || typeof f.items !== 'object' || !f.items) throw new Error('data-fetched.js の形式が不正です');
+  if (typeof f.graceStart !== 'string') f.graceStart = '';
   return f;
 }
 
@@ -55,7 +56,9 @@ function buildRecord({ state, playlists, prev, nowIso }) {
     if (o) { items[id].o = o; withO++; }
     if (d) { items[id].d = d; withD++; }
   }
-  return { record: { version: 1, updatedAt: nowIso.slice(0, 10), graceUntil: (prev && prev.graceUntil) || '', items }, stats: { registered: ids.length, withO, withD, unknown } };
+  // graceStart: 取得日時が不明な項目の表示猶予の開始日。最初の実行で一度だけ記録し、以後は変えない(猶予を延ばさない)
+  const graceStart = (prev && prev.graceStart && FA.parseUtc(prev.graceStart) !== null) ? prev.graceStart : nowIso.slice(0, 10);
+  return { record: { version: 1, updatedAt: nowIso.slice(0, 10), graceStart, graceUntil: (prev && prev.graceUntil) || '', items }, stats: { registered: ids.length, withO, withD, unknown } };
 }
 
 function renderRecord(r) {
@@ -64,11 +67,13 @@ function renderRecord(r) {
     '/**',
     ' * YouTube API 由来の項目の「取得日時」の公開記録(自動生成。export-fetch-record.js。手編集しないこと)。',
     ' * API の値は含まない(サイト内 id と UTC の日付だけ)。o=概要の取得(動画数。7日単位に切り下げ) / d=明細の取得(最近更新日・サムネイル)。',
-    ' * 記録の無い再生リストは取得日時不明として扱う(現在日時で補完しない)。graceUntil は運営者が判断して設定する(取得日時が不明な項目を表示してよい期限)。',
+    ' * 記録の無い再生リストは取得日時不明として扱う(現在日時で補完しない)。不明な項目の表示猶予は graceStart(最初の記録の日)から21日までで、',
+    ' * graceUntil で短くはできるが延ばせない(fetch-age.js の graceEndMs と UNKNOWN_HARD_LIMIT が上限)。',
     ' */',
     'const FETCHED = {',
     '  version: 1,',
     '  updatedAt: ' + JSON.stringify(r.updatedAt) + ',',
+    '  graceStart: ' + JSON.stringify(r.graceStart || '') + ',',
     '  graceUntil: ' + JSON.stringify(r.graceUntil) + ',',
     '  items: {',
     ...lines,

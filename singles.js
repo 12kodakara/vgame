@@ -6,7 +6,7 @@
  * サイトへの登録日(addedDate)は表示にも並べ替えの対象にも使わない(日付が同じ行の順にだけ使う)。
  */
 (function () {
-  const plays = typeof STANDALONE_PLAYS === "undefined" ? [] : STANDALONE_PLAYS;
+  const plays = getAllStandalone();
 
   // 単発・PLなし実況(STANDALONE_PLAYS)がまだ1件も登録されていない間は、
   // 常に「まだ登録されていません」だけが表示される空のページになるため、

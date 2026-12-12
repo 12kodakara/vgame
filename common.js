@@ -68,13 +68,51 @@ function guardPlaylistRecords(list, nowMs) {
     return list.map((p) => { const r = Object.assign({}, p); API_VOLATILE_FIELDS.forEach((f) => { delete r[f]; }); return r; });
   }
   if (typeof FetchAge === "undefined" || typeof FETCHED === "undefined" || !FETCHED || !FETCHED.items) return list;
-  const grace = FETCHED.graceUntil || "";
+  const grace = { start: FETCHED.graceStart || "", until: FETCHED.graceUntil || "" };   // 取得日時が不明な項目の猶予(上限は fetch-age.js が固定。設定では延ばせない)
   let changed = false;
   const out = new Array(list.length);
   for (let i = 0; i < list.length; i++) {
     const p = list[i];
     const g = FetchAge.guardRecord(p, FETCHED.items[p.id], nowMs, grace);
     if (g.removed.length) { changed = true; out[i] = g.record; } else out[i] = p;
+  }
+  return changed ? out : list;
+}
+
+/**
+ * 単発・専用再生リストなし実況の一覧(STANDALONE_PLAYS)に期限ガードを適用して返す(DISCOVER-187F-T-1)。
+ * 動画ごとの取得日時(FETCHED_S.items[動画ID])のうち最も古いものを、その実況の取得日時とする(1本でも不明なら不明)。
+ * 期限切れ(28日以上)・猶予切れの不明は、動画の公開日を外し、API 由来のタイトルを「ゲーム名 実況」に置き換える(登録関係・件数は変えない)。
+ * 規則・記録が読み込まれていない環境では何も変えず元の配列を返す。
+ */
+let _stSrc = null, _stOut = null;
+function getAllStandalone() {
+  if (typeof STANDALONE_PLAYS === "undefined") return [];
+  if (_stSrc === STANDALONE_PLAYS && _stOut) return _stOut;
+  _stSrc = STANDALONE_PLAYS;
+  _stOut = guardStandaloneEntries(STANDALONE_PLAYS, Date.now());
+  return _stOut;
+}
+function standaloneVideoId(url) {
+  const m = /[?&]v=([\w-]{11})(?:[&#]|$)/.exec(String(url || ""));
+  return m ? m[1] : "";
+}
+function guardStandaloneEntries(list, nowMs) {
+  if (typeof FetchAge === "undefined" || typeof FETCHED_S === "undefined" || !FETCHED_S || !FETCHED_S.items) return list;
+  const grace = { start: FETCHED_S.graceStart || "", until: FETCHED_S.graceUntil || "" };
+  let changed = false;
+  const out = new Array(list.length);
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    let oldest = null, unknown = false;
+    (e.videos || []).forEach((v) => {
+      const st = FETCHED_S.items[standaloneVideoId(v && v.url)];
+      if (!st) { unknown = true; return; }
+      if (oldest === null || st < oldest) oldest = st;
+    });
+    const g = FetchAge.guardStandalone(e, unknown ? undefined : oldest, nowMs, grace);
+    if (g.hidden) changed = true;
+    out[i] = g.record;
   }
   return changed ? out : list;
 }
@@ -728,7 +766,7 @@ function createStandaloneThumbnail(item, url, eager, sizes) {
 
 function allPlayEntries() {
   const playlistEntries = getAllPlaylists().map((p) => Object.assign({ format: "series", sourceType: "playlist" }, p));
-  const standaloneEntries = (typeof STANDALONE_PLAYS === "undefined" ? [] : STANDALONE_PLAYS).map((p) => Object.assign({ sourceType: "standalone" }, p));
+  const standaloneEntries = getAllStandalone().map((p) => Object.assign({ sourceType: "standalone" }, p));
   return playlistEntries.concat(standaloneEntries);
 }
 

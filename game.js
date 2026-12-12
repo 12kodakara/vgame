@@ -255,7 +255,7 @@ function buildGameDescription(game, items, standalone) {
     // GAMESに登録済みで再生リストがまだ無いゲームは、従来どおり空のページ(noindex)を表示する。
     const hasAnyPlay =
       items.length > 0 ||
-      (typeof STANDALONE_PLAYS !== "undefined" && STANDALONE_PLAYS.some((p) => p.game === game));
+      (getAllStandalone().some((p) => p.game === game));
     if (!gameCatalogOf(game) && !hasAnyPlay) {
       renderNotFoundPage({
         title: game ? "ゲームが見つかりません" : "ゲームが指定されていません",
@@ -302,7 +302,7 @@ function buildGameDescription(game, items, standalone) {
       metaEl.hidden = false;
     }
 
-    const standalone = (typeof STANDALONE_PLAYS === "undefined" ? [] : STANDALONE_PLAYS).filter((p) => p.game === game);
+    const standalone = getAllStandalone().filter((p) => p.game === game);
     // 単発実況だけのゲームは、空の「再生リストを探す」を先頭に出さない(単発実況の欄が本題になる)
     if (items.length === 0 && standalone.length) document.getElementById("grid").closest("section").hidden = true;
 
@@ -453,7 +453,7 @@ function buildGameDescription(game, items, standalone) {
     if (relatedFromData) {
       relatedCandidates = relatedFromData.map(([name, count]) => ({ name: name, count: count }));
     } else {
-      const index = buildRelatedGamesIndex(getAllPlaylists(), typeof STANDALONE_PLAYS === "undefined" ? [] : STANDALONE_PLAYS, GAMES);
+      const index = buildRelatedGamesIndex(getAllPlaylists(), getAllStandalone(), GAMES);
       relatedCandidates = relatedGamesOf(index, game).map(([name, count]) => ({ name: name, count: count }));
     }
     // まとめ版と収録作品(GAME_COLLECTION_LINKS)は先頭に必ず出す。件数はそのゲームの掲載件数(実況が無いものは出さない)

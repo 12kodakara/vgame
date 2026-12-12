@@ -8,6 +8,12 @@ on:
     # 19:00 UTC = 翌 04:00 JST (アクセスの少ない時間帯)
     - cron: "0 19 * * *"
   workflow_dispatch:
+    inputs:
+      periodic_headroom:
+        description: "定期詳細再取得の余裕率(既定1.1=21日で一巡。移行期に早く一巡させたいときだけ2.0など。1日の対象数は登録件数×余裕率÷21、上限750件・900 unit)"
+        type: string
+        required: false
+        default: "1.1"
 
 permissions:
   contents: write
@@ -77,7 +83,12 @@ jobs:
       - name: 定期詳細再取得の対象を選定
         if: steps.secret.outputs.has_key == 'true'
         id: plan
-        run: node plan-periodic-refresh.js --data data-playlists.js --state playlist-state-cache.json --out "${RUNNER_TEMP}/periodic-plan.json" --period-days 21 --headroom 1.1 --max-ids 750
+        env:
+          HEADROOM_INPUT: ${{ inputs.periodic_headroom }}
+        run: |
+          headroom="${HEADROOM_INPUT:-1.1}"
+          if ! [[ "${headroom}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then headroom=1.1; fi
+          node plan-periodic-refresh.js --data data-playlists.js --state playlist-state-cache.json --out "${RUNNER_TEMP}/periodic-plan.json" --period-days 21 --headroom "${headroom}" --max-ids 750
 
       - name: 再生リスト情報を更新
         if: steps.secret.outputs.has_key == 'true'
@@ -109,11 +120,12 @@ jobs:
             git checkout -- data-playlists.js
             exit 1
           fi
-          # videoCount は値の書き換えだけ(行の追加・削除をしない。0 本への書き換えもしない)
+          # videoCount は値の書き換えと、期限切れで削除された行の復元(追加)だけ。行の削除・0 本への書き換えはしない
           count_removed=$(git diff -U0 -- data-playlists.js | grep -cE '^-[[:space:]]*videoCount: ' || true)
           counts=$(git diff -U0 -- data-playlists.js | grep -cE '^\+[[:space:]]*videoCount: ' || true)
           zeros=$(git diff -U0 -- data-playlists.js | grep -cE '^\+[[:space:]]*videoCount: 0+,?[[:space:]]*$' || true)
-          if [ "${count_removed}" != "${counts}" ] || [ "${zeros}" != "0" ]; then
+          # 値の書き換えは削除と追加が同数。期限切れで削除された動画数を戻す行の追加(追加が多い)は許す。削除が追加より多いのは不正
+          if [ "${counts}" -lt "${count_removed}" ] || [ "${zeros}" != "0" ]; then
             echo "::error::videoCount の差分が不正です(削除 ${count_removed} 行 / 追加 ${counts} 行 / 0本 ${zeros} 行)。commit せず元に戻します。"
             git checkout -- data-playlists.js
             exit 1
@@ -126,6 +138,16 @@ jobs:
           echo "counts=${counts}" >> "$GITHUB_OUTPUT"
           echo "videoCount ${counts} 行 / updatedDate ${dates} 行 / thumbnailUrl ${thumbs} 行を更新しました。" >> "$GITHUB_STEP_SUMMARY"
 
+      # 単発・専用再生リストなし実況の動画タイトル・公開日を videos.list(50本で1 unit)で取り直し、取得に成功した日を data-fetched-s.js に記録する(DISCOVER-187F-T-1)。
+      # 取得日時が不明・21日以上たった動画だけ(約1,600本=約32 unit)。失敗してもデータ更新は止めない(期限切れは次の検査が止める)。API キーはこのステップだけ。
+      - name: 単発実況の動画を取り直す
+        if: steps.secret.outputs.has_key == 'true' && steps.refresh.outcome == 'success'
+        id: standalone
+        continue-on-error: true
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: node refresh-standalone-meta.js --data data-standalone.js --record data-fetched-s.js --max-units 100 --period-days 21
+
       # 取得日時の記録(data-fetched.js)の更新と、取得から29日以上たった API 由来の項目の削除(DISCOVER-187F-T)。
       # 記録に入るのは「取得に成功した日」だけ(失敗・試行・単なる実行では延びない)。失敗してもデータ更新の commit は止めない(表示側の期限ガードが残る)。
       - name: 取得日時の記録を更新し、29日以上の API 由来の項目を削除
@@ -137,14 +159,21 @@ jobs:
           # 今回の取得結果を状態に反映してから記録を作る(同じ結果の再処理は無視される。あとの「取得状態を更新」はそのまま)
           node update-playlist-state.js --result "${RUNNER_TEMP}/playlist-refresh-result.json" --state playlist-state-cache.json
           node export-fetch-record.js --state playlist-state-cache.json --data data-playlists.js --prev data-fetched.js --out data-fetched.js
-          node purge-expired-api-data.js --data data-playlists.js --record data-fetched.js --apply
-          if git diff --quiet -- data-fetched.js data-playlists.js; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+          node purge-expired-api-data.js --data data-playlists.js --record data-fetched.js --standalone data-standalone.js --standalone-record data-fetched-s.js --apply
+          if git diff --quiet -- data-fetched.js data-playlists.js data-fetched-s.js data-standalone.js; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+      # 29日以上たった API 由来の項目が公開用データに残っていないことを確認する(DISCOVER-187F-T-1)。残っている(削除処理の失敗など)ときはここで止まり、
+      # 派生データの再生成・commit・push・取得状態の保存を行わない(期限切れのデータを含む公開用データを公開しない・成功日時を進めない)。
+      - name: 期限切れの API 由来データが残っていないことを確認
+        if: steps.secret.outputs.has_key == 'true' && steps.refresh.outcome == 'success'
+        id: expiry_check
+        run: node purge-expired-api-data.js --data data-playlists.js --record data-fetched.js --standalone data-standalone.js --standalone-record data-fetched-s.js --check
 
       # トップページ(data-home.js)・詳細ページ(data/games・data/streamers)・人気ランキング / 新着
       # (data-new.js)は data-playlists.js の代わりに派生データで表示するため、
       # 動画数・更新日・サムネイルが変わったら同じ commit で必ず作り直す。
       - name: 派生データ(トップ・詳細・ランキング・新着)を再生成
-        if: steps.diff.outputs.changed == 'true' || steps.record.outputs.changed == 'true'
+        if: steps.expiry_check.outcome != 'failure' && (steps.diff.outputs.changed == 'true' || steps.record.outputs.changed == 'true')
         id: generate
         run: |
           node generate-home-data.js
@@ -157,12 +186,12 @@ jobs:
           node tests/test-genre-page.js
 
       - name: 差分があれば commit して push
-        if: steps.diff.outputs.changed == 'true' || steps.record.outputs.changed == 'true'
+        if: steps.expiry_check.outcome != 'failure' && (steps.diff.outputs.changed == 'true' || steps.record.outputs.changed == 'true')
         id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data-playlists.js data-fetched.js data-home.js data-new.js data-genres.js data
+          git add data-playlists.js data-fetched.js data-standalone.js data-fetched-s.js data-home.js data-new.js data-genres.js data
           git commit -m "data: refresh playlist metadata" \
             -m "GitHub Actions (${{ github.workflow }} #${{ github.run_number }}) による自動更新。videoCount ${{ steps.diff.outputs.counts }} 行 / updatedDate ${{ steps.diff.outputs.dates }} 行 / thumbnailUrl ${{ steps.diff.outputs.thumbs }} 行。変更したのはこの3項目と、それに伴う派生データ(data-home.js / data-new.js / data/)のみ。"
           git push origin HEAD:main
@@ -198,9 +227,9 @@ jobs:
         id: state
         run: node update-playlist-state.js --result "${RUNNER_TEMP}/playlist-refresh-result.json" --state playlist-state-cache.json
 
-      # commit・push に失敗した実行では保存しない(データが公開されていないのに「取得に成功した日時」だけが残り、期限を延ばすことを防ぐ。DISCOVER-187F-T)。
+      # commit・push に失敗した実行、期限切れの検査で止まった実行では保存しない(データが公開されていないのに「取得に成功した日時」だけが残り、期限を延ばすことを防ぐ。DISCOVER-187F-T)。
       - name: 取得状態のキャッシュを保存
-        if: always() && steps.state.outcome == 'success' && steps.commit.outcome != 'failure'
+        if: always() && steps.state.outcome == 'success' && steps.commit.outcome != 'failure' && steps.expiry_check.outcome != 'failure'
         id: state_save
         uses: actions/cache/save@v5
         with:
@@ -270,6 +299,8 @@ jobs:
           STATE: ${{ steps.state.outcome }}
           STATE_SAVE: ${{ steps.state_save.outcome }}
           RECORD: ${{ steps.record.outcome }}
+          STANDALONE: ${{ steps.standalone.outcome }}
+          EXPIRY: ${{ steps.expiry_check.outcome }}
         run: |
           if [ "${REFRESH}" = "success" ] && [ "${DIFF}" = "success" ] && [ "${CHANGED}" = "false" ]; then
             data="変更なし"
@@ -280,7 +311,8 @@ jobs:
           fi
           level="notice"
           if [ "${data}" = "未反映" ] || [ "${UPLOAD}" != "success" ] || [ "${SUMMARY}" != "success" ]; then level="error"; fi
-          line="データ更新=${data} | 取得日時の記録=${RECORD} | キャッシュ保存ステップ=${CACHE} | 記録のアップロード=${UPLOAD} | 記録の確認=${SUMMARY} | 取得状態の更新=${STATE} | 取得状態の保存=${STATE_SAVE}"
-          if [ "${level}" = "notice" ] && { [ "${STATE}" != "success" ] || [ "${STATE_SAVE}" != "success" ] || [ "${RECORD}" = "failure" ]; }; then level="warning"; fi
+          line="データ更新=${data} | 取得日時の記録=${RECORD} | 単発実況の取り直し=${STANDALONE} | 期限切れの検査=${EXPIRY} | キャッシュ保存ステップ=${CACHE} | 記録のアップロード=${UPLOAD} | 記録の確認=${SUMMARY} | 取得状態の更新=${STATE} | 取得状態の保存=${STATE_SAVE}"
+          if [ "${level}" = "notice" ] && { [ "${STATE}" != "success" ] || [ "${STATE_SAVE}" != "success" ] || [ "${RECORD}" = "failure" ] || [ "${STANDALONE}" = "failure" ]; }; then level="warning"; fi
+          if [ "${EXPIRY}" = "failure" ]; then level="error"; fi
           echo "::${level} title=playlist refresh result::${line}"
           printf '%s\n\n%s\n' "${line}" "キャッシュ保存ステップが success でも「Cache save failed」の警告があれば保存できていません。" >> "$GITHUB_STEP_SUMMARY"

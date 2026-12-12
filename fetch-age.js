@@ -13,6 +13,10 @@
   const POLICY = Object.freeze({ refreshDays: 21, warnDays: 25, hideDays: 28, purgeDays: 29, maxDays: 30 });
   // 項目ごとの取得日時の種類: o=概要の取得(動画数) / d=明細の取得(最近更新日・サムネイル)
   const VOLATILE_FIELDS = Object.freeze({ o: Object.freeze(['videoCount']), d: Object.freeze(['updatedDate', 'thumbnailUrl']) });
+  // 単発・専用再生リストなし実況の動画ごとの項目(s=動画の取得: videos.list)。タイトルは期限切れで運営者の表記(ゲーム名)に置き換える
+  const STANDALONE_FIELDS = Object.freeze(['title', 'publishedDate']);
+  // 取得日時が不明な項目を表示してよい期限の上限(コードで固定。設定では延ばせない)。猶予は1周期(21日)を超えない。
+  const UNKNOWN_HARD_LIMIT = '2027-01-31';
   const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
   const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})Z$/;
 
@@ -48,16 +52,30 @@
   }
 
   /**
-   * 公開表示してよいか。fresh/refresh/warn は表示、hide/purge/invalid は非表示。
-   * unknown(取得日時なし)は graceUntil(UTC日付。例 "2027-01-10")が空なら従来どおり表示し(件数は報告対象)、
-   * graceUntil を過ぎたら非表示にする。取得日時を現在日時で補完することはしない。
+   * 取得日時が不明な項目を表示してよい最終日時(UTC ms)。次の3つのうち最も早いもの(延長できない):
+   *   ・graceStart(猶予の開始日。export-fetch-record.js が最初の実行で一度だけ記録する)+ 21日(=1周期。全項目が取り直される長さ)
+   *   ・graceUntil(運営者が短くするための指定。長くしても上の上限を超えない)
+   *   ・UNKNOWN_HARD_LIMIT(コードで固定した最終期限)
+   * graceStart が空のときも UNKNOWN_HARD_LIMIT が上限になる(無期限に表示し続けない)。指定が読めなければ null(=猶予なし)。
    */
-  function isVisible(state, nowMs, graceUntil) {
+  function graceEndMs(graceStart, graceUntil) {
+    const ends = [parseUtc(UNKNOWN_HARD_LIMIT)];
+    if (graceStart) { const g = parseUtc(graceStart); if (g === null) return null; ends.push(g + POLICY.refreshDays * DAY); }
+    if (graceUntil) { const u = parseUtc(graceUntil); if (u === null) return null; ends.push(u); }
+    return Math.min.apply(null, ends);
+  }
+
+  /**
+   * 公開表示してよいか。fresh/refresh/warn は表示、hide/purge/invalid は非表示。
+   * unknown(取得日時なし)は猶予(graceEndMs)の間だけ表示し、過ぎたら非表示。猶予は設定で延ばせない。
+   * graceInfo は { start, until } か、後方互換で graceUntil(文字列)。取得日時を現在日時で補完することはしない。
+   */
+  function isVisible(state, nowMs, graceInfo) {
     if (state === 'fresh' || state === 'refresh' || state === 'warn') return true;
     if (state === 'unknown') {
-      if (!graceUntil) return true;
-      const g = parseUtc(graceUntil);
-      return g !== null && nowMs < g;   // 猶予の指定が読めないときは安全側(非表示)
+      const gi = typeof graceInfo === 'string' || !graceInfo ? { start: '', until: graceInfo || '' } : graceInfo;
+      const end = graceEndMs(gi.start, gi.until);
+      return end !== null && nowMs < end;
     }
     return false;
   }
@@ -99,12 +117,12 @@
    *   stamp = { o, d }(取得日時。無ければ不明)。videoCount は o、updatedDate・thumbnailUrl は d で判定する。
    *   運営者の登録項目(id・title・streamer・game・genre・playlistId・addedDate など)には触れない。
    */
-  function guardRecord(rec, stamp, nowMs, graceUntil) {
+  function guardRecord(rec, stamp, nowMs, graceInfo) {
     const out = Object.assign({}, rec);
     const removed = [];
     for (const kind of ['o', 'd']) {
       const st = classify(stamp ? stamp[kind] : undefined, nowMs).state;
-      if (isVisible(st, nowMs, graceUntil)) continue;
+      if (isVisible(st, nowMs, graceInfo)) continue;
       for (const f of VOLATILE_FIELDS[kind]) if (f in out) { delete out[f]; removed.push(f); }
     }
     return { record: out, removed };
@@ -131,7 +149,18 @@
     return out;
   }
 
-  const api = { DAY, POLICY, VOLATILE_FIELDS, parseUtc, ageDays, classify, isVisible, schedule, applyAttempt, guardRecord, validUntil };
+  /** 単発実況1件(コピーを返す)。stamp はその実況の動画の取得日時のうち最も古いもの(1本でも不明なら不明)。期限切れなら動画の公開日を外し、動画ごとの API 由来のタイトルを運営者の表記(ゲーム名 実況)に置き換える。 */
+  function guardStandalone(entry, stamp, nowMs, graceInfo) {
+    const st = classify(stamp, nowMs).state;
+    if (isVisible(st, nowMs, graceInfo)) return { record: entry, hidden: false };
+    const out = Object.assign({}, entry);
+    const label = (entry.game || '') + ' 実況';
+    // 実況全体のタイトル(entry.title)は運営者の登録名として触れない。動画ごとのタイトル・公開日(API 由来)だけを扱う
+    if (Array.isArray(entry.videos)) out.videos = entry.videos.map((v) => { const c = Object.assign({}, v); delete c.publishedDate; c.title = label; return c; });
+    return { record: out, hidden: true };
+  }
+
+  const api = { DAY, POLICY, VOLATILE_FIELDS, STANDALONE_FIELDS, UNKNOWN_HARD_LIMIT, graceEndMs, guardStandalone, parseUtc, ageDays, classify, isVisible, schedule, applyAttempt, guardRecord, validUntil };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   globalThis.FetchAge = api;   // ブラウザでは window と同じ。生成スクリプトの vm でも同じ名前で参照できるようにする
 })();

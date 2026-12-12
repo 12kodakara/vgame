@@ -30,7 +30,8 @@
          - itemCount が無い・null・整数でない・負数(取得失敗とみなし、明細フェーズの対象にもしない)
          - itemCount が 0(正常に取得できても書き換えず、該当IDをログに出して人が確認する)
          - 明細フェーズの対象なのに明細取得が終わっていない(失敗・上限・クォータ超過。次回に反映)
-         - videoCount の行が無いエントリ(行は追加しない)
+         - videoCount の行が無いエントリには、今回取得できた本数(1以上)の行を addedDate の前に追加します
+           (取得から29日以上たって期限切れで削除された動画数を、再び取得できたときに戻すため。DISCOVER-187F-T-1)
        -ApplyOnly(キャッシュのみ)と -ThumbOnly では videoCount を変更しません。
        videoCount の変化だけでは updatedDate は変えません。
 
@@ -681,7 +682,15 @@ foreach ($m in $objectMatches) {
   if ($pid_ -and $freshCounts.ContainsKey($pid_)) {
     $new = $freshCounts[$pid_]
     $vm_ = [regex]::Match($block, '(?m)^\s*videoCount:\s*(\d+)')
-    if ($vm_.Success -and [long]$vm_.Groups[1].Value -ne $new) {
+    if (-not $vm_.Success -and $new -gt 0) {
+      # 期限切れで削除された(または元から無かった)動画数を、取得できた本数で戻す。行は addedDate の直前に入れる
+      $am_ = [regex]::Match($block, '(?m)^([ \t]*)addedDate:')
+      if ($am_.Success) {
+        $block = $block.Substring(0, $am_.Index) + $am_.Groups[1].Value + "videoCount: $new," + $nl + $block.Substring($am_.Index)
+        [void]$report.applied.Add([string]$pid_)
+        $stat.countUp++
+      }
+    } elseif ($vm_.Success -and [long]$vm_.Groups[1].Value -ne $new) {
       if ($new -eq 0) {
         if (-not $zeroIds.Contains($pid_)) { $zeroIds.Add($pid_) }
       } else {

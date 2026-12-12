@@ -95,7 +95,7 @@ function applyStreamerPageRole(streamer, role) {
     // STREAMERSに登録済みで再生リストがまだ無いVTuberは、従来どおり空のページ(noindex)を表示する。
     const hasAnyPlay =
       items.length > 0 ||
-      (typeof STANDALONE_PLAYS !== "undefined" && STANDALONE_PLAYS.some((p) => p.streamer === streamer));
+      (getAllStandalone().some((p) => p.streamer === streamer));
     // 見出しのアイコン・所属・YouTubeリンクは、全VTuberが持つ情報のため HTML では最初から表示して
     // 場所を確保している(JS の描画で見出しが伸び、下の内容が押し下げられるレイアウトシフトを防ぐ)。
     // 情報が無い場合(存在しないVTuber等)はここで隠す。
@@ -147,7 +147,7 @@ function applyStreamerPageRole(streamer, role) {
     if (roster && roster.youtube) youtubeLinkEl.href = roster.youtube;
     if (roster && roster.x) xLinkEl.href = roster.x;
 
-    const standalone = (typeof STANDALONE_PLAYS === "undefined" ? [] : STANDALONE_PLAYS).filter((p) => p.streamer === streamer);
+    const standalone = getAllStandalone().filter((p) => p.streamer === streamer);
     // 単発実況だけのVTuberは、空の「すべての再生リスト」を先頭に出さない(単発実況の欄が本題になる)
     if (items.length === 0 && standalone.length) document.getElementById("grid").closest("section").hidden = true;
 

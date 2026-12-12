@@ -5,11 +5,13 @@
  *
  *   items["<サイト内の再生リストid>"] = { o: "YYYY-MM-DD"(概要の取得=動画数。7日単位に切り下げ), d: "YYYY-MM-DD"(明細の取得=最近更新日・サムネイル) }
  *   日付は UTC の日付(実際の取得より古い側へ丸める=安全側)。
- *   graceUntil: 取得日時が不明な項目を表示し続けてよい期限(UTC の日付。空なら従来どおり表示。過ぎたら非表示)。運営者が判断して設定する。
+ *   graceStart: 取得日時が不明な項目の表示猶予の開始日(最初の記録の日。export-fetch-record.js が一度だけ設定。以後は変えない)。
+ *   graceUntil: 猶予を短くするための日付(UTC)。延ばすことはできない(猶予は graceStart から21日まで、コードの上限 UNKNOWN_HARD_LIMIT まで)。
  */
 const FETCHED = {
   version: 1,
   updatedAt: "",
+  graceStart: "",
   graceUntil: "",
   items: {},
 };
