@@ -151,19 +151,20 @@ const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && /googlet
 let tagOk = true, cfgOk = true, offOk = true;
 for (const f of pages) {
   const h = read(f);
-  if ((h.match(/G-D3FY26G29X/g) || []).length !== 4 && (h.match(/G-D3FY26G29X/g) || []).length !== 3) tagOk = false;
+  if (new Set(h.match(/G-[A-Z0-9]{8,}/g)).size !== 1 || (h.match(/googletagmanager\.com\/gtag\/js\?id=G-D3FY26G29X/g) || []).length !== 1) tagOk = false;
   if (!/gtag\('config', 'G-D3FY26G29X', gaCfg\);/.test(h) || (h.match(/gtag\('config'/g) || []).length !== 1) cfgOk = false;
   if (!/window\['ga-disable-G-D3FY26G29X'\] = true;/.test(h)) offOk = false;
 }
 check('5a. ' + pages.length + 'ページすべてで測定IDは G-D3FY26G29X のみ・config は1回', pages.length >= 18 && tagOk && cfgOk, pages.length);
 check('5b. 全ページで localhost / 127.x / file:// は ga-disable で送信を止める(ページビューも対象)', offOk);
 // 実際にインラインスクリプトを動かして確かめる
-function runTag(href, referrer) {
-  const h = read('index.html'); const code = /<script>\s*window\.dataLayer[\s\S]*?<\/script>/.exec(h)[0].replace(/<\/?script>/g, '');
+function runTag(href, referrer, store) {
+  const h = read('index.html'); const code = /<script>\s*\/\/ 管理者の計測除外[\s\S]*?<\/script>/.exec(h)[0].replace(/<\/?script>/g, '');
   const u = new URL(href); const cfg = [];
-  const ctx = { URL, document: { referrer: referrer || '', title: '' }, location: { href: u.href, hostname: u.hostname, protocol: u.protocol }, Date };
+  const appended = [];
+  const ctx = { URL, appended, document: { referrer: referrer || '', title: '', head: { appendChild: (e) => appended.push(e.src) }, createElement: () => ({}) }, localStorage: store === 'throw' ? { getItem() { throw new Error('denied'); } } : { getItem: (k) => (store && store[k]) || null }, location: { href: u.href, hostname: u.hostname, protocol: u.protocol }, Date };
   ctx.window = ctx; vm.createContext(ctx); vm.runInContext(code, ctx);
-  return { disabled: ctx['ga-disable-G-D3FY26G29X'] === true, cfg: ctx.dataLayer.filter((a) => a[0] === 'config')[0] };
+  return { disabled: ctx['ga-disable-G-D3FY26G29X'] === true, cfg: ctx.dataLayer.filter((a) => a[0] === 'config')[0], dl: ctx.dataLayer, appended, optOut: ctx.__vgAnalyticsOptOut };
 }
 let r = runTag('http://localhost:8000/index.html');
 check('5c. localhost で開くと送信を止める。本番では止めない', r.disabled === true && runTag('http://127.0.0.1/').disabled && runTag(PROD).disabled === false);
@@ -171,6 +172,24 @@ r = runTag(PROD + 'search.html?q=' + encodeURIComponent('test@example.invalid') 
 check('5d. ページURL・参照元URLから ?q= を外して送る(他のパラメータは残す)', r.cfg[2].page_location === PROD + 'search.html?x=1' && r.cfg[2].page_referrer === PROD + 'search.html' && !JSON.stringify(r.cfg).includes('example') && !JSON.stringify(r.cfg).includes('secret') && r.cfg[2].page_title === /<title>([^<]*)<\/title>/.exec(read('index.html'))[1], JSON.stringify(r.cfg));
 r = runTag(PROD + 'game.html?game=A');
 check('5e. ?q= が無いページは config に余計な値を付けない', Object.keys(r.cfg[2]).length === 0);
+
+// ---- 6. 管理者の計測除外 ----
+r = runTag(PROD);
+check('6a. 未設定のブラウザは従来どおり計測する(gtag.js を読み込み、config を積み、ga-disable は付けない)', !r.disabled && r.appended.length === 1 && /gtag\/js\?id=G-D3FY26G29X$/.test(r.appended[0]) && r.dl.length === 2 && r.optOut === false);
+r = runTag(PROD, '', { vg_analytics_optout: '1' });
+check('6b. 除外中は初回表示から gtag.js を読み込まず、dataLayer にも何も積まず、ga-disable を付ける', r.disabled && r.appended.length === 0 && r.dl.length === 0 && r.optOut === true);
+r = runTag(PROD + 'search.html?q=x', '', { vg_analytics_optout: '1' });
+check('6c. 除外中は ?q= 付きでも何も積まない', r.dl.length === 0 && r.appended.length === 0);
+r = runTag(PROD, '', 'throw');
+check('6d. localStorage が使えない(例外)ときも落ちず、通常どおり計測する', !r.disabled && r.appended.length === 1 && r.optOut === false);
+r = runTag(PROD, '', { vg_analytics_optout: '0' });
+check('6e. 値が "1" 以外(解除後など)は計測する', !r.disabled && r.appended.length === 1);
+t = load(PROD + 'game.html?game=' + encodeURIComponent(GAME));
+t.ctx.__vgAnalyticsOptOut = true;
+check('6f. 除外中は trackEvent が gtag を呼ばない(全イベント共通の入口)', t.run('trackEvent("x", {})') === false && t.run('trackOnce("k","x",{})') === false && t.sent.length === 0);
+const sp = read('analytics-settings.html');
+check('6g. 設定ページは noindex・GA4タグなし・ナビ/サイトマップからのリンクなし', /name="robots" content="noindex/.test(sp) && !/googletagmanager|gtag\(/.test(sp) && !fs.readdirSync(ROOT).some((f) => /\.(html|js|xml)$/.test(f) && f !== 'analytics-settings.html' && /analytics-settings/.test(read(f))));
+check('6h. 設定ページは localStorage の保存を読み戻して確認し、URLパラメータでは変更しない', /getItem\(KEY\) === '1'\) === value/.test(sp) && !/location\.search|URLSearchParams/.test(sp));
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

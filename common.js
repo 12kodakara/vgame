@@ -2992,6 +2992,7 @@ const _trackedKeys = new Set();
 function isAnalyticsDisabled() {
   try {
     const loc = window.location;
+    if (window.__vgAnalyticsOptOut === true) return true; // 管理者の計測除外(計測除外の設定ページで保存した値)
     return loc.protocol === "file:" || TRACK_DEV_HOST_RE.test(loc.hostname) || /\.local$/.test(loc.hostname);
   } catch (e) {
     return true;

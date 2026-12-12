@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>アクセス解析の設定 | ぶいゲー</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="vgame-controller-touch.png">
+<style>
+.as-status { margin: 12px 0; padding: 12px 14px; border: 1px solid #ddd; border-radius: 6px; font-weight: 700; }
+.as-status.is-off { background: #fff4e5; border-color: #f0b46c; }
+.as-status.is-on { background: #eaf7ee; border-color: #8fcf9f; }
+.as-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+.as-actions button { min-height: 44px; padding: 10px 16px; font: inherit; cursor: pointer; border: 1px solid #a44c40; border-radius: 6px; background: #fff; color: #a44c40; }
+.as-actions button.primary { background: #a44c40; color: #fff; }
+.as-result { margin: 10px 0; min-height: 1.5em; font-weight: 700; }
+.as-result.is-error { color: #b00020; }
+</style>
+</head>
+<body>
+
+<header class="wiki-banner">
+  <div class="wiki-banner-inner">
+    <p class="wiki-banner-title"><a href="index.html"><img src="vgame-logo.png" alt="ぶいゲー" width="840" height="173"><span><span>VTuberゲーム実況・</span><span>再生リストまとめ</span></span></a></p>
+    <button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="wiki-sidebar"><span aria-hidden="true">☰</span> メニュー</button>
+  </div>
+</header>
+
+<div class="wiki-body">
+
+  <aside class="wiki-sidebar" id="wiki-sidebar">
+    <div class="menu-box">
+      <h2 class="menu-box-title">探す</h2>
+      <form class="menu-search" onsubmit="return wikiSearchSubmit(this)">
+        <input type="search" name="q" aria-label="ゲーム名・VTuber を検索">
+        <button type="submit">検索</button>
+      </form>
+      <ul class="menu-list">
+        <li><a href="games.html">🎮 ゲームから探す</a></li>
+        <li><a href="streamers.html">🎥 VTuberから探す</a></li>
+        <li><a href="playlists.html">📺 再生リスト</a></li>
+        <li><a href="singles.html">🎬 単発実況</a></li>
+      </ul>
+    </div>
+
+    <div class="menu-box">
+      <h2 class="menu-box-title">見つける</h2>
+      <ul class="menu-list">
+        <li><a href="ranking.html">🏆 動画数の多い再生リスト</a></li>
+        <li><a href="new.html">🆕 新着／最近更新</a></li>
+        <li><button type="button" class="menu-action" id="sidebar-random-btn">🎲 ランダムで実況を探す</button></li>
+      </ul>
+    </div>
+
+    <div class="menu-box">
+      <h2 class="menu-box-title">再生リストの多いゲーム</h2>
+      <ul class="sidebar-popular-list" id="sidebar-popular-games"></ul>
+      <a class="more-link" href="games.html">もっと見る →</a>
+    </div>
+  </aside>
+
+  <main class="wiki-content">
+    <div class="content-box">
+      <h1 class="page-title">アクセス解析の設定</h1>
+      <p class="page-lead">運営者が自分のアクセスを、アクセス解析(Google アナリティクス)から除外するための設定ページです。</p>
+
+      <div class="text-page">
+        <div class="section-box">
+          <h2>このブラウザの状態</h2>
+          <p class="as-status" id="as-status" role="status">確認中…</p>
+          <div class="as-actions">
+            <button type="button" class="primary" id="as-exclude">アクセス解析から自分を除外する</button>
+            <button type="button" id="as-resume">アクセス解析を再開する</button>
+          </div>
+          <p class="as-result" id="as-result" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="section-box">
+          <h2>ご注意</h2>
+          <ul>
+            <li>設定はこのブラウザにだけ保存されます。パソコン・スマートフォン・タブレットや、Edge・Chrome・Safari などのブラウザごとに、それぞれ設定してください。</li>
+            <li>IPアドレスやネットワークが変わっても、設定は維持されます。</li>
+            <li>変更は、次にページを開いたときから反映されます。このページ自体は、常に計測されません。</li>
+            <li>ブラウザのサイトデータを削除した場合(Safari の「履歴とWebサイトデータを消去」や、一定期間サイトを開かなかった場合の自動削除を含みます)は、設定も消えます。その場合は、もう一度設定してください。</li>
+            <li>プライベートブラウズなど、設定を保存できない環境では、除外できません。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<footer class="wiki-footer">
+  <p>ぶいゲー｜VTuberのゲーム実況・再生リストをゲーム別・実況者別にまとめています。</p>
+  <nav class="footer-nav" aria-label="サイト情報">
+    <a href="about.html">サイトについて</a>
+    <a href="operator.html">運営者情報</a>
+    <a href="privacy.html">プライバシーポリシー</a>
+    <a href="contact.html">お問い合わせ</a>
+  </nav>
+</footer>
+
+<script src="data-core.js"></script>
+<script src="data-counts.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  var KEY = 'vg_analytics_optout';
+  var statusEl = document.getElementById('as-status');
+  var resultEl = document.getElementById('as-result');
+  function read() { try { return window.localStorage.getItem(KEY) === '1' ? 'off' : 'on'; } catch (e) { return 'unavailable'; } }
+  function render() {
+    var s = read();
+    statusEl.className = 'as-status' + (s === 'off' ? ' is-off' : s === 'on' ? ' is-on' : '');
+    statusEl.textContent = s === 'off' ? '除外中(このブラウザのアクセスは計測されません)'
+      : s === 'on' ? '計測中(このブラウザのアクセスは計測されます)'
+      : '設定を保存できないブラウザです(計測の除外はできません)';
+  }
+  function setOptOut(value) {
+    var ok = false;
+    try {
+      if (value) window.localStorage.setItem(KEY, '1'); else window.localStorage.removeItem(KEY);
+      ok = (window.localStorage.getItem(KEY) === '1') === value; // 保存できたことを読み戻して確かめる
+    } catch (e) { ok = false; }
+    render();
+    resultEl.className = 'as-result' + (ok ? '' : ' is-error');
+    resultEl.textContent = !ok ? '設定を保存できませんでした。このブラウザでは除外できません(プライベートブラウズやストレージの制限をご確認ください)。'
+      : value ? '除外を設定しました。次のページ表示から、このブラウザのアクセスは計測されません。'
+      : '計測を再開しました。次のページ表示から、このブラウザのアクセスは計測されます。';
+  }
+  document.getElementById('as-exclude').addEventListener('click', function () { setOptOut(true); });
+  document.getElementById('as-resume').addEventListener('click', function () { setOptOut(false); });
+  render();
+})();
+</script>
+</body>
+</html>

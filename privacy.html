@@ -2,10 +2,13 @@
 <html lang="ja">
 <head>
 <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-D3FY26G29X"></script>
 <script>
+  // 管理者の計測除外(設定ページで、このブラウザにだけ保存する)。GA4の読み込みより前に確認し、除外中は gtag.js も読み込まない
+  var gaOptOut = false;
+  try { gaOptOut = window.localStorage.getItem('vg_analytics_optout') === '1'; } catch (e) {}
+  window.__vgAnalyticsOptOut = gaOptOut;
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  function gtag(){ if (!gaOptOut) dataLayer.push(arguments); }
   gtag('js', new Date());
 
   // ローカル環境(localhost・127.x・file://)からは送信しない
@@ -18,6 +21,8 @@
     if (document.referrer) { var gaR = new URL(document.referrer); if (gaR.searchParams.has('q')) { gaR.searchParams.delete('q'); gaCfg.page_referrer = gaR.href; } }
   } catch (e) {}
   gtag('config', 'G-D3FY26G29X', gaCfg);
+  if (gaOptOut) window['ga-disable-G-D3FY26G29X'] = true;
+  else { var gaS = document.createElement('script'); gaS.async = true; gaS.src = 'https://www.googletagmanager.com/gtag/js?id=G-D3FY26G29X'; document.head.appendChild(gaS); }
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7076920165915227"
      crossorigin="anonymous"></script>

@@ -25,7 +25,7 @@ function check(name, ok, detail) {
 console.log('=== canonical / sitemap 整合性 回帰テスト ===');
 
 const DYNAMIC = ['game.html', 'streamer.html', 'games-row.html', 'genre.html', 'series.html'];
-const EXCLUDED = ['google41e3144bfd576539.html'];
+const EXCLUDED = ['google41e3144bfd576539.html', 'analytics-settings.html']; // 認証用ファイル / 管理者向け計測除外ページ(noindex・sitemap対象外)
 const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !EXCLUDED.includes(f));
 const canonicalTags = (html) => html.match(/<link rel="canonical"[^>]*>/g) || [];
 
