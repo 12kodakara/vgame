@@ -881,6 +881,7 @@ function createStandaloneCard(item, opts) {
   const article = document.createElement("article");
   // 単発実況一覧(singles.js)のカードと同じ見た目(先頭にサムネイル)。画像は遅延読み込み
   article.className = "play-card singles-card";
+  setTrackContext(article, item.game, item.streamer, item.format);
   const thumbUrl = standalonePrimaryUrl(item);
   if (thumbUrl) article.appendChild(createStandaloneThumbnail(item, thumbUrl, false));
 
@@ -1061,6 +1062,7 @@ function createStandaloneGroupVideos(group) {
       body.appendChild(head);
     }
     const list = document.createElement("ol");
+    list.setAttribute("data-track-format", s.entry.format || "");
     s.videos.forEach((v) => {
       const li = document.createElement("li");
       const known = standaloneValidDate(v.publishedDate);
@@ -1092,6 +1094,7 @@ function createStandaloneGroupCard(group, opts) {
   const genre = genreById[group.genre] || genreById.other;
   const article = document.createElement("article");
   article.className = "playlist-card standalone-card";
+  setTrackContext(article, group.game, group.streamer, standaloneGroupTrackFormat(group));
 
   if (group.url) {
     // 枠は再生リストカードと同じ 120px。320px の画像から読み、無ければ 480px、それも無ければ代替表示
@@ -1170,6 +1173,7 @@ function createPlaylistCard(item, opts) {
   article.tabIndex = 0;
   article.setAttribute("role", "button");
   article.setAttribute("aria-label", item.title + " を開く");
+  setTrackContext(article, item.game, item.streamer);
 
   // サムネイル優先順位: ①再生リストのサムネイル → ②VTuberアイコン → ③頭文字。
   // (優先順位・失敗時の切り替えは createPlaylistThumbnail 側で共通管理)
@@ -1236,6 +1240,7 @@ function createPlaylistCard(item, opts) {
 
   const open = () => {
     recordRecentlyViewed("playlist", playlistRecentEntry(item));
+    trackCardOpen(article, item);
     window.open(playlistUrl(item), "_blank", "noopener");
   };
   article.addEventListener("click", (e) => {
@@ -1821,6 +1826,7 @@ function renderPlaylistDiscoverList(containerId, items, emptyMessage, opts) {
   items.forEach((item, i) => {
     const li = document.createElement("li");
     li.className = "discover-item";
+    setTrackContext(li, item.game, item.streamer);
 
     const rank = document.createElement("span");
     rank.className = "discover-rank";
@@ -1933,6 +1939,7 @@ function createRow(item, opts) {
   tr.tabIndex = 0;
   tr.setAttribute("role", "button");
   tr.setAttribute("aria-label", item.title + " を開く");
+  setTrackContext(tr, item.game, item.streamer);
 
   const cells = [];
 
@@ -2055,6 +2062,7 @@ function createRow(item, opts) {
 
   const open = () => {
     recordRecentlyViewed("playlist", playlistRecentEntry(item));
+    trackCardOpen(tr, item);
     window.open(playlistUrl(item), "_blank", "noopener");
   };
   tr.addEventListener("click", (e) => {
@@ -2467,6 +2475,7 @@ function initPlaylistListControls(onChange, options) {
   agencySelect.addEventListener("change", () => { fillStreamers(); changed(); });
   [genreSelect, gameSelect, streamerSelect].concat(extraSelects.map((x) => x.el))
     .forEach((el) => el.addEventListener("change", changed));
+  genreSelect.addEventListener("change", () => { if (genreSelect.value) trackEvent("genre_select", { genre: genreSelect.value }); });
 
   if (details && window.matchMedia) {
     const mobile = window.matchMedia("(max-width: 720px)");
@@ -2740,6 +2749,7 @@ function buildSearchSuggestions(rawQuery, limit) {
 }
 
 function searchSuggestGoTo(item) {
+  trackSuggestSelect(item);
   if (item.type === "game") {
     window.location.href = gameUrl(item.key);
   } else if (item.type === "streamer") {
@@ -2964,3 +2974,209 @@ document.addEventListener("DOMContentLoaded", () => {
   initMobileMenu();
   initSearchSuggest();
 });
+
+/**
+ * ============================================================
+ * GA4 カスタムイベント計測
+ * ============================================================
+ * gtag は各HTMLの <head> で定義される(測定IDはそこだけに書く)。GA4 の読み込みに失敗しても gtag() は
+ * dataLayer へ積むだけなので、サイトの動作には影響しない。ここでは次を守る。
+ *   - 開発環境(localhost・127.x・file://)からは送信しない / gtag が無ければ何もしない / 例外は握りつぶす
+ *   - 送るのは既存の正式名称・既存ID(playlistId・動画ID)だけ。URL・自由入力の検索語・推測した値は送らない
+ *   - 1回の操作で1回だけ送る(クリックは document の委譲リスナー1つ。同じ操作のキーは trackOnce で抑止)
+ */
+const TRACK_DEV_HOST_RE = /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\]|::1)$/;
+const TRACK_VALUE_MAX = 100;
+const _trackedKeys = new Set();
+
+function isAnalyticsDisabled() {
+  try {
+    const loc = window.location;
+    return loc.protocol === "file:" || TRACK_DEV_HOST_RE.test(loc.hostname) || /\.local$/.test(loc.hostname);
+  } catch (e) {
+    return true;
+  }
+}
+
+/** GA4 へイベントを送る。送れたら true。空の値は付けず、文字列は100文字までに切る。 */
+function trackEvent(name, params) {
+  try {
+    if (isAnalyticsDisabled() || typeof window.gtag !== "function") return false;
+    const clean = {};
+    Object.keys(params || {}).forEach((k) => {
+      let v = params[k];
+      if (v === undefined || v === null || v === "") return;
+      if (typeof v === "string") v = v.slice(0, TRACK_VALUE_MAX);
+      clean[k] = v;
+    });
+    clean.transport_type = "beacon"; // 外部リンクへ遷移しても送信が途切れにくい(遷移は遅らせない)
+    window.gtag("event", name, clean);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/** 同じキーのイベントは、このページを開いている間に1回だけ送る(再描画・再計算での二重送信を防ぐ)。 */
+function trackOnce(key, name, params) {
+  if (_trackedKeys.has(key)) return false;
+  _trackedKeys.add(key);
+  return trackEvent(name, params);
+}
+
+function trackPageName() {
+  try {
+    const file = window.location.pathname.split("/").pop() || "index.html";
+    return file.replace(/\.html$/, "") || "index";
+  } catch (e) {
+    return "";
+  }
+}
+
+function setTrackContext(el, game, streamer, format) {
+  if (!el || !el.setAttribute) return;
+  if (game) el.setAttribute("data-track-game", game);
+  if (streamer) el.setAttribute("data-track-streamer", streamer);
+  // 単発実況・連続実況の区別は、登録データの format(single / multi / mixed-playlist)をそのまま使う(動画の本数では判断しない)
+  if (format) el.setAttribute("data-track-format", format);
+}
+
+/** 集約カードの format。登録データの区分を引き継ぐ(カードが指す最新の動画を含む実況の format。雑多PL内は mixed-playlist)。 */
+function standaloneGroupTrackFormat(group) {
+  if (group.mixedPlaylistUrl) return "mixed-playlist";
+  const s = (group.sections || []).find((x) => x.videos.indexOf(group.latestVideo) !== -1) || (group.sections || [])[0];
+  return s && s.entry ? s.entry.format : "";
+}
+
+/** 一覧の中で何番目か(1始まり)。カード・行・リストの項目のどれかを単位にする。 */
+function trackPosition(el) {
+  try {
+    const item = el.closest && el.closest("li, article, tr");
+    if (!item || !item.parentNode) return undefined;
+    return Array.prototype.indexOf.call(item.parentNode.children, item) + 1 || undefined;
+  } catch (e) {
+    return undefined;
+  }
+}
+
+function trackSelect(params) {
+  return trackEvent("select_content", Object.assign({ source_page: trackPageName() }, params));
+}
+
+/** 再生リストカード・行全体のクリック/Enter(リンク以外の場所)で開くときの計測。リンクのクリックは委譲側が受け持つ。 */
+function trackCardOpen(el, item) {
+  trackSelect({
+    content_type: "playlist",
+    item_id: item.playlistId,
+    game_name: item.game,
+    vtuber_name: item.streamer,
+    link_position: trackPosition(el),
+  });
+}
+
+/** 検索語として送ってよい値(登録済みのゲーム名・VTuber名・別名と完全一致したものだけ)。無ければ null。 */
+let _safeTermMap = null;
+function safeSearchTermOf(q) {
+  try {
+    if (!_safeTermMap) {
+      _safeTermMap = new Map();
+      const add = (label, official) => { const n = normalizeSearchText(label); if (n && !_safeTermMap.has(n)) _safeTermMap.set(n, official); };
+      GAMES.forEach((g) => { add(g.name, g.name); add(g.nameJa, g.name); (g.aliases || []).forEach((a) => add(a, g.name)); });
+      STREAMERS.forEach((s) => { add(s.name, s.name); (s.aliases || []).forEach((a) => add(a, s.name)); });
+    }
+    return _safeTermMap.get(normalizeSearchText(q)) || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/** サイト内検索。結果が確定した時点で呼ぶ。検索語は登録名と一致したときだけ送り、それ以外は件数だけ送る。 */
+function trackSearch(raw, resultCount, sourcePage) {
+  const q = normalizeSearchText(raw || "");
+  if (!q) return false;
+  const term = safeSearchTermOf(q);
+  return trackOnce("search|" + sourcePage + "|" + q, "search", {
+    search_term: term || undefined,
+    result_count: resultCount,
+    source_page: sourcePage,
+  });
+}
+const trackSearchSettled = debounce(trackSearch, 1200); // 入力途中では送らない(打ち終えてから)
+
+function trackLinkInfo(a) {
+  const rawHref = a.getAttribute("href") || "";
+  if (rawHref.charAt(0) === "#") return null; // ページ内リンク(目次・先頭へ戻る等)は対象外
+  let u;
+  try { u = new URL(rawHref, window.location.href); } catch (e) { return null; }
+  const ctx = a.closest ? a.closest("[data-track-game], [data-track-streamer]") : null;
+  const ctxGame = ctx && ctx.getAttribute("data-track-game");
+  const ctxStreamer = ctx && ctx.getAttribute("data-track-streamer");
+  const page = trackPageName();
+  const pageGame = page === "game" ? getQueryParam("game") : null;
+  const pageStreamer = page === "streamer" ? getQueryParam("streamer") : null;
+  const position = trackPosition(a);
+
+  if (u.hostname === "hb.afl.rakuten.co.jp" || (a.closest && a.closest(".affiliate-card, #game-affiliate-section"))) {
+    return { event: "affiliate_click", params: { game_name: pageGame || ctxGame, affiliate_provider: "rakuten", link_position: position } };
+  }
+  const isYoutube = /(^|\.)youtube\.com$/.test(u.hostname) || u.hostname === "youtu.be";
+  if (isYoutube) {
+    const list = u.pathname === "/playlist" ? u.searchParams.get("list") : null;
+    const video = u.hostname === "youtu.be" ? u.pathname.slice(1) : u.searchParams.get("v");
+    const fmtEl = a.closest ? a.closest("[data-track-format]") : null;
+    const fmt = fmtEl && fmtEl.getAttribute("data-track-format");
+    let type, id;
+    if (fmt) {
+      type = fmt === "multi" ? "series" : "standalone"; // 登録データの区分を優先(multi=専用再生リストなしの連続実況、single/mixed-playlist=単発)
+      id = list || video;
+    } else if (list) {
+      type = "playlist"; id = list;
+    } else {
+      return null; // 区分が分からない動画リンクは推測で分類しない
+    }
+    if (!id) return null;
+    return { event: "select_content", params: { content_type: type, item_id: id, game_name: ctxGame || pageGame, vtuber_name: ctxStreamer || pageStreamer, link_position: position } };
+  }
+  if (u.origin !== window.location.origin) return null;
+  const file = u.pathname.split("/").pop();
+  if (file === "game.html") {
+    const name = u.searchParams.get("game");
+    if (!name) return null;
+    const related = a.closest && a.closest("#game-related-section");
+    return { event: "select_content", params: { content_type: related ? "related_game" : "game", item_id: name, game_name: name, link_position: position } };
+  }
+  if (file === "streamer.html") {
+    const name = u.searchParams.get("streamer");
+    return name ? { event: "select_content", params: { content_type: "vtuber", item_id: name, vtuber_name: name, link_position: position } } : null;
+  }
+  if (file === "genre.html") {
+    const genre = u.searchParams.get("genre");
+    return genre ? { event: "genre_select", params: { genre: genre } } : null;
+  }
+  return null;
+}
+
+function onTrackedClick(e) {
+  try {
+    if (e.type === "auxclick" && e.button !== 1) return;
+    const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    const info = trackLinkInfo(a);
+    if (!info) return;
+    if (info.event === "select_content") trackSelect(info.params); else trackEvent(info.event, info.params);
+  } catch (err) { /* 計測の失敗でサイトの操作は止めない */ }
+}
+
+// リスナーは1つだけ(common.js が2回読み込まれても重複させない)。後から作られるリンクもここで拾う
+if (typeof document !== "undefined" && document.addEventListener && !window.__vgTrackClickInstalled) {
+  window.__vgTrackClickInstalled = true;
+  document.addEventListener("click", onTrackedClick);
+  document.addEventListener("auxclick", onTrackedClick);
+}
+
+function trackSuggestSelect(item) {
+  if (!item) return;
+  if (item.type === "game") trackEvent("select_content", { content_type: "game", item_id: item.key, game_name: item.key, source_page: "suggest" });
+  else if (item.type === "streamer") trackEvent("select_content", { content_type: "vtuber", item_id: item.key, vtuber_name: item.key, source_page: "suggest" });
+  else if (item.type === "playlist" && item.playlist) trackEvent("select_content", { content_type: "playlist", item_id: item.playlist.playlistId, game_name: item.playlist.game, vtuber_name: item.playlist.streamer, source_page: "suggest" });
+}

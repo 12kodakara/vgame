@@ -101,6 +101,7 @@
     td.colSpan = COLUMNS;
     const list = document.createElement("ol");
     list.className = "singles-videos";
+    setTrackContext(list, item.game, item.streamer, item.format);
     (item.videos || []).forEach((v) => {
       const li = document.createElement("li");
       const date = document.createElement(validDate(v.publishedDate) ? "time" : "span");
@@ -125,6 +126,7 @@
     const alt = index % 2 === 1 ? " is-alt" : "";
     const tr = document.createElement("tr");
     tr.className = "singles-row" + alt;
+    setTrackContext(tr, item.game, item.streamer, item.format);
 
     const badge = document.createElement("span");
     badge.className = "badge badge--" + genre.color;

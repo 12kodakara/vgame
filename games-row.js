@@ -62,6 +62,7 @@
       if (e.preventDefault) e.preventDefault();
       if (selected === kana) return;
       history.pushState(null, "", kanaUrl(kana));
+      trackEvent("kana_select", { kana: kana }); // 文字を選ぶ操作のときだけ(初期表示・URL復元・戻る進むでは送らない)
       render();
     });
     buttons[kana] = a;

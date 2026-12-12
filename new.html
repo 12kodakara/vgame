@@ -8,7 +8,16 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-D3FY26G29X');
+  // ローカル環境(localhost・127.x・file://)からは送信しない
+  if (/^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\]|::1)$/.test(location.hostname) || location.protocol === 'file:') window['ga-disable-G-D3FY26G29X'] = true;
+  // 検索語(?q=)は自由入力なので、ページURL・参照元URLからは外して送る(タイトルも、検索語が入る前の固定の文字列にする)
+  var gaCfg = {};
+  try {
+    var gaU = new URL(location.href);
+    if (gaU.searchParams.has('q')) { gaU.searchParams.delete('q'); gaCfg.page_location = gaU.href; gaCfg.page_title = "新着再生リスト | ぶいゲー"; }
+    if (document.referrer) { var gaR = new URL(document.referrer); if (gaR.searchParams.has('q')) { gaR.searchParams.delete('q'); gaCfg.page_referrer = gaR.href; } }
+  } catch (e) {}
+  gtag('config', 'G-D3FY26G29X', gaCfg);
 </script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7076920165915227"
      crossorigin="anonymous"></script>

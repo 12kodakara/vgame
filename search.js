@@ -392,6 +392,8 @@
       "「" + raw + "」の検索結果：ゲーム " + games.length + " / VTuber " + sts.length +
       " / 再生リスト " + playlistMatches.length + " / 単発 " + standaloneMatches.length;
 
+    trackSearch(raw, games.length + sts.length + playlistMatches.length + standaloneMatches.length, "search");
+
     if (!games.length && !sts.length && !playlistMatches.length && !standaloneMatches.length) {
       renderEmptyStateFallback(raw, q);
     } else {

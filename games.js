@@ -53,6 +53,7 @@
     sortSelect.value = getQueryParam("sort") === "count" ? "count" : "relevance";
   }
 
+  let lastMatchCount = 0;
   function render(page) {
     const raw = input.value.trim();
     const q = normalizeSearchText(raw);
@@ -79,6 +80,7 @@
     }
 
     if (!matches.length) {
+      lastMatchCount = 0;
       countEl.hidden = true;
       resultsEl.hidden = true;
       pagination.hidden = true;
@@ -89,6 +91,7 @@
     emptyEl.hidden = true;
     countEl.hidden = false;
     countEl.textContent = GAMES.length + "ゲーム中 " + matches.length + "件";
+    lastMatchCount = matches.length;
     resultsEl.hidden = false;
     pagination.hidden = matches.length <= PAGE_SIZE;
     setItems(matches, { page: page || 1 });
@@ -98,6 +101,8 @@
   function onConditionChange() {
     writeQueryToUrl();
     render(1);
+    // 打ち終えてから1回だけ(入力途中の文字列は送らない。復元・戻る進むでは呼ばない)
+    if (input.value.trim()) trackSearchSettled(input.value.trim(), lastMatchCount, "games");
   }
 
   input.addEventListener("input", debounce(onConditionChange, 150));

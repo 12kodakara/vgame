@@ -272,6 +272,9 @@ function buildGameDescription(game, items, standalone) {
       return;
     }
 
+    // 正常に表示できるゲームだけ計測する(同じページでの再描画では重ねて送らない)
+    if (game) trackOnce("game_view|" + game, "game_view", { game_name: game });
+
     const role = gamePageRoleOf(game);
     document.getElementById("page-title").textContent = game
       ? (role ? role.heading : gameDisplayName(game))
