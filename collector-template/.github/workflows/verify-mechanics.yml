@@ -1,0 +1,215 @@
+# 収集の仕組み(cache・Artifacts・削除・固定コードの照合)を、API も Secret も使わずに実機で確かめる(DISCOVER-187F-J)。
+# - 手動実行のみ。YOUTUBE_API_KEY は参照しない。公開コードは tools.lock.json で固定した commit のものだけを取得し、API を呼ぶスクリプトは実行しない。
+# - 使うのはモックの小さな JSON(ID・API 由来の値は入れない)。cache の鍵は playlist-discovery-store-mech-* で、実データの cache とは別。
+# - 実データ用の playlist-discovery-store-* の cache が既に存在する場合は、何も削除せずに止まる。
+name: verify mechanics (no API)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tools_sha:
+        description: "空欄のままで、tools.lock.json に固定した commit を使う(通常は入力しない)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: verify-mechanics
+  cancel-in-progress: false
+
+env:
+  GH_REPO: ${{ github.repository }}   # gh が作業ディレクトリの git に頼らず、必ずこの非公開リポジトリを対象にする
+  TOOLS_SHA: ${{ inputs.tools_sha }}
+  KEY_A: playlist-discovery-store-mech-a-${{ github.run_id }}-${{ github.run_attempt }}
+  KEY_B: playlist-discovery-store-mech-b-${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout collector
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          path: collector
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Resolve pinned commit (from tools.lock.json unless given)
+        id: pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="${INPUT_SHA:-}"
+          lock="$(grep -oE '"sha":[[:space:]]*"[0-9a-f]{40}"' collector/tools.lock.json | grep -oE '[0-9a-f]{40}' || true)"
+          if [ -z "$sha" ]; then sha="$lock"; fi
+          if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then echo "::error::固定する commit が40桁の16進ではありません(tools.lock.json が locked か確認してください)"; exit 1; fi
+          if [ "$sha" != "$lock" ]; then echo "::error::指定された tools_sha が tools.lock.json の固定値と違います(入力の打ち間違いの可能性)。空欄にすると lock の値を使います"; exit 1; fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "- 固定 commit: ${sha:0:12}" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          INPUT_SHA: ${{ inputs.tools_sha }}
+
+      - name: Checkout public code (pinned commit)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: 12kodakara/vgame
+          ref: ${{ steps.pin.outputs.sha }}
+          path: tools
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify pinned code and guard existing caches
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -C tools fetch --quiet origin main
+          git -C tools merge-base --is-ancestor ${{ steps.pin.outputs.sha }} origin/main
+          if ($LASTEXITCODE -ne 0) { throw "tools_sha は公開 main の履歴にありません" }
+          ./collector/scripts/verify-tools-lock.ps1 -ToolsDir ./tools -Sha ${{ steps.pin.outputs.sha }} -LockFile ./collector/tools.lock.json
+          if ($LASTEXITCODE -ne 0) { throw "tools.lock.json と一致しません" }
+          $keys = @(gh cache list --key playlist-discovery-store- --limit 100 --json key --jq '.[].key')
+          if ($LASTEXITCODE -ne 0) { throw "cache の一覧を取得できません(対象リポジトリ: $env:GH_REPO)。何も削除せず止めます" }
+          $other = @($keys | Where-Object { $_ -and $_ -notlike 'playlist-discovery-store-mech-*' })
+          if ($other.Count -gt 0) { throw "実データ用の discovery cache が $($other.Count) 件あるため止めます(何も削除しません)" }
+          "- 固定コードの照合: OK / 実データの cache: なし" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+
+      - name: Make mock data
+        shell: pwsh
+        run: |
+          $d = Join-Path $env:RUNNER_TEMP "playlist-cache"
+          New-Item -ItemType Directory -Path $d -Force | Out-Null
+          '{"mock":true,"note":"検証用。実データではない"}' | Set-Content -LiteralPath (Join-Path $d "mock-store.json") -Encoding utf8
+          $r = Join-Path $env:RUNNER_TEMP "mock-report"
+          New-Item -ItemType Directory -Path $r -Force | Out-Null
+          "mock report" | Set-Content -LiteralPath (Join-Path $r "summary.md") -Encoding utf8
+
+      - name: Save mock cache (key A)
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/playlist-cache
+          key: ${{ env.KEY_A }}
+
+      - name: Upload mock artifact (retention 7 days)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mechanics-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/mock-report/
+          retention-days: 7
+
+      - name: Check artifact expiry and log safety
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $rows = @(gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | .name + " " + .expires_at')
+          if ($LASTEXITCODE -ne 0) { throw "Artifact の情報を取得できません" }
+          $exp = @($rows | Where-Object { $_ -like "mechanics-report-$env:GITHUB_RUN_ID *" } | ForEach-Object { ($_ -split ' ')[1] })
+          if ($exp.Count -ne 1) { throw "Artifact が見つかりません" }
+          $days = ([datetimeoffset]::Parse([string]$exp[0], [Globalization.CultureInfo]::InvariantCulture) - [datetimeoffset]::UtcNow).TotalDays
+          "- Artifact の残り保存日数: {0:N1}(7日以内であること)" -f $days | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          if ($days -gt 7.01 -or $days -lt 6) { throw "Artifact の保存期間が7日ではありません: $days" }
+          $bad = Get-ChildItem -LiteralPath (Join-Path $env:RUNNER_TEMP "playlist-cache"), (Join-Path $env:RUNNER_TEMP "mock-report") -Recurse -File | Select-String -CaseSensitive -Pattern '\b(UC|UU|PL|OL|LL|FL|RD)[A-Za-z0-9_-]{16,}' -List
+          if ($bad) { throw "ID のような文字列が出力に含まれています" }
+          "- ID 形式の文字列: なし" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+
+  restore-and-prune:
+    needs: save
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout collector
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          path: collector
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Resolve pinned commit (from tools.lock.json unless given)
+        id: pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="${INPUT_SHA:-}"
+          lock="$(grep -oE '"sha":[[:space:]]*"[0-9a-f]{40}"' collector/tools.lock.json | grep -oE '[0-9a-f]{40}' || true)"
+          if [ -z "$sha" ]; then sha="$lock"; fi
+          if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then echo "::error::固定する commit が40桁の16進ではありません(tools.lock.json が locked か確認してください)"; exit 1; fi
+          if [ "$sha" != "$lock" ]; then echo "::error::指定された tools_sha が tools.lock.json の固定値と違います(入力の打ち間違いの可能性)。空欄にすると lock の値を使います"; exit 1; fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "- 固定 commit: ${sha:0:12}" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          INPUT_SHA: ${{ inputs.tools_sha }}
+
+      - name: Checkout public code (pinned commit)
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          repository: 12kodakara/vgame
+          ref: ${{ steps.pin.outputs.sha }}
+          path: tools
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify pinned code
+        shell: pwsh
+        run: |
+          git -C tools fetch --quiet origin main
+          git -C tools merge-base --is-ancestor ${{ steps.pin.outputs.sha }} origin/main
+          if ($LASTEXITCODE -ne 0) { throw "tools_sha は公開 main の履歴にありません" }
+          ./collector/scripts/verify-tools-lock.ps1 -ToolsDir ./tools -Sha ${{ steps.pin.outputs.sha }} -LockFile ./collector/tools.lock.json
+          if ($LASTEXITCODE -ne 0) { throw "tools.lock.json と一致しません" }
+
+      - name: Restore mock cache (key A)
+        id: restore
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/playlist-cache
+          key: ${{ env.KEY_A }}
+          fail-on-cache-miss: true
+
+      - name: Check restored content
+        shell: pwsh
+        run: |
+          $p = Join-Path $env:RUNNER_TEMP "playlist-cache/mock-store.json"
+          if (-not (Test-Path -LiteralPath $p)) { throw "復元したファイルがありません" }
+          if ((Get-Content -LiteralPath $p -Raw) -notmatch '"mock":\s*true') { throw "復元した内容が一致しません" }
+          "- cache の復元: OK" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+
+      - name: Save second mock cache (key B)
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ${{ runner.temp }}/playlist-cache
+          key: ${{ env.KEY_B }}
+
+      - name: Delete older mock cache with the real prune script
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./tools/prune-discovery-cache.ps1 -KeepKey $env:KEY_B -OlderThanDays 0 -Delete | Tee-Object -Variable out
+          if ($LASTEXITCODE -ne 0) { throw "削除に失敗(終了コード $LASTEXITCODE)" }
+          $left = @(gh cache list --key playlist-discovery-store-mech- --limit 100 --json key --jq '.[].key')
+          if ($LASTEXITCODE -ne 0) { throw "cache の一覧を取得できません" }
+          if ($left -contains $env:KEY_A) { throw "古い mock cache(A)が残っています" }
+          if ($left -notcontains $env:KEY_B) { throw "残すはずの mock cache(B)がありません" }
+          "- 削除: A は削除され B は残った" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+
+      - name: Run janitor logic (7-day rule) and clean up mock cache
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # 作成直後の cache は7日以内なので、janitor は何も削除しない
+          ./tools/prune-discovery-cache.ps1 -OlderThanDays 7 -Delete | Tee-Object -Variable out
+          if ($LASTEXITCODE -ne 0) { throw "janitor の動作が想定と違います(終了コード $LASTEXITCODE)" }
+          $left = @(gh cache list --key playlist-discovery-store-mech- --limit 100 --json key --jq '.[].key')
+          if ($LASTEXITCODE -ne 0) { throw "cache の一覧を取得できません" }
+          if ($left -notcontains $env:KEY_B) { throw "7日以内の cache が削除されました" }
+          "- janitor(7日): 新しい cache は削除されない: OK" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          gh cache delete $env:KEY_B
+          if ($LASTEXITCODE -ne 0) { throw "mock cache(B)を削除できませんでした" }
+          "- 後始末: mock cache(B)を削除" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8

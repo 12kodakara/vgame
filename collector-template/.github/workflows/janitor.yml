@@ -8,9 +8,10 @@ on:
   workflow_dispatch:
     inputs:
       tools_sha:
-        description: "公開 vgame の commit(tools.lock.json に固定済みのもの)"
+        description: "空欄のままで、tools.lock.json に固定した commit を使う(通常は入力しない)"
         type: string
-        required: true
+        required: false
+        default: ""
   # 定期実行(承認後に有効化。UTC):
   # schedule:
   #   - cron: "41 3 * * *"
@@ -18,6 +19,9 @@ on:
 permissions:
   contents: read
   actions: write
+
+env:
+  GH_REPO: ${{ github.repository }}   # gh が作業ディレクトリの git に頼らず、必ずこの非公開リポジトリを対象にする
 
 concurrency:
   group: janitor
@@ -31,17 +35,32 @@ jobs:
       TOOLS_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.tools_sha || vars.TOOLS_SHA }}
     steps:
       - name: Checkout collector (this repository)
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           path: collector
           fetch-depth: 1
           persist-credentials: false
 
+      - name: Resolve pinned commit (from tools.lock.json unless given)
+        id: pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="${INPUT_SHA:-}"
+          lock="$(grep -oE '"sha":[[:space:]]*"[0-9a-f]{40}"' collector/tools.lock.json | grep -oE '[0-9a-f]{40}' || true)"
+          if [ -z "$sha" ]; then sha="$lock"; fi
+          if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then echo "::error::固定する commit が40桁の16進ではありません(tools.lock.json が locked か確認してください)"; exit 1; fi
+          if [ "$sha" != "$lock" ]; then echo "::error::指定された tools_sha が tools.lock.json の固定値と違います(入力の打ち間違いの可能性)。空欄にすると lock の値を使います"; exit 1; fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "- 固定 commit: ${sha:0:12}" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          INPUT_SHA: ${{ inputs.tools_sha }}
+
       - name: Checkout public code (vgame, pinned commit)
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: 12kodakara/vgame
-          ref: ${{ env.TOOLS_SHA }}
+          ref: ${{ steps.pin.outputs.sha }}
           path: tools
           fetch-depth: 0
           persist-credentials: false
@@ -50,9 +69,9 @@ jobs:
         shell: pwsh
         run: |
           git -C tools fetch --quiet origin main
-          git -C tools merge-base --is-ancestor $env:TOOLS_SHA origin/main
+          git -C tools merge-base --is-ancestor ${{ steps.pin.outputs.sha }} origin/main
           if ($LASTEXITCODE -ne 0) { throw "tools_sha は公開 main の履歴にありません。実行しません" }
-          ./collector/scripts/verify-tools-lock.ps1 -ToolsDir ./tools -Sha $env:TOOLS_SHA -LockFile ./collector/tools.lock.json
+          ./collector/scripts/verify-tools-lock.ps1 -ToolsDir ./tools -Sha ${{ steps.pin.outputs.sha }} -LockFile ./collector/tools.lock.json
           if ($LASTEXITCODE -ne 0) { throw "tools.lock.json と一致しません。実行しません" }
 
       - name: Delete playlist-discovery-store caches older than 7 days

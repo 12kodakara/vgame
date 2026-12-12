@@ -15,7 +15,7 @@ $tpl = Join-Path $repo "collector-template"
 function Read-Text([string]$p) { return ([IO.File]::ReadAllText($p, $utf8).TrimStart([char]0xFEFF) -replace "`r`n", "`n") }
 $wfDir = Join-Path $tpl ".github/workflows"
 $wfs = @(Get-ChildItem -LiteralPath $wfDir -Filter *.yml)
-Check "ワークフロー(collect-discovery・janitor・verify-setup)がある" ($wfs.Count -eq 3 -and @($wfs.Name | Where-Object { $_ -in @("collect-discovery.yml", "janitor.yml", "verify-setup.yml") }).Count -eq 3)
+Check "ワークフロー(collect-discovery・janitor・verify-setup・verify-mechanics)がある" ($wfs.Count -eq 4 -and @($wfs.Name | Where-Object { $_ -in @("collect-discovery.yml", "janitor.yml", "verify-setup.yml", "verify-mechanics.yml") }).Count -eq 4)
 $active = @(); $dangerous = @(); $badPerm = @(); $unpinned = @()
 foreach ($w in $wfs) {
   $t = Read-Text $w.FullName
@@ -24,11 +24,11 @@ foreach ($w in $wfs) {
   if ($t -match 'pull_request_target|workflow_run|^\s*push:|^\s*pull_request:') { $dangerous += $w.Name }
   $perm = [regex]::Match($t, '(?ms)^permissions:\n(.*?)^\S').Groups[1].Value
   foreach ($l in ($perm -split "`n" | Where-Object { $_.Trim() })) { if ($l -notmatch '^\s+(contents: (read|write)|actions: write)\b') { $badPerm += "$($w.Name): $($l.Trim())" } }
-  foreach ($u in [regex]::Matches($t, '(?m)^\s*uses:\s*(\S+)')) { if ($u.Groups[1].Value -notmatch '@v\d+$') { $unpinned += $u.Groups[1].Value } }
+  foreach ($u in [regex]::Matches($t, '(?m)^\s*uses:\s*(\S+)')) { if ($u.Groups[1].Value -notmatch '@(v\d+|[0-9a-f]{40})$') { $unpinned += $u.Groups[1].Value } }
 }
 Check "初期状態で定期実行(schedule)が有効なワークフローがない(コメントの例だけ)" ($active.Count -eq 0) ($active -join ",")
-Check "トリガは workflow_dispatch のみ(push・pull_request・pull_request_target・workflow_run なし)" ($dangerous.Count -eq 0 -and @($wfs | Where-Object { (Read-Text $_.FullName) -match '(?m)^on:\n  workflow_dispatch:' }).Count -eq 3)
-Check "権限は contents(read/write)と actions: write だけ・使う Action はメジャーバージョン固定" ($badPerm.Count -eq 0 -and $unpinned.Count -eq 0) (($badPerm + $unpinned) -join " | ")
+Check "トリガは workflow_dispatch のみ(push・pull_request・pull_request_target・workflow_run なし)" ($dangerous.Count -eq 0 -and @($wfs | Where-Object { (Read-Text $_.FullName) -match '(?m)^on:\n  workflow_dispatch:' }).Count -eq 4)
+Check "権限は contents(read/write)と actions: write だけ・使う Action はメジャーバージョンまたは完全な commit SHA で固定" ($badPerm.Count -eq 0 -and $unpinned.Count -eq 0) (($badPerm + $unpinned) -join " | ")
 $cd = Read-Text (Join-Path $wfDir "collect-discovery.yml")
 $steps = @(); $cur = $null
 foreach ($l in ($cd -split "`n")) { if ($l -match '^      - name:\s*(.+)$') { $cur = [ordered]@{ name = $Matches[1].Trim(); text = "" }; $steps += $cur } elseif ($cur) { $cur.text += $l + "`n" } }
@@ -42,7 +42,7 @@ Check "公開コードの取得(固定 commit)→検証→ APIキーを使うス
 $ver = $steps | Where-Object { $_.name -like "Verify pinned code*" }
 Check "検証: 公開 main の履歴にある commit だけ・lock の sha と sha256 が一致するものだけを許可(不一致は throw)" ($ver.text -match 'merge-base --is-ancestor' -and $ver.text -match 'verify-tools-lock\.ps1' -and ([regex]::Matches($ver.text, 'throw')).Count -ge 2)
 Check "tools_sha は40桁の16進だけを受け付け、公開コードは tools_sha で checkout する(main の最新を実行しない)" ($cd -match '\[0-9a-f\]\{40\}' -and $cd -match 'ref: \$\{\{ env\.TOOLS_SHA \}\}' -and $cd -match 'repository: 12kodakara/vgame')
-$chk = @([regex]::Matches($cd, '(?ms)uses: actions/checkout@v5\n        with:\n(.*?)(?=\n      - name:|\n      # )') | ForEach-Object { $_.Groups[1].Value })
+$chk = @([regex]::Matches($cd, '(?ms)uses: actions/checkout@\S+(?: # v[\d.]+)?\n        with:\n(.*?)(?=\n      - name:|\n      # )') | ForEach-Object { $_.Groups[1].Value })
 Check "checkout は persist-credentials: false(状態ブランチの push 用の1つを除く)" (@($chk | Where-Object { $_ -notmatch 'persist-credentials: false' }).Count -eq 1 -and @($chk | Where-Object { $_ -notmatch 'persist-credentials: false' })[0] -match 'ref: playlist-state')
 Check "-MaxStoreAgeDays 21・Artifacts は7日・Git に保存するのは playlist-crawl-state.json だけ・force push しない" ($cd -match '"-MaxStoreAgeDays", "21"' -and @([regex]::Matches($cd, 'retention-days: (\d+)') | Where-Object { $_.Groups[1].Value -ne "7" }).Count -eq 0 -and $cd -match 'git add -- playlist-crawl-state\.json' -and $cd -notmatch 'push[^\n]*(--force|-f\b)')
 Check "削除失敗は警告(continue-on-error)・古いキャッシュの削除に prune スクリプトを使う" ($cd -match 'continue-on-error: true' -and $cd -match 'prune-discovery-cache\.ps1')

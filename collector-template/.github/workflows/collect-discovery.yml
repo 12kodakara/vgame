@@ -39,6 +39,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  GH_REPO: ${{ github.repository }}   # gh が作業ディレクトリの git に頼らず、必ずこの非公開リポジトリを対象にする
   SAVE_RESULTS: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false) }}
   MAX_API_UNITS: ${{ github.event_name == 'workflow_dispatch' && inputs.max_api_units || '300' }}
   TOOLS_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.tools_sha || vars.TOOLS_SHA }}
@@ -65,14 +66,14 @@ jobs:
           fi
 
       - name: Checkout collector (this repository, main)
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           path: collector
           fetch-depth: 1
           persist-credentials: false
 
       - name: Checkout public code (vgame, pinned commit)
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: 12kodakara/vgame
           ref: ${{ env.TOOLS_SHA }}
@@ -92,7 +93,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "tools.lock.json と一致しません。実行しません" }
 
       - name: Checkout public data (vgame main, latest, read only)
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           repository: 12kodakara/vgame
           ref: main
@@ -101,7 +102,7 @@ jobs:
           persist-credentials: false
 
       - name: Checkout discovery state (playlist-state)
-        uses: actions/checkout@v5
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           ref: playlist-state
           path: state
@@ -109,7 +110,7 @@ jobs:
 
       # API 由来のデータの期限付きキャッシュ(Git には置かない)。復元できなくても巡回は続けられる
       - name: Restore API-data cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ${{ runner.temp }}/playlist-cache
           key: playlist-discovery-store-${{ github.run_id }}-${{ github.run_attempt }}
@@ -150,7 +151,7 @@ jobs:
 
       - name: Upload report
         if: ${{ always() && steps.discover.outcome != 'skipped' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: discovery-report-${{ github.run_id }}
           path: ${{ runner.temp }}/playlist-discovery/
@@ -159,7 +160,7 @@ jobs:
 
       - name: Upload review list
         if: ${{ steps.discover.outcome == 'success' && env.SAVE_RESULTS == 'true' }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: discovery-review-${{ github.run_id }}
           path: ${{ runner.temp }}/playlist-cache/playlist-candidates-view.json
@@ -168,7 +169,7 @@ jobs:
 
       - name: Save API-data cache
         if: ${{ steps.discover.outcome == 'success' && env.SAVE_RESULTS == 'true' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ${{ runner.temp }}/playlist-cache
           key: playlist-discovery-store-${{ github.run_id }}-${{ github.run_attempt }}
