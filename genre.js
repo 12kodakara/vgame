@@ -68,6 +68,9 @@ function buildGenreDescription(genreId, page) {
     return;
   }
 
+  // 生成データに入っている表示期限(apiValidUntil)。過ぎていたら API 由来の項目を出さない(DISCOVER-187F-T)
+  const apiValidUntil = typeof GENRE_PAGES !== "undefined" && GENRE_PAGES ? GENRE_PAGES.apiValidUntil : null;
+
   function render(page) {
     const text = GENRE_PAGE_TEXT[genreId];
     document.getElementById("page-title").textContent = text.name + "のVTuber実況";
@@ -117,10 +120,10 @@ function buildGenreDescription(genreId, page) {
     }
 
     // 最近更新された再生リスト(YouTube への導線は既存の一覧表示を再利用)
-    renderPlaylistDiscoverList("genre-recent-list", page.recent, "", {});
+    renderPlaylistDiscoverList("genre-recent-list", stripExpiredApiFields(page.recent, apiValidUntil, Date.now()), "", {});
     document.getElementById("genre-recent-section").hidden = false;
 
-    const representative = page.recent.find((p) => getPlaylistThumbnailUrl(p));
+    const representative = stripExpiredApiFields(page.recent, apiValidUntil, Date.now()).find((p) => getPlaylistThumbnailUrl(p));
     setPageMeta(
       text.name + "を実況しているVTuber・実況一覧 | " + SITE_NAME,
       buildGenreDescription(genreId, page),

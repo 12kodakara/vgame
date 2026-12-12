@@ -67,6 +67,7 @@ $cssFiles = @("style.css")
 # ブラウザで実行されるJavaScript(データ本体 + 各ページ専用スクリプト + 共通処理)
 $jsFiles = @(
   "data-core.js", "data-counts.js", "data-home.js", "data-new.js", "data-genres.js", "data-playlists.js", "data-standalone.js",
+  "fetch-age.js", "data-fetched.js",  # API 由来の項目の期限ガード(DISCOVER-187F-T。データ全体を読み込むページが使う)
   "data-series.js",  # ゲーム詳細が公開中のシリーズへの導線に使う(数KB。シリーズページ本体は公開シリーズがあるときだけ下で追加)
   "data-game-editorial.js",
   "data-affiliate.js",  # ゲーム詳細の関連商品(楽天アフィリエイト・手動登録)

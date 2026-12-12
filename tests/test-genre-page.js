@@ -70,7 +70,7 @@ const gameNames = new Set(GAMES.map((g) => g.name)), streamerNames = new Set(STR
 const withPlaysG = new Set(PLAYLISTS.map((p) => p.game)), withPlaysS = new Set(PLAYLISTS.map((p) => p.streamer));
 check('5a. ゲーム一覧はすべて実在・再生リストありのゲーム(重複なし)', H.games.every(([n]) => gameNames.has(n) && withPlaysG.has(n)) && new Set(H.games.map((g) => g[0])).size === H.games.length);
 check('5b. VTuber一覧はすべて実在・再生リストありのVTuber(重複なし)', H.streamers.every(([n]) => streamerNames.has(n) && withPlaysS.has(n)) && new Set(H.streamers.map((s) => s[0])).size === H.streamers.length);
-check('5c. リンクは gameUrl / streamerUrl / 既存の再生リスト表示で作る', /createCountIndexItem\(gameUrl\(name\)/.test(js) && /createStreamerCard\(name, playlistCount\)/.test(js) && /renderPlaylistDiscoverList\("genre-recent-list", page\.recent/.test(js));
+check('5c. リンクは gameUrl / streamerUrl / 既存の再生リスト表示で作る', /createCountIndexItem\(gameUrl\(name\)/.test(js) && /createStreamerCard\(name, playlistCount\)/.test(js) && /renderPlaylistDiscoverList\("genre-recent-list", (stripExpiredApiFields\()?page\.recent/.test(js));
 
 // ---- 6. SEO ----
 const html = read('genre.html');

@@ -203,7 +203,8 @@ function isUsableHomeSummary(summary) {
     renderPickedGames();
 
     // 🔄 最近更新された再生リスト
-    renderPlaylistDiscoverList("discover-recent-updated", summary.recentUpdated, "更新された再生リストはまだありません。");
+    // 生成データに入っている表示期限(apiValidUntil)を過ぎていたら、API 由来の項目を出さない(DISCOVER-187F-T)
+    renderPlaylistDiscoverList("discover-recent-updated", stripExpiredApiFields(summary.recentUpdated, summary.apiValidUntil, Date.now()), "更新された再生リストはまだありません。");
 
     // ⭐ 今週のおすすめVTuber(週替わり10組。選び方は weeklyStreamerPicks)
     const streamerGrid = document.getElementById("discover-popular-streamers");

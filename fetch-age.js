@@ -1,0 +1,137 @@
+/**
+ * YouTube API 由来データの「取得日時」と期限の判定(DISCOVER-187F-T)。ブラウザ(<script>)と Node(require)の両方で使える。
+ *
+ * 期限の考え方(すべて UTC・基準は「最終取得成功日時」だけ。試行・失敗・単なる実行では延びない):
+ *   21日以上 … 更新対象(refresh)/ 25日以上 … 警告・優先更新(warn)/ 28日以上 … 公開表示から除外(hide)/
+ *   29日以上 … 保存データから削除(purge)。30日(maxDays)を超えて保存・表示しない安全余裕は 1〜2日。
+ * 取得日時が無い・不正な項目は「不明(unknown / invalid)」。現在日時で補完しない。
+ * 日付だけの値(YYYY-MM-DD)は、その日の 00:00 UTC として扱う(実際の取得時刻より古い=安全側)。
+ */
+(function () {
+  'use strict';
+  const DAY = 86400000;
+  const POLICY = Object.freeze({ refreshDays: 21, warnDays: 25, hideDays: 28, purgeDays: 29, maxDays: 30 });
+  // 項目ごとの取得日時の種類: o=概要の取得(動画数) / d=明細の取得(最近更新日・サムネイル)
+  const VOLATILE_FIELDS = Object.freeze({ o: Object.freeze(['videoCount']), d: Object.freeze(['updatedDate', 'thumbnailUrl']) });
+  const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+  const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})Z$/;
+
+  /** 'YYYY-MM-DD' または 'YYYY-MM-DDTHH:MM:SSZ'(UTC)をミリ秒に。不正なら null。 */
+  function parseUtc(s) {
+    if (typeof s !== 'string') return null;
+    let m = DATE_RE.exec(s);
+    let y, mo, d, h = 0, mi = 0, se = 0;
+    if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = ISO_RE.exec(s))) { y = +m[1]; mo = +m[2]; d = +m[3]; h = +m[4]; mi = +m[5]; se = +m[6]; }
+    else return null;
+    const ms = Date.UTC(y, mo - 1, d, h, mi, se);
+    const t = new Date(ms);
+    if (t.getUTCFullYear() !== y || t.getUTCMonth() !== mo - 1 || t.getUTCDate() !== d || h > 23 || mi > 59 || se > 59) return null;
+    return ms;
+  }
+
+  /** 取得日時からの経過日数(小数)。不明・不正・1日を超える未来(時計のずれ・改ざん)は null。 */
+  function ageDays(s, nowMs) {
+    const t = parseUtc(s);
+    if (t === null) return null;
+    const a = (nowMs - t) / DAY;
+    return a < -1 ? null : Math.max(a, 0);
+  }
+
+  /** { state, ageDays }。state: fresh / refresh / warn / hide / purge / unknown(日時なし)/ invalid(読めない・未来) */
+  function classify(s, nowMs) {
+    if (s === undefined || s === null || s === '') return { state: 'unknown', ageDays: null };
+    const a = ageDays(s, nowMs);
+    if (a === null) return { state: 'invalid', ageDays: null };
+    const state = a >= POLICY.purgeDays ? 'purge' : a >= POLICY.hideDays ? 'hide' : a >= POLICY.warnDays ? 'warn' : a >= POLICY.refreshDays ? 'refresh' : 'fresh';
+    return { state, ageDays: a };
+  }
+
+  /**
+   * 公開表示してよいか。fresh/refresh/warn は表示、hide/purge/invalid は非表示。
+   * unknown(取得日時なし)は graceUntil(UTC日付。例 "2027-01-10")が空なら従来どおり表示し(件数は報告対象)、
+   * graceUntil を過ぎたら非表示にする。取得日時を現在日時で補完することはしない。
+   */
+  function isVisible(state, nowMs, graceUntil) {
+    if (state === 'fresh' || state === 'refresh' || state === 'warn') return true;
+    if (state === 'unknown') {
+      if (!graceUntil) return true;
+      const g = parseUtc(graceUntil);
+      return g !== null && nowMs < g;   // 猶予の指定が読めないときは安全側(非表示)
+    }
+    return false;
+  }
+
+  /** 最終取得成功日時から、次回更新予定・非表示予定・削除予定・保存期限(30日)を求める。成功日時が無ければすべて null。 */
+  function schedule(lastSuccessAt) {
+    const t = parseUtc(lastSuccessAt);
+    if (t === null) return { nextDueAt: null, hideAt: null, purgeAt: null, expiresAt: null };
+    const iso = (days) => new Date(t + days * DAY).toISOString().replace(/\.\d+Z$/, 'Z');
+    return { nextDueAt: iso(POLICY.refreshDays), hideAt: iso(POLICY.hideDays), purgeAt: iso(POLICY.purgeDays), expiresAt: iso(POLICY.maxDays) };
+  }
+
+  /**
+   * 取得の試行を反映した新しい項目を返す(元は変えない)。
+   *   成功のとき: lastSuccessAt を now にする。失敗のとき: lastSuccessAt・期限は変えない(延ばさない)。
+   *   firstFetchedAt は最初の成功日時のまま。時刻が過去に戻る入力(古い実行)は無視する。
+   */
+  function applyAttempt(entry, ok, nowIso) {
+    const e = Object.assign({ firstFetchedAt: null, lastSuccessAt: null, lastAttemptAt: null, consecutiveFailures: 0, status: 'never' }, entry || {});
+    const now = parseUtc(nowIso);
+    if (now === null) throw new Error('nowIso が不正です');
+    const last = parseUtc(e.lastAttemptAt);
+    if (last !== null && now < last) return e;
+    e.lastAttemptAt = nowIso;
+    if (ok) {
+      e.lastSuccessAt = nowIso;
+      if (!e.firstFetchedAt) e.firstFetchedAt = nowIso;
+      e.consecutiveFailures = 0;
+      e.status = 'ok';
+    } else {
+      e.consecutiveFailures += 1;
+      e.status = 'failed';
+    }
+    return Object.assign(e, schedule(e.lastSuccessAt));
+  }
+
+  /**
+   * 再生リスト1件(コピーを返す)から、期限切れの API 由来項目を取り除く。
+   *   stamp = { o, d }(取得日時。無ければ不明)。videoCount は o、updatedDate・thumbnailUrl は d で判定する。
+   *   運営者の登録項目(id・title・streamer・game・genre・playlistId・addedDate など)には触れない。
+   */
+  function guardRecord(rec, stamp, nowMs, graceUntil) {
+    const out = Object.assign({}, rec);
+    const removed = [];
+    for (const kind of ['o', 'd']) {
+      const st = classify(stamp ? stamp[kind] : undefined, nowMs).state;
+      if (isVisible(st, nowMs, graceUntil)) continue;
+      for (const f of VOLATILE_FIELDS[kind]) if (f in out) { delete out[f]; removed.push(f); }
+    }
+    return { record: out, removed };
+  }
+
+  /**
+   * 「この日時を過ぎたら、その種類の項目を表示しない」という期限(UTC・ISO)を種類ごとに返す: { o, d }。
+   * 取得日時のある項目のうち、いま表示してよい(28日未満)ものの最も早い期限。該当が無ければ null。
+   * 生成データに入れておき、収集・更新が止まって再生成されなくなった場合に、ブラウザ側が期限を過ぎた項目を出さないために使う。
+   */
+  function validUntil(stamps, nowMs) {
+    const out = { o: null, d: null };
+    for (const kind of ['o', 'd']) {
+      let min = null;
+      for (const st of stamps) {
+        const t = parseUtc(st && st[kind]);
+        if (t === null) continue;
+        const until = t + POLICY.hideDays * DAY;
+        if (until <= nowMs) continue;               // すでに非表示の項目は数えない(生成時に取り除かれる)
+        if (min === null || until < min) min = until;
+      }
+      out[kind] = min === null ? null : new Date(min).toISOString().replace(/\.\d+Z$/, 'Z');
+    }
+    return out;
+  }
+
+  const api = { DAY, POLICY, VOLATILE_FIELDS, parseUtc, ageDays, classify, isVisible, schedule, applyAttempt, guardRecord, validUntil };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  globalThis.FetchAge = api;   // ブラウザでは window と同じ。生成スクリプトの vm でも同じ名前で参照できるようにする
+})();

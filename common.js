@@ -46,7 +46,61 @@ function buildPlaylistIndexes() {
 
 /** 全再生リストを返す(data-playlists.js を読み込んでいないページでは空配列)。 */
 function getAllPlaylists() {
-  return typeof PLAYLISTS === "undefined" ? [] : PLAYLISTS;
+  if (typeof PLAYLISTS === "undefined") return [];
+  if (_guardSrc === PLAYLISTS && _guardOut) return _guardOut;
+  _guardSrc = PLAYLISTS;
+  _guardOut = guardPlaylistRecords(PLAYLISTS, Date.now());
+  return _guardOut;
+}
+
+/**
+ * YouTube API 由来の項目(動画数・最近更新日・サムネイルURL)の期限ガード(DISCOVER-187F-T)。
+ * 取得日時(data-fetched.js の FETCHED)と規則(fetch-age.js の FetchAge)が読み込まれているときに、
+ * 取得から28日以上たった項目を取り除く(運営者の登録項目には触れない)。何も取り除かなければ元の配列をそのまま返す。
+ * 取得日時が無い項目は FETCHED.graceUntil の規則で扱う(現在日時で補完しない)。
+ * 規則の読み込みに失敗したとき(_fetchGuardLoadFailed)は、安全側として API 由来の項目をすべて取り除く。
+ */
+let _guardSrc = null, _guardOut = null;
+let _fetchGuardLoadFailed = false;
+const API_VOLATILE_FIELDS = ["videoCount", "updatedDate", "thumbnailUrl"];
+function guardPlaylistRecords(list, nowMs) {
+  if (_fetchGuardLoadFailed) {
+    return list.map((p) => { const r = Object.assign({}, p); API_VOLATILE_FIELDS.forEach((f) => { delete r[f]; }); return r; });
+  }
+  if (typeof FetchAge === "undefined" || typeof FETCHED === "undefined" || !FETCHED || !FETCHED.items) return list;
+  const grace = FETCHED.graceUntil || "";
+  let changed = false;
+  const out = new Array(list.length);
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    const g = FetchAge.guardRecord(p, FETCHED.items[p.id], nowMs, grace);
+    if (g.removed.length) { changed = true; out[i] = g.record; } else out[i] = p;
+  }
+  return changed ? out : list;
+}
+
+/** 生成データに入れる期限 { o, d }(取得日時の記録がある項目のうち、表示してよい最も早い期限)。記録が無ければ null。 */
+function computeApiValidUntil(nowMs) {
+  if (typeof FetchAge === "undefined" || typeof FETCHED === "undefined" || !FETCHED || !FETCHED.items) return null;
+  const v = FetchAge.validUntil(Object.keys(FETCHED.items).map((k) => FETCHED.items[k]), nowMs);
+  return v.o || v.d ? v : null;
+}
+
+/**
+ * 生成データ(トップ・新着・ジャンル・詳細)に入っている期限(marker = { o, d }。UTC の ISO)を過ぎていたら、
+ * その種類の API 由来の項目を取り除いた新しい配列を返す(収集・更新が止まって再生成されない場合の安全側の動作)。
+ * marker が無い(取得日時の記録が無い)ときは何も変えない。
+ */
+function stripExpiredApiFields(records, marker, nowMs) {
+  if (!marker || !Array.isArray(records)) return records;
+  const kinds = { o: ["videoCount"], d: ["updatedDate", "thumbnailUrl"] };
+  const drop = [];
+  Object.keys(kinds).forEach((k) => {
+    const t = marker[k] ? Date.parse(marker[k]) : NaN;
+    if (!isNaN(t) && nowMs >= t) kinds[k].forEach((f) => drop.push(f));
+  });
+  if (!drop.length) return records;
+  return records.map((p) => { const r = Object.assign({}, p); drop.forEach((f) => { delete r[f]; }); return r; });
 }
 
 /**
@@ -60,10 +114,11 @@ let _suggestInputsAttached = false; // 検索候補の入力欄がある画面�
 function loadPlaylistsData() {
   if (typeof PLAYLISTS !== "undefined") return Promise.resolve();
   if (!_playlistsDataPromise) {
-    _playlistsDataPromise = new Promise((resolve, reject) => {
+    _playlistsDataPromise = loadFetchGuardScripts().then(() => new Promise((resolve, reject) => {
       const script = document.createElement("script");
       script.src = "data-playlists.js";
       script.onload = () => {
+        _guardSrc = null; _guardOut = null;
         _playlistsByGameIndex = null;
         _playlistsByStreamerIndex = null;
         _searchSuggestPlaylistIndexCache = null;
@@ -76,9 +131,25 @@ function loadPlaylistsData() {
         reject(new Error("data-playlists.js を読み込めませんでした"));
       };
       document.head.appendChild(script);
-    });
+    }));
   }
   return _playlistsDataPromise;
+}
+
+/** 期限ガードの規則(fetch-age.js)と取得日時の記録(data-fetched.js)を読み込む。読み込めなければ安全側(API 由来の項目を出さない)に倒す。 */
+function loadFetchGuardScripts() {
+  if (typeof FetchAge !== "undefined" && typeof FETCHED !== "undefined") return Promise.resolve();
+  const load = (src) => new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error(src + " を読み込めませんでした"));
+    document.head.appendChild(s);
+  });
+  return load("fetch-age.js").then(() => load("data-fetched.js")).catch((e) => {
+    _fetchGuardLoadFailed = true;
+    if (typeof console !== "undefined") console.warn(e.message + "。YouTube 由来の項目の期限を確認できないため表示しません。");
+  });
 }
 
 /**
@@ -141,7 +212,15 @@ function detailShardIndex(key) {
 }
 
 /** 分割ファイル側から呼ばれる登録関数。形式(version)が違うものは使わない。 */
-function registerDetailShard(kind, index, version, entries) {
+function registerDetailShard(kind, index, version, entries, apiValidUntil) {
+  if (version === DETAIL_DATA_VERSION && entries && apiValidUntil) {
+    // 生成データに入っている期限(apiValidUntil)を過ぎていたら、API 由来の項目を出さない(DISCOVER-187F-T)
+    const now = Date.now();
+    Object.keys(entries).forEach((k) => {
+      const e = entries[k];
+      if (e && Array.isArray(e.playlists)) e.playlists = stripExpiredApiFields(e.playlists, apiValidUntil, now);
+    });
+  }
   _detailShardEntries[kind + ":" + index] = version === DETAIL_DATA_VERSION ? entries : null;
 }
 

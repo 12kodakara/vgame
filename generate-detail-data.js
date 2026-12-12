@@ -43,7 +43,7 @@ function detailShardIndex(key) {
 function loadData() {
   const ctx = {};
   vm.createContext(ctx);
-  for (const f of ['data-core.js', 'data-playlists.js', 'data-standalone.js']) {
+  for (const f of ['data-core.js', 'data-playlists.js', 'data-standalone.js', 'data-fetched.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   }
   const pick = (name) => JSON.parse(JSON.stringify(vm.runInContext('typeof ' + name + ' === "undefined" ? [] : ' + name, ctx)));
@@ -61,7 +61,13 @@ function loadData() {
   }
   const relatedByGame = JSON.parse(JSON.stringify(vm.runInContext(
     '(function () { const idx = buildRelatedGamesIndex(PLAYLISTS, typeof STANDALONE_PLAYS === "undefined" ? [] : STANDALONE_PLAYS, GAMES); const o = {}; idx.sets.forEach((v, g) => { o[g] = relatedGamesOf(idx, g); }); return o; })()', bctx)));
-  return { playlists: pick('PLAYLISTS'), standalone: pick('STANDALONE_PLAYS'), relatedByGame };
+  // 期限ガード(DISCOVER-187F-T): 取得から28日以上たった API 由来の項目を取り除き、残る項目の表示期限をファイルに入れる
+  const FA = require('./fetch-age.js');
+  const fetched = pick('FETCHED');
+  const now = Date.now();
+  const guarded = pick('PLAYLISTS').map((p) => FA.guardRecord(p, fetched.items[p.id], now, fetched.graceUntil).record);
+  const until = FA.validUntil(Object.keys(fetched.items).map((k) => fetched.items[k]), now);
+  return { playlists: guarded, standalone: pick('STANDALONE_PLAYS'), relatedByGame, apiValidUntil: until.o || until.d ? until : null };
 }
 
 /** 件数の多い順で limit 番目の件数以上の候補をすべて返す(同点は切らない)。順序は元データの出現順。 */
@@ -105,16 +111,16 @@ function buildEntries(playlists, standalone, relatedByGame) {
   return { games, streamers };
 }
 
-function renderShard(kind, index, entries) {
+function renderShard(kind, index, entries, until) {
   const body = {};
   Object.keys(entries).sort().forEach((k) => { body[k] = entries[k]; });   // 決定的な出力のため名前順
   return '/* 自動生成(generate-detail-data.js)。手編集しないこと。 */\n'
     + 'registerDetailShard(' + JSON.stringify(kind) + ', ' + index + ', ' + DETAIL_DATA_VERSION + ', '
-    + JSON.stringify(body) + ');\n';
+    + JSON.stringify(body) + (until ? ', ' + JSON.stringify(until) : '') + ');\n';
 }
 
 function buildFiles() {
-  const { playlists, standalone, relatedByGame } = loadData();
+  const { playlists, standalone, relatedByGame, apiValidUntil } = loadData();
   if (!playlists.length) throw new Error('PLAYLISTS が空です。data-playlists.js を確認してください。');
   const { games, streamers } = buildEntries(playlists, standalone, relatedByGame);
   const files = new Map();
@@ -122,7 +128,7 @@ function buildFiles() {
     const shards = Array.from({ length: DETAIL_SHARD_COUNT }, () => ({}));
     for (const [key, entry] of Object.entries(map)) shards[detailShardIndex(key)][key] = entry;
     shards.forEach((entries, i) => {
-      files.set(path.join('data', kind, String(i).padStart(2, '0') + '.js'), renderShard(kind, i, entries));
+      files.set(path.join('data', kind, String(i).padStart(2, '0') + '.js'), renderShard(kind, i, entries, apiValidUntil));
     });
   }
   return files;

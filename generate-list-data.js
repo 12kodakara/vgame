@@ -35,20 +35,20 @@ function loadContext() {
       createElement: () => stubElement(), body: null, head: stubElement() },
   };
   vm.createContext(ctx);
-  for (const f of ['data-core.js', 'data-playlists.js', 'common.js', 'new.js']) {
+  for (const f of ['data-core.js', 'data-playlists.js', 'fetch-age.js', 'data-fetched.js', 'common.js', 'new.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   }
   if (!vm.runInContext('getAllPlaylists().length', ctx)) throw new Error('PLAYLISTS が空です。data-playlists.js を確認してください。');
   return ctx;
 }
 
-function render(out, items) {
+function render(out, items, until) {
   return [
     '/**',
     ' * ' + out.title + '(自動生成ファイル。手編集しないこと)。',
     ' * generate-list-data.js が data-playlists.js から ' + out.source + ' で生成する。',
     ' */',
-    'const ' + out.variable + ' = ' + JSON.stringify({ version: out.version, items: items }, null, 1) + ';',
+    'const ' + out.variable + ' = ' + JSON.stringify(until ? { version: out.version, apiValidUntil: until, items: items } : { version: out.version, items: items }, null, 1) + ';',
     '',
   ].join('\n');
 }
@@ -59,7 +59,8 @@ const stale = [];
 for (const out of OUTPUTS) {
   // vm 内のオブジェクトを通常の JSON に落とす(プロトタイプを持ち込まない)
   const items = JSON.parse(JSON.stringify(vm.runInContext(out.compute, ctx)));
-  const text = render(out, items);
+  const until = JSON.parse(JSON.stringify(vm.runInContext('computeApiValidUntil(Date.now())', ctx)));
+  const text = render(out, items, until);
   const abs = path.join(ROOT, out.file);
   const cur = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8').replace(/\r\n/g, '\n') : null;
   if (cur === text) { console.log(out.file + ' は最新です' + (check ? '。' : '(変更なし)。')); continue; }

@@ -1,0 +1,225 @@
+/**
+ * 取得日時の記録・期限切れ項目の削除・表示の期限ガード・ワークフロー配線のテスト(DISCOVER-187F-T)。
+ * 実 API・ネットワークは使わない。一時フォルダとモックのデータだけを使い、実データ(data-playlists.js・data-fetched.js)は変更しない。
+ */
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const vm = require('vm');
+const cp = require('child_process');
+const A = require('../fetch-age.js');
+const S = require('../update-playlist-state.js');
+const E = require('../export-fetch-record.js');
+const P = require('../purge-expired-api-data.js');
+
+const ROOT = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+let pass = 0, fail = 0;
+function check(name, ok, detail) { if (ok) pass++; else { fail++; console.log('  [FAIL] ' + name + (detail ? '\n         ' + detail : '')); } }
+const DAY = 86400000;
+const NOW = Date.parse('2026-12-13T05:00:00Z');
+const iso = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, 'Z');
+const ago = (d) => iso(NOW - d * DAY);
+
+// モックの登録データ(data-playlists.js と同じ書式。`},  {` で続く行も含む)
+const mockData = `const PLAYLISTS = [
+  {
+    id: "a",
+    title: "独自タイトルA",
+    streamer: "S1",
+    game: "G1",
+    genre: "rpg",
+    playlistId: "PLaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    thumbnailUrl: "https://i.ytimg.com/vi/aaa/mqdefault.jpg",
+    videoCount: 10,
+    addedDate: "2026-09-01",
+    updatedDate: "2026-11-01",
+  },
+  {
+    id: "b",
+    title: "独自タイトルB",
+    streamer: "S1",
+    game: "G2",
+    genre: "fps",
+    playlistId: "PLbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    thumbnailUrl: "https://i.ytimg.com/vi/bbb/mqdefault.jpg",
+    videoCount: 20,
+    addedDate: "2026-09-02",
+    updatedDate: "2026-11-02",
+  },  {
+    id: "c",
+    title: "独自タイトルC",
+    streamer: "S2",
+    game: "G1",
+    genre: "rpg",
+    playlistId: "PLcccccccccccccccccccccccccccccccccc",
+    thumbnailUrl: "https://i.ytimg.com/vi/ccc/mqdefault.jpg",
+    videoCount: 30,
+    addedDate: "2026-09-03",
+    updatedDate: "2026-11-03",
+  },
+  {
+    id: "d",
+    title: "独自タイトルD(取得日時なし)",
+    streamer: "S2",
+    game: "G3",
+    genre: "other",
+    playlistId: "PLdddddddddddddddddddddddddddddddddd",
+    thumbnailUrl: "https://i.ytimg.com/vi/ddd/mqdefault.jpg",
+    videoCount: 40,
+    addedDate: "2026-09-04",
+    updatedDate: "2026-11-04",
+  },
+];
+`;
+const pl = E.readPlaylists(mockData);
+check('0. モックの登録データを4件(`},  {` の行を含む)読める', pl.length === 4 && pl.map((p) => p.id).join() === 'a,b,c,d');
+
+// ---- 1. 取得日時の記録(export-fetch-record.js): 延長しない・不明を補完しない ----
+const stateOf = (o) => ({ playlists: Object.fromEntries(Object.entries(o).map(([id, v]) => [pl.find((p) => p.id === id).playlistId, v])) });
+let r1 = E.buildRecord({ state: stateOf({ a: { lastOverviewSuccessAt: ago(1), lastDetailSuccessAt: ago(3) }, b: { lastOverviewSuccessAt: ago(2), lastDetailSuccessAt: null }, c: {} }), playlists: pl, prev: null, nowIso: iso(NOW) });
+check('1a. 取得に成功した日だけが入り、成功の記録が無い項目(c・d)は載らない(不明のまま・現在日時で補完しない)', Object.keys(r1.record.items).join() === 'a,b' && r1.stats.unknown === 2 && r1.stats.registered === 4);
+check('1b. d(明細)は日付どおり、o(概要)は7日単位に切り下げ(取得より古い側=安全側)', r1.record.items.a.d === ago(3).slice(0, 10) && A.parseUtc(r1.record.items.a.o) <= A.parseUtc(ago(1)) && A.parseUtc(r1.record.items.a.o) > NOW - 9 * DAY && !('d' in r1.record.items.b));
+check('1c. 記録に再生リストID(YouTube のID)・API の値(動画数・タイトル)が入らない', !/PL[a-z]{20,}|videoCount|thumbnail|title/.test(E.renderRecord(r1.record)));
+// 失敗が続いて状態が古いままでも、記録は延びない。状態が新しくなったときだけ進む
+const prev = r1.record;
+const r2 = E.buildRecord({ state: stateOf({ a: { lastOverviewSuccessAt: ago(30), lastDetailSuccessAt: ago(40) } }), playlists: pl, prev, nowIso: iso(NOW) });
+check('1d. 状態が古い(失敗が続いた・状態が失われた)場合も、前回の記録より古くならず、新しくもならない(max。延長しない)', JSON.stringify(r2.record.items.a) === JSON.stringify(prev.items.a));
+check('1e. 状態が消えた(空)でも前回の記録は残る', JSON.stringify(E.buildRecord({ state: { playlists: {} }, playlists: pl, prev, nowIso: iso(NOW) }).record.items) === JSON.stringify(prev.items));
+const r3 = E.buildRecord({ state: stateOf({ a: { lastOverviewSuccessAt: iso(NOW), lastDetailSuccessAt: iso(NOW) } }), playlists: pl, prev, nowIso: iso(NOW) });
+check('1f. 取得に成功すれば記録が新しくなる', r3.record.items.a.d === iso(NOW).slice(0, 10) && r3.record.items.a.d > prev.items.a.d);
+check('1g. 登録から外れた再生リスト・不正な日付の記録は引き継がない', (() => { const x = E.buildRecord({ state: { playlists: {} }, playlists: pl.slice(0, 1), prev: { items: { a: { d: '2026-12-01' }, zzz: { d: '2026-12-01' }, b: { d: 'bad' } } }, nowIso: iso(NOW) }); return Object.keys(x.record.items).join() === 'a'; })());
+check('1h. graceUntil は前回の値を保つ(運営者の設定を上書きしない)', E.buildRecord({ state: { playlists: {} }, playlists: pl, prev: { items: {}, graceUntil: '2027-01-15' }, nowIso: iso(NOW) }).record.graceUntil === '2027-01-15');
+// 実ファイルとして書き出して読み戻せる
+const rendered = E.renderRecord(r1.record);
+const back = E.readFetched(rendered);
+check('1i. 書き出した data-fetched.js を読み戻せ、内容が一致する(キーは id 順で決定的)', JSON.stringify(back.items) === JSON.stringify(r1.record.items) && rendered === E.renderRecord(back));
+
+// ---- 2. 期限切れ(29日以上)の削除(purge-expired-api-data.js) ----
+const rec2 = { items: { a: { o: ago(1), d: ago(40) }, b: { o: ago(40), d: ago(2) }, c: { o: ago(10), d: ago(28.5) } } };   // d: 取得日時なし
+const pr = P.purgeText(mockData, rec2, NOW);
+check('2a. 29日以上の項目だけ削除: a は更新日・サムネイル、b は動画数。c(28.5日=非表示だが保存は29日未満)と d(記録なし)は削除しない', pr.removed.updatedDate === 1 && pr.removed.thumbnailUrl === 1 && pr.removed.videoCount === 1 && pr.entries === 4);
+const after = E.readPlaylists === undefined ? null : P.loadPlaylists(pr.text);
+const byId = Object.fromEntries(after.map((p) => [p.id, p]));
+check('2b. 削除後の内容: a は videoCount だけ残り、b は updatedDate・thumbnailUrl が残り、c・d は変わらない', byId.a.videoCount === 10 && !('updatedDate' in byId.a) && !('thumbnailUrl' in byId.a) && !('videoCount' in byId.b) && byId.b.updatedDate === '2026-11-02' && byId.c.videoCount === 30 && byId.c.updatedDate && byId.d.videoCount === 40);
+const orig = P.loadPlaylists(mockData);
+check('2c. 運営者の登録項目(id・title・streamer・game・genre・playlistId・addedDate)は1件も変わらない', after.length === 4 && after.every((p, i) => ['id', 'title', 'streamer', 'game', 'genre', 'playlistId', 'addedDate'].every((k) => p[k] === orig[i][k])));
+let vthrew = false; try { P.verify(mockData, pr.text); } catch { vthrew = true; }
+check('2d. 書き換え後の安全確認(件数・登録項目の一致)を通る', !vthrew);
+let bad = false; try { P.verify(mockData, pr.text.replace('title: "独自タイトルA"', 'title: "改ざん"')); } catch { bad = true; }
+let bad2 = false; try { P.verify(mockData, pr.text.replace(/  \{\n    id: "c"[\s\S]*?\n  \},\n/, '')); } catch { bad2 = true; }
+check('2e. 登録項目の変更・件数の変化を検出したら書き換えを拒否する(安全側)', bad && bad2);
+const none = P.purgeText(mockData, { items: {} }, NOW);
+check('2f. 取得日時の記録が空(全件不明)なら何も削除しない(不明を期限切れ扱いにしない)', none.text === mockData && none.removed.videoCount + none.removed.updatedDate + none.removed.thumbnailUrl === 0);
+check('2g. 未来の日付(不正)も削除の根拠にしない', P.purgeText(mockData, { items: { a: { o: '2030-01-01', d: 'bad' } } }, NOW).text === mockData);
+check('2h. CRLF の改行も保つ', P.purgeText(mockData.replace(/\n/g, '\r\n'), rec2, NOW).text.includes('\r\n') && !/[^\r]\n/.test(P.purgeText(mockData.replace(/\n/g, '\r\n'), rec2, NOW).text));
+// CLI: 既定は確認だけ・--apply で書き換え・壊れたときは変更しない
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fg-'));
+try {
+  const dp = path.join(tmp, 'data-playlists.js'), rp = path.join(tmp, 'data-fetched.js');
+  fs.writeFileSync(dp, mockData);
+  fs.writeFileSync(rp, E.renderRecord({ version: 1, updatedAt: '2026-12-13', graceUntil: '', items: rec2.items }));
+  const run = (args) => cp.spawnSync(process.execPath, [path.join(ROOT, 'purge-expired-api-data.js'), '--data', dp, '--record', rp, '--now', iso(NOW), ...args], { encoding: 'utf8' });
+  let o = run([]);
+  check('2i. 既定は確認だけ(ファイルは変わらない)で、警告を出す', o.status === 0 && fs.readFileSync(dp, 'utf8') === mockData && /::warning/.test(o.stdout));
+  o = run(['--apply']);
+  const written = fs.readFileSync(dp, 'utf8');
+  check('2j. --apply で書き換わり、再実行しても同じ(冪等)', o.status === 0 && written !== mockData && run(['--apply']).stdout.includes('動画数0 最近更新日0 サムネイル0') && fs.readFileSync(dp, 'utf8') === written && !fs.existsSync(dp + '.tmp'));
+  fs.writeFileSync(dp, mockData.replace('const PLAYLISTS', 'const BROKEN'));
+  o = run(['--apply']);
+  check('2k. 登録データが読めない(削除処理の失敗)ときは、エラーを出してデータを変更しない', o.status !== 0 && /::error/.test(o.stderr) && fs.readFileSync(dp, 'utf8') === mockData.replace('const PLAYLISTS', 'const BROKEN'));
+  // export の CLI(状態なし・壊れた状態でも前回の記録を残し、警告する)
+  fs.writeFileSync(dp, mockData);
+  const sp = path.join(tmp, 'state.json');
+  const ex = () => cp.spawnSync(process.execPath, [path.join(ROOT, 'export-fetch-record.js'), '--state', sp, '--data', dp, '--prev', rp, '--out', rp, '--now', iso(NOW)], { encoding: 'utf8' });
+  const beforeRec = fs.readFileSync(rp, 'utf8');
+  let x = ex();
+  check('2l. 取得状態が無い場合: 前回の記録を変えず、警告を出す(延長しない)', x.status === 0 && fs.readFileSync(rp, 'utf8') === beforeRec && /取得状態が missing/.test(x.stdout));
+  fs.writeFileSync(sp, '{broken');
+  x = ex();
+  check('2m. 取得状態が壊れている場合も同様', x.status === 0 && fs.readFileSync(rp, 'utf8') === beforeRec && /取得状態が corrupt/.test(x.stdout));
+} finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+
+// ---- 3. 表示の期限ガード(common.js): データ全体を使うページと、生成データを使うページ ----
+const stub = () => new Proxy(function () {}, { get: (t, k) => (k === 'length' ? 0 : stub()), apply: () => stub() });
+const storage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+function loadCommon(extra) {
+  const ctx = { console, localStorage: storage, window: { __LIST_DATA_GENERATOR__: true, addEventListener() {}, localStorage: storage, location: { href: '' } }, document: { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, createElement: () => stub(), body: null, head: stub() } };
+  vm.createContext(ctx);
+  for (const f of ['data-core.js']) vm.runInContext(read(f), ctx, { filename: f });
+  vm.runInContext(mockData, ctx);
+  for (const code of extra) vm.runInContext(code, ctx);
+  vm.runInContext(read('common.js'), ctx, { filename: 'common.js' });
+  return ctx;
+}
+const fetchedJs = (items, grace) => 'const FETCHED = ' + JSON.stringify({ version: 1, updatedAt: '', graceUntil: grace || '', items }) + ';';
+const guardJs = read('fetch-age.js');
+const withNow = (ctx, ms, expr) => { ctx.__t = ms; return JSON.parse(JSON.stringify(vm.runInContext('(function () { const _n = Date.now; Date.now = () => __t; try { return ' + expr + '; } finally { Date.now = _n; } })()', ctx))); };
+{
+  const items = { a: { o: ago(1), d: ago(30) }, b: { o: ago(2), d: ago(3) }, c: { o: ago(5), d: ago(26) } };
+  const ctx = loadCommon([guardJs, fetchedJs(items)]);
+  const all = withNow(ctx, NOW, 'getAllPlaylists()');
+  const m = Object.fromEntries(all.map((p) => [p.id, p]));
+  check('3a. getAllPlaylists: 28日以上(a の d=30日)は更新日・サムネイルが外れ、動画数と運営者の項目は残る。26日(c)は表示、記録なし(d)は猶予なしなら表示', !('updatedDate' in m.a) && !('thumbnailUrl' in m.a) && m.a.videoCount === 10 && m.a.title === '独自タイトルA' && m.c.updatedDate && m.c.thumbnailUrl && m.b.videoCount === 20 && m.d.videoCount === 40 && m.d.thumbnailUrl);
+  const later = withNow(ctx, NOW + 10 * DAY, 'getAllPlaylists()');
+  check('3b. 同じ配列からは結果を使い回すが、元の PLAYLISTS は書き換えない', vm.runInContext('PLAYLISTS[0].thumbnailUrl', ctx).includes('aaa') && later.length === 4);
+}
+{
+  // 猶予(graceUntil)を過ぎたら、取得日時が不明の項目の API 由来の項目も外れる(独自の項目は残る)
+  const ctx = loadCommon([guardJs, fetchedJs({ a: { o: ago(1), d: ago(1) } }, '2026-12-13')]);
+  const m = Object.fromEntries(withNow(ctx, NOW, 'getAllPlaylists()').map((p) => [p.id, p]));
+  check('3c. graceUntil 経過後: 記録の無い項目(b・c・d)の動画数・更新日・サムネイルが外れ、タイトルなど運営者の項目は残る。記録のある a は残る', !('videoCount' in m.d) && !('thumbnailUrl' in m.b) && m.d.title.includes('取得日時なし') && m.d.game === 'G3' && m.a.videoCount === 10 && m.a.thumbnailUrl);
+}
+{
+  const ctx = loadCommon([]);   // 規則・記録が読み込まれていない(通常のテスト・古いページ)
+  check('3d. 規則・記録が無い環境(読み込み前)では従来どおり変更しない=元の配列をそのまま返す', vm.runInContext('getAllPlaylists() === PLAYLISTS', ctx));
+  const ctx2 = loadCommon([]);
+  vm.runInContext('_fetchGuardLoadFailed = true;', ctx2);
+  const m = withNow(ctx2, NOW, 'getAllPlaylists()');
+  check('3e. 期限ガードの読み込みに失敗したとき(安全側): API 由来の項目をすべて外し、運営者の登録項目は残す', m.every((p) => !('videoCount' in p) && !('updatedDate' in p) && !('thumbnailUrl' in p) && p.title && p.playlistId && p.game));
+}
+{
+  const ctx = loadCommon([]);
+  const recs = [{ id: 1, videoCount: 5, updatedDate: '2026-12-01', thumbnailUrl: 'u', title: 't' }];
+  const strip = (marker, ms) => withNow(ctx, ms, 'stripExpiredApiFields(' + JSON.stringify(recs) + ', ' + JSON.stringify(marker) + ', ' + ms + ')');
+  check('3f. 生成データの表示期限(安全網): 期限前は変えない・期限の種類ごとに外す(d=更新日とサムネイル、o=動画数)・記録なし(null)は変えない', JSON.stringify(strip({ o: iso(NOW + DAY), d: iso(NOW + DAY) }, NOW)) === JSON.stringify(recs)
+    && (() => { const r = strip({ o: iso(NOW + DAY), d: iso(NOW - 1000) }, NOW)[0]; return r.videoCount === 5 && !('updatedDate' in r) && !('thumbnailUrl' in r) && r.title === 't'; })()
+    && (() => { const r = strip({ o: iso(NOW - 1000), d: iso(NOW + DAY) }, NOW)[0]; return !('videoCount' in r) && r.updatedDate && r.thumbnailUrl; })()
+    && JSON.stringify(strip(null, NOW)) === JSON.stringify(recs) && JSON.stringify(strip({ o: null, d: null }, NOW)) === JSON.stringify(recs));
+  // 詳細データ(shard)の登録時にも期限を適用する
+  const marker = { o: '2020-01-01T00:00:00Z', d: '2020-01-01T00:00:00Z' };   // 実時刻(Date.now)より十分に過去
+  ctx.__shardKey = 'games:0';
+  vm.runInContext('registerDetailShard("games", 0, DETAIL_DATA_VERSION, { G: { playlists: [{ id: "x", videoCount: 3, updatedDate: "2026-12-01", thumbnailUrl: "u", title: "t" }], related: [] } }, ' + JSON.stringify(marker) + ');', ctx);
+  const sh = JSON.parse(JSON.stringify(vm.runInContext('_detailShardEntries["games:0"]', ctx)));
+  check('3g. 詳細データ(shard)も、生成時に入れた期限を過ぎていれば API 由来の項目を外して登録する(関連ゲームなどの他の項目は残る)', sh.G.playlists[0].title === 't' && !('videoCount' in sh.G.playlists[0]) && !('thumbnailUrl' in sh.G.playlists[0]) && Array.isArray(sh.G.related));
+  const until = JSON.parse(JSON.stringify(vm.runInContext('computeApiValidUntil(Date.now())', loadCommon([guardJs, fetchedJs({ a: { o: ago(1), d: ago(20) } })]))));
+  check('3h. computeApiValidUntil: 記録があるときだけ期限(o,d)を返し、無ければ null(従来どおりの出力)', until && until.o && until.d && vm.runInContext('computeApiValidUntil(Date.now())', loadCommon([guardJs, fetchedJs({})])) === null && vm.runInContext('computeApiValidUntil(Date.now())', ctx) === null);
+}
+
+// ---- 4. 生成データへの期限の埋め込み(実データの記録は空=従来どおり。モックの記録を一時フォルダの複製で確認) ----
+{
+  const gen = (name) => cp.spawnSync(process.execPath, [path.join(ROOT, name), '--check'], { encoding: 'utf8' });
+  check('4a. 実データ(記録が空)では、生成データは従来どおりで最新(home / new / genre / detail)', ['generate-home-data.js', 'generate-list-data.js', 'generate-genre-data.js', 'generate-detail-data.js'].every((g) => gen(g).status === 0));
+  check('4b. 実データの取得日時の記録は空(取得日時を推測・補完していない)', Object.keys(E.readFetched(read('data-fetched.js')).items).length === 0 && E.readFetched(read('data-fetched.js')).graceUntil === '');
+}
+
+// ---- 5. ワークフロー・計画の配線(文字列の検査) ----
+{
+  const wf = read('.github/workflows/refresh-playlist-meta.yml').replace(/\r\n/g, '\n');
+  check('5a. 定期詳細再取得の周期は21日', /plan-periodic-refresh\.js [^\n]*--period-days 21 /.test(wf) && !/--period-days 30/.test(wf));
+  check('5b. 取得日時の記録と29日以上の削除は、取得が成功した実行で・派生データの再生成と commit の前に行う', wf.indexOf('取得日時の記録を更新し、29日以上') > wf.indexOf('差分を検査') && wf.indexOf('取得日時の記録を更新し、29日以上') < wf.indexOf('派生データ(トップ・詳細・ランキング・新着)を再生成') && /steps\.refresh\.outcome == 'success'/.test(wf));
+  check('5c. 記録・削除の失敗ではデータ更新の commit を止めない(continue-on-error)が、結果表示に出る', /id: record\n\s+continue-on-error: true/.test(wf) && /取得日時の記録=\$\{RECORD\}/.test(wf));
+  check('5d. commit に data-fetched.js を含め、記録だけが変わった日も再生成・commit・Pages 要求を行う', /git add data-playlists\.js data-fetched\.js /.test(wf) && (wf.match(/steps\.record\.outputs\.changed == 'true'/g) || []).length >= 3);
+  check('5e. 実行結果の記録(Artifact)は7日(90日→7日。API 由来のデータを30日を超えて残さない)', /retention-days: 7\b/.test(wf) && !/retention-days: 90/.test(wf));
+  check('5f. 毎日の取得対象・API 上限・schedule は変えていない', /cron: "0 19 \* \* \*"/.test(wf) && /-MaxUnits 2000/.test(wf));
+  check('5j. commit・push に失敗した実行では取得状態のキャッシュを保存しない(公開されていない更新を「取得成功」として残し、期限を延ばさない)', /name: 取得状態のキャッシュを保存\n\s+if: always\(\) && steps\.state\.outcome == 'success' && steps\.commit\.outcome != 'failure'/.test(wf));
+  const pr2 = read('plan-periodic-refresh.js');
+  check('5g. 計画は25日以上を警告として数える(overWarn)', /overWarn/.test(pr2) && /warnDays: 25/.test(pr2));
+  check('5h. data-playlists.js を直接読み込む2ページは fetch-age.js・data-fetched.js も読み込み、公開物にもコピーする', ['playlists.html', 'search.html'].every((h) => /data-playlists\.js"><\/script>\s*<script src="fetch-age\.js"><\/script>\s*<script src="data-fetched\.js"><\/script>/.test(read(h))) && /"fetch-age\.js", "data-fetched\.js"/.test(read('build-public.ps1')));
+  check('5i. 遅延読み込みの経路(loadPlaylistsData)は規則・記録を先に読み込み、読めなければ安全側に倒す', /function loadFetchGuardScripts\(\)/.test(read('common.js')) && /_fetchGuardLoadFailed = true;/.test(read('common.js')) && /loadFetchGuardScripts\(\)\.then\(\(\) => new Promise/.test(read('common.js')));
+}
+
+console.log('');
+console.log('PASS: ' + pass + '  FAIL: ' + fail);
+process.exit(fail ? 1 : 0);

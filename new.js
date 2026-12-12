@@ -115,7 +115,8 @@ function computeNewList(playlists, limit) {
   if (typeof PLAYLISTS !== "undefined") {
     renderNew(computeNewList(getAllPlaylists()));
   } else if (typeof NEW_LIST !== "undefined" && NEW_LIST && NEW_LIST.version === NEW_LIST_VERSION && Array.isArray(NEW_LIST.items)) {
-    renderNew(NEW_LIST.items);
+    // 生成データに入っている表示期限(apiValidUntil)を過ぎていたら、API 由来の項目を出さない(DISCOVER-187F-T)
+    renderNew(stripExpiredApiFields(NEW_LIST.items, NEW_LIST.apiValidUntil, Date.now()));
   } else {
     loadPlaylistsData().then(() => renderNew(computeNewList(getAllPlaylists())));
   }

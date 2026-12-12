@@ -30,7 +30,7 @@ function loadContext() {
       createElement: () => stubElement(), body: null, head: stubElement() },
   };
   vm.createContext(ctx);
-  for (const f of ['data-core.js', 'data-playlists.js', 'common.js', 'genre.js']) {
+  for (const f of ['data-core.js', 'data-playlists.js', 'fetch-age.js', 'data-fetched.js', 'common.js', 'genre.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   }
   if (!vm.runInContext('getAllPlaylists().length', ctx)) throw new Error('PLAYLISTS が空です。data-playlists.js を確認してください。');
@@ -42,13 +42,14 @@ const ids = JSON.parse(JSON.stringify(vm.runInContext('GENRE_PAGE_IDS', ctx)));
 const version = vm.runInContext('GENRE_PAGES_VERSION', ctx);
 const genres = {};
 for (const id of ids) genres[id] = JSON.parse(JSON.stringify(vm.runInContext('computeGenrePage(getAllPlaylists(), ' + JSON.stringify(id) + ')', ctx)));
+const apiUntil = JSON.parse(JSON.stringify(vm.runInContext('computeApiValidUntil(Date.now())', ctx)));
 
 const text = [
   '/**',
   ' * ジャンル別ページ(genre.html)用の集計(自動生成ファイル。手編集しないこと)。',
   ' * generate-genre-data.js が data-playlists.js から genre.js の computeGenrePage() で生成する。',
   ' */',
-  'const GENRE_PAGES = ' + JSON.stringify({ version: version, genres: genres }, null, 1) + ';',
+  'const GENRE_PAGES = ' + JSON.stringify(apiUntil ? { version: version, apiValidUntil: apiUntil, genres: genres } : { version: version, genres: genres }, null, 1) + ';',
   '',
 ].join('\n');
 
