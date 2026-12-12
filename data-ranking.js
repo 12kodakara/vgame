@@ -77,10 +77,10 @@ const RANKING_LIST = {
    "game": "VALORANT",
    "genre": "fps",
    "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
-   "thumbnailUrl": "https://i.ytimg.com/vi/pol6pqfgtXc/maxresdefault.jpg?v=6b1afa8a",
-   "videoCount": 416,
+   "thumbnailUrl": "https://i.ytimg.com/vi/C2McrdaO308/maxresdefault.jpg",
+   "videoCount": 418,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-11",
+   "updatedDate": "2026-12-12",
    "_rank": 6
   },
   {
@@ -103,10 +103,10 @@ const RANKING_LIST = {
    "game": "Apex Legends",
    "genre": "fps",
    "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
-   "thumbnailUrl": "https://i.ytimg.com/vi/VpDqGHG17GU/mqdefault.jpg",
-   "videoCount": 394,
+   "thumbnailUrl": "https://i.ytimg.com/vi/hP-Zlm0RN-M/maxresdefault.jpg",
+   "videoCount": 395,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-09",
+   "updatedDate": "2026-12-11",
    "_rank": 8
   },
   {
@@ -435,6 +435,19 @@ const RANKING_LIST = {
    "_rank": 33
   },
   {
+   "id": "vspo-hinanotachib-42",
+   "title": "APEX",
+   "streamer": "橘ひなの",
+   "game": "Apex Legends",
+   "genre": "fps",
+   "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
+   "thumbnailUrl": "https://i.ytimg.com/vi/KwR2rM06p4M/maxresdefault.jpg",
+   "videoCount": 214,
+   "addedDate": "2026-09-07",
+   "updatedDate": "2026-12-12",
+   "_rank": 34
+  },
+  {
    "id": "niji-shizurin23-41",
    "title": "凛LIVE --- FF14 (配信全て)",
    "streamer": "静凛",
@@ -445,19 +458,6 @@ const RANKING_LIST = {
    "videoCount": 213,
    "addedDate": "2026-09-08",
    "updatedDate": "2026-10-31",
-   "_rank": 34
-  },
-  {
-   "id": "vspo-hinanotachib-42",
-   "title": "APEX",
-   "streamer": "橘ひなの",
-   "game": "Apex Legends",
-   "genre": "fps",
-   "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
-   "thumbnailUrl": "https://i.ytimg.com/vi/WnOccP557mQ/mqdefault.jpg",
-   "videoCount": 212,
-   "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-10",
    "_rank": 35
   },
   {
@@ -467,10 +467,10 @@ const RANKING_LIST = {
    "game": "Apex Legends",
    "genre": "fps",
    "playlistId": "PLcIUhxw5ceRDRhZNUiz4XWvsLN-ufcs3q",
-   "thumbnailUrl": "https://i.ytimg.com/vi/wbwaiLeTrsY/mqdefault.jpg",
-   "videoCount": 209,
+   "thumbnailUrl": "https://i.ytimg.com/vi/btVXn_xmyOs/maxresdefault.jpg",
+   "videoCount": 210,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-12-03",
+   "updatedDate": "2026-12-11",
    "_rank": 36
   },
   {
@@ -532,10 +532,10 @@ const RANKING_LIST = {
    "game": "Minecraft",
    "genre": "sandbox",
    "playlistId": "PL8_jKJuJUx8o9pxZG8sEuHCrfybT4P_ZE",
-   "thumbnailUrl": "https://i.ytimg.com/vi/_IBTOKVI030/mqdefault.jpg",
-   "videoCount": 197,
+   "thumbnailUrl": "https://i.ytimg.com/vi/N6MvduJOj_8/maxresdefault.jpg",
+   "videoCount": 198,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-06",
+   "updatedDate": "2026-12-12",
    "_rank": 41
   },
   {
@@ -545,10 +545,10 @@ const RANKING_LIST = {
    "game": "遊戯王マスターデュエル",
    "genre": "other",
    "playlistId": "PLWRt-KFHLtpdw-d19RIsq0dKRQqre09nl",
-   "thumbnailUrl": "https://i.ytimg.com/vi/DDhfAvxsBvo/maxresdefault.jpg",
-   "videoCount": 196,
+   "thumbnailUrl": "https://i.ytimg.com/vi/wjwWa2sECOQ/maxresdefault.jpg",
+   "videoCount": 197,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-12-11",
+   "updatedDate": "2026-12-12",
    "_rank": 42
   },
   {
@@ -558,7 +558,7 @@ const RANKING_LIST = {
    "game": "Apex Legends",
    "genre": "fps",
    "playlistId": "PLHxtjnqjYjiI",
-   "thumbnailUrl": "https://i.ytimg.com/vi/bCnRk6HMoEw/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/LDWUZULXRrY/maxresdefault.jpg",
    "videoCount": 194,
    "addedDate": "2026-09-07",
    "updatedDate": "2026-11-16",
@@ -584,10 +584,10 @@ const RANKING_LIST = {
    "game": "Apex Legends",
    "genre": "fps",
    "playlistId": "PLrZeo6egs0S58nURtU_2if7FkTYlrEaD1",
-   "thumbnailUrl": "https://i.ytimg.com/vi/t8UUpTW5_yY/maxresdefault.jpg",
-   "videoCount": 191,
+   "thumbnailUrl": "https://i.ytimg.com/vi/Iuj5uCCHpiM/maxresdefault.jpg",
+   "videoCount": 192,
    "addedDate": "2026-09-07",
-   "updatedDate": "2026-11-28",
+   "updatedDate": "2026-12-11",
    "_rank": 45
   },
   {
@@ -623,10 +623,10 @@ const RANKING_LIST = {
    "game": "Minecraft",
    "genre": "sandbox",
    "playlistId": "PL9mzRTKsqnF6bZ4v_FGLMMIP8B5ETPMCV",
-   "thumbnailUrl": "https://i.ytimg.com/vi/c7QvWCtQWPw/mqdefault.jpg",
-   "videoCount": 187,
+   "thumbnailUrl": "https://i.ytimg.com/vi/0R4kAlqxjNA/maxresdefault.jpg?v=6b1d0e70",
+   "videoCount": 188,
    "addedDate": "2026-09-08",
-   "updatedDate": "2026-07-29",
+   "updatedDate": "2026-12-12",
    "_rank": 48
   },
   {

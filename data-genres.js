@@ -10,7 +10,7 @@ const GENRE_PAGES = {
     "games": 123,
     "streamers": 173,
     "playlists": 657,
-    "videos": 4293
+    "videos": 4294
    },
    "games": [
     [
@@ -1498,6 +1498,18 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "gap1009",
+     "title": "🌟魔法少女ノ魔女裁判",
+     "streamer": "星川サラ",
+     "game": "魔法少女ノ魔女裁判",
+     "genre": "horror",
+     "playlistId": "PLEneuhbtcye8",
+     "thumbnailUrl": "https://i.ytimg.com/vi/XR41K-6T8ns/maxresdefault.jpg?v=6b1d1406",
+     "videoCount": 8,
+     "addedDate": "2026-12-10",
+     "updatedDate": "2026-12-12"
+    },
+    {
      "id": "gap1008",
      "title": "魔法少女ノ魔女裁判",
      "streamer": "胡桃のあ",
@@ -1544,18 +1556,6 @@ const GENRE_PAGES = {
      "videoCount": 7,
      "addedDate": "2026-12-10",
      "updatedDate": "2026-12-08"
-    },
-    {
-     "id": "gap1009",
-     "title": "🌟魔法少女ノ魔女裁判",
-     "streamer": "星川サラ",
-     "game": "魔法少女ノ魔女裁判",
-     "genre": "horror",
-     "playlistId": "PLEneuhbtcye8",
-     "thumbnailUrl": "https://i.ytimg.com/vi/q4zDz6yXUVA/mqdefault.jpg",
-     "videoCount": 7,
-     "addedDate": "2026-12-10",
-     "updatedDate": "2026-12-05"
     },
     {
      "id": "gap1010",

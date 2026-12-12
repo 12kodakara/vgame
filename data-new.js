@@ -6,6 +6,18 @@ const NEW_LIST = {
  "version": 1,
  "items": [
   {
+   "id": "gap1009",
+   "title": "🌟魔法少女ノ魔女裁判",
+   "streamer": "星川サラ",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLEneuhbtcye8",
+   "thumbnailUrl": "https://i.ytimg.com/vi/XR41K-6T8ns/maxresdefault.jpg?v=6b1d1406",
+   "videoCount": 8,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-12"
+  },
+  {
    "id": "gap1008",
    "title": "魔法少女ノ魔女裁判",
    "streamer": "胡桃のあ",
@@ -30,18 +42,6 @@ const NEW_LIST = {
    "updatedDate": "2026-12-08"
   },
   {
-   "id": "gap1009",
-   "title": "🌟魔法少女ノ魔女裁判",
-   "streamer": "星川サラ",
-   "game": "魔法少女ノ魔女裁判",
-   "genre": "horror",
-   "playlistId": "PLEneuhbtcye8",
-   "thumbnailUrl": "https://i.ytimg.com/vi/q4zDz6yXUVA/mqdefault.jpg",
-   "videoCount": 7,
-   "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-05"
-  },
-  {
    "id": "gap1010",
    "title": "魔法少女ノ魔女裁判",
    "streamer": "水面まどか",
@@ -60,10 +60,10 @@ const NEW_LIST = {
    "game": "ペルソナ5 ザ・ロイヤル",
    "genre": "rpg",
    "playlistId": "PLVoZJbKDD3TA",
-   "thumbnailUrl": "https://i.ytimg.com/vi/2epU-nZRAro/mqdefault.jpg",
-   "videoCount": 31,
+   "thumbnailUrl": "https://i.ytimg.com/vi/DQWvKjSo1mg/maxresdefault.jpg?v=6b1d1986",
+   "videoCount": 32,
    "addedDate": "2026-11-21",
-   "updatedDate": "2026-12-07"
+   "updatedDate": "2026-12-12"
   },
   {
    "id": "niji-shiinayuika-16",

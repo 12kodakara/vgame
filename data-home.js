@@ -12,17 +12,17 @@ const HOME_SUMMARY = {
     {
       "key": "Minecraft",
       "count": 366,
-      "videos": 13452
+      "videos": 13455
     },
     {
       "key": "Apex Legends",
       "count": 116,
-      "videos": 9324
+      "videos": 9331
     },
     {
       "key": "VALORANT",
       "count": 91,
-      "videos": 4734
+      "videos": 4753
     },
     {
       "key": "Grand Theft Auto V",
@@ -32,21 +32,57 @@ const HOME_SUMMARY = {
     {
       "key": "スプラトゥーン3",
       "count": 96,
-      "videos": 2713
+      "videos": 2712
     }
   ],
   "recentUpdated": [
     {
-      "id": "vspo-emaaizawa-10",
-      "title": "スト6",
-      "streamer": "藍沢エマ",
-      "game": "ストリートファイター6",
+      "id": "holo-043",
+      "title": "ホロ７DTD",
+      "streamer": "大神ミオ",
+      "game": "7 Days to Die",
+      "genre": "sandbox",
+      "playlistId": "PLMUtkfkYDjAFrToqQ7H47tBSBaJ7QtAux",
+      "thumbnailUrl": "https://i.ytimg.com/vi/GfomaQ5Egc0/maxresdefault.jpg?v=6b1d19c0",
+      "videoCount": 19,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-12-12"
+    },
+    {
+      "id": "niji-434",
+      "title": "Path of Exile 2┊︎パスオブエグザイル 2",
+      "streamer": "葉山舞鈴",
+      "game": "Path of Exile 2",
       "genre": "action",
-      "playlistId": "PLyqh3naVl78Gi4C504n43RNBJGjdx1lP9",
-      "thumbnailUrl": "https://i.ytimg.com/vi/VOoieXi2x30/maxresdefault.jpg",
-      "videoCount": 228,
+      "playlistId": "PLfeoyQHLFPySvPt5Vs8k4fSjj8yBUVckC",
+      "thumbnailUrl": "https://i.ytimg.com/vi/MqD3ynekslo/maxresdefault.jpg?v=6b1cc754",
+      "videoCount": 43,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-12-12"
+    },
+    {
+      "id": "hd-0244",
+      "title": "マリオカート８",
+      "streamer": "白上フブキ",
+      "game": "マリオカート8 デラックス",
+      "genre": "racing",
+      "playlistId": "PL7LdRPp7xCkPJ0VYR3bJxyj5elT_D6zZ1",
+      "thumbnailUrl": "https://i.ytimg.com/vi/cx8D1YCBR-8/maxresdefault.jpg?v=6b1d0ab8",
+      "videoCount": 33,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-11"
+      "updatedDate": "2026-12-12"
+    },
+    {
+      "id": "vspo-hinanotachib-42",
+      "title": "APEX",
+      "streamer": "橘ひなの",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
+      "thumbnailUrl": "https://i.ytimg.com/vi/KwR2rM06p4M/maxresdefault.jpg",
+      "videoCount": 214,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-12"
     },
     {
       "id": "vspo-kuromuyano-05",
@@ -55,46 +91,10 @@ const HOME_SUMMARY = {
       "game": "VALORANT",
       "genre": "fps",
       "playlistId": "PLoeu5jm0_o0RyIWji0G_iIR9cNaiqxWTA",
-      "thumbnailUrl": "https://i.ytimg.com/vi/AUeGkcOp2Dc/maxresdefault.jpg?v=6b1acfd1",
-      "videoCount": 30,
+      "thumbnailUrl": "https://i.ytimg.com/vi/h9a0zhRlR2g/maxresdefault.jpg",
+      "videoCount": 31,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-11"
-    },
-    {
-      "id": "vspo-kuromuyano-17",
-      "title": "💀VALORANT💀",
-      "streamer": "夜乃くろむ",
-      "game": "VALORANT",
-      "genre": "fps",
-      "playlistId": "PLoeu5jm0_o0ThkoZkuoMRyAN4AZ-FhErt",
-      "thumbnailUrl": "https://i.ytimg.com/vi/AUeGkcOp2Dc/maxresdefault.jpg?v=6b1acfd1",
-      "videoCount": 133,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-11"
-    },
-    {
-      "id": "vspo-kokagetsumug-13",
-      "title": "VALORANT",
-      "streamer": "紡木こかげ",
-      "game": "VALORANT",
-      "genre": "fps",
-      "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
-      "thumbnailUrl": "https://i.ytimg.com/vi/pol6pqfgtXc/maxresdefault.jpg?v=6b1afa8a",
-      "videoCount": 416,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-11"
-    },
-    {
-      "id": "niji-honmahimawar-47",
-      "title": "Valorant",
-      "streamer": "本間ひまわり",
-      "game": "VALORANT",
-      "genre": "fps",
-      "playlistId": "PLnxwXk_UQhooSgxyNRwp45XehzVawwOkj",
-      "thumbnailUrl": "https://i.ytimg.com/vi/ey3L5d3sHdE/maxresdefault.jpg?v=6b1ba20f",
-      "videoCount": 90,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-11"
+      "updatedDate": "2026-12-12"
     }
   ],
   "streamerPicks": [
