@@ -124,6 +124,9 @@ function applyStreamerPageRole(streamer, role) {
       return;
     }
 
+    // 正常に表示できるVTuberだけ計測する(同じページでの再描画では重ねて送らない)
+    if (streamer) trackOnce("vtuber_view|" + streamer, "vtuber_view", { vtuber_name: streamer });
+
     // 再生リストが無く単発実況だけのVTuberは「の再生リスト」と書かない
     // STREAMER_PAGE_ROLES のVTuberは役割の見出し(applyStreamerPageRole で入れ済み)
     document.getElementById("page-title").textContent = pageRole ? pageRole.heading : streamer
