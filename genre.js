@@ -20,7 +20,7 @@ const cmpName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** 指定ジャンルの再生リストから、ページに出す集計を作る(DOM に触れない純粋関数)。 */
 function computeGenrePage(playlists, genreId) {
-  const items = playlists.filter((p) => p.genre === genreId);
+  const items = playlists.filter((p) => genreIdOf(p) === genreId);
   const games = new Map(), streamers = new Map();
   for (const p of items) {
     const g = games.get(p.game) || { streamers: new Set(), playlists: 0 };

@@ -72,6 +72,7 @@
       </form>
       <ul class="menu-list">
         <li><a href="games.html" class="active">🎮 ゲームから探す</a></li>
+        <li><a href="games.html#genre-filter">🏷️ ジャンルから探す</a></li>
         <li><a href="streamers.html">🎥 VTuberから探す</a></li>
         <li><a href="playlists.html">📺 再生リスト</a></li>
         <li><a href="singles.html">🎬 単発実況</a></li>
@@ -103,9 +104,14 @@
       <div class="search-box-large">
         <input type="search" id="game-search-input" placeholder="ゲーム名で検索(例: Minecraft、ゼルダ)" aria-label="ゲーム名で検索">
         <select id="game-sort-select" hidden>
-          <option value="relevance" selected>関連度順</option>
+          <option value="relevance" id="game-sort-relevance" selected>関連度順</option>
           <option value="count">再生リスト数が多い順</option>
+          <option value="kana">50音順</option>
         </select>
+      </div>
+      <div class="genre-filter" id="genre-filter" hidden>
+        <button type="button" class="genre-filter-toggle" id="genre-filter-toggle" aria-expanded="false" aria-controls="genre-filter-chips">ジャンル：<span id="genre-filter-current">すべて</span></button>
+        <div class="genre-filter-chips" id="genre-filter-chips" role="group" aria-label="ジャンルで絞り込む"></div>
       </div>
       <p class="result-count" id="game-search-count" hidden></p>
       <div class="empty-state" id="game-search-empty" hidden>

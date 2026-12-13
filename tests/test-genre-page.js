@@ -45,7 +45,10 @@ check('2c. sitemap のジャンルURLはホラーの1件だけ', JSON.stringify(
 check('2d. generate-sitemap.ps1 のジャンル一覧も horror のみ', /\$genrePages = @\("horror"\)/.test(read('generate-sitemap.ps1')));
 
 // ---- 3. 集計 ----
-const h = PLAYLISTS.filter((p) => p.genre === 'horror');
+// ジャンルはゲームマスター(GAMES.genre)が正(QUALITY-13A-4C-3)。マスターに無い作品だけ再生リスト側の genre を使う
+const masterGenre = new Map(GAMES.map((g) => [g.name, g.genre || null]));
+const genreOfP = (p) => (masterGenre.has(p.game) ? masterGenre.get(p.game) : p.genre);
+const h = PLAYLISTS.filter((p) => genreOfP(p) === 'horror');
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 const games = {}, streamers = {};
 h.forEach((p) => { (games[p.game] = games[p.game] || { s: new Set(), n: 0 }).s.add(p.streamer); games[p.game].n++; (streamers[p.streamer] = streamers[p.streamer] || { g: new Set(), n: 0 }).g.add(p.game); streamers[p.streamer].n++; });
@@ -59,7 +62,7 @@ check('3a. 統計(ゲーム・VTuber・再生リスト)が全件からの計算�
 check('3b. ゲーム一覧 = 実況VTuber数 → 再生リスト数 → 名前(文字コード順)', JSON.stringify(H.games) === JSON.stringify(expGames));
 check('3c. VTuber一覧 = 実況した作品数 → 再生リスト数 → 名前(文字コード順)', JSON.stringify(H.streamers) === JSON.stringify(expStreamers));
 check('3d. 最近更新 = 更新日(なければ追加日)が新しい10件、同日は id 順・レコードは元データのまま', JSON.stringify(H.recent) === JSON.stringify(expRecent));
-check('3e. 分類はホラーの再生リストのみ(ゲーム名からの推測なし)', H.recent.every((p) => p.genre === 'horror') && !/includes\(|test\(|match\(/.test((/function computeGenrePage[\s\S]*?\n\}/.exec(js) || [''])[0].replace('p.genre === genreId', '')));
+check('3e. 分類はホラーの再生リストのみ(ゲーム名からの推測なし)', H.recent.every((p) => genreOfP(p) === 'horror') && !/includes\(|test\(|match\(/.test((/function computeGenrePage[\s\S]*?\n\}/.exec(js) || [''])[0].replace('genreIdOf(p) === genreId', '')));
 
 // ---- 4. 情報量 ----
 check('4. 薄いページにしない下限: ゲーム20以上・VTuber50以上・再生リスト100以上(現在 ' + H.stats.games + ' / ' + H.stats.streamers + ' / ' + H.stats.playlists + ')',
@@ -91,7 +94,7 @@ check('6f. レイアウトシフト対策: 説明文は元のHTMLに記載・VTu
 
 // ---- 7. 入口 ----
 check('7a. ゲーム詳細の入口は hidden で置き、再生リストの過半数がホラーのときだけ表示',
-  /<p id="game-genre-link" hidden><a class="more-link" href="genre\.html\?genre=horror">/.test(read('game.html')) && /items\.filter\(\(p\) => p\.genre === "horror"\)\.length \* 2 > items\.length/.test(read('game.js')));
+  /<p id="game-genre-link" hidden><a class="more-link" href="genre\.html\?genre=horror">/.test(read('game.html')) && /items\.filter\(\(p\) => genreIdOf\(p\) === "horror"\)\.length \* 2 > items\.length/.test(read('game.js')));
 const pageFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && f !== 'genre.html');
 // リンク = href 属性(HTMLコメント内の説明文に「genre.html」と書いてあるだけのものはリンクではない)
 const linking = pageFiles.filter((f) => /href\s*=\s*["'][^"']*genre\.html/.test(read(f).replace(/<!--[\s\S]*?-->/g, '')));

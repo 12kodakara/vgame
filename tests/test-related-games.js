@@ -74,8 +74,8 @@ console.log('2. 実データ全ゲーム');
 const PLAYLISTS = vm.runInContext('PLAYLISTS', ctx), STANDALONE = vm.runInContext('STANDALONE_PLAYS', ctx), GAMES = vm.runInContext('GAMES', ctx);
 // 独立した実装(総当たり。common.js の関数は使わない)
 const S = {}, N = {}, GE = {};
-for (const p of PLAYLISTS.concat(STANDALONE)) { (S[p.game] = S[p.game] || new Set()).add(p.streamer); N[p.game] = (N[p.game] || 0) + 1; (GE[p.game] = GE[p.game] || {})[p.genre] = ((GE[p.game] || {})[p.genre] || 0) + 1; }
-const genreOf = (g) => { const e = Object.entries(GE[g]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0]; return e === 'other' ? null : e; };
+for (const p of PLAYLISTS.concat(STANDALONE)) { (S[p.game] = S[p.game] || new Set()).add(p.streamer); N[p.game] = (N[p.game] || 0) + 1; const gm = GAMES.find((y) => y.name === p.game); const gid = gm ? (gm.genre || null) : (p.genre || null); /* ジャンルはゲームマスターが正 */ if (gid) (GE[p.game] = GE[p.game] || {})[gid] = ((GE[p.game] || {})[gid] || 0) + 1; }
+const genreOf = (g) => { if (!GE[g]) return null; const e = Object.entries(GE[g]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0]; return e === 'other' ? null : e; };
 const seriesOf = (g) => { const x = GAMES.find((y) => y.name === g); return x && x.series && !/のゲーム$/.test(x.series) ? x.series : null; };
 function brute(g) {
   const A = S[g], res = [];

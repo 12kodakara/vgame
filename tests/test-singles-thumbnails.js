@@ -151,7 +151,10 @@ const rows = r.rows();
     if (title.target !== '_blank' || !/\bnoopener\b/.test(title.rel) || thumb.target !== '_blank' || !/\bnoopener\b/.test(thumb.rel)) problems.push(item.id + ': 外部リンクの属性');
     if (title.title !== item.title) problems.push(item.id + ': タイトル全文(title属性)');
     if (td[1].byClass('format-badge')[0].textContent !== FORMAT_BADGE[item.format] || title.byClass('format-badge').length) problems.push(item.id + ': 形式');
-    if (!td[0].byClass('badge')[0] || !td[0].textContent) problems.push(item.id + ': ジャンル');
+    { // ジャンルはゲームマスター基準。公開中ジャンルは名前入りのバッジ、未分類と公開前(pending)の新ジャンルは hidden の空バッジ
+      const gb = td[0].byClass('badge')[0], gd = vm.runInContext('displayGenreOf', r.ctx)(item);
+      if (!gb || (gd.hidden ? (!gb.hidden || gb.textContent) : (gb.hidden || gb.textContent !== gd.label))) problems.push(item.id + ': ジャンル');
+    }
     const game = td[2].byTag('a')[0], agency = td[3].byTag('a')[0], streamer = td[4].byTag('a')[0];
     if (game.textContent !== item.game || game.href !== 'game.html?game=' + encodeURIComponent(item.game)) problems.push(item.id + ': ゲーム');
     if (!agency.textContent || agency.href !== 'streamers.html?agency=' + encodeURIComponent(agency.textContent)) problems.push(item.id + ': 事務所');
@@ -222,17 +225,20 @@ const rows = r.rows();
   };
   const exp = (pred) => urlsOf(SHOWN.filter(pred));
   const got = (list) => list.map(keyOf).join();
-  const one = PLAYS.find((p) => p.format === 'multi');
+  const masterG = vm.runInContext('(function (g) { return genreIdOf(g); })', s.ctx);
+  const pubG = (p) => { const id = masterG(p); const d = vm.runInContext('genreById', s.ctx)[id]; return d && !d.pending ? id : null; };
+  const one = PLAYS.find((p) => p.format === 'multi' && pubG(p));
+  one.genre = pubG(one); // ジャンルの絞り込みはゲームマスターのジャンル(公開中のものだけ選べる)で行う
   const agencyOf = vm.runInContext('agencyOf', s.ctx);
   const cases = [
     [{ 'search-input': '夜勤清掃' }, (p) => [p.title, p.game, p.note].join(' ').includes('夜勤清掃')],
-    [{ 'genre-select': one.genre }, (p) => p.genre === one.genre],
+    [{ 'genre-select': one.genre }, (p) => masterG(p) === one.genre],
     [{ 'game-select': one.game }, (p) => p.game === one.game],
     [{ 'agency-select': agencyOf(one.streamer) }, (p) => agencyOf(p.streamer) === agencyOf(one.streamer)],
     [{ 'streamer-select': one.streamer }, (p) => p.streamer === one.streamer],
     [{ 'format-select': 'single' }, (p) => p.format === 'single'],
     [{ 'format-select': 'multi' }, (p) => p.format === 'multi'],
-    [{ 'genre-select': one.genre, 'agency-select': agencyOf(one.streamer), 'format-select': 'multi' }, (p) => p.genre === one.genre && agencyOf(p.streamer) === agencyOf(one.streamer) && p.format === 'multi'],
+    [{ 'genre-select': one.genre, 'agency-select': agencyOf(one.streamer), 'format-select': 'multi' }, (p) => masterG(p) === one.genre && agencyOf(p.streamer) === agencyOf(one.streamer) && p.format === 'multi'],
   ];
   const bad = cases.map(([v, pred], i) => (got(set(v)) === exp(pred) && exp(pred) ? null : i)).filter((x) => x !== null);
   const none = set({ 'search-input': '存在しないゲーム名' });

@@ -82,7 +82,7 @@ const minDate = (videos) => videos.map((v) => v.publishedDate).reduce((a, b) => 
 const slash = (d) => d.replace(/-/g, '/');
 
 // ---- 共通関数 ----
-const cctx = { URL, URLSearchParams }; vm.createContext(cctx); // ブラウザと同じく URL を使えるようにする
+const cctx = { URL, URLSearchParams, document: { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null } }; vm.createContext(cctx); // URL を使えるようにする。document は genreIdOf が参照する GAMES 索引まで common.js を読み込むための最小スタブ
 vm.runInContext(read('data-core.js'), cctx);
 try { vm.runInContext(read('common.js'), cctx); } catch (e) { /* ページ用の処理は document が無いと動かないが、関数定義だけ使う */ }
 const group = (list) => vm.runInContext('groupStandaloneByGameStreamer', cctx)(JSON.parse(JSON.stringify(list)));

@@ -57,7 +57,7 @@ const st = sug('ホロライブ', 8).filter((x) => x.type === 'streamer');
 check('5b. 事務所名のみ検索でもVTuber候補が複数出る(誤って1件にまとめない)', st.length === 0 || new Set(st.map((x) => x.label)).size === st.length);
 
 console.log('6. 一覧ページと共通');
-check('6a. games.js が scoreGameForSearch を使用', /scoreGameForSearch/.test(read('games.js')));
+check('6a. games.js は searchGames 経由で scoreGameForSearch(共通のスコア計算)を使用', /searchGames\(/.test(read('games.js')) && /function searchGames[\s\S]*scoreGameForSearch\(/.test(read('common.js')));
 check('6b. search.js が scoreGameForSearch を使用', /scoreGameForSearch/.test(read('search.js')));
 const g1 = ['マイクラ', 'apex える', 'える apex', 'ヴァロ', 'ＶＡＬＯＲＡＮＴ'].map((q) => { ctx.__q = q; return vm.runInContext('(()=>{const q=normalizeSearchText(__q);return GAMES.filter(g=>scoreGameForSearch(g,q)>0).map(g=>g.name).sort().join("|")})()', ctx); });
 check('6c. ゲーム一覧: 語順違いは同じ結果', g1[1] === g1[2]);

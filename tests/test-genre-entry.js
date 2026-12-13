@@ -1,0 +1,26 @@
+/** ジャンル検索への導線(QUALITY-13C-3)の静的テスト。node tests/test-genre-entry.js */
+'use strict';
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+let pass = 0, fail = 0;
+const check = (n, ok, d) => { if (ok) { pass++; console.log('  [PASS] ' + n); } else { fail++; console.log('  [FAIL] ' + n + (d ? '\n         ' + String(d).slice(0, 300) : '')); } };
+console.log('=== ジャンル検索への導線テスト ===');
+const LINK = '<li><a href="games.html#genre-filter">🏷️ ジャンルから探す</a></li>';
+const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && /menu-box-title">探す</.test(read(f)));
+check('1. サイドバー(「探す」グループ)を持つHTMLは19ファイル', pages.length === 19, pages.length);
+const bad = pages.filter((f) => { const t = read(f); return t.split(LINK).length - 1 !== 1 || !/<ul class="menu-list">\s*<li><a href="games\.html"( class="active")?>🎮 ゲームから探す<\/a><\/li>\s*<li><a href="games\.html#genre-filter">/.test(t); });
+check('2. 全ファイルで「ゲームから探す」の直後に1件だけ(重複なし)', bad.length === 0, bad.join());
+const lost = pages.filter((f) => { const t = read(f); return !['streamers.html', 'playlists.html', 'singles.html'].every((h) => t.includes('<a href="' + h + '"')) || !/ranking\.html/.test(t); });
+check('3. 既存のサイドバー項目(VTuber・再生リスト・単発・ランキング)が欠落していない', lost.length === 0, lost.join());
+check('4. リンクは相対パスで階層ずれなし(全ページがルート直下)', pages.every((f) => !f.includes('/') ) && fs.existsSync(path.join(ROOT, 'games.html')));
+const idx = read('index.html');
+check('5. トップ: 検索フォーム直下に小さなテキストリンクが1つ(通常のHTMLリンク)', (idx.match(/<p class="home-genre-link"><a href="games\.html#genre-filter">ジャンルから探す →<\/a><\/p>/g) || []).length === 1 && /<\/form>\s*<p class="home-genre-link">/.test(idx));
+check('6. 導線先 #genre-filter は games.html の既存ID', /id="genre-filter"/.test(read('games.html')));
+const gjs = read('games.js');
+check('7. アンカー到達時だけ展開(通常は展開しない)・自動選択なし・導線クリックの計測なし', /location\.hash !== "#genre-filter"\) return;/.test(gjs) && (gjs.match(/trackEvent\(/g) || []).length === 1 && !/home-genre-link|genre-entry/.test(read('common.js')));
+const sm = read('sitemap.xml');
+check('8. sitemap・canonical は変更なし(ジャンル/アンカーURLを含まない)', !/genre-filter/.test(sm) && /<link rel="canonical" href="https:\/\/vgame-navi\.jp\/games\.html">/.test(read('games.html')));
+check('9. 新規ファイル・外部ライブラリなし(games.html のスクリプトは4本のまま)', (read('games.html').match(/<script src="[^"]+"/g) || []).length === 4);
+console.log('\nPASS: ' + pass + '  FAIL: ' + fail);
+process.exit(fail ? 1 : 0);

@@ -465,7 +465,7 @@ function buildGameDescription(game, items, standalone) {
 
     // ---------- ジャンル別ページへの入口(公開中のジャンル=ホラーのみ。再生リストの過半数がホラーのゲーム) ----------
     const genreLink = document.getElementById("game-genre-link");
-    if (genreLink && items.length && items.filter((p) => p.genre === "horror").length * 2 > items.length) {
+    if (genreLink && items.length && items.filter((p) => genreIdOf(p) === "horror").length * 2 > items.length) {
       genreLink.hidden = false;
     }
 

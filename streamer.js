@@ -279,11 +279,14 @@ function applyStreamerPageRole(streamer, role) {
     const genreCounts = {};
     const genreOrder = [];
     items.forEach((p) => {
-      if (!genreCounts[p.genre]) {
-        genreCounts[p.genre] = 0;
-        genreOrder.push(p.genre);
+      const gid = genreIdOf(p);
+      // 未分類と公開前(pending)の新ジャンルは、絞り込みの行き先が無いので出さない
+      if (!gid || (genreById[gid] && genreById[gid].pending)) return;
+      if (!genreCounts[gid]) {
+        genreCounts[gid] = 0;
+        genreOrder.push(gid);
       }
-      genreCounts[p.genre] += 1;
+      genreCounts[gid] += 1;
     });
     const genreList = genreOrder
       .map((id) => ({ id: id, label: (genreById[id] || genreById.other).label, count: genreCounts[id] }))

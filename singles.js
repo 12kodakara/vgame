@@ -121,7 +121,7 @@
   /** 1件分の行(multi で2本以上なら、その下に閉じた状態の展開行も返す) */
   function createRows(row, index) {
     const item = row.item;
-    const genre = genreById[item.genre] || genreById.other;
+    const genre = displayGenreOf(item);
     const url = standalonePrimaryUrl(item);
     const alt = index % 2 === 1 ? " is-alt" : "";
     const tr = document.createElement("tr");
@@ -139,6 +139,7 @@
     } else {
       badge.textContent = genre.label;
     }
+    if (genre.hidden) badge.hidden = true;
     tr.appendChild(cell("col-genre", "ジャンル", badge));
 
     const titleRow = document.createElement("div");
@@ -223,7 +224,7 @@
     const q = normalizeSearchText(f.q);
     const filtered = rows.filter(({ item }) => {
       if (f.format && item.format !== f.format) return false;
-      if (f.genre && item.genre !== f.genre) return false;
+      if (f.genre && genreIdOf(item) !== f.genre) return false;
       if (f.game && item.game !== f.game) return false;
       if (f.agency && agencyOf(item.streamer) !== f.agency) return false;
       if (f.streamer && item.streamer !== f.streamer) return false;

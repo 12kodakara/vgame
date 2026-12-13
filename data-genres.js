@@ -7,9 +7,9 @@ const GENRE_PAGES = {
  "genres": {
   "horror": {
    "stats": {
-    "games": 123,
-    "streamers": 173,
-    "playlists": 657
+    "games": 120,
+    "streamers": 166,
+    "playlists": 630
    },
    "games": [
     [
@@ -78,11 +78,6 @@ const GENRE_PAGES = {
      16
     ],
     [
-     "魔法少女ノ魔女裁判",
-     16,
-     16
-    ],
-    [
      "Ib",
      13,
      13
@@ -121,11 +116,6 @@ const GENRE_PAGES = {
      "パラノマサイト FILE38 伊勢人魚物語",
      10,
      10
-    ],
-    [
-     "Inscryption",
-     9,
-     9
     ],
     [
      "バイオハザード HDリマスター",
@@ -188,11 +178,6 @@ const GENRE_PAGES = {
      6
     ],
     [
-     "キミガシネ",
-     5,
-     5
-    ],
-    [
      "パラノマサイト",
      5,
      5
@@ -224,6 +209,11 @@ const GENRE_PAGES = {
     ],
     [
      "Identity V",
+     4,
+     4
+    ],
+    [
+     "アクアリウムは踊らない",
      4,
      4
     ],
@@ -433,6 +423,11 @@ const GENRE_PAGES = {
      1
     ],
     [
+     "Photogenic Minds: Identity",
+     1,
+     1
+    ],
+    [
      "Playable Mockup",
      1,
      1
@@ -464,11 +459,6 @@ const GENRE_PAGES = {
     ],
     [
      "Within Skerry",
-     1,
-     1
-    ],
-    [
-     "YUMENIKKI -DREAM DIARY-",
      1,
      1
     ],
@@ -563,11 +553,6 @@ const GENRE_PAGES = {
      1
     ],
     [
-     "流行り神",
-     1,
-     1
-    ],
-    [
      "深夜放送",
      1,
      1
@@ -636,8 +621,8 @@ const GENRE_PAGES = {
     ],
     [
      "白上フブキ",
-     25,
-     26
+     26,
+     27
     ],
     [
      "静凛",
@@ -680,7 +665,7 @@ const GENRE_PAGES = {
      9
     ],
     [
-     "轟はじめ",
+     "夢追翔",
      9,
      9
     ],
@@ -695,12 +680,12 @@ const GENRE_PAGES = {
      8
     ],
     [
-     "夢追翔",
+     "甲斐田晴",
      8,
      8
     ],
     [
-     "甲斐田晴",
+     "轟はじめ",
      8,
      8
     ],
@@ -720,11 +705,6 @@ const GENRE_PAGES = {
      7
     ],
     [
-     "夜見れな",
-     7,
-     7
-    ],
-    [
      "宇佐美リト",
      7,
      7
@@ -735,17 +715,12 @@ const GENRE_PAGES = {
      7
     ],
     [
-     "栞葉るり",
-     7,
-     7
-    ],
-    [
      "綺々羅々ヴィヴィ",
      7,
      7
     ],
     [
-     "大空スバル",
+     "セラフ・ダズルガーデン",
      6,
      7
     ],
@@ -760,12 +735,17 @@ const GENRE_PAGES = {
      6
     ],
     [
-     "ソフィア・ヴァレンタイン",
+     "不破湊",
      6,
      6
     ],
     [
-     "不破湊",
+     "夜見れな",
+     6,
+     6
+    ],
+    [
+     "栞葉るり",
      6,
      6
     ],
@@ -790,12 +770,12 @@ const GENRE_PAGES = {
      6
     ],
     [
-     "セラフ・ダズルガーデン",
+     "兎田ぺこら",
      5,
      6
     ],
     [
-     "兎田ぺこら",
+     "大空スバル",
      5,
      6
     ],
@@ -805,12 +785,17 @@ const GENRE_PAGES = {
      6
     ],
     [
-     "一ノ瀬うるは",
+     "Klara Charmwood",
      5,
      5
     ],
     [
-     "加賀美ハヤト",
+     "ソフィア・ヴァレンタイン",
+     5,
+     5
+    ],
+    [
+     "一ノ瀬うるは",
      5,
      5
     ],
@@ -830,34 +815,9 @@ const GENRE_PAGES = {
      5
     ],
     [
-     "星川サラ",
-     5,
-     5
-    ],
-    [
-     "花畑チャイカ",
-     5,
-     5
-    ],
-    [
-     "魔界ノりりむ",
-     5,
-     5
-    ],
-    [
      "リゼ・ヘルエスタ",
      4,
      5
-    ],
-    [
-     "Klara Charmwood",
-     4,
-     4
-    ],
-    [
-     "Pavolia Reine",
-     4,
-     4
     ],
     [
      "Shiori Novella",
@@ -875,17 +835,7 @@ const GENRE_PAGES = {
      4
     ],
     [
-     "アンジュ・カトリーナ",
-     4,
-     4
-    ],
-    [
      "ガオン",
-     4,
-     4
-    ],
-    [
-     "佐伯イッテツ",
      4,
      4
     ],
@@ -900,6 +850,11 @@ const GENRE_PAGES = {
      4
     ],
     [
+     "加賀美ハヤト",
+     4,
+     4
+    ],
+    [
      "北見遊征",
      4,
      4
@@ -910,7 +865,7 @@ const GENRE_PAGES = {
      4
     ],
     [
-     "尾丸ポルカ",
+     "星川サラ",
      4,
      4
     ],
@@ -921,6 +876,11 @@ const GENRE_PAGES = {
     ],
     [
      "葉山舞鈴",
+     4,
+     4
+    ],
+    [
+     "魔界ノりりむ",
      4,
      4
     ],
@@ -940,7 +900,17 @@ const GENRE_PAGES = {
      3
     ],
     [
+     "Pavolia Reine",
+     3,
+     3
+    ],
+    [
      "Zeal Ginjoka",
+     3,
+     3
+    ],
+    [
+     "アンジュ・カトリーナ",
      3,
      3
     ],
@@ -955,11 +925,6 @@ const GENRE_PAGES = {
      3
     ],
     [
-     "ニュイ・ソシエール",
-     3,
-     3
-    ],
-    [
      "フレン・E・ルスタリオ",
      3,
      3
@@ -970,22 +935,17 @@ const GENRE_PAGES = {
      3
     ],
     [
+     "佐伯イッテツ",
+     3,
+     3
+    ],
+    [
      "北小路ヒスイ",
      3,
      3
     ],
     [
-     "卯月コウ",
-     3,
-     3
-    ],
-    [
-     "叶",
-     3,
-     3
-    ],
-    [
-     "周央サンゴ",
+     "尾丸ポルカ",
      3,
      3
     ],
@@ -1000,7 +960,7 @@ const GENRE_PAGES = {
      3
     ],
     [
-     "珠乃井ナナ",
+     "花畑チャイカ",
      3,
      3
     ],
@@ -1012,11 +972,6 @@ const GENRE_PAGES = {
     [
      "西園チグサ",
      3,
-     3
-    ],
-    [
-     "リュ ハリ",
-     2,
      3
     ],
     [
@@ -1080,6 +1035,11 @@ const GENRE_PAGES = {
      2
     ],
     [
+     "ニュイ・ソシエール",
+     2,
+     2
+    ],
+    [
      "ローレン・イロアス",
      2,
      2
@@ -1096,6 +1056,21 @@ const GENRE_PAGES = {
     ],
     [
      "八雲べに",
+     2,
+     2
+    ],
+    [
+     "卯月コウ",
+     2,
+     2
+    ],
+    [
+     "叶",
+     2,
+     2
+    ],
+    [
+     "周央サンゴ",
      2,
      2
     ],
@@ -1120,17 +1095,7 @@ const GENRE_PAGES = {
      2
     ],
     [
-     "早乙女ベリー",
-     2,
-     2
-    ],
-    [
      "桜凛月",
-     2,
-     2
-    ],
-    [
-     "橘ひなの",
      2,
      2
     ],
@@ -1140,17 +1105,12 @@ const GENRE_PAGES = {
      2
     ],
     [
-     "猫屋敷美紅",
+     "珠乃井ナナ",
      2,
      2
     ],
     [
      "空澄セナ",
-     2,
-     2
-    ],
-    [
-     "紫宮るな",
      2,
      2
     ],
@@ -1162,6 +1122,11 @@ const GENRE_PAGES = {
     [
      "風真いろは",
      2,
+     2
+    ],
+    [
+     "リュ ハリ",
+     1,
      2
     ],
     [
@@ -1205,11 +1170,6 @@ const GENRE_PAGES = {
      1
     ],
     [
-     "Ouro Kronii",
-     1,
-     1
-    ],
-    [
      "Scarle Yonaguni",
      1,
      1
@@ -1221,11 +1181,6 @@ const GENRE_PAGES = {
     ],
     [
      "Sonny Brisko",
-     1,
-     1
-    ],
-    [
-     "Takanashi Kiara",
      1,
      1
     ],
@@ -1295,11 +1250,6 @@ const GENRE_PAGES = {
      1
     ],
     [
-     "先斗寧",
-     1,
-     1
-    ],
-    [
      "十河ののは",
      1,
      1
@@ -1340,6 +1290,11 @@ const GENRE_PAGES = {
      1
     ],
     [
+     "早乙女ベリー",
+     1,
+     1
+    ],
+    [
      "早瀬走",
      1,
      1
@@ -1350,7 +1305,7 @@ const GENRE_PAGES = {
      1
     ],
     [
-     "水面まどか",
+     "橘ひなの",
      1,
      1
     ],
@@ -1366,6 +1321,11 @@ const GENRE_PAGES = {
     ],
     [
      "物述有栖",
+     1,
+     1
+    ],
+    [
+     "猫屋敷美紅",
      1,
      1
     ],
@@ -1386,11 +1346,6 @@ const GENRE_PAGES = {
     ],
     [
      "癒月ちょこ",
-     1,
-     1
-    ],
-    [
-     "白砂あやね",
      1,
      1
     ],
@@ -1425,7 +1380,7 @@ const GENRE_PAGES = {
      1
     ],
     [
-     "胡桃のあ",
+     "紫宮るな",
      1,
      1
     ],
@@ -1465,11 +1420,6 @@ const GENRE_PAGES = {
      1
     ],
     [
-     "雪城眞尋",
-     1,
-     1
-    ],
-    [
      "雪花ラミィ",
      1,
      1
@@ -1497,42 +1447,6 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
-     "id": "gap1009",
-     "title": "🌟魔法少女ノ魔女裁判",
-     "streamer": "星川サラ",
-     "game": "魔法少女ノ魔女裁判",
-     "genre": "horror",
-     "playlistId": "PLEneuhbtcye8",
-     "thumbnailUrl": "https://i.ytimg.com/vi/XR41K-6T8ns/maxresdefault.jpg?v=6b1d1406",
-     "videoCount": 8,
-     "addedDate": "2026-12-10",
-     "updatedDate": "2026-12-12"
-    },
-    {
-     "id": "gap1008",
-     "title": "魔法少女ノ魔女裁判",
-     "streamer": "胡桃のあ",
-     "game": "魔法少女ノ魔女裁判",
-     "genre": "horror",
-     "playlistId": "PLRB-MhaHRr84",
-     "thumbnailUrl": "https://i.ytimg.com/vi/F74yeYkKydc/maxresdefault.jpg?v=6b1b91b8",
-     "videoCount": 12,
-     "addedDate": "2026-12-10",
-     "updatedDate": "2026-12-11"
-    },
-    {
-     "id": "gap1006",
-     "title": "魔法少女ノ魔女裁判",
-     "streamer": "白砂あやね",
-     "game": "魔法少女ノ魔女裁判",
-     "genre": "horror",
-     "playlistId": "PLF74GEJMvXC8",
-     "thumbnailUrl": "https://i.ytimg.com/vi/aiuu8mtTtWQ/maxresdefault.jpg",
-     "videoCount": 13,
-     "addedDate": "2026-10-26",
-     "updatedDate": "2026-12-10"
-    },
-    {
      "id": "vspo-totokogara-21",
      "title": "DBD",
      "streamer": "小雀とと",
@@ -1543,30 +1457,6 @@ const GENRE_PAGES = {
      "videoCount": 46,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-12-09"
-    },
-    {
-     "id": "gap1011",
-     "title": "魔法少女ノ魔女裁判",
-     "streamer": "花畑チャイカ",
-     "game": "魔法少女ノ魔女裁判",
-     "genre": "horror",
-     "playlistId": "PLNX4T_pPPqFU",
-     "thumbnailUrl": "https://i.ytimg.com/vi/m59ytFcxH08/mqdefault.jpg",
-     "videoCount": 7,
-     "addedDate": "2026-12-10",
-     "updatedDate": "2026-12-08"
-    },
-    {
-     "id": "gap1010",
-     "title": "魔法少女ノ魔女裁判",
-     "streamer": "水面まどか",
-     "game": "魔法少女ノ魔女裁判",
-     "genre": "horror",
-     "playlistId": "PLedF0MGQNtNU",
-     "thumbnailUrl": "https://i.ytimg.com/vi/NGmQ44qTWtY/mqdefault.jpg",
-     "videoCount": 10,
-     "addedDate": "2026-12-10",
-     "updatedDate": "2026-12-05"
     },
     {
      "id": "niji-kitamicoolgu-01",
@@ -1615,6 +1505,66 @@ const GENRE_PAGES = {
      "videoCount": 26,
      "addedDate": "2026-09-19",
      "updatedDate": "2026-12-01"
+    },
+    {
+     "id": "hd-0750",
+     "title": "R.E.P.O.",
+     "streamer": "姫森ルーナ",
+     "game": "R.E.P.O.",
+     "genre": "horror",
+     "playlistId": "PL6gUpTCMieF6qdubl2dleg83DKPOXINNO",
+     "thumbnailUrl": "https://i.ytimg.com/vi/fi8hjxILdR4/mqdefault.jpg",
+     "videoCount": 10,
+     "addedDate": "2026-09-07",
+     "updatedDate": "2026-12-01"
+    },
+    {
+     "id": "hd-0545",
+     "title": "REPO",
+     "streamer": "不知火フレア",
+     "game": "R.E.P.O.",
+     "genre": "horror",
+     "playlistId": "PLBoFNGFmekcOCZrdDMt2FfhIcNfIflyF2",
+     "thumbnailUrl": "https://i.ytimg.com/vi/j4AvE2ucY8Y/mqdefault.jpg",
+     "videoCount": 29,
+     "addedDate": "2026-09-07",
+     "updatedDate": "2026-11-26"
+    },
+    {
+     "id": "nijien-sonnybrisko-05",
+     "title": "SILENT HILL 2",
+     "streamer": "Sonny Brisko",
+     "game": "SILENT HILL 2",
+     "genre": "horror",
+     "playlistId": "PLpqGQe-iRfDS4qvq5PnTTsDbD4ykzyo0V",
+     "thumbnailUrl": "https://i.ytimg.com/vi/Jwlm9qAFrrc/mqdefault.jpg",
+     "videoCount": 18,
+     "addedDate": "2026-09-08",
+     "updatedDate": "2026-11-23"
+    },
+    {
+     "id": "hd-0613",
+     "title": "バイオハザード6🐏",
+     "streamer": "角巻わため",
+     "game": "バイオハザード6",
+     "genre": "horror",
+     "playlistId": "PLfPP-p3bNRP4",
+     "thumbnailUrl": "https://i.ytimg.com/vi/fdqaPJFMO3E/mqdefault.jpg",
+     "videoCount": 7,
+     "addedDate": "2026-09-07",
+     "updatedDate": "2026-11-22"
+    },
+    {
+     "id": "holo-063",
+     "title": "BIOHAZARDシリーズ",
+     "streamer": "不知火フレア",
+     "game": "バイオハザード6",
+     "genre": "horror",
+     "playlistId": "PLBoFNGFmekcPNiGwcgEFFVaf0FoLeVpa2",
+     "thumbnailUrl": "https://i.ytimg.com/vi/QKWeYynwbkE/mqdefault_live.jpg",
+     "videoCount": 49,
+     "addedDate": "2026-09-06",
+     "updatedDate": "2026-11-22"
     }
    ]
   }

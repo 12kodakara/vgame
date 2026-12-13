@@ -493,6 +493,35 @@ function gameCatalogOf(gameName) {
 }
 
 /**
+ * ジャンルの参照(QUALITY-13A-4C-3)。ゲームマスター(GAMES の genre)を正とする共通処理。ページごとに判定を持たない。
+ *   1. GAMES に作品があり有効な genre がある → それ
+ *   2. GAMES に作品はあるが genre が無い(未分類) → null(旧 genre にはフォールバックしない。「その他」にもしない)
+ *   3. GAMES に作品が無い → 実況データ側の有効な genre(互換)
+ *   4. それも無ければ null(未分類)
+ * ゲーム名は正式名の完全一致のみ(あいまい一致で別作品の genre を拾わない)。
+ */
+const GENRE_ID_SET = new Set(GENRES.map((g) => g.id));
+function genreIdOfGame(gameName, entryGenre) {
+  const g = gameByName[gameName];
+  if (g) return g.genre && GENRE_ID_SET.has(g.genre) ? g.genre : null;
+  return entryGenre && GENRE_ID_SET.has(entryGenre) ? entryGenre : null;
+}
+/** 実況データ(再生リスト・単発実況・まとめ)1件のジャンルID。未分類は null。 */
+function genreIdOf(item) {
+  return item ? genreIdOfGame(item.game, item.genre) : null;
+}
+/**
+ * 画面に出すジャンル(バッジ・並び替え用)。未分類と、公開前(pending)の新ジャンルは hidden: true の空表示にする
+ * (新ジャンルを意図せず公開しない。pending を外せば自動で表示される)。
+ */
+const GENRE_NONE_DISPLAY = Object.freeze({ id: "", label: "", color: "none", hidden: true });
+function displayGenreOf(item) {
+  const id = genreIdOf(item);
+  const g = id && genreById[id];
+  return g && !g.pending ? g : GENRE_NONE_DISPLAY;
+}
+
+/**
  * 検索対象にするゲーム名・日本語名・読み・別名・シリーズを1本の文字列にする。
  * ゲームの一覧は読み込み後に変わらないので、結果はゲーム名ごとに1回だけ作って使い回す
  * (再生リストの検索・候補の絞り込みで、同じゲームについて何千回も正規化し直さないため)。
@@ -574,6 +603,71 @@ function listingCountOfGame(name) {
   return ((typeof PLAYLIST_COUNTS_BY_GAME !== "undefined" && PLAYLIST_COUNTS_BY_GAME[name]) || 0) +
     ((typeof STANDALONE_COUNTS_BY_GAME !== "undefined" && STANDALONE_COUNTS_BY_GAME[name]) || 0);
 }
+
+/**
+ * ゲーム一覧(games.html)のジャンル検索ロジック(QUALITY-13C-1)。DOM・URL・履歴には触れない純粋関数群。
+ * 対象は GAMES 全作品(実況0件・単発のみ・連続実況のみも含む)。ジャンルはゲームマスター(GAMES.genre)が正。
+ * UI(チップ・折りたたみ)とURL連携は次工程。ここは「18ジャンルを内部では全部扱える」「公開できるのは pending でないものだけ」を分けて持つ。
+ */
+// UI専用の表示順(GENRES の定義順・IDは変更しない)。GENRES にあるIDだけが有効。
+const GENRE_UI_ORDER = ["action", "action_rpg", "rpg", "fps", "horror", "mystery", "adventure", "puzzle", "sim", "sandbox", "sports", "racing", "rhythm", "party", "romance", "social", "mmo", "other"];
+/** 内部で有効なジャンルID(18種。pending も含む)。 */
+function isKnownGenreId(id) {
+  return typeof id === "string" && GENRE_ID_SET.has(id);
+}
+/** 公開UIから選べるジャンルID(pending を除く)を UI 順で返す。pending を外せば自動で増える。 */
+function publicGenreIdsInUiOrder() {
+  const rank = new Map(GENRE_UI_ORDER.map((id, i) => [id, i]));
+  return GENRES.filter((g) => !g.pending).map((g) => g.id)
+    .sort((a, b) => (rank.has(a) ? rank.get(a) : 999) - (rank.has(b) ? rank.get(b) : 999));
+}
+/** URL等で指定されたジャンルIDの正規化。無効なら null。opts.publicOnly: true なら pending のジャンルも無効にする(公開UI用)。 */
+function normalizeGenreParam(id, opts) {
+  if (!isKnownGenreId(id)) return null;
+  if (opts && opts.publicOnly && genreById[id] && genreById[id].pending) return null;
+  return id;
+}
+/** ジャンル別の作品数(全 GAMES 基準。実況件数ではなく作品数。1作品=1ジャンル)。初回だけ集計して使い回す。 */
+let _genreGameCounts = null;
+function genreGameCounts() {
+  if (_genreGameCounts) return _genreGameCounts;
+  const byGenre = Object.create(null);
+  GENRES.forEach((g) => { byGenre[g.id] = 0; });
+  let unclassified = 0;
+  GAMES.forEach((g) => {
+    const id = genreIdOfGame(g.name, undefined);
+    if (id) byGenre[id] += 1; else unclassified += 1;   // 未分類は「その他」に含めない
+  });
+  _genreGameCounts = { total: GAMES.length, byGenre: byGenre, unclassified: unclassified };
+  return _genreGameCounts;
+}
+/**
+ * ゲーム検索。処理順は ①キーワード → ②ジャンル → ③並び替え。ページ送りは呼び出し側(initPagination)。
+ *   opts.q     : 検索語(未正規化でよい)。空ならキーワード条件なし
+ *   opts.genre : ジャンルID。無効なIDは「指定なし」と同じ。指定時は未分類作品を除外(通常検索では含む)
+ *   opts.sort  : "relevance"(キーワードあり時の既定) / "count"(実況数順。ジャンルのみの既定) / "kana"(50音順)
+ *                キーワードなしで relevance が来たら count に読み替える
+ * 戻り値: { matches: [{ g, score }], genre: 有効なジャンルID or null, sort: 実際に使った並び順 }
+ */
+function searchGames(opts) {
+  opts = opts || {};
+  const q = normalizeSearchText(opts.q || "");
+  const genre = normalizeGenreParam(opts.genre);
+  let sort = opts.sort === "count" || opts.sort === "kana" || opts.sort === "relevance" ? opts.sort : (q ? "relevance" : "count");
+  if (!q && sort === "relevance") sort = "count";
+  const tokens = q ? searchTokens(q) : null;
+  let matches = [];
+  GAMES.forEach((g) => {
+    if (genre && genreIdOfGame(g.name, undefined) !== genre) return;
+    const score = q ? scoreGameForSearch(g, q, tokens) : 1;
+    if (score > 0) matches.push({ g: g, score: score });
+  });
+  const cnt = (m) => listingCountOfGame(m.g.name);
+  if (sort === "count") matches.sort((a, b) => cnt(b) - cnt(a));
+  else if (sort === "kana") matches.sort((a, b) => ((a.g.kana || a.g.name) < (b.g.kana || b.g.name) ? -1 : (a.g.kana || a.g.name) > (b.g.kana || b.g.name) ? 1 : (a.g.name < b.g.name ? -1 : a.g.name > b.g.name ? 1 : 0)));
+  else matches.sort((a, b) => b.score - a.score || cnt(b) - cnt(a));
+  return { matches: matches, genre: genre, sort: sort };
+}
 /**
  * 関連ゲームの選定(QUALITY-06B)。ブラウザ・派生データ生成(generate-detail-data.js)の両方で同じ関数を使う。
  * 純粋関数(DOMに触れない)。ページ閲覧時に全データを集計しないよう、通常は生成済みの結果を使う。
@@ -600,7 +694,8 @@ function buildRelatedGamesIndex(playlists, standalone, games) {
     sets.get(p.game).add(p.streamer);
     listing.set(p.game, (listing.get(p.game) || 0) + 1);
     const v = votes.get(p.game) || {};
-    if (p.genre) v[p.genre] = (v[p.genre] || 0) + 1;
+    const gid = genreIdOf(p);
+    if (gid) v[gid] = (v[gid] || 0) + 1;
     votes.set(p.game, v);
   };
   (playlists || []).forEach(add);
@@ -1140,7 +1235,7 @@ function groupStandaloneByGameStreamer(list) {
     g.videos = g.sections.reduce((all, s) => all.concat(s.videos), []);
     g.videoCount = g.videos.length + g.gap;
     g.format = g.mixedPlaylistUrl ? "mixed-playlist" : (g.videos.length > 1 ? "multi" : "single");
-    g.genre = g.sections.length ? g.sections[0].entry.genre : "other";
+    g.genre = g.sections.length ? genreIdOfGame(g.game, g.sections[0].entry.genre) : null;
     g.title = g.sections.length === 1 ? g.sections[0].entry.title : gameDisplayName(g.game) + " 配信まとめ";
     // サムネイルとリンクは最新の動画。公開日が分かる動画のうち最も新しいもの(同じ日は後の登録)、1本も分からなければ先頭の動画
     let best = null, bestDate = null;
@@ -1214,7 +1309,7 @@ function createStandaloneGroupVideos(group) {
 function createStandaloneGroupCard(group, opts) {
   opts = opts || {};
   const range = standaloneDateRange(group);
-  const genre = genreById[group.genre] || genreById.other;
+  const genre = displayGenreOf(group);
   const article = document.createElement("article");
   article.className = "playlist-card standalone-card";
   setTrackContext(article, group.game, group.streamer, standaloneGroupTrackFormat(group));
@@ -1234,6 +1329,7 @@ function createStandaloneGroupCard(group, opts) {
   const badge = document.createElement("span");
   badge.className = "badge badge--" + genre.color;
   badge.textContent = genre.label;
+  if (genre.hidden) badge.hidden = true;
   top.appendChild(badge);
   const format = document.createElement("span");
   format.className = "format-badge";
@@ -1289,7 +1385,7 @@ function createStandaloneGroupCard(group, opts) {
  */
 function createPlaylistCard(item, opts) {
   opts = opts || {};
-  const genre = genreById[item.genre] || genreById.other;
+  const genre = displayGenreOf(item);
 
   const article = document.createElement("article");
   article.className = "playlist-card";
@@ -1316,6 +1412,7 @@ function createPlaylistCard(item, opts) {
   const badge = document.createElement("span");
   badge.className = "badge badge--" + genre.color;
   badge.textContent = genre.label;
+  if (genre.hidden) badge.hidden = true;
   top.appendChild(badge);
   const dateSpan = document.createElement("span");
   dateSpan.className = "playlist-card-date";
@@ -2062,7 +2159,7 @@ function formatNumberJa(n) {
  */
 function createRow(item, opts) {
   opts = opts || {};
-  const genre = genreById[item.genre] || genreById.other;
+  const genre = displayGenreOf(item);
   const tr = document.createElement("tr");
   tr.tabIndex = 0;
   tr.setAttribute("role", "button");
@@ -2084,6 +2181,7 @@ function createRow(item, opts) {
   const badge = document.createElement("span");
   badge.className = "badge badge--" + genre.color;
   badge.textContent = genre.label;
+  if (genre.hidden) badge.hidden = true;
   genreTd.appendChild(badge);
   cells.push(genreTd);
 
@@ -2481,7 +2579,7 @@ function filterPlaylistsForList(items, filters) {
   items.forEach((item) => {
     if (filters.game && item.game !== filters.game) return;
     if (filters.streamer && item.streamer !== filters.streamer) return;
-    if (filters.genre && item.genre !== filters.genre) return;
+    if (filters.genre && genreIdOf(item) !== filters.genre) return;
     if (filters.agency && agencyOf(item.streamer) !== filters.agency) return;
     if (q) {
       const haystack = normalizeSearchText([
@@ -2557,7 +2655,7 @@ function initPlaylistListControls(onChange, options) {
     if (names.indexOf(current) !== -1) streamerSelect.value = current;
   }
 
-  fillSelect(genreSelect, GENRES.map((g) => [g.id, g.label]), "すべてのジャンル");
+  fillSelect(genreSelect, GENRES.filter((g) => !g.pending).map((g) => [g.id, g.label]), "すべてのジャンル");
   fillSelect(gameSelect, uniqueSorted(Object.keys(gameCounts)).map((n) => [n, gameDisplayName(n)]), "すべてのゲーム");
   fillSelect(agencySelect, agencies.map((a) => [a, a]), "すべての事務所");
 
@@ -2630,7 +2728,7 @@ function initPlaylistListControls(onChange, options) {
 function sortByColumn(items, sortKey, dir) {
   if (!sortKey || !dir) return items;
   function value(item) {
-    if (sortKey === "genre") return (genreById[item.genre] || genreById.other).label;
+    if (sortKey === "genre") return displayGenreOf(item).label;
     if (sortKey === "videoCount") return item.videoCount || 0;
     if (sortKey === "updatedDate") return item.updatedDate || item.addedDate || "";
     if (sortKey === "agency") return agencyOf(item.streamer);
