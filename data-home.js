@@ -16,58 +16,58 @@ const HOME_SUMMARY = {
       "game": "7 Days to Die",
       "genre": "sandbox",
       "playlistId": "PLMUtkfkYDjAFrToqQ7H47tBSBaJ7QtAux",
-      "thumbnailUrl": "https://i.ytimg.com/vi/GfomaQ5Egc0/maxresdefault.jpg?v=6b1d19c0",
-      "videoCount": 19,
+      "thumbnailUrl": "https://i.ytimg.com/vi/SVfAlo0OhrE/maxresdefault.jpg?v=6b1e49ad",
+      "videoCount": 20,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-12"
+      "updatedDate": "2026-12-13"
     },
     {
-      "id": "niji-434",
-      "title": "Path of Exile 2┊︎パスオブエグザイル 2",
-      "streamer": "葉山舞鈴",
-      "game": "Path of Exile 2",
-      "genre": "action",
-      "playlistId": "PLfeoyQHLFPySvPt5Vs8k4fSjj8yBUVckC",
-      "thumbnailUrl": "https://i.ytimg.com/vi/MqD3ynekslo/maxresdefault.jpg?v=6b1cc754",
-      "videoCount": 43,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-12"
-    },
-    {
-      "id": "hd-0244",
-      "title": "マリオカート８",
-      "streamer": "白上フブキ",
-      "game": "マリオカート8 デラックス",
-      "genre": "racing",
-      "playlistId": "PL7LdRPp7xCkPJ0VYR3bJxyj5elT_D6zZ1",
-      "thumbnailUrl": "https://i.ytimg.com/vi/cx8D1YCBR-8/maxresdefault.jpg?v=6b1d0ab8",
-      "videoCount": 33,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-12"
-    },
-    {
-      "id": "vspo-hinanotachib-42",
-      "title": "APEX",
-      "streamer": "橘ひなの",
+      "id": "vspo-yuuhisendo-10",
+      "title": "Apex Legends",
+      "streamer": "千燈ゆうひ",
       "game": "Apex Legends",
       "genre": "fps",
-      "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
-      "thumbnailUrl": "https://i.ytimg.com/vi/KwR2rM06p4M/maxresdefault.jpg",
-      "videoCount": 214,
+      "playlistId": "PL7rBIMrt1ue5M1-VBqibQz5UXzf0IzFcB",
+      "thumbnailUrl": "https://i.ytimg.com/vi/Jp1VDNl-aC8/maxresdefault.jpg?v=6b1e3de4",
+      "videoCount": 4,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-12"
+      "updatedDate": "2026-12-13"
     },
     {
-      "id": "vspo-kuromuyano-05",
-      "title": "💀V最A2 / たかし💀",
-      "streamer": "夜乃くろむ",
-      "game": "VALORANT",
+      "id": "vspo-hanabichoya-19",
+      "title": "⟡APEX⟡",
+      "streamer": "蝶屋はなび",
+      "game": "Apex Legends",
       "genre": "fps",
-      "playlistId": "PLoeu5jm0_o0RyIWji0G_iIR9cNaiqxWTA",
-      "thumbnailUrl": "https://i.ytimg.com/vi/h9a0zhRlR2g/maxresdefault.jpg",
-      "videoCount": 31,
+      "playlistId": "PLku7p0RAD_yvm8ajQLfLG3KaxCkFawDDe",
+      "thumbnailUrl": "https://i.ytimg.com/vi/N2clmi2ksNI/maxresdefault.jpg",
+      "videoCount": 73,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-12"
+      "updatedDate": "2026-12-13"
+    },
+    {
+      "id": "niji-1o46v-38",
+      "title": "【minecraft】にじ鯖",
+      "streamer": "弦月藤士郎",
+      "game": "Minecraft",
+      "genre": "sandbox",
+      "playlistId": "PLt1c9byI2pETueAvx3BGceBMSGlIX1JH_",
+      "thumbnailUrl": "https://i.ytimg.com/vi/hOPtPPfj-AM/maxresdefault.jpg",
+      "videoCount": 23,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-13"
+    },
+    {
+      "id": "niji-1o46v-45",
+      "title": "【サンドボックス】minecraft",
+      "streamer": "弦月藤士郎",
+      "game": "Minecraft",
+      "genre": "sandbox",
+      "playlistId": "PLt1c9byI2pETtyusCxrJLSkxXjbQX8JJp",
+      "thumbnailUrl": "https://i.ytimg.com/vi/hOPtPPfj-AM/maxresdefault.jpg",
+      "videoCount": 136,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-13"
     }
   ],
   "streamerPicks": [
@@ -361,5 +361,10 @@ const HOME_SUMMARY = {
     ["黒井しば",16,16,"2026-09-06"],
     ["黒刃アリヤ",8,8,"2026-09-08"],
     ["龍巻ちせ",4,4,"2026-09-07"]
-  ]
+  ],
+  "apiValidUntil": {
+    "o": "2027-01-07T00:00:00Z",
+    "d": "2027-01-02T00:00:00Z",
+    "t": "2027-01-07T00:00:00Z"
+  }
 };

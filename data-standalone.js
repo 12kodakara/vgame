@@ -228,7 +228,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【GeoGuessr】なぜか場所特定が得意なのじゃ…【ホロライブ/アソビ★まわり隊！/熱千めら】", url: "https://www.youtube.com/watch?v=z_ZP9E7qJc4", publishedDate: "2026-09-27" },
-      { title: "電柱ソムリエの一歩も動かないGeoGuessr【ホロライブ/熱千めら】", url: "https://www.youtube.com/watch?v=0PgUff6IQ-Y", publishedDate: "2026-10-25" }
+      { title: "電柱ソムリエの一歩も動かないGeoGuessr【ホロライブ/熱千めら】", url: "https://www.youtube.com/watch?v=0PgUff6IQ-Y", publishedDate: "2026-10-26" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-10-06"
@@ -781,7 +781,7 @@ const STANDALONE_PLAYS = [
     genre: "sports",
     format: "single",
     videos: [
-      { title: "【初】３Dで莉々華とリングフィット アドベンチャー！【轟はじめ/ホロライブReGLOSS】", url: "https://www.youtube.com/watch?v=Qv7M3pSYW5U", publishedDate: "2026-10-18" }
+      { title: "【初】３Dで莉々華とリングフィット アドベンチャー！【轟はじめ/ホロライブReGLOSS】", url: "https://www.youtube.com/watch?v=Qv7M3pSYW5U", publishedDate: "2026-10-19" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-10-21"
@@ -872,7 +872,7 @@ const STANDALONE_PLAYS = [
       { title: "🚀共同探検23 01 | No Man's Sky【静凛/にじさんじ】", url: "https://www.youtube.com/watch?v=sqxAKcovqtU", publishedDate: "2026-10-18" },
       { title: "🚀共同探検23 02 | No Man's Sky【静凛/にじさんじ】", url: "https://www.youtube.com/watch?v=mxUlqfGxP7E", publishedDate: "2026-10-19" },
       { title: "🚀共同探検23 03 | No Man's Sky【静凛/にじさんじ】", url: "https://www.youtube.com/watch?v=ah706yKX4jA", publishedDate: "2026-10-22" },
-      { title: "🚀共同探検23 04 | No Man's Sky【静凛/にじさんじ】", url: "https://www.youtube.com/watch?v=CDMB23_t5pU", publishedDate: "2026-10-25" }
+      { title: "🚀共同探検23 04 | No Man's Sky【静凛/にじさんじ】", url: "https://www.youtube.com/watch?v=CDMB23_t5pU", publishedDate: "2026-10-26" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-10-21"
@@ -907,7 +907,7 @@ const STANDALONE_PLAYS = [
       { title: "【ELDEN RING/エルデンリング】マルギット倒せたんだから王になれる #2【にじさんじ/卯月コウ】", url: "https://www.youtube.com/watch?v=0Fn_4V4rm4Y", publishedDate: "2026-10-11" },
       { title: "【ELDEN RING/エルデンリング】おいそこどけキングのお通り  #３【にじさんじ/卯月コウ】", url: "https://www.youtube.com/watch?v=mjoNPXV498A", publishedDate: "2026-10-15" },
       { title: "【ELDEN RING/エルデンリング】魔女BBA倒して王になる  #４【にじさんじ/卯月コウ】", url: "https://www.youtube.com/watch?v=5JHuwA7WrOY", publishedDate: "2026-10-18" },
-      { title: "【ELDEN RING/エルデンリング】竜の力で王になる  #5【にじさんじ/卯月コウ】", url: "https://www.youtube.com/watch?v=kPRq0aJiQy8", publishedDate: "2026-10-18" },
+      { title: "【ELDEN RING/エルデンリング】竜の力で王になる  #5【にじさんじ/卯月コウ】", url: "https://www.youtube.com/watch?v=kPRq0aJiQy8", publishedDate: "2026-10-19" },
       { title: "【ELDEN RING/エルデンリング】星が落ちた地  #6【にじさんじ/卯月コウ】", url: "https://www.youtube.com/watch?v=vyR2fvR-8aQ", publishedDate: "2026-10-23" },
       { title: "【ELDEN RING/エルデンリング】王都を侵略して王になる #7【にじさんじ/卯月コウ】", url: "https://www.youtube.com/watch?v=ck6sBHiVx2Y", publishedDate: "2026-10-25" },
       { title: "【ELDEN RING/エルデンリング】王都完結、そして火山も破壊する #8【にじさんじ/卯月コウ】", url: "https://www.youtube.com/watch?v=NDlq2Z8MBcA", publishedDate: "2026-10-26" }
@@ -977,7 +977,7 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "#1 神ゲーに挑むぞー！！！ | 都市伝説解体センター　※ネタバレ注意【百灯キョーコ/ホロライブ/アソビ★まわり隊！】", url: "https://www.youtube.com/watch?v=zscbFBdOvyI", publishedDate: "2026-10-02" },
       { title: "#2 更なる謎の解明に！いざああああ！！！ | 都市伝説解体センター　※ネタバレ注意【百灯キョーコ/ホロライブ/アソビ★まわり隊！】", url: "https://www.youtube.com/watch?v=255rLPEHoi8", publishedDate: "2026-10-12" },
-      { title: "#3 深まる謎も、全部解き明かすよーー！！！ | 都市伝説解体センター　※ネタバレ注意【百灯キョーコ/ホロライブ/アソビ★まわり隊！】", url: "https://www.youtube.com/watch?v=yaGBdBwtvWA", publishedDate: "2026-10-18" },
+      { title: "#3 深まる謎も、全部解き明かすよーー！！！ | 都市伝説解体センター　※ネタバレ注意【百灯キョーコ/ホロライブ/アソビ★まわり隊！】", url: "https://www.youtube.com/watch?v=yaGBdBwtvWA", publishedDate: "2026-10-19" },
       { title: "#4 審判の日が近づく！？今回も謎をガンガン解いてこーー！！！ | 都市伝説解体センター　※ネタバレ注意【百灯キョーコ/ホロライブ/アソビ★まわり隊！】", url: "https://www.youtube.com/watch?v=BtIXGeBO2dU", publishedDate: "2026-10-26" }
     ],
     note: "専用再生リストなし",
@@ -2399,10 +2399,10 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【#holoRUST】ガチ初見RUST！！ホロ鯖冒険します！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=matC32C-i-M", publishedDate: "2025-04-19" },
-      { title: "【#holoRUST】ガチ初見RUST！！ホロ鯖冒険します！！2【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=NyQA-oXdwS4", publishedDate: "2025-04-19" },
-      { title: "【#holoRUST】ホロ鯖RUST！！今日も生き残りたい！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=48VYp4T1UKM", publishedDate: "2025-04-21" },
-      { title: "【#holoRUST】ホロ鯖RUST！！冒険したり農業したり！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=qBfBVk_l0TU", publishedDate: "2025-04-23" },
-      { title: "【#holoRUST】ラストのRUST！！たくさん思い出作って楽しむ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=WUe-ylfdHSk", publishedDate: "2025-04-24" }
+      { title: "【#holoRUST】ガチ初見RUST！！ホロ鯖冒険します！！2【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=NyQA-oXdwS4", publishedDate: "2025-04-20" },
+      { title: "【#holoRUST】ホロ鯖RUST！！今日も生き残りたい！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=48VYp4T1UKM", publishedDate: "2025-04-22" },
+      { title: "【#holoRUST】ホロ鯖RUST！！冒険したり農業したり！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=qBfBVk_l0TU", publishedDate: "2025-04-24" },
+      { title: "【#holoRUST】ラストのRUST！！たくさん思い出作って楽しむ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=WUe-ylfdHSk", publishedDate: "2025-04-25" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2429,7 +2429,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【#あずしお】紫咲シオンをGeoGuessrする配信…！？【ホロライブ/紫咲シオン/AZKi】", url: "https://www.youtube.com/watch?v=pq0Wf288wiI", publishedDate: "2025-04-13" },
-      { title: "【#あずしお】紫咲シオンをGeoGuessrする配信…！？【ホロライブ/紫咲シオン/AZKi】", url: "https://www.youtube.com/watch?v=--1m3Mj8uew", publishedDate: "2025-04-13" }
+      { title: "【#あずしお】紫咲シオンをGeoGuessrする配信…！？【ホロライブ/紫咲シオン/AZKi】", url: "https://www.youtube.com/watch?v=--1m3Mj8uew", publishedDate: "2025-04-14" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2442,9 +2442,9 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "multi",
     videos: [
-      { title: "【ポケットモンスター銀】はじめましての新しい冒険！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=u2aEvbFEjRY", publishedDate: "2025-04-05" },
-      { title: "【ポケットモンスター銀】まだ見ぬ新天地目指して冒険だぁ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=gPubrU59GWE", publishedDate: "2025-04-07" },
-      { title: "【ポケットモンスター銀】初めてのカントー地方へ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=IJ5BtotPzU0", publishedDate: "2025-04-09" }
+      { title: "【ポケットモンスター銀】はじめましての新しい冒険！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=u2aEvbFEjRY", publishedDate: "2025-04-06" },
+      { title: "【ポケットモンスター銀】まだ見ぬ新天地目指して冒険だぁ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=gPubrU59GWE", publishedDate: "2025-04-08" },
+      { title: "【ポケットモンスター銀】初めてのカントー地方へ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=IJ5BtotPzU0", publishedDate: "2025-04-10" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2457,7 +2457,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【MiSide : ミサイド】彼女とラブラブ新生活始めます！💓(予定)【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=TikDVKv_IZE", publishedDate: "2025-03-24" }
+      { title: "【MiSide : ミサイド】彼女とラブラブ新生活始めます！💓(予定)【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=TikDVKv_IZE", publishedDate: "2025-03-25" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2470,7 +2470,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【お宝マウンテン】噂のゲーム遊んでみるぞ～～！！告知あるヨ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=vs-ijWvRdKY", publishedDate: "2024-08-23" },
+      { title: "【お宝マウンテン】噂のゲーム遊んでみるぞ～～！！告知あるヨ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=vs-ijWvRdKY", publishedDate: "2024-08-24" },
       { title: "【お宝マウンテン】久しぶりにいっちょ行きますか…【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=MVx_2lL5Wrc", publishedDate: "2025-03-21" }
     ],
     note: "専用再生リストなし",
@@ -2484,11 +2484,11 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【モンハンワイルズ】新作モンハンベータテストきた～！！遊ぶ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=OHBA1ZrI90Y", publishedDate: "2024-11-03" },
+      { title: "【モンハンワイルズ】新作モンハンベータテストきた～！！遊ぶ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=OHBA1ZrI90Y", publishedDate: "2024-11-04" },
       { title: "【モンハンワイルズ】狩猟解禁！！モンハンの世界へいくぞ～～！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=eV0tk3BjyfY", publishedDate: "2025-03-01" },
-      { title: "【モンハンワイルズ】一狩り行くぞ！！ストーリークリアまで！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=awnf6rTMzUs", publishedDate: "2025-03-02" },
-      { title: "【モンハンワイルズ】上位を少し嗜みに行ってみる！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=7LpT5kHEI_k", publishedDate: "2025-03-11" },
-      { title: "【モンハンワイルズ】塩ぺこ天下統一モンハン！！行くぞ！！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=TfDN_TjmG3c", publishedDate: "2025-03-12" }
+      { title: "【モンハンワイルズ】一狩り行くぞ！！ストーリークリアまで！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=awnf6rTMzUs", publishedDate: "2025-03-03" },
+      { title: "【モンハンワイルズ】上位を少し嗜みに行ってみる！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=7LpT5kHEI_k", publishedDate: "2025-03-12" },
+      { title: "【モンハンワイルズ】塩ぺこ天下統一モンハン！！行くぞ！！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=TfDN_TjmG3c", publishedDate: "2025-03-13" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2514,7 +2514,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "single",
     videos: [
-      { title: "【The Forest】#塩シャチ クリスマスデート🎄食人族の住む森へ・・・【ホロライブ/紫咲シオン/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=inYwH5VuRfs", publishedDate: "2024-12-24" }
+      { title: "【The Forest】#塩シャチ クリスマスデート🎄食人族の住む森へ・・・【ホロライブ/紫咲シオン/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=inYwH5VuRfs", publishedDate: "2024-12-25" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2527,10 +2527,10 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "multi",
     videos: [
-      { title: "【ドラクエ3リメイク】完全初見ドラゴンクエスト⚔️そして伝説へ・・・【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=0ZO2Vg6pVpQ", publishedDate: "2024-11-23" },
-      { title: "【ドラクエ3リメイク】完全初見ドラゴンクエスト⚔️伝説のオーブ集め【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=WsP3xMQXgqE", publishedDate: "2024-11-30" },
-      { title: "【ドラクエ3リメイク】完全初見ドラゴンクエスト⚔️いざバラモス城へ【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=j5u9KpHXhmc", publishedDate: "2024-12-06" },
-      { title: "【ドラクエ3リメイク】完全初見ドラゴンクエスト⚔️そして伝説になる【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=_PFWjSkrHsQ", publishedDate: "2024-12-20" }
+      { title: "【ドラクエ3リメイク】完全初見ドラゴンクエスト⚔️そして伝説へ・・・【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=0ZO2Vg6pVpQ", publishedDate: "2024-11-24" },
+      { title: "【ドラクエ3リメイク】完全初見ドラゴンクエスト⚔️伝説のオーブ集め【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=WsP3xMQXgqE", publishedDate: "2024-12-01" },
+      { title: "【ドラクエ3リメイク】完全初見ドラゴンクエスト⚔️いざバラモス城へ【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=j5u9KpHXhmc", publishedDate: "2024-12-07" },
+      { title: "【ドラクエ3リメイク】完全初見ドラゴンクエスト⚔️そして伝説になる【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=_PFWjSkrHsQ", publishedDate: "2024-12-21" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2544,7 +2544,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【 Liar's Bar 】命がけのギャンブル…！ #一夜限りのホロハロウィン 🎃【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=OHGqQ3DWmP4", publishedDate: "2024-10-31" },
-      { title: "【 Liar's Bar 】視聴者参加型！夜中のギャンブル大会開催🌟【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=3Hew-oEpEEQ", publishedDate: "2024-11-16" }
+      { title: "【 Liar's Bar 】視聴者参加型！夜中のギャンブル大会開催🌟【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=3Hew-oEpEEQ", publishedDate: "2024-11-17" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2557,9 +2557,9 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "multi",
     videos: [
-      { title: "【TCG Card Shop Simulator】カードショップ開店！！パック開ける仕事したいです！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=GfUnoE6645Y", publishedDate: "2024-10-03" },
-      { title: "【TCG Card Shop Simulator】激レアカード引きたい！買って買って～！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=efcrh-LDhc8", publishedDate: "2024-10-07" },
-      { title: "【TCG Card Shop Simulator】そろそろ激レアカード欲しいよね？【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=zizR7UkN6oo", publishedDate: "2024-10-12" }
+      { title: "【TCG Card Shop Simulator】カードショップ開店！！パック開ける仕事したいです！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=GfUnoE6645Y", publishedDate: "2024-10-04" },
+      { title: "【TCG Card Shop Simulator】激レアカード引きたい！買って買って～！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=efcrh-LDhc8", publishedDate: "2024-10-08" },
+      { title: "【TCG Card Shop Simulator】そろそろ激レアカード欲しいよね？【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=zizR7UkN6oo", publishedDate: "2024-10-13" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2572,7 +2572,7 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "single",
     videos: [
-      { title: "【僕、アルバイトォォ！！】はじめてのコンビニバイト！！頑張ります！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=MzwYKS604xw", publishedDate: "2024-09-27" }
+      { title: "【僕、アルバイトォォ！！】はじめてのコンビニバイト！！頑張ります！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=MzwYKS604xw", publishedDate: "2024-09-28" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2585,7 +2585,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【Buckshot Roulette】これが命がけのギャンブル・・・ッ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=ksBdR9urnCc", publishedDate: "2024-09-07" }
+      { title: "【Buckshot Roulette】これが命がけのギャンブル・・・ッ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=ksBdR9urnCc", publishedDate: "2024-09-08" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2598,7 +2598,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【８番出口】誕生日までに駅から出してください。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=hHRA5nJbnxI", publishedDate: "2023-12-07" }
+      { title: "【８番出口】誕生日までに駅から出してください。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=hHRA5nJbnxI", publishedDate: "2023-12-08" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2611,9 +2611,9 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【STREET FIGHTER 6】ガチ初心者、頑張ります！ばぶ【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=ZhsbdX7D3mE", publishedDate: "2023-11-10" },
-      { title: "【STREET FIGHTER 6】初心者界最強を目指して特訓🔥【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=peKMJ3Xky_s", publishedDate: "2023-11-19" },
-      { title: "【STREET FIGHTER 6】初心者修行。ランク上げたいっ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=HGC78j5h374", publishedDate: "2023-11-29" }
+      { title: "【STREET FIGHTER 6】ガチ初心者、頑張ります！ばぶ【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=ZhsbdX7D3mE", publishedDate: "2023-11-11" },
+      { title: "【STREET FIGHTER 6】初心者界最強を目指して特訓🔥【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=peKMJ3Xky_s", publishedDate: "2023-11-20" },
+      { title: "【STREET FIGHTER 6】初心者修行。ランク上げたいっ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=HGC78j5h374", publishedDate: "2023-11-30" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2639,7 +2639,7 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "single",
     videos: [
-      { title: "【スーパーマリオブラザーズ ワンダー】最新作のマリオ遊ぶ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=sGYHS_3R-9I", publishedDate: "2023-10-21" }
+      { title: "【スーパーマリオブラザーズ ワンダー】最新作のマリオ遊ぶ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=sGYHS_3R-9I", publishedDate: "2023-10-22" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2652,8 +2652,8 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "multi",
     videos: [
-      { title: "【スイカゲーム】流行りのスイカ作るゲーム！初見プレイ🍉【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=536oJXjyUb8", publishedDate: "2023-09-28" },
-      { title: "【スイカゲーム】優しくしてください。3000点目指して…【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=zgOaL43MnBE", publishedDate: "2023-10-03" }
+      { title: "【スイカゲーム】流行りのスイカ作るゲーム！初見プレイ🍉【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=536oJXjyUb8", publishedDate: "2023-09-29" },
+      { title: "【スイカゲーム】優しくしてください。3000点目指して…【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=zgOaL43MnBE", publishedDate: "2023-10-04" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2666,7 +2666,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【漢字でGO!】漢字なんでも読みます！！ネ〇リーグ風漢字クイズ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=SPqmehUygjk", publishedDate: "2023-09-08" }
+      { title: "【漢字でGO!】漢字なんでも読みます！！ネ〇リーグ風漢字クイズ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=SPqmehUygjk", publishedDate: "2023-09-09" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2692,9 +2692,9 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【ポケモンユナイト】まったりユナイト！守りたい…ッ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Fd5h2qWYDiY", publishedDate: "2021-08-11" },
-      { title: "【ポケモンユナイト】大会に向けてちょっと練習しちゃお！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=fVzRhDsGVDk", publishedDate: "2023-08-09" },
-      { title: "【#ポケモンユナイト世界大会】ホロライブ対抗戦！！！勝つぞおおおお！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=IdtekjqYJ5o", publishedDate: "2023-08-10" }
+      { title: "【ポケモンユナイト】まったりユナイト！守りたい…ッ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Fd5h2qWYDiY", publishedDate: "2021-08-12" },
+      { title: "【ポケモンユナイト】大会に向けてちょっと練習しちゃお！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=fVzRhDsGVDk", publishedDate: "2023-08-10" },
+      { title: "【#ポケモンユナイト世界大会】ホロライブ対抗戦！！！勝つぞおおおお！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=IdtekjqYJ5o", publishedDate: "2023-08-11" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2707,8 +2707,8 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【ピクミン４】人生はじめてのピクミン！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=8elmnvda8Tk", publishedDate: "2023-07-23" },
-      { title: "【ピクミン４】紫咲ピクミン頑張ります。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=a9He6UOUKVQ", publishedDate: "2023-07-25" }
+      { title: "【ピクミン４】人生はじめてのピクミン！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=8elmnvda8Tk", publishedDate: "2023-07-24" },
+      { title: "【ピクミン４】紫咲ピクミン頑張ります。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=a9He6UOUKVQ", publishedDate: "2023-07-26" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2721,8 +2721,8 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【OnlyUp!】頂上目指して登ってみる！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=hgXu0qkfrxQ", publishedDate: "2023-07-02" },
-      { title: "【OnlyUp!】頂上まで行きたいリベンジ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=OhBQJ-58VE0", publishedDate: "2023-07-04" }
+      { title: "【OnlyUp!】頂上目指して登ってみる！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=hgXu0qkfrxQ", publishedDate: "2023-07-03" },
+      { title: "【OnlyUp!】頂上まで行きたいリベンジ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=OhBQJ-58VE0", publishedDate: "2023-07-05" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2748,7 +2748,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "single",
     videos: [
-      { title: "【ぷよぷよテトリス2】練習しますか～！？※大会出ません、やりたいだけ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=AkTLxzKcrfk", publishedDate: "2023-04-14" }
+      { title: "【ぷよぷよテトリス2】練習しますか～！？※大会出ません、やりたいだけ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=AkTLxzKcrfk", publishedDate: "2023-04-15" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2761,7 +2761,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "single",
     videos: [
-      { title: "【Q REMASTERED】難しい問題もハバ卒なら余裕だよねっ【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=97fkzW87PfY", publishedDate: "2023-04-07" }
+      { title: "【Q REMASTERED】難しい問題もハバ卒なら余裕だよねっ【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=97fkzW87PfY", publishedDate: "2023-04-08" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2787,9 +2787,9 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【HoloCure】ファンメイドのゲームやるぞ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=zBhbH-H4I4o", publishedDate: "2022-06-29" },
+      { title: "【HoloCure】ファンメイドのゲームやるぞ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=zBhbH-H4I4o", publishedDate: "2022-06-30" },
       { title: "【HoloCure】神ゲーをクリアしたい・・・！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=xoQfOBdKKt0", publishedDate: "2022-07-02" },
-      { title: "【HoloCure】2期生キターーー！！遊んでみる！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=q8bvXSVD7mo", publishedDate: "2023-02-15" }
+      { title: "【HoloCure】2期生キターーー！！遊んでみる！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=q8bvXSVD7mo", publishedDate: "2023-02-16" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2815,10 +2815,10 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "multi",
     videos: [
-      { title: "【ポケモンSV】最新作！！全力で楽しむバイオレット！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=7kvhzyozAq4", publishedDate: "2022-11-17" },
+      { title: "【ポケモンSV】最新作！！全力で楽しむバイオレット！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=7kvhzyozAq4", publishedDate: "2022-11-18" },
       { title: "【ポケモンSV】最新作！！全力で楽しむバイオレット！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=jA5Mcl7_ySI", publishedDate: "2022-11-18" },
-      { title: "【ポケモンSV】最新作！！次の場所を目指して冒険へ【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=39eqgSJps50", publishedDate: "2022-11-18" },
-      { title: "【ポケモンSV】四天王倒してチャンピオンになる！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=iaac1oVGAwA", publishedDate: "2022-11-20" }
+      { title: "【ポケモンSV】最新作！！次の場所を目指して冒険へ【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=39eqgSJps50", publishedDate: "2022-11-19" },
+      { title: "【ポケモンSV】四天王倒してチャンピオンになる！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=iaac1oVGAwA", publishedDate: "2022-11-21" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2831,7 +2831,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "single",
     videos: [
-      { title: "【Cats Organized Neatly】ﾈｺﾁｬﾝのパズル！ﾈｺﾁｬﾝ！ﾈｺﾁｬﾝ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=bQ4eg1Qehak", publishedDate: "2022-11-13" }
+      { title: "【Cats Organized Neatly】ﾈｺﾁｬﾝのパズル！ﾈｺﾁｬﾝ！ﾈｺﾁｬﾝ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=bQ4eg1Qehak", publishedDate: "2022-11-14" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2844,8 +2844,8 @@ const STANDALONE_PLAYS = [
     genre: "fps",
     format: "multi",
     videos: [
-      { title: "【 スプラトゥーン３ 】初心者がんばるぞ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=uo27oDWG4uI", publishedDate: "2022-09-16" },
-      { title: "【 スプラトゥーン３ 】バンカラマッチにいく！！腕前Bです。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=PMhU82XVTV8", publishedDate: "2022-09-27" }
+      { title: "【 スプラトゥーン３ 】初心者がんばるぞ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=uo27oDWG4uI", publishedDate: "2022-09-17" },
+      { title: "【 スプラトゥーン３ 】バンカラマッチにいく！！腕前Bです。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=PMhU82XVTV8", publishedDate: "2022-09-28" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2860,11 +2860,11 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【MONSTER HUNTER RISE】ひと狩りいこうぜ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=-PziNUil23U", publishedDate: "2021-03-30" },
       { title: "【MONSTER HUNTER RISE】今日も太刀で立ち向かいます！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=AImKIq6CXWE", publishedDate: "2021-04-01" },
-      { title: "【MONSTER HUNTER RISE】視聴者参加型！！みんなの姫です♡【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=_x4VZl1rTPg", publishedDate: "2021-04-17" },
-      { title: "【MONSTER HUNTER RISE】るしおんで優勝する！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=di-JD4P_CI4", publishedDate: "2021-05-15" },
-      { title: "【モンハンサンブレイク】初めてのサンブレイク！！がんばるます！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=8Hn5PmIC5-A", publishedDate: "2022-07-06" },
-      { title: "【モンハンサンブレイク】今日もがんばる赤ちゃんハンター【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=HLJyyGFIWpE", publishedDate: "2022-07-09" },
-      { title: "【モンハンサンブレイク】今日もひと狩り！MR３行くぞ～！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Lsyh93LCD8E", publishedDate: "2022-07-13" },
+      { title: "【MONSTER HUNTER RISE】視聴者参加型！！みんなの姫です♡【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=_x4VZl1rTPg", publishedDate: "2021-04-18" },
+      { title: "【MONSTER HUNTER RISE】るしおんで優勝する！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=di-JD4P_CI4", publishedDate: "2021-05-16" },
+      { title: "【モンハンサンブレイク】初めてのサンブレイク！！がんばるます！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=8Hn5PmIC5-A", publishedDate: "2022-07-07" },
+      { title: "【モンハンサンブレイク】今日もがんばる赤ちゃんハンター【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=HLJyyGFIWpE", publishedDate: "2022-07-10" },
+      { title: "【モンハンサンブレイク】今日もひと狩り！MR３行くぞ～！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Lsyh93LCD8E", publishedDate: "2022-07-14" },
       { title: "【モンハンサンブレイク】しおぺこで一狩り行くぞ！！！【ホロライブ/紫咲シオン/兎田ぺこら】", url: "https://www.youtube.com/watch?v=FBCq5qHGCcI", publishedDate: "2022-07-26" }
     ],
     note: "専用再生リストなし",
@@ -2878,7 +2878,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【stray】猫になって世界を見に行く！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=kuq02FVWK9Q", publishedDate: "2022-07-22" }
+      { title: "【stray】猫になって世界を見に行く！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=kuq02FVWK9Q", publishedDate: "2022-07-23" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2905,7 +2905,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【NEEDY GIRL OVERDOSE】メンヘラ彼女プロデュースします💓【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=5S2Qm7jn9Tw", publishedDate: "2022-06-06" }
+      { title: "【NEEDY GIRL OVERDOSE】メンヘラ彼女プロデュースします💓【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=5S2Qm7jn9Tw", publishedDate: "2022-06-07" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2933,7 +2933,7 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【Pokémon LEGENDS アルセウス】新たな冒険へ【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=47vGw09GELw", publishedDate: "2022-01-28" },
       { title: "【Pokémon LEGENDS アルセウス】新　世　界【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=UD51ml70dv8", publishedDate: "2022-01-29" },
-      { title: "【Pokémon LEGENDS アルセウス】今日からニート編【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=pUwiOJ2eAaU", publishedDate: "2022-02-12" },
+      { title: "【Pokémon LEGENDS アルセウス】今日からニート編【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=pUwiOJ2eAaU", publishedDate: "2022-02-13" },
       { title: "【Pokémon LEGENDS アルセウス】僕たちの旅はまだ終わらない【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=d49_lf66mU0", publishedDate: "2022-02-20" }
     ],
     note: "専用再生リストなし",
@@ -2964,7 +2964,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【マリオパーティ スーパースターズ】みんなでバトルだぁ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=r7Dsg5nF-cE", publishedDate: "2021-11-03" }
+      { title: "【マリオパーティ スーパースターズ】みんなでバトルだぁ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=r7Dsg5nF-cE", publishedDate: "2021-11-04" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -2977,8 +2977,8 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【#ゆるホロAmongUs 】初めてのAmongUs！！You SUS！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Sa-kE9TkJ9g", publishedDate: "2020-12-03" },
-      { title: "【 #ホロハロウィンAmongUs 】怪しくないよ！Trick or SUS！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=KfZzhjXQRds", publishedDate: "2021-10-31" }
+      { title: "【#ゆるホロAmongUs 】初めてのAmongUs！！You SUS！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Sa-kE9TkJ9g", publishedDate: "2020-12-04" },
+      { title: "【 #ホロハロウィンAmongUs 】怪しくないよ！Trick or SUS！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=KfZzhjXQRds", publishedDate: "2021-11-01" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3030,7 +3030,7 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "single",
     videos: [
-      { title: "【ウマ娘】完全初見のウマ娘！！トウカイテイオー！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=wifLiZ5XbFs", publishedDate: "2021-05-18" }
+      { title: "【ウマ娘】完全初見のウマ娘！！トウカイテイオー！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=wifLiZ5XbFs", publishedDate: "2021-05-19" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3070,7 +3070,7 @@ const STANDALONE_PLAYS = [
     genre: "fps",
     format: "single",
     videos: [
-      { title: "【L4D2】戦場デート！！ししおんで頑張るぞ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=yarCKBQ94Pc", publishedDate: "2020-12-29" }
+      { title: "【L4D2】戦場デート！！ししおんで頑張るぞ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=yarCKBQ94Pc", publishedDate: "2020-12-30" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3112,7 +3112,7 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【Papers, Please】入国審査官になりました！！でてけ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=IyT0PJQrDH4", publishedDate: "2020-11-25" },
       { title: "【Papers, Please】入国審査の時間。働きます・・・【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=ce3DHJl8yEI", publishedDate: "2020-11-27" },
-      { title: "【Papers, Please】何があっても働くんだよ・・・！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=FXRDAvrh-pU", publishedDate: "2020-12-05" }
+      { title: "【Papers, Please】何があっても働くんだよ・・・！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=FXRDAvrh-pU", publishedDate: "2020-12-06" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3126,7 +3126,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【 Tavern Manager Simulator 】ビアガールになって酒場を復興させる！ 酒場経営シミュレーター！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=WLHtQmZfUjc", publishedDate: "2024-11-03" },
-      { title: "【 Tavern Manager Simulator 】はい！しゅわしゅわ一丁！ 酒場経営シミュレーターやるぞおおおお 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=9zKB_2bScm0", publishedDate: "2024-11-23" }
+      { title: "【 Tavern Manager Simulator 】はい！しゅわしゅわ一丁！ 酒場経営シミュレーターやるぞおおおお 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=9zKB_2bScm0", publishedDate: "2024-11-24" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3139,22 +3139,22 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "#1【新作】人生初のゼルダわっくわくどきどき！ゼルダの伝説　ティアーズ オブ ザ キングダム初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=9f5DrJSH8Ik", publishedDate: "2023-05-13" },
-      { title: "#2【新作】人生初のゼルダ！まさかのゼルダがリンクでした ゼルダの伝説　ティアーズ オブ ザ キングダム初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Hc2wjRf4eyw", publishedDate: "2023-05-22" },
-      { title: "#3【新作】人生初のゼルダ！車が高床式になってしまうシャチ ゼルダの伝説　ティアーズ オブ ザ キングダム初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=pWwFIuhrktc", publishedDate: "2023-05-24" },
-      { title: "#4【新作】人生初のゼルダ！各地の村からみかじめを求める勇者！それが沙花叉 オブ ザ キングダム初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=FUmSyEn1kNI", publishedDate: "2023-06-02" },
-      { title: "【 ティアキン 】ここはどこ主人公ってゼルダ？記憶全ロスで挑むゼルダの伝説ティアーズオブキングダム実況【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=k3TD8Z9PusM", publishedDate: "2023-09-18" },
-      { title: "【 ティアキン 】人生初ゼルダが神ゲーすぎる件について！ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Ue2E11eHvto", publishedDate: "2023-09-19" },
-      { title: "【 ティアキン 】人生初ゼルダ！ゾーラの里をお掃除します♡ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=4r6rvqh_-6M", publishedDate: "2023-09-26" },
-      { title: "【 ティアキン 】人生初ゼルダ！最後の異変調査！ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=YxQE6H0BO6c", publishedDate: "2023-10-23" },
-      { title: "【 ティアキン 】全員記憶を失くした5か月ぶりのゼルダ ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=6jv14r3qZzc", publishedDate: "2024-03-09" },
-      { title: "【 ティアキン 】地上絵の秘密が明らかに！ 龍の泪 編！ ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=TGsGKjFUp2M", publishedDate: "2024-03-21" },
+      { title: "#1【新作】人生初のゼルダわっくわくどきどき！ゼルダの伝説　ティアーズ オブ ザ キングダム初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=9f5DrJSH8Ik", publishedDate: "2023-05-14" },
+      { title: "#2【新作】人生初のゼルダ！まさかのゼルダがリンクでした ゼルダの伝説　ティアーズ オブ ザ キングダム初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Hc2wjRf4eyw", publishedDate: "2023-05-23" },
+      { title: "#3【新作】人生初のゼルダ！車が高床式になってしまうシャチ ゼルダの伝説　ティアーズ オブ ザ キングダム初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=pWwFIuhrktc", publishedDate: "2023-05-25" },
+      { title: "#4【新作】人生初のゼルダ！各地の村からみかじめを求める勇者！それが沙花叉 オブ ザ キングダム初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=FUmSyEn1kNI", publishedDate: "2023-06-03" },
+      { title: "【 ティアキン 】ここはどこ主人公ってゼルダ？記憶全ロスで挑むゼルダの伝説ティアーズオブキングダム実況【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=k3TD8Z9PusM", publishedDate: "2023-09-19" },
+      { title: "【 ティアキン 】人生初ゼルダが神ゲーすぎる件について！ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Ue2E11eHvto", publishedDate: "2023-09-20" },
+      { title: "【 ティアキン 】人生初ゼルダ！ゾーラの里をお掃除します♡ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=4r6rvqh_-6M", publishedDate: "2023-09-27" },
+      { title: "【 ティアキン 】人生初ゼルダ！最後の異変調査！ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=YxQE6H0BO6c", publishedDate: "2023-10-24" },
+      { title: "【 ティアキン 】全員記憶を失くした5か月ぶりのゼルダ ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=6jv14r3qZzc", publishedDate: "2024-03-10" },
+      { title: "【 ティアキン 】地上絵の秘密が明らかに！ 龍の泪 編！ ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=TGsGKjFUp2M", publishedDate: "2024-03-22" },
       { title: "【 ティアキン 】ついにクライマックス！呪われたハイラル城へ… ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=OXrSzV6CEJ0", publishedDate: "2024-07-21" },
       { title: "【 ティアキン 】そろそろハイラル城を救うぞぉおおおおお…！！！ ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=T4qJ6Bmt8fk", publishedDate: "2024-10-22" },
       { title: "【 ティアキン 】ラスボス前に強化間に合わせるぞ～～～！！！の回 ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=8ZOjfTN3k90", publishedDate: "2024-10-31" },
       { title: "【 ティアキン 】未強化の縛りをいざ解かん…！！！ ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=8d2nAFVOuSM", publishedDate: "2024-11-25" },
-      { title: "【 ティアキン 】ラスボス前に最強の剣、マスタードソースを探す！ ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=D9uZEBf0JCg", publishedDate: "2024-12-15" },
-      { title: "【 ティアキン 】いざ最終回！ラスボスへ！ ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=JK417zyxs4g", publishedDate: "2025-01-22" }
+      { title: "【 ティアキン 】ラスボス前に最強の剣、マスタードソースを探す！ ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=D9uZEBf0JCg", publishedDate: "2024-12-16" },
+      { title: "【 ティアキン 】いざ最終回！ラスボスへ！ ゼルダの伝説ティアーズオブキングダム【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=JK417zyxs4g", publishedDate: "2025-01-23" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3167,7 +3167,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【 重大告知あり 】不穏なタイピングゲームでミスタイプはゆるされますか…？ DYPING【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=fSx6krtjzEA", publishedDate: "2025-01-17" }
+      { title: "【 重大告知あり 】不穏なタイピングゲームでミスタイプはゆるされますか…？ DYPING【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=fSx6krtjzEA", publishedDate: "2025-01-18" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3180,7 +3180,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【 違う冬のぼくら 】こよクロで景色も出来事も、それぞれ違う冬を旅する！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=u5hBkM77dX0", publishedDate: "2025-01-14" }
+      { title: "【 違う冬のぼくら 】こよクロで景色も出来事も、それぞれ違う冬を旅する！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=u5hBkM77dX0", publishedDate: "2025-01-15" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3193,11 +3193,11 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "multi",
     videos: [
-      { title: "【 風来のシレン６ 】人生初めての風来のシレン楽しむぞ～～～！ 不思議のダンジョン 風来のシレン６ とぐろ島探検録【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=HAvwPovi7N0", publishedDate: "2024-03-14" },
-      { title: "【 風来のシレン６ 】ここからが本番です！人生初めて初心者シレンジャーの風来のシレン！ 不思議のダンジョン 風来のシレン６ とぐろ島探検録【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=bpJqv0cnbtM", publishedDate: "2024-03-22" },
+      { title: "【 風来のシレン６ 】人生初めての風来のシレン楽しむぞ～～～！ 不思議のダンジョン 風来のシレン６ とぐろ島探検録【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=HAvwPovi7N0", publishedDate: "2024-03-15" },
+      { title: "【 風来のシレン６ 】ここからが本番です！人生初めて初心者シレンジャーの風来のシレン！ 不思議のダンジョン 風来のシレン６ とぐろ島探検録【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=bpJqv0cnbtM", publishedDate: "2024-03-23" },
       { title: "【 風来のシレン６ 】とぐろ島を越えて…！人生初めて初心者シレンジャーの風来のシレン！ 不思議のダンジョン 風来のシレン６ とぐろ島探検録【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=HQkN-SjKaHQ", publishedDate: "2024-06-30" },
-      { title: "【 風来のシレン６ 】お買い物上手の修験道いってみよ！人生初めて初心者シレンジャーの風来のシレン！ 不思議のダンジョン 風来のシレン６ とぐろ島探検録【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=svLFs4nltEs", publishedDate: "2024-07-11" },
-      { title: "【 風来のシレン６ 】人生初シレン！お正月だしまったり一緒に夜更かし楽しも～～！ 不思議のダンジョン 風来のシレン６ とぐろ島探検録【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=4mrBjN_YdkM", publishedDate: "2025-01-01" }
+      { title: "【 風来のシレン６ 】お買い物上手の修験道いってみよ！人生初めて初心者シレンジャーの風来のシレン！ 不思議のダンジョン 風来のシレン６ とぐろ島探検録【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=svLFs4nltEs", publishedDate: "2024-07-12" },
+      { title: "【 風来のシレン６ 】人生初シレン！お正月だしまったり一緒に夜更かし楽しも～～！ 不思議のダンジョン 風来のシレン６ とぐろ島探検録【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=4mrBjN_YdkM", publishedDate: "2025-01-02" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3223,8 +3223,8 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "multi",
     videos: [
-      { title: "【 DON'T SCREAM 】絶対に叫ぶな！絶対だぞ！！！叫んだらリセぽちされるホラーゲーム！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=m3zA80QwiG0", publishedDate: "2024-05-21" },
-      { title: "【 DON'T SCREAM 】叫んだらやり直し！最恐ホラーゲーム再び…！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Z5S_LGXBY88", publishedDate: "2024-11-20" }
+      { title: "【 DON'T SCREAM 】絶対に叫ぶな！絶対だぞ！！！叫んだらリセぽちされるホラーゲーム！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=m3zA80QwiG0", publishedDate: "2024-05-22" },
+      { title: "【 DON'T SCREAM 】叫んだらやり直し！最恐ホラーゲーム再び…！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Z5S_LGXBY88", publishedDate: "2024-11-21" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3238,7 +3238,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【 Poppy Playtime 】ホラー耐性０シャチ、いきます【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=qqbIqmx8ovk", publishedDate: "2024-03-12" },
-      { title: "【 Poppy Playtime2 】び、びびビビってないし…！ ホラーゲーム 初見プレイ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=89xHdDcxYeE", publishedDate: "2024-11-10" }
+      { title: "【 Poppy Playtime2 】び、びびビビってないし…！ ホラーゲーム 初見プレイ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=89xHdDcxYeE", publishedDate: "2024-11-11" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3251,13 +3251,13 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "multi",
     videos: [
-      { title: "【 Planet Coaster 】そうだ、理想の遊園地を作ろう！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=EN0k9MQcLvE", publishedDate: "2024-09-14" },
-      { title: "【 Planet Coaster 】予算4000ドル、来客0から理想のパークを作る！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=kf3UOEOisr4", publishedDate: "2024-09-16" },
-      { title: "【 Planet Coaster 】予算4000ドル→借金地獄！だけど遊園地を成功させたい！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=uGUffqFXLqA", publishedDate: "2024-09-18" },
+      { title: "【 Planet Coaster 】そうだ、理想の遊園地を作ろう！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=EN0k9MQcLvE", publishedDate: "2024-09-15" },
+      { title: "【 Planet Coaster 】予算4000ドル、来客0から理想のパークを作る！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=kf3UOEOisr4", publishedDate: "2024-09-17" },
+      { title: "【 Planet Coaster 】予算4000ドル→借金地獄！だけど遊園地を成功させたい！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=uGUffqFXLqA", publishedDate: "2024-09-19" },
       { title: "【 Planet Coaster 】制限時間120分で自作コースターを設置したい！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=JmNCKdLTMoQ", publishedDate: "2024-09-22" },
-      { title: "【 Planet Coaster 】次回作出る前に遊園地完成させちゃうぞ～～！！！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=fvIoREW2O2I", publishedDate: "2024-10-26" },
-      { title: "【 Planet Coaster 】進捗最高です！次回作までにパークを完成させたい！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=jlhH-oBCjpk", publishedDate: "2024-10-27" },
-      { title: "【 Planet Coaster 】最終回！ついに北極 (パーク名) を完成させます！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Fii_wJbwCtI", publishedDate: "2024-11-06" }
+      { title: "【 Planet Coaster 】次回作出る前に遊園地完成させちゃうぞ～～！！！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=fvIoREW2O2I", publishedDate: "2024-10-27" },
+      { title: "【 Planet Coaster 】進捗最高です！次回作までにパークを完成させたい！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=jlhH-oBCjpk", publishedDate: "2024-10-28" },
+      { title: "【 Planet Coaster 】最終回！ついに北極 (パーク名) を完成させます！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Fii_wJbwCtI", publishedDate: "2024-11-07" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3270,7 +3270,7 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "multi",
     videos: [
-      { title: "【 TCG Card Shop Simulator 】 復帰早々、カドショオープンします！！！！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=yYEFbP8C22o", publishedDate: "2024-10-02" },
+      { title: "【 TCG Card Shop Simulator 】 復帰早々、カドショオープンします！！！！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=yYEFbP8C22o", publishedDate: "2024-10-03" },
       { title: "【 TCG Card Shop Simulator 】 大物新人バイトくん()が来てしまった前途多難なカードショップ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=8UKjUHKw-Q4", publishedDate: "2024-10-06" },
       { title: "【 TCG Card Shop Simulator 】 ㊗高額カード出てます！！！エピックパックは今が買い、どうぞお買い求めください！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=xPcbr-Av9iQ", publishedDate: "2024-10-07" },
       { title: "【 TCG Card Shop Simulator 】 目指せ100万超え＆店舗拡大！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=R4CGKpwAMT0", publishedDate: "2024-10-13" },
@@ -3301,7 +3301,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【 推理 】ドア越しにストーカーと会話するヤンデレゲー Inverted Angel【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=J-EgEMJ4jb0", publishedDate: "2024-08-05" }
+      { title: "【 推理 】ドア越しにストーカーと会話するヤンデレゲー Inverted Angel【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=J-EgEMJ4jb0", publishedDate: "2024-08-06" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3314,7 +3314,7 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "single",
     videos: [
-      { title: "【 僕、アルバイトォォ！！ 】お帰りくださいませ、ご主人様♡【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=-SAYpK8Sa5Y", publishedDate: "2024-07-19" }
+      { title: "【 僕、アルバイトォォ！！ 】お帰りくださいませ、ご主人様♡【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=-SAYpK8Sa5Y", publishedDate: "2024-07-20" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3327,7 +3327,7 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【 Chained Together 】一人落ちたらやり直し！かなけんの絆が試される！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=WqXTH-tcvmA", publishedDate: "2024-06-27" },
+      { title: "【 Chained Together 】一人落ちたらやり直し！かなけんの絆が試される！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=WqXTH-tcvmA", publishedDate: "2024-06-28" },
       { title: "【 Chained Together 】鎖に繋がれかなけんの絆が試される…！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=2ou6x1eOpYA", publishedDate: "2024-07-15" }
     ],
     note: "専用再生リストなし",
@@ -3342,20 +3342,20 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【 MHW 】ついに来た！ モンハンワールド 初心者ハンター！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=HPlAgnWMc6Y", publishedDate: "2024-03-30" },
-      { title: "【 MHW 】参加型も！ モンハンワールド 初心者双剣ハンター！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=7I_L1WVodjM", publishedDate: "2024-03-31" },
-      { title: "【 モンハンワールド 】参加型あり！ソロでつよつよモンスター捕獲するぞぉおおお！ 初心者双剣ハンター MHW【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=sk75vLlWWkM", publishedDate: "2024-04-01" },
-      { title: "【 モンハンワールド 】ついにソロハン卒業！こよクロ上位クエ無双だ！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=gmoYASlEs2I", publishedDate: "2024-04-04" },
-      { title: "【 モンハンワールド 】参加型あり！ついに上位クエスト突入だぁあああ！！ 初心者双剣ハンター MHW【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=0shFmIWr_xk", publishedDate: "2024-04-07" },
+      { title: "【 MHW 】参加型も！ モンハンワールド 初心者双剣ハンター！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=7I_L1WVodjM", publishedDate: "2024-04-01" },
+      { title: "【 モンハンワールド 】参加型あり！ソロでつよつよモンスター捕獲するぞぉおおお！ 初心者双剣ハンター MHW【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=sk75vLlWWkM", publishedDate: "2024-04-02" },
+      { title: "【 モンハンワールド 】ついにソロハン卒業！こよクロ上位クエ無双だ！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=gmoYASlEs2I", publishedDate: "2024-04-05" },
+      { title: "【 モンハンワールド 】参加型あり！ついに上位クエスト突入だぁあああ！！ 初心者双剣ハンター MHW【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=0shFmIWr_xk", publishedDate: "2024-04-08" },
       { title: "【 モンハンワールド 】古龍三体討伐IKZZZZZ！！ 初心者双剣ハンター MHW【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=FU1ceVRWZTA", publishedDate: "2024-04-10" },
-      { title: "【 モンハンワールド 】ついにアイスボーンに突入だ！つよつよモンスターかかってこい！！ 初心者双剣ハンター MHW【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=5L5crwZ7QR8", publishedDate: "2024-04-16" },
-      { title: "【 モンハンワールド 】アイスボーンでベリオロス討伐するぞおおおお！！！ 初心者双剣ハンター MHW【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=WAZ2cJNT_jY", publishedDate: "2024-04-29" },
-      { title: "【 モンハンワールド 】ついにイヴェルカーナ討伐するぞおおおお！！！ 初心者双剣ハンター MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=dAvv8Bg92Qo", publishedDate: "2024-04-30" },
-      { title: "【 モンハンワールド 】今度こそイヴェルカーナ討伐するぞおおおお！！！ 初心者双剣ハンター MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Fzyn7zSXEN8", publishedDate: "2024-05-05" },
+      { title: "【 モンハンワールド 】ついにアイスボーンに突入だ！つよつよモンスターかかってこい！！ 初心者双剣ハンター MHW【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=5L5crwZ7QR8", publishedDate: "2024-04-17" },
+      { title: "【 モンハンワールド 】アイスボーンでベリオロス討伐するぞおおおお！！！ 初心者双剣ハンター MHW【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=WAZ2cJNT_jY", publishedDate: "2024-04-30" },
+      { title: "【 モンハンワールド 】ついにイヴェルカーナ討伐するぞおおおお！！！ 初心者双剣ハンター MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=dAvv8Bg92Qo", publishedDate: "2024-05-01" },
+      { title: "【 モンハンワールド 】今度こそイヴェルカーナ討伐するぞおおおお！！！ 初心者双剣ハンター MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Fzyn7zSXEN8", publishedDate: "2024-05-06" },
       { title: "【 モンハンワールド 】いい加減ガチでイヴェルカーナ討伐しにいきます！ 初心者双剣ハンター MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=YvOUD9wFbOc", publishedDate: "2024-05-11" },
-      { title: "【 モンハンワールド 】レイギエナぁあああああああああ！！！！ 初心者双剣ハンター MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=dpwqjqF5OiI", publishedDate: "2024-05-25" },
-      { title: "【 モンハンワールド 】ネロミェール戦いくぞぉおおおお！！！ 初心者双剣ハンター MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=B278Brr5Puw", publishedDate: "2024-06-08" },
-      { title: "【 モンハンワールド 】ラスボス戦！大いなる存在倒す！！！ 初心者双剣ハンター MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=gFmjYZBvJMY", publishedDate: "2024-06-23" },
-      { title: "【 モンハンワールド 】フルパで一狩りいくぞぉおおお！双剣で暴れます！ MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=_w4kQ_8SVRU", publishedDate: "2024-07-04" }
+      { title: "【 モンハンワールド 】レイギエナぁあああああああああ！！！！ 初心者双剣ハンター MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=dpwqjqF5OiI", publishedDate: "2024-05-26" },
+      { title: "【 モンハンワールド 】ネロミェール戦いくぞぉおおおお！！！ 初心者双剣ハンター MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=B278Brr5Puw", publishedDate: "2024-06-09" },
+      { title: "【 モンハンワールド 】ラスボス戦！大いなる存在倒す！！！ 初心者双剣ハンター MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=gFmjYZBvJMY", publishedDate: "2024-06-24" },
+      { title: "【 モンハンワールド 】フルパで一狩りいくぞぉおおお！双剣で暴れます！ MHW アイスボーン【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=_w4kQ_8SVRU", publishedDate: "2024-07-05" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3370,7 +3370,7 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【アモアス】久々にお掃除しちゃいますか！/ホロAmongUs【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=d9FWj93G42o", publishedDate: "2022-11-25" },
       { title: "【#ホロAmongUs】ほろ酔いでどんどん崩壊していくアモングアス！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Gj_SJgmXy2w", publishedDate: "2022-12-26" },
-      { title: "【#突発ホロライブ】久しぶりの突発Among Us！アモングアスだ～～～！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Fr6ijJdZgzw", publishedDate: "2023-05-08" },
+      { title: "【#突発ホロライブ】久しぶりの突発Among Us！アモングアスだ～～～！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Fr6ijJdZgzw", publishedDate: "2023-05-09" },
       { title: "【 #ホロAmongUs 】 1年に1度の掃除屋タイム！ AmongUs【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=LoSe9lsuCnE", publishedDate: "2024-06-04" }
     ],
     note: "専用再生リストなし",
@@ -3384,7 +3384,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【 Buckshot Roulette 】ギャンブラー沙花叉クロヱに勝てない勝負はない。【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=JM0zrYOM_IQ", publishedDate: "2024-04-21" }
+      { title: "【 Buckshot Roulette 】ギャンブラー沙花叉クロヱに勝てない勝負はない。【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=JM0zrYOM_IQ", publishedDate: "2024-04-22" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3410,7 +3410,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【 Lethal Company 】はじめてのリーサルカンパニー！先輩方、引率よろしくお願いします！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=vOxP60evAmQ", publishedDate: "2024-03-24" }
+      { title: "【 Lethal Company 】はじめてのリーサルカンパニー！先輩方、引率よろしくお願いします！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=vOxP60evAmQ", publishedDate: "2024-03-25" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3423,7 +3423,7 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "single",
     videos: [
-      { title: "【 Pacific Drive 】沙花叉運転の危険なドライブ！超常現象もあるよ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=kAKPnIfD9g0", publishedDate: "2024-03-13" }
+      { title: "【 Pacific Drive 】沙花叉運転の危険なドライブ！超常現象もあるよ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=kAKPnIfD9g0", publishedDate: "2024-03-14" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3436,11 +3436,11 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【 PALWORLD 】ついにログインできたパルワールドぉおおおおおおお！！！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=WG94XpAYrus", publishedDate: "2024-01-26" },
-      { title: "【 PALWORLD 】グランモスLv38に挑む初心者！倒すぞぉおおおお！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=1o8BQUjSccI", publishedDate: "2024-01-28" },
+      { title: "【 PALWORLD 】ついにログインできたパルワールドぉおおおおおおお！！！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=WG94XpAYrus", publishedDate: "2024-01-27" },
+      { title: "【 PALWORLD 】グランモスLv38に挑む初心者！倒すぞぉおおおお！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=1o8BQUjSccI", publishedDate: "2024-01-29" },
       { title: "【 PALWORLD 】スプラドンLv30捕獲作戦始動です！他ボスも…？【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=lO4wbzm8fko", publishedDate: "2024-02-04" },
-      { title: "【 PALWORLD 】超難易度！レヴィドラLv45に初心者が挑みます！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=DfoHUhT_q7I", publishedDate: "2024-02-05" },
-      { title: "【 PALWORLD 】ボス戦！パリピドンとムラクモ捕まえたい！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Ii8-vk2qqqI", publishedDate: "2024-02-27" }
+      { title: "【 PALWORLD 】超難易度！レヴィドラLv45に初心者が挑みます！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=DfoHUhT_q7I", publishedDate: "2024-02-06" },
+      { title: "【 PALWORLD 】ボス戦！パリピドンとムラクモ捕まえたい！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Ii8-vk2qqqI", publishedDate: "2024-02-28" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3453,7 +3453,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【 8番出口 】 GPS来いGPS来いｯGPS来いぃいいいッ！！！！！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=GZmpASTXEFk", publishedDate: "2023-12-06" }
+      { title: "【 8番出口 】 GPS来いGPS来いｯGPS来いぃいいいッ！！！！！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=GZmpASTXEFk", publishedDate: "2023-12-07" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3466,7 +3466,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【Refind Self】きゃ～～沙花叉の可愛い性格がバレちゃう～～～＞＜【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=A0Hl_7XFVnQ", publishedDate: "2023-11-16" }
+      { title: "【Refind Self】きゃ～～沙花叉の可愛い性格がバレちゃう～～～＞＜【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=A0Hl_7XFVnQ", publishedDate: "2023-11-17" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3479,7 +3479,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【 誘拐事件 】ガチで怖いと話題のチラズアートさんの新作ホラーゲームやるぞ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=O7paiuX1l60", publishedDate: "2023-11-02" }
+      { title: "【 誘拐事件 】ガチで怖いと話題のチラズアートさんの新作ホラーゲームやるぞ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=O7paiuX1l60", publishedDate: "2023-11-03" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3492,8 +3492,8 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "multi",
     videos: [
-      { title: "【 スイカゲーム 】初見で3000スコア出しちゃいます！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=hKonM8-RooI", publishedDate: "2023-10-10" },
-      { title: "【 スイカゲーム 】勝つのはどっち！？#ベークロ 並走スコア対決！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=o3U_d7d2ek8", publishedDate: "2023-10-30" }
+      { title: "【 スイカゲーム 】初見で3000スコア出しちゃいます！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=hKonM8-RooI", publishedDate: "2023-10-11" },
+      { title: "【 スイカゲーム 】勝つのはどっち！？#ベークロ 並走スコア対決！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=o3U_d7d2ek8", publishedDate: "2023-10-31" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3506,8 +3506,8 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "multi",
     videos: [
-      { title: "【 STARFIELD 】宇宙の惑星を探索して収集！建設！戦闘！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=C9vIEukw48I", publishedDate: "2023-10-11" },
-      { title: "【 STARFIELD 】宇宙の謎を解くカギは……え、沙花叉ですか！？【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=C5U6avOl6HU", publishedDate: "2023-10-13" }
+      { title: "【 STARFIELD 】宇宙の惑星を探索して収集！建設！戦闘！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=C9vIEukw48I", publishedDate: "2023-10-12" },
+      { title: "【 STARFIELD 】宇宙の謎を解くカギは……え、沙花叉ですか！？【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=C5U6avOl6HU", publishedDate: "2023-10-14" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3522,9 +3522,9 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【Only Up!】初見プレイ!! 休止中にみんな空登ってた【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=1J76tLhX6RI", publishedDate: "2023-07-10" },
       { title: "【Only Up!】3時間登ったら変わらぬ景色がそこにありました【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=uEc-TOGCtf4", publishedDate: "2023-07-21" },
-      { title: "【Only Up!】登らせてえええええええええええええええええ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Ko50Y_S0zBw", publishedDate: "2023-08-03" },
-      { title: "【Only Up!】例のアレで無事落下したシャチが０から登るぞおおおおおおおお【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=caUy9pftWmM", publishedDate: "2023-08-14" },
-      { title: "【Only Up!】ついに最終回！？ドラゴンの唐揚げつくる♡【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=llAYNr1V9Hs", publishedDate: "2023-09-14" }
+      { title: "【Only Up!】登らせてえええええええええええええええええ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Ko50Y_S0zBw", publishedDate: "2023-08-04" },
+      { title: "【Only Up!】例のアレで無事落下したシャチが０から登るぞおおおおおおおお【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=caUy9pftWmM", publishedDate: "2023-08-15" },
+      { title: "【Only Up!】ついに最終回！？ドラゴンの唐揚げつくる♡【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=llAYNr1V9Hs", publishedDate: "2023-09-15" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3563,7 +3563,7 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "single",
     videos: [
-      { title: "【完全初見プレイ】人生初カービィは君に決めた！星のカービィスーパーデラックスでホロサマビンゴ開ける！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Txy7juIjctc", publishedDate: "2023-08-22" }
+      { title: "【完全初見プレイ】人生初カービィは君に決めた！星のカービィスーパーデラックスでホロサマビンゴ開ける！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Txy7juIjctc", publishedDate: "2023-08-23" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3576,7 +3576,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【つぐのひ】マリン先輩何があったんですか！！！美魔女の真実マリンの秘宝船【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=D5kYN0ucG0k", publishedDate: "2023-08-15" }
+      { title: "【つぐのひ】マリン先輩何があったんですか！！！美魔女の真実マリンの秘宝船【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=D5kYN0ucG0k", publishedDate: "2023-08-16" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3615,7 +3615,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "single",
     videos: [
-      { title: "【#こよクロ】まさかの1年ぶりに再結成！WE WERE HERE TOGETHER【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=gpJGXG5fvQI", publishedDate: "2023-04-18" }
+      { title: "【#こよクロ】まさかの1年ぶりに再結成！WE WERE HERE TOGETHER【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=gpJGXG5fvQI", publishedDate: "2023-04-19" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3628,7 +3628,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【MINDHACK】悪人の脳内をお花畑に洗脳しちゃうぞ！ぽえぽえ～【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=U2qETvtqPgk", publishedDate: "2023-04-14" }
+      { title: "【MINDHACK】悪人の脳内をお花畑に洗脳しちゃうぞ！ぽえぽえ～【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=U2qETvtqPgk", publishedDate: "2023-04-15" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3641,7 +3641,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "single",
     videos: [
-      { title: "【Q REMASTERED】激ムズ物理演算パズル！シャチはかしこい…！！！はず………【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=rav7Gr38iRs", publishedDate: "2023-04-02" }
+      { title: "【Q REMASTERED】激ムズ物理演算パズル！シャチはかしこい…！！！はず………【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=rav7Gr38iRs", publishedDate: "2023-04-03" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3654,7 +3654,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【アソビ大全】相性最悪な地獄のコラボが始まるようです…#ポルカオルカ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=zV9zrrYBiOM", publishedDate: "2023-03-14" }
+      { title: "【アソビ大全】相性最悪な地獄のコラボが始まるようです…#ポルカオルカ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=zV9zrrYBiOM", publishedDate: "2023-03-15" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3670,7 +3670,7 @@ const STANDALONE_PLAYS = [
       { title: "【#1】今時レアな完全初見プレイで神ストーリーと話題のバイオハザード ヴィレッジ！Resident Evil Village【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=C1D4AhmdRZM", publishedDate: "2023-02-04" },
       { title: "【#2】ドミトレスク討伐後、今時レアな完全初見プレイで神ストーリーと話題のバイオハザード ヴィレッジ！Resident Evil Village【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=5OEcEz4FsPw", publishedDate: "2023-02-11" },
       { title: "【#3】ついにハイゼンベルク戦へ！今時レアな完全初見プレイで神ストーリーと話題のバイオハザード ヴィレッジ！Resident Evil Village【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=rBPb6qTjRYM", publishedDate: "2023-02-26" },
-      { title: "【#4】ラスボス、ミランダ戦へ…今時レアな完全初見プレイで神ストーリーと話題のバイオハザード ヴィレッジ！Resident Evil Village【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=sWH5SmUwBzQ", publishedDate: "2023-03-04" }
+      { title: "【#4】ラスボス、ミランダ戦へ…今時レアな完全初見プレイで神ストーリーと話題のバイオハザード ヴィレッジ！Resident Evil Village【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=sWH5SmUwBzQ", publishedDate: "2023-03-05" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3683,7 +3683,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【Melatonin】チルいリズムゲーで遊んでみる！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=D0hIluk1yl8", publishedDate: "2023-03-02" }
+      { title: "【Melatonin】チルいリズムゲーで遊んでみる！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=D0hIluk1yl8", publishedDate: "2023-03-03" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3696,9 +3696,9 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【重大告知あり】遂に帰ってきた魔界村に挑戦…！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=9Qw2L4WIbBM", publishedDate: "2022-12-02" },
-      { title: "【鬼畜ゲー】絶対クリアする！帰ってきた魔界村に挑戦…！初見プレイ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=STsbgmWNAzg", publishedDate: "2022-12-06" },
-      { title: "【2面クリア耐久】絶対にイライラしない帰ってきた魔界村！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=3BIVJ_qoOZA", publishedDate: "2022-12-30" },
+      { title: "【重大告知あり】遂に帰ってきた魔界村に挑戦…！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=9Qw2L4WIbBM", publishedDate: "2022-12-03" },
+      { title: "【鬼畜ゲー】絶対クリアする！帰ってきた魔界村に挑戦…！初見プレイ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=STsbgmWNAzg", publishedDate: "2022-12-07" },
+      { title: "【2面クリア耐久】絶対にイライラしない帰ってきた魔界村！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=3BIVJ_qoOZA", publishedDate: "2022-12-31" },
       { title: "【3面クリア耐久】絶対に叫んではいけない、おしとやかに帰ってきた魔界村！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=TTeopa_tO90", publishedDate: "2023-01-17" }
     ],
     note: "専用再生リストなし",
@@ -3712,7 +3712,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【GeoGuessr】地図は読めず都道府県は言えず現在地すら指をさせないシャチ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6FSfScdgc6g", publishedDate: "2023-01-12" },
+      { title: "【GeoGuessr】地図は読めず都道府県は言えず現在地すら指をさせないシャチ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6FSfScdgc6g", publishedDate: "2023-01-13" },
       { title: "【GeoGuessr】観光地縛りなら地図読めなくてもいけます！(？)【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=XYFZnTzTyH4", publishedDate: "2023-01-15" }
     ],
     note: "専用再生リストなし",
@@ -3727,7 +3727,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【スナイプ歓迎】8位以下で即終了！来る大会へ向けて特訓マリオカート！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=pQI3T9BPLmQ", publishedDate: "2022-11-14" },
-      { title: "【マリカ8DX】9位以下即終了で大会練習だぁああああああああ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=JpcS7BeHe2Y", publishedDate: "2022-12-27" },
+      { title: "【マリカ8DX】9位以下即終了で大会練習だぁああああああああ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=JpcS7BeHe2Y", publishedDate: "2022-12-28" },
       { title: "【#ホロお正月CUP2023】Aチーム本番ジャイロオフ、ガチでおしとやかに挑みます！！！マリカ8DX【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=WklOPZAcU3A", publishedDate: "2023-01-07" }
     ],
     note: "専用再生リストなし",
@@ -3741,10 +3741,10 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "multi",
     videos: [
-      { title: "【バイオ7】超絶びびりのBIOHAZARD 7初見プレイ！RESIDENT EVIL#1【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=3lV_4bJm0Og", publishedDate: "2022-12-10" },
+      { title: "【バイオ7】超絶びびりのBIOHAZARD 7初見プレイ！RESIDENT EVIL#1【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=3lV_4bJm0Og", publishedDate: "2022-12-11" },
       { title: "【バイオ7】超絶びびりのBIOHAZARD 7初見プレイ！土日クリア耐久！RESIDENT EVIL#2【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=FCOGONWkVZ8", publishedDate: "2022-12-17" },
       { title: "【バイオ7】DLCのNot a hero初見プレイ！RESIDENT EVIL#3【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=FOVg9gzVhSg", publishedDate: "2022-12-18" },
-      { title: "【バイオ7】DLCのEND OF ZOE初見プレイ！RESIDENT EVIL#4【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=mdwu80_dxh8", publishedDate: "2022-12-23" }
+      { title: "【バイオ7】DLCのEND OF ZOE初見プレイ！RESIDENT EVIL#4【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=mdwu80_dxh8", publishedDate: "2022-12-24" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3757,7 +3757,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "single",
     videos: [
-      { title: "【A Little to the Left】部屋片づけたいのに猫が邪魔してくる！！！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=CehiimRZ9Fk", publishedDate: "2022-12-13" }
+      { title: "【A Little to the Left】部屋片づけたいのに猫が邪魔してくる！！！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=CehiimRZ9Fk", publishedDate: "2022-12-14" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-22"
@@ -3772,14 +3772,14 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【マイクラ】ぽんこつ二人の新生活！", url: "https://www.youtube.com/watch?v=USmBGqUDOfY", publishedDate: "2018-11-14" },
       { title: "【マイクラ】お昼のまったりMinecraft！！Part２", url: "https://www.youtube.com/watch?v=MPRpZrPReYk", publishedDate: "2018-12-14" },
-      { title: "【マイクラ】ホロライブクラフト開会式！紫咲シオン視点【ホロライブサーバー】", url: "https://www.youtube.com/watch?v=7G1hSXQ6UkU", publishedDate: "2018-12-14" },
+      { title: "【マイクラ】ホロライブクラフト開会式！紫咲シオン視点【ホロライブサーバー】", url: "https://www.youtube.com/watch?v=7G1hSXQ6UkU", publishedDate: "2018-12-15" },
       { title: "【マイクラ】洞窟から宝を探せ！！！！", url: "https://www.youtube.com/watch?v=zwGisN4dT0M", publishedDate: "2018-12-15" },
       { title: "【マイクラ】お昼のまったりMinecraft！！", url: "https://www.youtube.com/watch?v=cGWHep9v94Q", publishedDate: "2018-12-17" },
       { title: "【マイクラ】ホロサバにいたずらする…！？", url: "https://www.youtube.com/watch?v=4adUk5vt1L8", publishedDate: "2018-12-17" },
       { title: "【マイクラ】お昼のまったりMinecraft！！", url: "https://www.youtube.com/watch?v=obydHQxxcx4", publishedDate: "2018-12-18" },
       { title: "【マイクラ】お昼のまったりMinecraft！！", url: "https://www.youtube.com/watch?v=ouWTNgzOMT8", publishedDate: "2018-12-19" },
       { title: "【マイクラ】午後のまったりMinecraft！！", url: "https://www.youtube.com/watch?v=RsGSiLgM9ec", publishedDate: "2018-12-22" },
-      { title: "【マイクラ】午後のまったりMinecraft！！クリスマス！！", url: "https://www.youtube.com/watch?v=w8DjCBqA-Q4", publishedDate: "2018-12-22" },
+      { title: "【マイクラ】午後のまったりMinecraft！！クリスマス！！", url: "https://www.youtube.com/watch?v=w8DjCBqA-Q4", publishedDate: "2018-12-23" },
       { title: "【マイクラ】午後のまったりMinecraft！！お正月！！", url: "https://www.youtube.com/watch?v=I8olmj8Q1lo", publishedDate: "2018-12-30" },
       { title: "【マイクラ】午後のまったりMinecraft！！", url: "https://www.youtube.com/watch?v=1-dFua3_7Kw", publishedDate: "2018-12-31" },
       { title: "【マイクラ】久しぶりのMinecraft！！いろいろ変わった？！", url: "https://www.youtube.com/watch?v=RvfNsXt466M", publishedDate: "2019-01-11" },
@@ -3791,7 +3791,7 @@ const STANDALONE_PLAYS = [
       { title: "【Minecraft】ダイヤ見つける！！最強PCでマイクラやるぞ～【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=cWE6VVgqiAs", publishedDate: "2019-06-08" },
       { title: "【Minecraft】まったり地下探索！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=LfXRi2dZ-mA", publishedDate: "2019-06-16" },
       { title: "【Minecraft】自由な3人で共同生活！？マイクラ！【ホロライブ/紫咲シオン/猫又おかゆ/戌神ころね】", url: "https://www.youtube.com/watch?v=vkXu6pmIGig", publishedDate: "2019-06-23" },
-      { title: "【Minecraft】寝起きのマイクラ！ここをキャンプ地とする！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=pJEpfwm5F4M", publishedDate: "2019-08-14" },
+      { title: "【Minecraft】寝起きのマイクラ！ここをキャンプ地とする！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=pJEpfwm5F4M", publishedDate: "2019-08-15" },
       { title: "【Minecraft】ゆるーいマイクラ！気づいたら略奪者と戦ってた。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=k7hsPgmbPJI", publishedDate: "2019-08-18" },
       { title: "【Minecraft】ゆるーいマイクラ！今日こそ豪邸を建てるぞ～！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=ETJID1ptHNw", publishedDate: "2019-08-20" },
       { title: "【Minecraft】これぞ青春。まったりマイクラ生活！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=_iy9rSG7exw", publishedDate: "2019-08-24" },
@@ -3809,7 +3809,7 @@ const STANDALONE_PLAYS = [
       { title: "【Minecraft】新バージョンで蜂さんに会いに行く！！🐝【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=-hBnf6kMhzo", publishedDate: "2019-12-13" },
       { title: "【Minecraft】地獄の生活も悪くない！こっそり生活。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=FDjRW3pLcoU", publishedDate: "2019-12-15" },
       { title: "【Minecraft】もうすぐクリスマス！！気分はサンタさんで準備する！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=EJehZDVuYvU", publishedDate: "2019-12-20" },
-      { title: "【Minecraft】おはようのマイクラ！！クリスマス計画実行！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=JwVHrMby5Y0", publishedDate: "2019-12-20" },
+      { title: "【Minecraft】おはようのマイクラ！！クリスマス計画実行！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=JwVHrMby5Y0", publishedDate: "2019-12-21" },
       { title: "【Minecraft】ネザーリベンジ！！今度こそここで生きてく！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Fd8Pdq535F8", publishedDate: "2019-12-23" },
       { title: "【Minecraft】新春🌸今年の運試し！！お話ししながら掘るぞ～！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=cr0VSEVbdA4", publishedDate: "2020-01-02" },
       { title: "【Minecraft】ポーションを作りたい！！いざ地獄の戦いへ…【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=gFTGvYhu0kc", publishedDate: "2020-01-06" },
@@ -3823,16 +3823,16 @@ const STANDALONE_PLAYS = [
       { title: "【Minecraft】ゼロから始めるハードコアの世界。死んだら即終了！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Z4jtrc5oYH8", publishedDate: "2020-01-28" },
       { title: "【Minecraft】久しぶりのマイクラ！！！地下探索でダイヤ見つけるぞ～！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=7FIBbQhcMsM", publishedDate: "2020-03-18" },
       { title: "【Minecraft】ホロ鯖！！失われた記憶を取り戻せ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=FtjZ9uyMe0Q", publishedDate: "2020-05-27" },
-      { title: "【Minecraft】ホロ鯖！！深夜のまったり地下探検！！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=mTK7tbCH7DI", publishedDate: "2020-06-02" },
-      { title: "【Minecraft】深夜のおしゃべり地下探検！！掘れ…！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=cOo7hsUDR8A", publishedDate: "2020-07-23" },
-      { title: "【マインクラフト】久々深夜のマイクラ作業！！プチ報告も！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=bpu2gHmluCA", publishedDate: "2020-09-18" },
-      { title: "【Minecraft】深夜のマイクラ！！お引越し大作戦だぁ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=I7Z3Ti8gZfc", publishedDate: "2020-09-24" },
-      { title: "【Minecraft】深夜のホロ鯖！！新居作りする！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=5HIRys4QTT0", publishedDate: "2020-09-26" },
-      { title: "【Minecraft】ホロ鯖新居内装作り！！！完成目指して✨【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=-aslVdSaAfU", publishedDate: "2020-09-28" },
-      { title: "【Minecraft】深夜のホロ鯖探検！！ん・・・？なにこれ。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=5GUb02JMabg", publishedDate: "2020-10-01" },
-      { title: "【Minecraft】深夜のホロ鯖！！まったりマイクラ✨【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=CsLhIyGyVjk", publishedDate: "2020-10-14" },
-      { title: "【Minecraft】ホロ鯖マイクラ！！何が起こるかな～！？【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=nnPvwD2aT08", publishedDate: "2020-10-18" },
-      { title: "【Minecraft】久しぶりのホロ鯖！！エンドへ行きたい！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=A2io0-_aM7E", publishedDate: "2020-11-16" },
+      { title: "【Minecraft】ホロ鯖！！深夜のまったり地下探検！！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=mTK7tbCH7DI", publishedDate: "2020-06-03" },
+      { title: "【Minecraft】深夜のおしゃべり地下探検！！掘れ…！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=cOo7hsUDR8A", publishedDate: "2020-07-24" },
+      { title: "【マインクラフト】久々深夜のマイクラ作業！！プチ報告も！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=bpu2gHmluCA", publishedDate: "2020-09-19" },
+      { title: "【Minecraft】深夜のマイクラ！！お引越し大作戦だぁ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=I7Z3Ti8gZfc", publishedDate: "2020-09-25" },
+      { title: "【Minecraft】深夜のホロ鯖！！新居作りする！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=5HIRys4QTT0", publishedDate: "2020-09-27" },
+      { title: "【Minecraft】ホロ鯖新居内装作り！！！完成目指して✨【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=-aslVdSaAfU", publishedDate: "2020-09-29" },
+      { title: "【Minecraft】深夜のホロ鯖探検！！ん・・・？なにこれ。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=5GUb02JMabg", publishedDate: "2020-10-02" },
+      { title: "【Minecraft】深夜のホロ鯖！！まったりマイクラ✨【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=CsLhIyGyVjk", publishedDate: "2020-10-15" },
+      { title: "【Minecraft】ホロ鯖マイクラ！！何が起こるかな～！？【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=nnPvwD2aT08", publishedDate: "2020-10-19" },
+      { title: "【Minecraft】久しぶりのホロ鯖！！エンドへ行きたい！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=A2io0-_aM7E", publishedDate: "2020-11-17" },
       { title: "【Minecraft】50万人行くまでひたすら掘る…！！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=6GCEK54QoDc", publishedDate: "2020-11-23" }
     ],
     note: "専用再生リストなし",
@@ -3863,8 +3863,8 @@ const STANDALONE_PLAYS = [
       { title: "鬼畜ゲー？壺おじさんをクリアしたい…【getting over it】", url: "https://www.youtube.com/watch?v=3s1GBZds7ZU", publishedDate: "2019-01-21" },
       { title: "【壺男】みてぇ！！じょーずでしょ？？いらいらしない！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=oUDVqAF4opk", publishedDate: "2020-04-20" },
       { title: "【壺男】暴言言ったら即終了！？清楚にクリア目指す！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=pgZI9o9Ig5U", publishedDate: "2020-04-28" },
-      { title: "【壺男】まだ見ぬ世界へ・・！！眠くなるまで壺おじさん！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=mhpnXoZnSEc", publishedDate: "2020-07-06" },
-      { title: "【壺男】壺おじクリア耐久！！今日は勝つ・・・【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=-C_mc22cz-o", publishedDate: "2020-07-24" }
+      { title: "【壺男】まだ見ぬ世界へ・・！！眠くなるまで壺おじさん！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=mhpnXoZnSEc", publishedDate: "2020-07-07" },
+      { title: "【壺男】壺おじクリア耐久！！今日は勝つ・・・【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=-C_mc22cz-o", publishedDate: "2020-07-25" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-23"
@@ -3934,8 +3934,8 @@ const STANDALONE_PLAYS = [
       { title: "【APEX】あくしお💓二人でチャンピオンになるんだ・・！！【紫咲シオン/湊あくあ】", url: "https://www.youtube.com/watch?v=AeBNEdEpD_E", publishedDate: "2020-05-17" },
       { title: "【APEX】100連ガチャ回す！！スパレジェがほしい！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=1gz3Wf9yNa0", publishedDate: "2020-05-20" },
       { title: "【APEX】ねむい組でチャンピオン目指す！！！ぶんぶん！！【紫咲シオン/戌神ころね/猫又おかゆ】", url: "https://www.youtube.com/watch?v=GmCtI235oL0", publishedDate: "2020-06-01" },
-      { title: "【APEX】今シーズン初のAPEX！！楽しむぞぞぞ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=eFvXO-5Ggzk", publishedDate: "2020-09-06" },
-      { title: "【APEX】久しぶりのAPEX練習！！勝ちたーい！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=8A0AGgj7XQ8", publishedDate: "2020-10-17" }
+      { title: "【APEX】今シーズン初のAPEX！！楽しむぞぞぞ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=eFvXO-5Ggzk", publishedDate: "2020-09-07" },
+      { title: "【APEX】久しぶりのAPEX練習！！勝ちたーい！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=8A0AGgj7XQ8", publishedDate: "2020-10-18" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-23"
@@ -3961,16 +3961,16 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "multi",
     videos: [
-      { title: "【UNDERTALE】シャチのアンダーテール【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=GMQMhfKsdjw", publishedDate: "2021-12-04" },
-      { title: "【UNDERTALE】#2 シャチのアンダーテール～こうどうを覚えた～【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=afhseq0JsJ8", publishedDate: "2021-12-11" },
+      { title: "【UNDERTALE】シャチのアンダーテール【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=GMQMhfKsdjw", publishedDate: "2021-12-05" },
+      { title: "【UNDERTALE】#2 シャチのアンダーテール～こうどうを覚えた～【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=afhseq0JsJ8", publishedDate: "2021-12-12" },
       { title: "【UNDERTALE】#3 パピルスに振られたシャチのアンダーテール【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=WdaNY0MXeFI", publishedDate: "2021-12-15" },
-      { title: "【UNDERTALE】Nルート最終回！シャチのアンダーテール 【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=9hgL70ttqpw", publishedDate: "2021-12-20" },
-      { title: "【UNDERTALE】遂にきたよPルート！土日でクリア耐久！アンダーテール【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=arA8dig-S9o", publishedDate: "2022-10-22" },
-      { title: "【UNDERTALE】もう誰も傷つけない…Pルートクリア耐久！シャチのアンダーテール【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=ncRo2O2lDOE", publishedDate: "2022-10-23" },
-      { title: "【 UNDERTALE 】ついにアンテのGルートへ…初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=3QwPL1EZ2Uc", publishedDate: "2023-09-23" },
-      { title: "【 UNDERTALE 】アンテGルート、アンダイン戦を越えて…初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=2rZ0bfLPptc", publishedDate: "2023-09-29" },
-      { title: "【 UNDERTALE 】サンズ戦から始まるアンテGルート…初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Ij80vZMf4FE", publishedDate: "2023-10-27" },
-      { title: "【 UNDERTALE 】復帰配信！サンズ戦リベンジ Gルート初見プレイ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=nThxsXXoXcs", publishedDate: "2024-01-23" }
+      { title: "【UNDERTALE】Nルート最終回！シャチのアンダーテール 【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=9hgL70ttqpw", publishedDate: "2021-12-21" },
+      { title: "【UNDERTALE】遂にきたよPルート！土日でクリア耐久！アンダーテール【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=arA8dig-S9o", publishedDate: "2022-10-23" },
+      { title: "【UNDERTALE】もう誰も傷つけない…Pルートクリア耐久！シャチのアンダーテール【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=ncRo2O2lDOE", publishedDate: "2022-10-24" },
+      { title: "【 UNDERTALE 】ついにアンテのGルートへ…初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=3QwPL1EZ2Uc", publishedDate: "2023-09-24" },
+      { title: "【 UNDERTALE 】アンテGルート、アンダイン戦を越えて…初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=2rZ0bfLPptc", publishedDate: "2023-09-30" },
+      { title: "【 UNDERTALE 】サンズ戦から始まるアンテGルート…初見プレイ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Ij80vZMf4FE", publishedDate: "2023-10-28" },
+      { title: "【 UNDERTALE 】復帰配信！サンズ戦リベンジ Gルート初見プレイ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=nThxsXXoXcs", publishedDate: "2024-01-24" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-23"
@@ -3983,10 +3983,10 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "multi",
     videos: [
-      { title: "【ポケモンBD】初見2人でダイパリメイク並走！初心者トレーナー！【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=KPd2eJDDoWo", publishedDate: "2021-12-09" },
-      { title: "【ポケモンBD】初心者トレーナーがダイパリメイク初見プレイ！#2【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=lLePwU1Egck", publishedDate: "2021-12-12" },
-      { title: "【ポケモンBD】初心者トレーナーがダイパリメイク初見プレイ！#3【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=iWIdXnna5Cc", publishedDate: "2021-12-17" },
-      { title: "【ポケモンBD】初見プレイ！運PT作りつつバッジ3個目めざす！#4【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=0CP2tV62Ook", publishedDate: "2021-12-23" }
+      { title: "【ポケモンBD】初見2人でダイパリメイク並走！初心者トレーナー！【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=KPd2eJDDoWo", publishedDate: "2021-12-10" },
+      { title: "【ポケモンBD】初心者トレーナーがダイパリメイク初見プレイ！#2【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=lLePwU1Egck", publishedDate: "2021-12-13" },
+      { title: "【ポケモンBD】初心者トレーナーがダイパリメイク初見プレイ！#3【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=iWIdXnna5Cc", publishedDate: "2021-12-18" },
+      { title: "【ポケモンBD】初見プレイ！運PT作りつつバッジ3個目めざす！#4【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=0CP2tV62Ook", publishedDate: "2021-12-24" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-23"
@@ -3999,9 +3999,9 @@ const STANDALONE_PLAYS = [
     genre: "racing",
     format: "multi",
     videos: [
-      { title: "【マリカ8DX】参加型で飼育員さんたちをぼこぼこにする！【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=rFeulkDGvao", publishedDate: "2021-12-26" },
+      { title: "【マリカ8DX】参加型で飼育員さんたちをぼこぼこにする！【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=rFeulkDGvao", publishedDate: "2021-12-27" },
       { title: "【マリカ8DX】holoX最強は誰かを決める！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=hX8RoG3XpFg", publishedDate: "2021-12-28" },
-      { title: "【マリカ8DX】本気、見せちゃおっかなｗ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=HLJGuyQNCRc", publishedDate: "2021-12-29" },
+      { title: "【マリカ8DX】本気、見せちゃおっかなｗ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=HLJGuyQNCRc", publishedDate: "2021-12-30" },
       { title: "【マリカ8DX】参加型でholoXの集大成、見せつける【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=7prXmg5J7o0", publishedDate: "2022-01-06" },
       { title: "【参加型】8位以下即終了！全力マリオカート、よ～しかかってこい！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=U6gM4xKWLdM", publishedDate: "2022-03-15" },
       { title: "【参加型】泣きの一回！8位以下即終了！全力マリオカート、リベンジ！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=TQZe6RNydh0", publishedDate: "2022-03-15" },
@@ -4045,27 +4045,27 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【Minecraft】#マイクラholoX初観光　ドキドキ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Bmzhm0qDMag", publishedDate: "2022-01-05" },
-      { title: "【Minecraft】EN鯖の初観光！英語で会話できるかな！？Hakos senpai and Mumei senpai yorosiku desu【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=4gAKkEhvwJ0", publishedDate: "2022-02-12" },
+      { title: "【Minecraft】#マイクラholoX初観光　ドキドキ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Bmzhm0qDMag", publishedDate: "2022-01-06" },
+      { title: "【Minecraft】EN鯖の初観光！英語で会話できるかな！？Hakos senpai and Mumei senpai yorosiku desu【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=4gAKkEhvwJ0", publishedDate: "2022-02-13" },
       { title: "【Minecraft】初のソロマイクラ！スロット台を作る場所探す～！【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=VGP_fBBM7aw", publishedDate: "2022-02-14" },
-      { title: "【Minecraft】スロットマイハウス建築する！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=NCtlZb_PqC4", publishedDate: "2022-03-05" },
+      { title: "【Minecraft】スロットマイハウス建築する！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=NCtlZb_PqC4", publishedDate: "2022-03-06" },
       { title: "【Minecraft】エリトラがほしい初心者のマイクラ　エンドラ討伐準備編！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=FWLajfGg9Kk", publishedDate: "2023-01-21" },
       { title: "【Minecraft】ついにマイクラでholoXのアジト作るってマジ！？【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=ehwokVVIzLc", publishedDate: "2023-01-22" },
-      { title: "【Minecraft】かなた師匠！エリトラへの道教えてください！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=u0hNoR1NE-o", publishedDate: "2023-01-25" },
-      { title: "【Minecraft】建築初心者が夢のマイホームつくります！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=W4GghvOGHJc", publishedDate: "2023-01-31" },
-      { title: "【Minecraft】かなた師匠に卒業させられます♡※初エリトラ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6xDIeJW7ZNI", publishedDate: "2023-02-02" },
-      { title: "【Minecraft】建築初心者が夢のマイホーム完成させます！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6YKUYnQkdVc", publishedDate: "2023-02-06" },
-      { title: "【Minecraft】かなクロ全ロスを超えてエリトラリベンジ！！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=lsU86Si3aoI", publishedDate: "2023-02-18" },
-      { title: "【Minecraft】初心者が自動サトウキビ畑つくってみる！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=yF_Q3kPWux0", publishedDate: "2023-02-20" },
-      { title: "【Minecraft】シャチの恩返しと家の地下にたま飼う！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=rqqWWD594Nk", publishedDate: "2023-03-01" },
-      { title: "【Minecraft】地下にたまを飼う為テラコッタ作りと整地！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=myEhH5Zo8tE", publishedDate: "2023-03-06" },
-      { title: "【Minecraft】メサ探したりテラコッタで少しだけたま作る！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=HyKgUZxWYko", publishedDate: "2023-03-07" },
-      { title: "【Minecraft】建築初心者が地下に化け物飼う！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=WSfEOsH8ASY", publishedDate: "2023-03-09" },
-      { title: "【Minecraft】holoXアジト建築進めちゃお～～～～ｗｗｗｗ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=XGYuNyhpUFg", publishedDate: "2023-03-12" },
-      { title: "【Minecraft】かなクロ海底神殿コラボの準備！フグ釣ります！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=UlE_nCM78D0", publishedDate: "2023-04-03" },
+      { title: "【Minecraft】かなた師匠！エリトラへの道教えてください！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=u0hNoR1NE-o", publishedDate: "2023-01-26" },
+      { title: "【Minecraft】建築初心者が夢のマイホームつくります！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=W4GghvOGHJc", publishedDate: "2023-02-01" },
+      { title: "【Minecraft】かなた師匠に卒業させられます♡※初エリトラ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6xDIeJW7ZNI", publishedDate: "2023-02-03" },
+      { title: "【Minecraft】建築初心者が夢のマイホーム完成させます！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6YKUYnQkdVc", publishedDate: "2023-02-07" },
+      { title: "【Minecraft】かなクロ全ロスを超えてエリトラリベンジ！！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=lsU86Si3aoI", publishedDate: "2023-02-19" },
+      { title: "【Minecraft】初心者が自動サトウキビ畑つくってみる！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=yF_Q3kPWux0", publishedDate: "2023-02-21" },
+      { title: "【Minecraft】シャチの恩返しと家の地下にたま飼う！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=rqqWWD594Nk", publishedDate: "2023-03-02" },
+      { title: "【Minecraft】地下にたまを飼う為テラコッタ作りと整地！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=myEhH5Zo8tE", publishedDate: "2023-03-07" },
+      { title: "【Minecraft】メサ探したりテラコッタで少しだけたま作る！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=HyKgUZxWYko", publishedDate: "2023-03-08" },
+      { title: "【Minecraft】建築初心者が地下に化け物飼う！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=WSfEOsH8ASY", publishedDate: "2023-03-10" },
+      { title: "【Minecraft】holoXアジト建築進めちゃお～～～～ｗｗｗｗ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=XGYuNyhpUFg", publishedDate: "2023-03-13" },
+      { title: "【Minecraft】かなクロ海底神殿コラボの準備！フグ釣ります！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=UlE_nCM78D0", publishedDate: "2023-04-04" },
       { title: "【Minecraft】かなクロ海底神殿攻略！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=hEv2FJ4AyEE", publishedDate: "2023-04-06" },
-      { title: "【Minecraft】ついにかな建でマップアート作るぞ！！！in マイクラ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=1SmXJ5XA2kk", publishedDate: "2023-08-06" },
-      { title: "【Minecraft】かな建で夏祭り準備！アレを作るらしい…in マイクラ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=A1EbdQpqIr0", publishedDate: "2023-08-21" },
+      { title: "【Minecraft】ついにかな建でマップアート作るぞ！！！in マイクラ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=1SmXJ5XA2kk", publishedDate: "2023-08-07" },
+      { title: "【Minecraft】かな建で夏祭り準備！アレを作るらしい…in マイクラ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=A1EbdQpqIr0", publishedDate: "2023-08-22" },
       { title: "【Minecraft】かな建でぺこら様接待ツアーの準備！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=rw6ITXTc5N4", publishedDate: "2023-09-28" }
     ],
     note: "専用再生リストなし",
@@ -4079,8 +4079,8 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【Raft】鮫のいる海上でサバイバル！#海犬フレンズ【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Th1Xki6PbZY", publishedDate: "2022-01-30" },
-      { title: "【Raft】謎の超でかい大陸に遂に上陸！サバイバル生活！#海犬フレンズ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=IkCEny7JVhI", publishedDate: "2022-03-24" },
+      { title: "【Raft】鮫のいる海上でサバイバル！#海犬フレンズ【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Th1Xki6PbZY", publishedDate: "2022-01-31" },
+      { title: "【Raft】謎の超でかい大陸に遂に上陸！サバイバル生活！#海犬フレンズ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=IkCEny7JVhI", publishedDate: "2022-03-25" },
       { title: "【Raft】イカダが超発展しているらしい！！？#海犬フレンズ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=IOZVEw9Svbk", publishedDate: "2022-04-05" }
     ],
     note: "専用再生リストなし",
@@ -4094,9 +4094,9 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【GREENHELL】アマゾンの奥地でサバイバル生活！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=RoUW43iMLgQ", publishedDate: "2022-02-04" },
-      { title: "【GREENHELL】アマゾンの奥地で究極のサバイバル！#2【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=8MSVgT3_KVo", publishedDate: "2022-02-05" },
-      { title: "【GREENHELL】-最終回-物語をTRUEENDへ、ミアを救え【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=kdixAMrEwhs", publishedDate: "2022-02-06" }
+      { title: "【GREENHELL】アマゾンの奥地でサバイバル生活！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=RoUW43iMLgQ", publishedDate: "2022-02-05" },
+      { title: "【GREENHELL】アマゾンの奥地で究極のサバイバル！#2【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=8MSVgT3_KVo", publishedDate: "2022-02-06" },
+      { title: "【GREENHELL】-最終回-物語をTRUEENDへ、ミアを救え【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=kdixAMrEwhs", publishedDate: "2022-02-07" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-23"
@@ -4109,7 +4109,7 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【JumpKing】遂に初めてのジャンプキング！クリア目指すけど余裕っしょｗｗｗｗｗ【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=g4epc4Q0_bE", publishedDate: "2022-02-12" },
+      { title: "【JumpKing】遂に初めてのジャンプキング！クリア目指すけど余裕っしょｗｗｗｗｗ【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=g4epc4Q0_bE", publishedDate: "2022-02-13" },
       { title: "【JumpKing】クリア目指してひたすらジャンプ！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=gpxulJpbSpg", publishedDate: "2022-02-19" }
     ],
     note: "専用再生リストなし",
@@ -4127,7 +4127,7 @@ const STANDALONE_PLAYS = [
       { title: "【ARK】これがサバイバルの世界！！お家作って生き残りたい。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Y_j2C4YuzkI", publishedDate: "2020-01-30" },
       { title: "【ARK】空を飛んで大冒険！！仲間を増やして生きる！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=37ryjzY9PE0", publishedDate: "2020-01-31" },
       { title: "【ARK】肉食恐竜捕獲目指して協力💓初コラボ！！【ホロライブ/紫咲シオン/桐生ココ】", url: "https://www.youtube.com/watch?v=PDvxKio33vA", publishedDate: "2020-02-03" },
-      { title: "【ARK】健康的に生きるには、農業だ！！※そしてペット探し【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=4FKPnxFn_T0", publishedDate: "2020-02-04" },
+      { title: "【ARK】健康的に生きるには、農業だ！！※そしてペット探し【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=4FKPnxFn_T0", publishedDate: "2020-02-05" },
       { title: "【ARK】1時間以内にアルゲン捕獲できるのか....！？【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=AvP0HKf3GkI", publishedDate: "2020-02-07" },
       { title: "【ARK】ワイバーンの卵を盗みたい！！泥棒します！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=YA_BXtzBeJk", publishedDate: "2020-02-09" },
       { title: "【ARK】盗んだワイバーンの卵を孵化！！そしてママになる。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=kRX9O98XA8I", publishedDate: "2020-02-11" },
@@ -4136,7 +4136,7 @@ const STANDALONE_PLAYS = [
       { title: "【ARK】意のままに、ただやるんだ。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=AHOcQ5LzFOI", publishedDate: "2020-02-18" },
       { title: "【ARK】トラウマの雪山へ！！！いざ参る！！！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=WaJGz0QJXdI", publishedDate: "2020-02-20" },
       { title: "【#紫龍組】これが新しいARK！！新世界アベレーションで生き抜く…！！【ホロライブ/紫咲シオン/桐生ココ】", url: "https://www.youtube.com/watch?v=LsvoHAs3XSA", publishedDate: "2020-03-24" },
-      { title: "【 #ホロARK探検隊 】ARKの世界にあくしお参戦！！大冒険💓【ホロライブ/紫咲シオン/湊あくあ】", url: "https://www.youtube.com/watch?v=Ws7_UWFc8Ps", publishedDate: "2020-07-05" }
+      { title: "【 #ホロARK探検隊 】ARKの世界にあくしお参戦！！大冒険💓【ホロライブ/紫咲シオン/湊あくあ】", url: "https://www.youtube.com/watch?v=Ws7_UWFc8Ps", publishedDate: "2020-07-06" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-24"
@@ -4199,7 +4199,7 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【マリオカート８DX】運転初心者の７位以下即終了！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=uUpMYuyTOuA", publishedDate: "2019-05-23" },
       { title: "【マリオカート８DX】運転初心者悲しみの練習【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=gDGmVpLw808", publishedDate: "2019-05-23" },
-      { title: "【マリオカート８DX】１０位以下で即終了！！これならいけるはず…。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=boLCZp6Zq7E", publishedDate: "2019-05-30" },
+      { title: "【マリオカート８DX】１０位以下で即終了！！これならいけるはず…。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=boLCZp6Zq7E", publishedDate: "2019-05-31" },
       { title: "【マリオカート8デラックス】１位とる！勝利の味が知りたいなぁｗｗｗ【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=lr7SC-H5ioc", publishedDate: "2019-10-20" },
       { title: "【マリオカート８DX】そろそろ本気で１位がとりたい！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=YIoFbsoSJxM", publishedDate: "2019-10-28" },
       { title: "【マリオカート８DX】野生の兎と負けられない戦い...！！【ホロライブ】", url: "https://www.youtube.com/watch?v=r4gQLGG_PQY", publishedDate: "2019-11-01" },
@@ -4207,7 +4207,7 @@ const STANDALONE_PLAYS = [
       { title: "【マリオカート8DX】7位で即終了雑談！！負けました。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=RCYCpQAOUAM", publishedDate: "2020-01-18" },
       { title: "【マリオカート8DX】7位以下で〇〇になる！！負けられない視聴者参加型！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=tqrgGmGRYE4", publishedDate: "2020-03-31" },
       { title: "【マリオカート8DX】負けられない！！久しぶりでも1時間なんて余裕！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=24jI9oLhsc4", publishedDate: "2020-05-10" },
-      { title: "【マリオカート8DX】7位以下で即終了するマリオカート・・・【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=zKTwcNjXT3U", publishedDate: "2020-09-01" }
+      { title: "【マリオカート8DX】7位以下で即終了するマリオカート・・・【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=zKTwcNjXT3U", publishedDate: "2020-09-02" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-24"
@@ -4220,7 +4220,7 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "multi",
     videos: [
-      { title: "【ポケモンシールド】新しい冒険の始まり。いくぞ！！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=D3x6qnLiZUw", publishedDate: "2019-11-15" },
+      { title: "【ポケモンシールド】新しい冒険の始まり。いくぞ！！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=D3x6qnLiZUw", publishedDate: "2019-11-16" },
       { title: "【ポケモンシールド】ポケモンマスターになる！殿堂入り耐久！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=KpUpx-bMZcs", publishedDate: "2019-11-17" },
       { title: "【ポケモンシールド】負けられない戦い。湊あくあが勝負をしかけてきた！【紫咲シオン/湊あくあ】", url: "https://www.youtube.com/watch?v=rlkzDlVCC8I", publishedDate: "2019-11-24" },
       { title: "【ポケモンシールド】はじめてのランクバトル！4vヒンバス配布する！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=UNmJuqg2a78", publishedDate: "2019-11-25" },
@@ -4277,7 +4277,7 @@ const STANDALONE_PLAYS = [
       { title: "【スマブラSP】視聴者参加型！！半年ぶりのスマブラ余裕すぎwww【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=HrLZwBu7c-0", publishedDate: "2020-01-04" },
       { title: "【スマブラSP】みんなで仲良く！！視聴者わからせスマブラ大会！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=EsAkZTMpB6A", publishedDate: "2020-01-20" },
       { title: "【スマブラSP】視聴者参加型バトル！！目指すは5勝！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=2EPBZFj9wFc", publishedDate: "2020-02-06" },
-      { title: "【スマブラSP】視聴者参加型！！優しくしてください。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=tUo-HJCBWVI", publishedDate: "2020-10-16" }
+      { title: "【スマブラSP】視聴者参加型！！優しくしてください。【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=tUo-HJCBWVI", publishedDate: "2020-10-17" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-24"
@@ -4290,9 +4290,9 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【FallGuys】初見！！1位目指して頑張るぞおお！！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=nuQPZXGAgY8", publishedDate: "2020-08-19" },
-      { title: "【FallGuys】1位になりたああああい！！！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=OWCJMKkhzBA", publishedDate: "2020-08-30" },
-      { title: "【FallGuys】4人の絆で1位目指すっ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=BXlRQrSM6O4", publishedDate: "2020-10-12" }
+      { title: "【FallGuys】初見！！1位目指して頑張るぞおお！！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=nuQPZXGAgY8", publishedDate: "2020-08-20" },
+      { title: "【FallGuys】1位になりたああああい！！！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=OWCJMKkhzBA", publishedDate: "2020-08-31" },
+      { title: "【FallGuys】4人の絆で1位目指すっ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=BXlRQrSM6O4", publishedDate: "2020-10-13" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-24"
@@ -4320,8 +4320,8 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【クラフトピア】なんでもできる世界！？初見プレイ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=8uKTkhUEMd4", publishedDate: "2020-09-14" },
-      { title: "【クラフトピア】仲間が欲しい！！深夜探検するぞ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Geyhx1nG9N0", publishedDate: "2020-09-15" }
+      { title: "【クラフトピア】なんでもできる世界！？初見プレイ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=8uKTkhUEMd4", publishedDate: "2020-09-15" },
+      { title: "【クラフトピア】仲間が欲しい！！深夜探検するぞ！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Geyhx1nG9N0", publishedDate: "2020-09-16" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-24"
@@ -4362,8 +4362,8 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【世界のアソビ大全51】かかってこい！！深夜のアソビの時間✨【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=-rytDKpD_BA", publishedDate: "2020-08-22" },
-      { title: "【世界のアソビ大全51】アソビだって負けられない・・！！あくしお対決🔥【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=eT0KVQCgArY", publishedDate: "2020-08-24" }
+      { title: "【世界のアソビ大全51】かかってこい！！深夜のアソビの時間✨【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=-rytDKpD_BA", publishedDate: "2020-08-23" },
+      { title: "【世界のアソビ大全51】アソビだって負けられない・・！！あくしお対決🔥【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=eT0KVQCgArY", publishedDate: "2020-08-25" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-24"
@@ -4468,7 +4468,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【PIEN】ぴえんに追いかけられるホラゲー🥺【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=fdJ6BBOPtIQ", publishedDate: "2020-06-23" }
+      { title: "【PIEN】ぴえんに追いかけられるホラゲー🥺【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=fdJ6BBOPtIQ", publishedDate: "2020-06-24" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-24"
@@ -4520,7 +4520,7 @@ const STANDALONE_PLAYS = [
     genre: "fps",
     format: "single",
     videos: [
-      { title: "【VALORANT】好きなことやラント～！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=_xBNnrJBIKk", publishedDate: "2020-06-06" }
+      { title: "【VALORANT】好きなことやラント～！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=_xBNnrJBIKk", publishedDate: "2020-06-07" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-24"
@@ -4572,7 +4572,7 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "single",
     videos: [
-      { title: "【スーパーマリオ64】 Let's Goマリオ！！ガチ初見で楽しむぞ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Ywg19wEg_DQ", publishedDate: "2020-09-19" }
+      { title: "【スーパーマリオ64】 Let's Goマリオ！！ガチ初見で楽しむぞ！！【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=Ywg19wEg_DQ", publishedDate: "2020-09-20" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-24"
@@ -4624,7 +4624,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【パスパルトゥー】画伯絵を売ります！！新たな才能で儲けちゃうっ【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=qikL-EvHdao", publishedDate: "2020-09-29" }
+      { title: "【パスパルトゥー】画伯絵を売ります！！新たな才能で儲けちゃうっ【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=qikL-EvHdao", publishedDate: "2020-09-30" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-24"
@@ -4702,7 +4702,7 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "single",
     videos: [
-      { title: "【天穂のサクナヒメ】初めての米作り【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=hWmHf9L0nx8", publishedDate: "2020-11-17" }
+      { title: "【天穂のサクナヒメ】初めての米作り【ホロライブ/紫咲シオン】", url: "https://www.youtube.com/watch?v=hWmHf9L0nx8", publishedDate: "2020-11-18" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-24"
@@ -4728,7 +4728,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【#hololiveERROR】ホラーじゃないですよね先輩…？【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Qt7v4k_a280", publishedDate: "2022-02-18" }
+      { title: "【#hololiveERROR】ホラーじゃないですよね先輩…？【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Qt7v4k_a280", publishedDate: "2022-02-19" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -4755,9 +4755,9 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "multi",
     videos: [
-      { title: "【カイロソフト】売れっ子漫画家に俺はなる…！まんが一本道〆【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=OX4i8tciPnA", publishedDate: "2022-02-21" },
-      { title: "【カイロソフト】最強プロ漫画家目指す！まんが一本道〆#2【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Eq9znNdphOg", publishedDate: "2022-02-25" },
-      { title: "【カイロソフト】週刊サタデー連載目指す！まんが一本道〆#3【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=XxEkIjfGnVk", publishedDate: "2022-03-10" }
+      { title: "【カイロソフト】売れっ子漫画家に俺はなる…！まんが一本道〆【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=OX4i8tciPnA", publishedDate: "2022-02-22" },
+      { title: "【カイロソフト】最強プロ漫画家目指す！まんが一本道〆#2【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Eq9znNdphOg", publishedDate: "2022-02-26" },
+      { title: "【カイロソフト】週刊サタデー連載目指す！まんが一本道〆#3【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=XxEkIjfGnVk", publishedDate: "2022-03-11" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -4770,7 +4770,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【Inscryption】神ゲーと話題のホラー！ローグライク×デッキ構築カードゲーム【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=bnXI_zcJEJU", publishedDate: "2022-02-23" }
+      { title: "【Inscryption】神ゲーと話題のホラー！ローグライク×デッキ構築カードゲーム【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=bnXI_zcJEJU", publishedDate: "2022-02-24" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -4783,8 +4783,8 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【vampire survivors】こういうゲーム、大好きです【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=bBM5We05mSE", publishedDate: "2022-02-28" },
-      { title: "【vampire survivors】沙花叉VSエアプワザップVSダークライ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=3bfl8Fg6VCc", publishedDate: "2022-03-02" }
+      { title: "【vampire survivors】こういうゲーム、大好きです【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=bBM5We05mSE", publishedDate: "2022-03-01" },
+      { title: "【vampire survivors】沙花叉VSエアプワザップVSダークライ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=3bfl8Fg6VCc", publishedDate: "2022-03-03" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -4797,7 +4797,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【シャドバ】ガチャからの参加型でみんなをボコす！余裕っしょｗｗｗ【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=XsZRGLKdwbQ", publishedDate: "2022-03-04" },
+      { title: "【シャドバ】ガチャからの参加型でみんなをボコす！余裕っしょｗｗｗ【沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=XsZRGLKdwbQ", publishedDate: "2022-03-05" },
       { title: "【シャドバ】総帥VSインターン アンリミがちバトル！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=bQDoYqf57L8", publishedDate: "2022-04-04" },
       { title: "【シャドバ】メルクロでアンリミがち対決！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=APYRztT9s70", publishedDate: "2022-04-14" }
     ],
@@ -4813,13 +4813,13 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【ELDEN RING】1デス腹筋3回縛り！王になるのが先か腹筋割れるのが先か#1【沙花叉クロヱ/ホロライブ】※ネタバレあり", url: "https://www.youtube.com/watch?v=dfD42ce_XJw", publishedDate: "2022-03-11" },
-      { title: "【ELDEN RING】1デス腹筋3回縛り！リボ払いを覚えた#2【沙花叉クロヱ/ホロライブ】※ネタバレあり", url: "https://www.youtube.com/watch?v=8QMWKbIr5sw", publishedDate: "2022-03-19" },
-      { title: "【エルデンリング】死んだら腹筋3回縛り！地獄のボス討伐！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Y6Tu1E8kI3w", publishedDate: "2022-04-02" },
+      { title: "【ELDEN RING】1デス腹筋3回縛り！リボ払いを覚えた#2【沙花叉クロヱ/ホロライブ】※ネタバレあり", url: "https://www.youtube.com/watch?v=8QMWKbIr5sw", publishedDate: "2022-03-20" },
+      { title: "【エルデンリング】死んだら腹筋3回縛り！地獄のボス討伐！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Y6Tu1E8kI3w", publishedDate: "2022-04-03" },
       { title: "【エルデンリング】ホグワーツに挑む！死んだら腹筋3回縛り！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=UsHHOdHxbJo", publishedDate: "2022-04-12" },
       { title: "【エルデンリング】ムーングラム討伐後のホグワーツ！死んだら腹筋3回縛り！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=BHVx9PXjkEo", publishedDate: "2022-04-16" },
-      { title: "【エルデンリング】レナラ討伐後、次のボスへ！死んだら腹筋3回縛り！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=UHL6Nrt2ruM", publishedDate: "2022-04-22" },
+      { title: "【エルデンリング】レナラ討伐後、次のボスへ！死んだら腹筋3回縛り！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=UHL6Nrt2ruM", publishedDate: "2022-04-23" },
       { title: "【エルデンリング】腹筋縛り！ラニイベからのライカードぼこし行くぞ～！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=CTR78LW941U", publishedDate: "2022-05-01" },
-      { title: "【エルデンリング】腹筋縛り！王都ローデイルでモーゴットしばく【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=SDVclNzoC90", publishedDate: "2022-05-25" },
+      { title: "【エルデンリング】腹筋縛り！王都ローデイルでモーゴットしばく【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=SDVclNzoC90", publishedDate: "2022-05-26" },
       { title: "【エルデンリング】腹筋縛り！ローデイルから巨人たちの山嶺へ！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=eUV0dLzivt4", publishedDate: "2022-06-04" },
       { title: "【エルデンリング】腹筋縛り！いよいよ物語も終盤へ…？火の釜の焼きシャチ！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=AKwNHwhul68", publishedDate: "2022-06-11" },
       { title: "【エルデンリング】最終回？伝説のクロエルデンリングが帰ってきた！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=WmkHNiIxGFs", publishedDate: "2023-03-25" }
@@ -4848,8 +4848,8 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【みんなのリズム天国】懐かしの神ゲーで\"リズム感\"魅せちゃおっかなｗｗ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=3qeTtv6I2GQ", publishedDate: "2022-03-18" },
-      { title: "【みんなのリズム天国】地獄のハイレベクリア耐久！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=cRuFFPDtp6w", publishedDate: "2022-03-27" }
+      { title: "【みんなのリズム天国】懐かしの神ゲーで\"リズム感\"魅せちゃおっかなｗｗ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=3qeTtv6I2GQ", publishedDate: "2022-03-19" },
+      { title: "【みんなのリズム天国】地獄のハイレベクリア耐久！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=cRuFFPDtp6w", publishedDate: "2022-03-28" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -4862,7 +4862,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【Slither.io】初めてのミミズは静かにまったりしたいよね【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=58CKEXzRrIA", publishedDate: "2022-03-25" }
+      { title: "【Slither.io】初めてのミミズは静かにまったりしたいよね【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=58CKEXzRrIA", publishedDate: "2022-03-26" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -4890,7 +4890,7 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【#ホロGarticPhone】一体どんなお題を出されちゃうんですか！？【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=mXRnPzh6KjU", publishedDate: "2022-04-08" },
       { title: "【GarticPhone】感性が溢れすぎているお絵かき伝言ゲーム【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=UBjmx-F2lQw", publishedDate: "2022-08-24" },
-      { title: "【GarticPhone】holoXでオリジナル漫画作っちゃお！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Orj5U1pVNlI", publishedDate: "2023-04-04" }
+      { title: "【GarticPhone】holoXでオリジナル漫画作っちゃお！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Orj5U1pVNlI", publishedDate: "2023-04-05" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -4903,7 +4903,7 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "single",
     videos: [
-      { title: "【PotionCraft】時間泥棒ゲー！オクスリを錬成するアトリエ系シミュレーション！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=EYTAKeXFTpY", publishedDate: "2022-04-10" }
+      { title: "【PotionCraft】時間泥棒ゲー！オクスリを錬成するアトリエ系シミュレーション！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=EYTAKeXFTpY", publishedDate: "2022-04-11" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -4917,8 +4917,8 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【Hades】神に背いて冥界脱出！ローグライク・ダンジョンアドベンチャー！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=gUiXcek0vV4", publishedDate: "2022-04-17" },
-      { title: "【Hades】神々の壮大な親子喧嘩！今回でクリアします！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=IukltpQ-OFk", publishedDate: "2022-04-23" },
-      { title: "【Hades】ほんとに！！！ほんとに最終回です！！！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=cdBB9soxOoc", publishedDate: "2022-04-27" }
+      { title: "【Hades】神々の壮大な親子喧嘩！今回でクリアします！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=IukltpQ-OFk", publishedDate: "2022-04-24" },
+      { title: "【Hades】ほんとに！！！ほんとに最終回です！！！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=cdBB9soxOoc", publishedDate: "2022-04-28" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -4944,7 +4944,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【例外配達】こ、こんばんわ～…宅配です～～…【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=KMsFBNRrVCc", publishedDate: "2022-04-25" }
+      { title: "【例外配達】こ、こんばんわ～…宅配です～～…【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=KMsFBNRrVCc", publishedDate: "2022-04-26" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -4970,7 +4970,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "single",
     videos: [
-      { title: "【Portal】穴に入れたり出したり…健全です！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=klORyVXK6F4", publishedDate: "2022-05-07" }
+      { title: "【Portal】穴に入れたり出したり…健全です！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=klORyVXK6F4", publishedDate: "2022-05-08" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -4983,7 +4983,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "single",
     videos: [
-      { title: "【Unpacking】リアルで汚部屋のシャチがお片付けする！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=LMDo8C-ktME", publishedDate: "2022-05-09" }
+      { title: "【Unpacking】リアルで汚部屋のシャチがお片付けする！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=LMDo8C-ktME", publishedDate: "2022-05-10" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -4996,7 +4996,7 @@ const STANDALONE_PLAYS = [
     genre: "sports",
     format: "multi",
     videos: [
-      { title: "【パワプロ2022】初心者鬼畜監督、就任！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=H-g5Qru9eew", publishedDate: "2022-05-13" },
+      { title: "【パワプロ2022】初心者鬼畜監督、就任！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=H-g5Qru9eew", publishedDate: "2022-05-14" },
       { title: "【パワプロ2022】初心者鬼畜監督！1年目九州地区大会出場したつよつよチームで甲子園目指す！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Rx1uaxNAGzQ", publishedDate: "2022-06-08" }
     ],
     note: "専用再生リストなし",
@@ -5011,7 +5011,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【Portal2】お昼から穴に出したり入れたり超健全です！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6J58iFMlcLQ", publishedDate: "2022-06-05" },
-      { title: "【Portal2】最終回！世界救う！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=VwA22_lgo9g", publishedDate: "2022-10-16" }
+      { title: "【Portal2】最終回！世界救う！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=VwA22_lgo9g", publishedDate: "2022-10-17" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5050,10 +5050,10 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【モンハンライズ】今日から始めるぽんこつ初心者ハンター！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=wQ7cF2fpjBU", publishedDate: "2022-07-15" },
+      { title: "【モンハンライズ】今日から始めるぽんこつ初心者ハンター！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=wQ7cF2fpjBU", publishedDate: "2022-07-16" },
       { title: "【モンハンライズ】初めての参加型！ぽんこつ初心者ハンターと一緒に一狩りきませんか？【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=y_Wqqm1nOn0", publishedDate: "2022-07-28" },
       { title: "【モンハンライズ】参加型！クリアまで？初心者ぽんこつハンター！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=UJX_9z_VgzA", publishedDate: "2022-08-04" },
-      { title: "【モンハンライズ】クリアまで参加型！みんなぁ！沙花叉に力を分けてくれぇええ！！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=dxy0dC_H5LA", publishedDate: "2022-08-12" }
+      { title: "【モンハンライズ】クリアまで参加型！みんなぁ！沙花叉に力を分けてくれぇええ！！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=dxy0dC_H5LA", publishedDate: "2022-08-13" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5080,7 +5080,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【Slay the Spire】時間がめちゃめちゃ溶ける伝説の神ゲーで遊ぶ！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=8UW0H08MAgQ", publishedDate: "2022-08-19" }
+      { title: "【Slay the Spire】時間がめちゃめちゃ溶ける伝説の神ゲーで遊ぶ！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=8UW0H08MAgQ", publishedDate: "2022-08-20" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5093,7 +5093,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【#夏祭りステージリレー】ホロ鯖夏祭りに向けてマイクラでステージ作っちゃうぞ！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=3Bs3egLHENU", publishedDate: "2022-08-26" },
+      { title: "【#夏祭りステージリレー】ホロ鯖夏祭りに向けてマイクラでステージ作っちゃうぞ！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=3Bs3egLHENU", publishedDate: "2022-08-27" },
       { title: "【 Minecraft】初めての #ホロ鯖夏祭り はギャンブルも出来るってマ！？【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=W_tddbftrh8", publishedDate: "2022-08-29" }
     ],
     note: "専用再生リストなし",
@@ -5107,7 +5107,7 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "single",
     videos: [
-      { title: "【Cult of the Lamb】90万人記念に宗教作る！沙花叉の信者になって？【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=nfaFC5CkOCI", publishedDate: "2022-09-02" }
+      { title: "【Cult of the Lamb】90万人記念に宗教作る！沙花叉の信者になって？【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=nfaFC5CkOCI", publishedDate: "2022-09-03" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5120,13 +5120,13 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【Rust】シーズン3に沙花叉参戦！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=UFQcsZFOjTA", publishedDate: "2022-09-07" },
-      { title: "【Rust】銃GETしたし資源ある場所に移住するぞ！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=O5SKJQRQhzc", publishedDate: "2022-09-12" },
+      { title: "【Rust】シーズン3に沙花叉参戦！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=UFQcsZFOjTA", publishedDate: "2022-09-08" },
+      { title: "【Rust】銃GETしたし資源ある場所に移住するぞ！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=O5SKJQRQhzc", publishedDate: "2022-09-13" },
       { title: "【Rust】#ラミクロ ギャンブル対決！豪運シャチは勝てるのか！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6fsppdR2Ghw", publishedDate: "2022-09-14" },
-      { title: "【Rust】オイルリグ襲撃～～！withかなた先輩ラミィ先輩【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=z55R0Z8_qk0", publishedDate: "2022-09-20" },
-      { title: "【Rustチーム戦】全員お掃除しちゃうぞ♡【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=M1vJhLUPoeE", publishedDate: "2022-09-26" },
+      { title: "【Rust】オイルリグ襲撃～～！withかなた先輩ラミィ先輩【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=z55R0Z8_qk0", publishedDate: "2022-09-21" },
+      { title: "【Rustチーム戦】全員お掃除しちゃうぞ♡【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=M1vJhLUPoeE", publishedDate: "2022-09-27" },
       { title: "【Rust】こんこよのサバゲーに凸ります！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=CefTAil6oN4", publishedDate: "2022-10-06" },
-      { title: "【Rust】最終日！ぜ～んぶお掃除しちゃうぞ♡【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=UYokcMEwxAE", publishedDate: "2022-10-06" }
+      { title: "【Rust】最終日！ぜ～んぶお掃除しちゃうぞ♡【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=UYokcMEwxAE", publishedDate: "2022-10-07" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5141,7 +5141,7 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【スプラ3】完全初見のスプラ3！ウデマエあげてこ～～↑↑【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=bl0g0kDh5Ac", publishedDate: "2022-09-09" },
       { title: "【スプラ3】人と遊べるぞ；；マニューバ系でキルサポしたい！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=y364WIuKmdY", publishedDate: "2022-09-13" },
-      { title: "【スプラ3】フェス開催中！食料チームいくぞ！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=q2nSNLvelJU", publishedDate: "2022-09-25" }
+      { title: "【スプラ3】フェス開催中！食料チームいくぞ！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=q2nSNLvelJU", publishedDate: "2022-09-26" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5168,7 +5168,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【ホラゲー】実家に帰らせて頂きます。/ 里帰り【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=1kwcKvKw1sw", publishedDate: "2022-09-17" }
+      { title: "【ホラゲー】実家に帰らせて頂きます。/ 里帰り【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=1kwcKvKw1sw", publishedDate: "2022-09-18" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5207,11 +5207,11 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "multi",
     videos: [
-      { title: "【ホラゲー】自分の選択でストーリーが大きく変わるホラーゲーム！クアリー～悪夢のサマーキャンプ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=AQiSW_d_Gis", publishedDate: "2022-10-04" },
-      { title: "【ホラゲー】絶対に外に出てはいけない…クアリー～悪夢のサマーキャンプ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=khgLX54PrOk", publishedDate: "2022-10-15" },
-      { title: "【ホラゲー】選択肢でストーリーが変わる！クアリー～悪夢のサマーキャンプ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=W_kTpGqrowo", publishedDate: "2022-10-17" },
-      { title: "【ホラゲー】死亡者2人…選択肢でストーリーが変わる！クアリー～悪夢のサマーキャンプ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=hFBhRXnwqRA", publishedDate: "2022-10-21" },
-      { title: "【ホラゲー】人狼化した人間も元に戻せる…？選択肢でストーリーが変わる！クアリー～悪夢のサマーキャンプ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6zI9fDBPdq4", publishedDate: "2022-11-02" }
+      { title: "【ホラゲー】自分の選択でストーリーが大きく変わるホラーゲーム！クアリー～悪夢のサマーキャンプ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=AQiSW_d_Gis", publishedDate: "2022-10-05" },
+      { title: "【ホラゲー】絶対に外に出てはいけない…クアリー～悪夢のサマーキャンプ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=khgLX54PrOk", publishedDate: "2022-10-16" },
+      { title: "【ホラゲー】選択肢でストーリーが変わる！クアリー～悪夢のサマーキャンプ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=W_kTpGqrowo", publishedDate: "2022-10-18" },
+      { title: "【ホラゲー】死亡者2人…選択肢でストーリーが変わる！クアリー～悪夢のサマーキャンプ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=hFBhRXnwqRA", publishedDate: "2022-10-22" },
+      { title: "【ホラゲー】人狼化した人間も元に戻せる…？選択肢でストーリーが変わる！クアリー～悪夢のサマーキャンプ【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6zI9fDBPdq4", publishedDate: "2022-11-03" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5224,7 +5224,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【ホラゲー】シャチのお風呂嫌いが加速する地獄銭湯【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=o6xc_k6TsKQ", publishedDate: "2022-10-05" }
+      { title: "【ホラゲー】シャチのお風呂嫌いが加速する地獄銭湯【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=o6xc_k6TsKQ", publishedDate: "2022-10-06" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5237,7 +5237,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【Plants vs. Zombies】時間泥棒ゲーやるぞ！襲い掛かるゾンビから畑を守る終末タワーディフェンス【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=RhSMNG05HYU", publishedDate: "2022-10-07" }
+      { title: "【Plants vs. Zombies】時間泥棒ゲーやるぞ！襲い掛かるゾンビから畑を守る終末タワーディフェンス【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=RhSMNG05HYU", publishedDate: "2022-10-08" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5250,10 +5250,10 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【 バトグラ】年々流行りのものが分からなくなっていく件【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6IQlve9bAjI", publishedDate: "2022-10-19" },
-      { title: "【 ハースストーン 】深夜のバトグラ雑談！デュオやろ～～～！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=JLlL__dUzdk", publishedDate: "2024-06-09" },
+      { title: "【 バトグラ】年々流行りのものが分からなくなっていく件【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6IQlve9bAjI", publishedDate: "2022-10-20" },
+      { title: "【 ハースストーン 】深夜のバトグラ雑談！デュオやろ～～～！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=JLlL__dUzdk", publishedDate: "2024-06-10" },
       { title: "【 ハースストーン 】バトグラ雑談！ねぇアプデの新要素めちょおもろいから皆やって！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=A67M6BdsSBQ", publishedDate: "2024-06-19" },
-      { title: "【 ハースストーン 】今からでも始められる！ バトグラ 新シーズンきたよ～～～！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=XryB-SzKhIE", publishedDate: "2024-08-30" }
+      { title: "【 ハースストーン 】今からでも始められる！ バトグラ 新シーズンきたよ～～～！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=XryB-SzKhIE", publishedDate: "2024-08-31" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5266,7 +5266,7 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【HoloCure】ついに…完全初見ホロキュアです！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=9NmspHEsS9I", publishedDate: "2022-10-20" },
+      { title: "【HoloCure】ついに…完全初見ホロキュアです！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=9NmspHEsS9I", publishedDate: "2022-10-21" },
       { title: "【HoloCure】シオン先輩でクリアしたいんだ～～～～！！！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=N3UPVLx7Ls0", publishedDate: "2023-02-16" },
       { title: "【HoloCure】シオン先輩でリベンジクリア目指す！！！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=1YsMpDcVb-w", publishedDate: "2023-02-25" }
     ],
@@ -5281,9 +5281,9 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "multi",
     videos: [
-      { title: "【 バイオ】全てはこの館から始まった…超絶ビビりのバイオハザードHDリマスター！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=SoDPLNgl4zw", publishedDate: "2022-10-26" },
-      { title: "【 バイオ】地図カンニング！超絶ビビりのバイオハザードHDリマスター！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=3jIFKI3L5E0", publishedDate: "2022-10-27" },
-      { title: "【 バイオ】道指示大歓迎！超絶ビビりのバイオハザードHDリマスター！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6sz_ITZyj4E", publishedDate: "2022-10-28" },
+      { title: "【 バイオ】全てはこの館から始まった…超絶ビビりのバイオハザードHDリマスター！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=SoDPLNgl4zw", publishedDate: "2022-10-27" },
+      { title: "【 バイオ】地図カンニング！超絶ビビりのバイオハザードHDリマスター！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=3jIFKI3L5E0", publishedDate: "2022-10-28" },
+      { title: "【 バイオ】道指示大歓迎！超絶ビビりのバイオハザードHDリマスター！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=6sz_ITZyj4E", publishedDate: "2022-10-29" },
       { title: "【 バイオ】クリア耐久！超絶ビビりのバイオハザードHDリマスター！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=-yQqHWsKcBI", publishedDate: "2022-11-12" }
     ],
     note: "専用再生リストなし",
@@ -5297,8 +5297,8 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【Minecraft】白組 沙花叉クロヱ ホロライブ大運動会に向けて合同練習です！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=V5aKb1mdA8g", publishedDate: "2022-11-03" },
-      { title: "【Minecraft】白組 リレー選手沙花叉クロヱ ホロライブ大運動会に向けて走ります！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Q-TgqWzvUG4", publishedDate: "2022-11-04" },
+      { title: "【Minecraft】白組 沙花叉クロヱ ホロライブ大運動会に向けて合同練習です！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=V5aKb1mdA8g", publishedDate: "2022-11-04" },
+      { title: "【Minecraft】白組 リレー選手沙花叉クロヱ ホロライブ大運動会に向けて走ります！！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Q-TgqWzvUG4", publishedDate: "2022-11-05" },
       { title: "【Minecraft】くじでチーム分け！ホロライブ大運動会前夜祭！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=2qBVFJiIfrE", publishedDate: "2022-11-05" }
     ],
     note: "専用再生リストなし",
@@ -5338,9 +5338,9 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "multi",
     videos: [
-      { title: "【初見プレイ】ママになる！ウルトラ怪獣モンスターファーム！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=QxYM8Wl1YuY", publishedDate: "2022-11-08" },
-      { title: "【初見プレイ】さくらもこちを最強に育てます！ウルトラ怪獣モンスターファーム！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=88kSgc6Iqs8", publishedDate: "2022-11-10" },
-      { title: "【初見プレイ】もこちお別れの前にA帯優勝させたい！ウルトラ怪獣モンスターファーム！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=CZ8n8vXHq8c", publishedDate: "2022-11-13" }
+      { title: "【初見プレイ】ママになる！ウルトラ怪獣モンスターファーム！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=QxYM8Wl1YuY", publishedDate: "2022-11-09" },
+      { title: "【初見プレイ】さくらもこちを最強に育てます！ウルトラ怪獣モンスターファーム！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=88kSgc6Iqs8", publishedDate: "2022-11-11" },
+      { title: "【初見プレイ】もこちお別れの前にA帯優勝させたい！ウルトラ怪獣モンスターファーム！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=CZ8n8vXHq8c", publishedDate: "2022-11-14" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5353,16 +5353,16 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "multi",
     videos: [
-      { title: "【新作ポケモン】さぁ冒険だ！ニャオハ、立つな。こよクロ並走対決もあるよ！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=WIP7aUBzp78", publishedDate: "2022-11-17" },
-      { title: "【新作ポケモン】ニャオハじゃないやい！水ジム目指しつつスター団倒す！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=jHI7zTxq978", publishedDate: "2022-11-18" },
-      { title: "【新作ポケモン】ナンジャモとバトル！ニャオハ最終進化も気になる…！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=imRPzb8vTL8", publishedDate: "2022-11-19" },
-      { title: "【新作ポケモン】バッジ5個でいよいよ後半戦！ゴーストのジム目指す！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=QLgvpn5qm60", publishedDate: "2022-11-20" },
-      { title: "【新作ポケモン】最終ジム戦＆四天王倒す！チャンピオンロード/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=ClMwiA90GoQ", publishedDate: "2022-11-21" },
-      { title: "【新作ポケモン】最終回！ラスボス倒して実りある最終回にするぞ！！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=ik_rfbLg0Rc", publishedDate: "2022-11-23" },
-      { title: "【ポケモンSV】沙花叉のニャオハ色違い厳選が今始まる…！1日目/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=rAJ-2waX7Vc", publishedDate: "2022-12-07" },
-      { title: "【ポケモンSV】沙花叉のニャオハとポケモン交換しよ！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Sj90ccTrPuA", publishedDate: "2022-12-19" },
+      { title: "【新作ポケモン】さぁ冒険だ！ニャオハ、立つな。こよクロ並走対決もあるよ！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=WIP7aUBzp78", publishedDate: "2022-11-18" },
+      { title: "【新作ポケモン】ニャオハじゃないやい！水ジム目指しつつスター団倒す！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=jHI7zTxq978", publishedDate: "2022-11-19" },
+      { title: "【新作ポケモン】ナンジャモとバトル！ニャオハ最終進化も気になる…！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=imRPzb8vTL8", publishedDate: "2022-11-20" },
+      { title: "【新作ポケモン】バッジ5個でいよいよ後半戦！ゴーストのジム目指す！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=QLgvpn5qm60", publishedDate: "2022-11-21" },
+      { title: "【新作ポケモン】最終ジム戦＆四天王倒す！チャンピオンロード/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=ClMwiA90GoQ", publishedDate: "2022-11-22" },
+      { title: "【新作ポケモン】最終回！ラスボス倒して実りある最終回にするぞ！！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=ik_rfbLg0Rc", publishedDate: "2022-11-24" },
+      { title: "【ポケモンSV】沙花叉のニャオハ色違い厳選が今始まる…！1日目/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=rAJ-2waX7Vc", publishedDate: "2022-12-08" },
+      { title: "【ポケモンSV】沙花叉のニャオハとポケモン交換しよ！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=Sj90ccTrPuA", publishedDate: "2022-12-20" },
       { title: "【ポケモンSV】沙花叉サンタからニャオハをプレゼント！クリスマスイヴのプレゼント交換しよ！/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=rn-O6peAmj8", publishedDate: "2022-12-24" },
-      { title: "【ポケモンSV】ニャオハ色違い厳選2日目/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=ovvRVVwP4eU", publishedDate: "2023-01-10" }
+      { title: "【ポケモンSV】ニャオハ色違い厳選2日目/ポケットモンスターバイオレット【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=ovvRVVwP4eU", publishedDate: "2023-01-11" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5375,7 +5375,7 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "single",
     videos: [
-      { title: "【FROSTPUNK】ロードなし1回勝負で氷河期を生き残る！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=KuzWhsQW9mw", publishedDate: "2022-12-15" }
+      { title: "【FROSTPUNK】ロードなし1回勝負で氷河期を生き残る！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=KuzWhsQW9mw", publishedDate: "2022-12-16" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5401,7 +5401,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "single",
     videos: [
-      { title: "【ぷよテト2】大会不参加シャチかなしみの凸待ち＆参加型！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=8KRkzzWElmY", publishedDate: "2023-04-17" }
+      { title: "【ぷよテト2】大会不参加シャチかなしみの凸待ち＆参加型！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=8KRkzzWElmY", publishedDate: "2023-04-18" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5414,8 +5414,8 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【DARK SOULS REMASTERED】完全初見ダークソウル！かなた先輩におすすめされた神ゲーやってみる！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=00GOHuDwRx0", publishedDate: "2023-04-21" },
-      { title: "【DARK SOULS REMASTERED】完全初見ダークソウル！～鍛冶屋の地下の化け物に玉ねぎを添えて～【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=C7QGmZfuQ28", publishedDate: "2023-04-26" }
+      { title: "【DARK SOULS REMASTERED】完全初見ダークソウル！かなた先輩におすすめされた神ゲーやってみる！【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=00GOHuDwRx0", publishedDate: "2023-04-22" },
+      { title: "【DARK SOULS REMASTERED】完全初見ダークソウル！～鍛冶屋の地下の化け物に玉ねぎを添えて～【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=C7QGmZfuQ28", publishedDate: "2023-04-27" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5482,7 +5482,7 @@ const STANDALONE_PLAYS = [
     genre: "fps",
     format: "single",
     videos: [
-      { title: "【OW2】初心者だけど掃除屋の実力見せちゃおっかな～～！！オーバーウォッチ２【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Qv6bOO4iZww", publishedDate: "2023-08-28" }
+      { title: "【OW2】初心者だけど掃除屋の実力見せちゃおっかな～～！！オーバーウォッチ２【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Qv6bOO4iZww", publishedDate: "2023-08-29" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5495,7 +5495,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "single",
     videos: [
-      { title: "【#ホロ鯖夏祭り2023】闘技場で決闘したりかなけんで夏祭り回るよ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=6J4c_8WrnY0", publishedDate: "2023-08-29" }
+      { title: "【#ホロ鯖夏祭り2023】闘技場で決闘したりかなけんで夏祭り回るよ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=6J4c_8WrnY0", publishedDate: "2023-08-30" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5547,7 +5547,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "single",
     videos: [
-      { title: "【Minecraft】塩シャチ ♡愛の♡ 1ブロック生活2日目！#塩シャチ１ブロック【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=5yJPn4mXdng", publishedDate: "2023-10-29" }
+      { title: "【Minecraft】塩シャチ ♡愛の♡ 1ブロック生活2日目！#塩シャチ１ブロック【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=5yJPn4mXdng", publishedDate: "2023-10-30" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5560,7 +5560,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【 #金銀コラボ 】勝ち上がるのは誰だ！人生ゲーム for Nintendo Switch！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=wTCwruigvow", publishedDate: "2023-11-14" }
+      { title: "【 #金銀コラボ 】勝ち上がるのは誰だ！人生ゲーム for Nintendo Switch！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=wTCwruigvow", publishedDate: "2023-11-15" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5574,8 +5574,8 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【 ガチマ 】スプラ３初心者でも勝ちたい！先輩キャリーおなしゃす！#先輩勝たせてください【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=qcTpVAHp9WA", publishedDate: "2023-11-24" },
-      { title: "【 ガチマ 】スプラ３初心者でも勝ちたい！先輩キャリーおなしゃす！#先輩勝たせてください【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=_2hHgfrrfVA", publishedDate: "2023-11-24" },
-      { title: "【 Orcus 】スプラ大会に向けて練習会するぞ！！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=3K84Is2bnLw", publishedDate: "2023-12-07" }
+      { title: "【 ガチマ 】スプラ３初心者でも勝ちたい！先輩キャリーおなしゃす！#先輩勝たせてください【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=_2hHgfrrfVA", publishedDate: "2023-11-25" },
+      { title: "【 Orcus 】スプラ大会に向けて練習会するぞ！！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=3K84Is2bnLw", publishedDate: "2023-12-08" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5588,7 +5588,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【 ホロパレード 】初見プレイでどんちゃん騒ぎしちゃうぞ～～～！！！ 【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=MIbKzFp4SrE", publishedDate: "2023-12-19" }
+      { title: "【 ホロパレード 】初見プレイでどんちゃん騒ぎしちゃうぞ～～～！！！ 【沙花叉クロヱ/ホロライブ】", url: "https://www.youtube.com/watch?v=MIbKzFp4SrE", publishedDate: "2023-12-20" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5614,7 +5614,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【 トロッコ問題 】究極の選択！みんなはどっちを助けたい？【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Ad2TETZ3Myk", publishedDate: "2024-03-03" }
+      { title: "【 トロッコ問題 】究極の選択！みんなはどっちを助けたい？【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=Ad2TETZ3Myk", publishedDate: "2024-03-04" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5627,7 +5627,7 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "single",
     videos: [
-      { title: "【 貢がせろ！女苑ちゃん！！ 】本日の大喜利会場はこちらとなっております【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=8x1k5Z9_qIU", publishedDate: "2024-03-18" }
+      { title: "【 貢がせろ！女苑ちゃん！！ 】本日の大喜利会場はこちらとなっております【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=8x1k5Z9_qIU", publishedDate: "2024-03-19" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5640,7 +5640,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【 チームA 】初心者でも勝ちたい！麻雀大会に向けて練習だ！セガNET麻雀 MJ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=rcqHFbbQ6eg", publishedDate: "2024-03-29" }
+      { title: "【 チームA 】初心者でも勝ちたい！麻雀大会に向けて練習だ！セガNET麻雀 MJ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=rcqHFbbQ6eg", publishedDate: "2024-03-30" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5666,8 +5666,8 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【 Minecraft 】初心者なのでゴマ擦って生きていく！#ホロ鯖ハードコアマイクラ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=08L1yZ459WM", publishedDate: "2024-05-15" },
-      { title: "【 Minecraft 】2日目！初心者なのでゴマ擦って生きていく！#ホロ鯖ハードコアマイクラ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=a4agYtZ_MPw", publishedDate: "2024-05-15" },
+      { title: "【 Minecraft 】初心者なのでゴマ擦って生きていく！#ホロ鯖ハードコアマイクラ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=08L1yZ459WM", publishedDate: "2024-05-16" },
+      { title: "【 Minecraft 】2日目！初心者なのでゴマ擦って生きていく！#ホロ鯖ハードコアマイクラ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=a4agYtZ_MPw", publishedDate: "2024-05-16" },
       { title: "【 Minecraft 】最終日！ついにエンドラ討伐！！ #ホロ鯖ハードコアマイクラ【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=plbtUVDmjv4", publishedDate: "2024-05-19" }
     ],
     note: "専用再生リストなし",
@@ -5681,7 +5681,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【 8番のりば 】また閉じ込められちゃった！？異変で引き返さないと出られない電車！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=vTiuud52_jY", publishedDate: "2024-06-02" }
+      { title: "【 8番のりば 】また閉じ込められちゃった！？異変で引き返さないと出られない電車！ 【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=vTiuud52_jY", publishedDate: "2024-06-03" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5694,7 +5694,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "single",
     videos: [
-      { title: "【 いりす症候群！ 】ニコニコ時代に流行った古のホラーパズルゲームやるぞ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=6zPJkMB66Ko", publishedDate: "2024-06-12" }
+      { title: "【 いりす症候群！ 】ニコニコ時代に流行った古のホラーパズルゲームやるぞ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=6zPJkMB66Ko", publishedDate: "2024-06-13" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5707,7 +5707,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【 #ホロARK 】人生初の ARK キターーー(゚∀゚)ーーー！！！みんなおちえて♡【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=K30DLP1XRvU", publishedDate: "2024-07-23" },
+      { title: "【 #ホロARK 】人生初の ARK キターーー(゚∀゚)ーーー！！！みんなおちえて♡【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=K30DLP1XRvU", publishedDate: "2024-07-24" },
       { title: "【 #ホロARK 】事前に録音した音声だけで会話するホロARKやるぞおおおおお！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=foc0SeOFhSw", publishedDate: "2024-07-24" }
     ],
     note: "専用再生リストなし",
@@ -5747,7 +5747,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【 孵道 】ホラーゲームクリアしたら重大告知…！させてくださいぃいいいいぃぃぃいいい！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=uyWj85_Uvqo", publishedDate: "2024-09-01" }
+      { title: "【 孵道 】ホラーゲームクリアしたら重大告知…！させてくださいぃいいいいぃぃぃいいい！！！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=uyWj85_Uvqo", publishedDate: "2024-09-02" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5760,7 +5760,7 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "single",
     videos: [
-      { title: "【 Frostpunk2 】都市を運営して氷河期を乗り越えろ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=T3oOkKkq34g", publishedDate: "2024-10-25" }
+      { title: "【 Frostpunk2 】都市を運営して氷河期を乗り越えろ！【ホロライブ/沙花叉クロヱ】", url: "https://www.youtube.com/watch?v=T3oOkKkq34g", publishedDate: "2024-10-26" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-26"
@@ -5787,7 +5787,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【#角巻わため】#桐生ココ#ホロライブ4期生初コラボ【#天音かなた】", url: "https://www.youtube.com/watch?v=DWDol8mek0w", publishedDate: "2019-12-30" },
-      { title: "【#はあココ】I got your back Coco! Defuse the bomb with THE EXPERT Haato!【English Stream】", url: "https://www.youtube.com/watch?v=hR9hY_ebcyA", publishedDate: "2020-02-21" }
+      { title: "【#はあココ】I got your back Coco! Defuse the bomb with THE EXPERT Haato!【English Stream】", url: "https://www.youtube.com/watch?v=hR9hY_ebcyA", publishedDate: "2020-02-22" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -5800,7 +5800,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【#桐生ココ】ガチ恋！伏見稲荷で初詣デート！【#ココここ】", url: "https://www.youtube.com/watch?v=zgtjEr_i6Y4", publishedDate: "2020-01-01" }
+      { title: "【#桐生ココ】ガチ恋！伏見稲荷で初詣デート！【#ココここ】", url: "https://www.youtube.com/watch?v=zgtjEr_i6Y4", publishedDate: "2020-01-02" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -5829,7 +5829,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【#桐生ココ】事故物件訪問…！ホラーゲーム初実況！【#ココここ】", url: "https://www.youtube.com/watch?v=vfAksX6WhME", publishedDate: "2020-01-04" }
+      { title: "【#桐生ココ】事故物件訪問…！ホラーゲーム初実況！【#ココここ】", url: "https://www.youtube.com/watch?v=vfAksX6WhME", publishedDate: "2020-01-05" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -5843,7 +5843,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【#桐生ココ】4期生みんなでMINECRAFTの世界へ【#4期生マイクラ】", url: "https://www.youtube.com/watch?v=mR4TX8QvD2s", publishedDate: "2020-01-13" },
-      { title: "【#桐生ココ】MINECRAFTで初めての家作った！和風建築見ろ【#ココここ】", url: "https://www.youtube.com/watch?v=AQKYQqV6Eqo", publishedDate: "2020-01-14" }
+      { title: "【#桐生ココ】MINECRAFTで初めての家作った！和風建築見ろ【#ココここ】", url: "https://www.youtube.com/watch?v=AQKYQqV6Eqo", publishedDate: "2020-01-15" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -5856,13 +5856,13 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【#桐生ココ】ARKの世界で楽しいサバイバル！ひつじよこれが自然界だ【#角巻わため】", url: "https://www.youtube.com/watch?v=UrWeq5Ie0I0", publishedDate: "2020-01-28" },
+      { title: "【#桐生ココ】ARKの世界で楽しいサバイバル！ひつじよこれが自然界だ【#角巻わため】", url: "https://www.youtube.com/watch?v=UrWeq5Ie0I0", publishedDate: "2020-01-29" },
       { title: "【#桐生ココ】BANにも負けず！アベレーション攻略開始！【#とまらないARK】", url: "https://www.youtube.com/watch?v=0GritZ8rCpg", publishedDate: "2020-03-21" },
-      { title: "【#桐生ココ】ARK ABERRATION雑談作業配信。のんびりせいかつ。【#とまらないARK】", url: "https://www.youtube.com/watch?v=SoKve-i6yWA", publishedDate: "2020-05-12" },
+      { title: "【#桐生ココ】ARK ABERRATION雑談作業配信。のんびりせいかつ。【#とまらないARK】", url: "https://www.youtube.com/watch?v=SoKve-i6yWA", publishedDate: "2020-05-13" },
       { title: "【#桐生ココ】テキ屋ココ！ARK夏祭り会場を設営！【#とまらないARK】", url: "https://www.youtube.com/watch?v=30f3_DMQDt4", publishedDate: "2020-07-09" },
-      { title: "【#桐生ココ】クロスARKせいかつ。(2PC配信だよ！)【#とまらないARK】", url: "https://www.youtube.com/watch?v=XqBaMgD19N4", publishedDate: "2020-07-20" },
+      { title: "【#桐生ココ】クロスARKせいかつ。(2PC配信だよ！)【#とまらないARK】", url: "https://www.youtube.com/watch?v=XqBaMgD19N4", publishedDate: "2020-07-21" },
       { title: "【#桐生ココ】CRYSTAL ISLESの全生物をはく製に！【#とまらないARK】", url: "https://www.youtube.com/watch?v=6fC1-7OY6Gc", publishedDate: "2020-09-17" },
-      { title: "【ARK Survival Evolved】家の建築開始！🏠House Builder Coco#桐生ココ", url: "https://www.youtube.com/watch?v=IxB-CY2q3qA", publishedDate: "2020-11-20" },
+      { title: "【ARK Survival Evolved】家の建築開始！🏠House Builder Coco#桐生ココ", url: "https://www.youtube.com/watch?v=IxB-CY2q3qA", publishedDate: "2020-11-21" },
       { title: "【ARK】ボッス戦の戦力を集めろぉ！Prepare for battle!", url: "https://www.youtube.com/watch?v=BrGDzR0xtZQ", publishedDate: "2020-12-30" },
       { title: "[ARK Survival Evolved] Extiction Cave! 装備を揃えて洞窟凸！[#桐生ココ]", url: "https://www.youtube.com/watch?v=iGSqeCtCfSo", publishedDate: "2021-01-05" },
       { title: "[ARK] ぶっこわ巣 [アキロゼ/桐生ココ]", url: "https://www.youtube.com/watch?v=hf3hZ-lBJMU", publishedDate: "2021-02-10" }
@@ -5883,7 +5883,7 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【#桐生ココ】7Days to Dieホロサーバー！みんなで地獄に家建てない？【#ゾンビタウンHOLO】", url: "https://www.youtube.com/watch?v=iVa7nqgLFqw", publishedDate: "2020-02-06" },
       { title: "【#紫龍組】ため口教室の後は敬語禁止！試される日本語力！7Days to Die！【#ゾンビタウンHOLO】", url: "https://www.youtube.com/watch?v=GoHs2Waikuw", publishedDate: "2020-02-07" },
-      { title: "【#PPトリオ】7Days to Die!!おいでよ地獄の森！ゾンビまみれでも生き残れ！【#ゾンビタウンHOLO】", url: "https://www.youtube.com/watch?v=dJczqL3iV4A", publishedDate: "2020-02-07" }
+      { title: "【#PPトリオ】7Days to Die!!おいでよ地獄の森！ゾンビまみれでも生き残れ！【#ゾンビタウンHOLO】", url: "https://www.youtube.com/watch?v=dJczqL3iV4A", publishedDate: "2020-02-08" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -5899,7 +5899,7 @@ const STANDALONE_PLAYS = [
       { title: "【#桐生ココ】Survive this hell...超危険な海中サバイバル！SUBNAUTICAをプレイ！【#ココここ】", url: "https://www.youtube.com/watch?v=plrv2lW6TA4", publishedDate: "2020-03-10" },
       { title: "【#桐生ココ】シーモスで海中探検したい！！海中サバイバル！SUBNAUTICA！【#ココここ】", url: "https://www.youtube.com/watch?v=hsLAjK6Tmd8", publishedDate: "2020-03-16" },
       { title: "【#桐生ココ】海中サバイバルSUBNAUTICA！！シーモス&家建築していく！【#ココここ】", url: "https://www.youtube.com/watch?v=gbj3_-yXTIM", publishedDate: "2020-03-26" },
-      { title: "【#桐生ココ】SUBNAUTICA!!墜落した母船を調べるぞ！！冒険冒険盛りだくさん！！【#ココここ】", url: "https://www.youtube.com/watch?v=ZAFyhyY3kOw", publishedDate: "2020-04-04" }
+      { title: "【#桐生ココ】SUBNAUTICA!!墜落した母船を調べるぞ！！冒険冒険盛りだくさん！！【#ココここ】", url: "https://www.youtube.com/watch?v=ZAFyhyY3kOw", publishedDate: "2020-04-05" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -5925,7 +5925,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【#桐生ココ】雑談できるほど余裕面でプレイするホラゲ：Palmyra Orphanage【地獄の孤児院】", url: "https://www.youtube.com/watch?v=T6EGnwmBeIE", publishedDate: "2020-04-03" }
+      { title: "【#桐生ココ】雑談できるほど余裕面でプレイするホラゲ：Palmyra Orphanage【地獄の孤児院】", url: "https://www.youtube.com/watch?v=T6EGnwmBeIE", publishedDate: "2020-04-04" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -5940,7 +5940,7 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【#桐生ココ】海でも暴れたる！！WoWSで激アツ海上戦だぁ！！【#天音かなた】", url: "https://www.youtube.com/watch?v=XGtPZp7ADYE", publishedDate: "2020-04-14" },
       { title: "【World of Warships】アズールレーンWoWsコラボだい！！！【桐生ココ/ホロライブ4期生】", url: "https://www.youtube.com/watch?v=_oJZg2p-HHA", publishedDate: "2020-07-25" },
-      { title: "【#桐生ココ】激アツ海上戦！World of Warships！！【#WoWs】", url: "https://www.youtube.com/watch?v=hA6WnL7erk0", publishedDate: "2020-08-02" },
+      { title: "【#桐生ココ】激アツ海上戦！World of Warships！！【#WoWs】", url: "https://www.youtube.com/watch?v=hA6WnL7erk0", publishedDate: "2020-08-03" },
       { title: "【#桐生ココ】ランダム戦を蹂躙する！かかってこい！【#WoWs】", url: "https://www.youtube.com/watch?v=ItSjTYgUuOo", publishedDate: "2020-08-08" },
       { title: "【#WoWS】World of Warshipsで視聴者参加型海戦！！【ホロライブ】", url: "https://www.youtube.com/watch?v=AvqeCDDm_Vg", publishedDate: "2020-08-30" },
       { title: "【#WoWS】トランスフォーマーコラボぉぉ！視聴者参加型海上戦だ！", url: "https://www.youtube.com/watch?v=4ax0CF-w7uo", publishedDate: "2020-09-18" }
@@ -5959,7 +5959,7 @@ const STANDALONE_PLAYS = [
       { title: "【#紫龍組】超超超超超初心者のAPEX LEGENDS！！【#ココここ】", url: "https://www.youtube.com/watch?v=XywCjzTjEkg", publishedDate: "2020-05-01" },
       { title: "ロボ子先輩に丁寧に教えてもらうAPEX!!#ロボココ", url: "https://www.youtube.com/watch?v=8vB-FZNNFKs", publishedDate: "2020-05-25" },
       { title: "ゲームレベル4のAPEX！スナイパーを目指したい！！【VTuberの桐生ココ】", url: "https://www.youtube.com/watch?v=feqCYoYYHI0", publishedDate: "2020-07-13" },
-      { title: "【#桐生ココ】55万人記念緊急クエスト！FPS初心者⁉うるせぇ55キルしろ！【APEX】", url: "https://www.youtube.com/watch?v=KKqlIvwtlwA", publishedDate: "2020-09-10" }
+      { title: "【#桐生ココ】55万人記念緊急クエスト！FPS初心者⁉うるせぇ55キルしろ！【APEX】", url: "https://www.youtube.com/watch?v=KKqlIvwtlwA", publishedDate: "2020-09-11" }
     ],
     note: "本人の再生リスト「APEX Legends」未収録分の補完登録",
     addedDate: "2026-11-27",
@@ -5988,7 +5988,7 @@ const STANDALONE_PLAYS = [
     genre: "fps",
     format: "single",
     videos: [
-      { title: "My first time playing H A L F - L I F E 初見ハーフライフやるぞぉぉぉ#桐生ココ", url: "https://www.youtube.com/watch?v=lWmyHMSoLQs", publishedDate: "2020-05-14" }
+      { title: "My first time playing H A L F - L I F E 初見ハーフライフやるぞぉぉぉ#桐生ココ", url: "https://www.youtube.com/watch?v=lWmyHMSoLQs", publishedDate: "2020-05-15" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6001,8 +6001,8 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "multi",
     videos: [
-      { title: "全然ビビらない無敵VTuberのサクサクげぼやばホラーInfliction", url: "https://www.youtube.com/watch?v=rvHz5hMsycE", publishedDate: "2020-05-22" },
-      { title: "まったくビビらない無敵VTuberのサクサクげぼやばホラーInfliction#2", url: "https://www.youtube.com/watch?v=42KxtioGoeU", publishedDate: "2020-05-23" }
+      { title: "全然ビビらない無敵VTuberのサクサクげぼやばホラーInfliction", url: "https://www.youtube.com/watch?v=rvHz5hMsycE", publishedDate: "2020-05-23" },
+      { title: "まったくビビらない無敵VTuberのサクサクげぼやばホラーInfliction#2", url: "https://www.youtube.com/watch?v=42KxtioGoeU", publishedDate: "2020-05-24" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6028,11 +6028,11 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【箱おじ】イライラ禁止！笑顔で箱おじ！Boxman's Struggle", url: "https://www.youtube.com/watch?v=FT8fju9h7-w", publishedDate: "2020-05-29" },
+      { title: "【箱おじ】イライラ禁止！笑顔で箱おじ！Boxman's Struggle", url: "https://www.youtube.com/watch?v=FT8fju9h7-w", publishedDate: "2020-05-30" },
       { title: "【箱おじ】攻略してる動画見たからきっと行ける。Boxman's Struggle　VTuber桐生ココ", url: "https://www.youtube.com/watch?v=tEEALAm4OoA", publishedDate: "2020-06-03" },
       { title: "【箱おじ】斜め45°を極めて優勝するBoxman's Struggle　VTuber桐生ココ", url: "https://www.youtube.com/watch?v=fV3oVHdyV7o", publishedDate: "2020-06-04" },
-      { title: "【箱おじ】バスケコートに余裕でたどり着くBoxman's Struggle　VTuber桐生ココ", url: "https://www.youtube.com/watch?v=ezeBmDFFhDs", publishedDate: "2020-06-07" },
-      { title: "【箱おじ】BOXMAN'S STRUGGLE～軽快なジャズを添えて～【#桐生ココ】", url: "https://www.youtube.com/watch?v=PODD5AbaoYI", publishedDate: "2021-01-15" }
+      { title: "【箱おじ】バスケコートに余裕でたどり着くBoxman's Struggle　VTuber桐生ココ", url: "https://www.youtube.com/watch?v=ezeBmDFFhDs", publishedDate: "2020-06-08" },
+      { title: "【箱おじ】BOXMAN'S STRUGGLE～軽快なジャズを添えて～【#桐生ココ】", url: "https://www.youtube.com/watch?v=PODD5AbaoYI", publishedDate: "2021-01-16" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6045,10 +6045,10 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "multi",
     videos: [
-      { title: "PORTAL2ソロプレイ！！VTuber桐生ココのチャレンジ", url: "https://www.youtube.com/watch?v=tf5Z3wS-Y-M", publishedDate: "2020-05-30" },
+      { title: "PORTAL2ソロプレイ！！VTuber桐生ココのチャレンジ", url: "https://www.youtube.com/watch?v=tf5Z3wS-Y-M", publishedDate: "2020-05-31" },
       { title: "#2 IQが試される！？VTuber桐生ココのPORTAL2！", url: "https://www.youtube.com/watch?v=_4aHMl6oe5c", publishedDate: "2020-06-01" },
       { title: "#3 IQ3500ドラゴンVTuber桐生ココのPORTAL2！", url: "https://www.youtube.com/watch?v=4b1U6ntRDZM", publishedDate: "2020-06-06" },
-      { title: "#4 IQ3500ドラゴンVTuber桐生ココのPORTAL2！", url: "https://www.youtube.com/watch?v=vGkhmA9eQXc", publishedDate: "2020-07-07" }
+      { title: "#4 IQ3500ドラゴンVTuber桐生ココのPORTAL2！", url: "https://www.youtube.com/watch?v=vGkhmA9eQXc", publishedDate: "2020-07-08" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6061,8 +6061,8 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "multi",
     videos: [
-      { title: "【DYING:Reborn】魚男の恐怖！余裕でサクサクやったるホラゲ #桐生ココ", url: "https://www.youtube.com/watch?v=JxkDXEYlg9I", publishedDate: "2020-06-11" },
-      { title: "【DYING:Reborn】#2キッチンの恐怖…ビビらせてみろ！脱出ホラゲ！#桐生ココ", url: "https://www.youtube.com/watch?v=BAlZWd4bmM8", publishedDate: "2020-06-18" },
+      { title: "【DYING:Reborn】魚男の恐怖！余裕でサクサクやったるホラゲ #桐生ココ", url: "https://www.youtube.com/watch?v=JxkDXEYlg9I", publishedDate: "2020-06-12" },
+      { title: "【DYING:Reborn】#2キッチンの恐怖…ビビらせてみろ！脱出ホラゲ！#桐生ココ", url: "https://www.youtube.com/watch?v=BAlZWd4bmM8", publishedDate: "2020-06-19" },
       { title: "【DYING:Reborn】#3 通気口を抜けて…ついに出会うか！？魚男！#桐生ココ", url: "https://www.youtube.com/watch?v=vZ68rrQV0aM", publishedDate: "2020-07-18" }
     ],
     note: "専用再生リストなし",
@@ -6089,9 +6089,9 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "命のたまごを優しく守るゲーム。egg is broken. heart is too.", url: "https://www.youtube.com/watch?v=uRb1MPPz7IQ", publishedDate: "2020-06-26" },
-      { title: "【#桐生ココ】卵運搬RTA！！！1時間以内に1面クリア！【egg is broken. heart is too.】", url: "https://www.youtube.com/watch?v=bh78v2Ey_xo", publishedDate: "2020-07-18" },
-      { title: "【#桐生ココ】卵運搬RTA！！1時間以内に2面クリア！【egg is broken. heart is too.】", url: "https://www.youtube.com/watch?v=JWNZxuMaZhs", publishedDate: "2020-08-04" }
+      { title: "命のたまごを優しく守るゲーム。egg is broken. heart is too.", url: "https://www.youtube.com/watch?v=uRb1MPPz7IQ", publishedDate: "2020-06-27" },
+      { title: "【#桐生ココ】卵運搬RTA！！！1時間以内に1面クリア！【egg is broken. heart is too.】", url: "https://www.youtube.com/watch?v=bh78v2Ey_xo", publishedDate: "2020-07-19" },
+      { title: "【#桐生ココ】卵運搬RTA！！1時間以内に2面クリア！【egg is broken. heart is too.】", url: "https://www.youtube.com/watch?v=JWNZxuMaZhs", publishedDate: "2020-08-05" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6104,11 +6104,11 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "multi",
     videos: [
-      { title: "The Evil Within 2 【精神的恐怖の世界へ】サイコブレイク２", url: "https://www.youtube.com/watch?v=gIqxMwnUtiA", publishedDate: "2020-06-29" },
-      { title: "#2 The Evil Within 2 【精神世界へ娘を探すパパ】サイコブレイク２", url: "https://www.youtube.com/watch?v=jox89zWmK5Y", publishedDate: "2020-06-30" },
-      { title: "#3 The Evil Within 2 【瞬間移動ジジイを倒せ】サイコブレイク２", url: "https://www.youtube.com/watch?v=UDu93lzNWe4", publishedDate: "2020-07-01" },
-      { title: "#4 The Evil Within 2 【変態芸術家を弱らせる】サイコブレイク２", url: "https://www.youtube.com/watch?v=M6VGrK-_KpE", publishedDate: "2020-07-02" },
-      { title: "#5 The Evil Within 2 【変態芸術家の次は変態牧師！？】サイコブレイク２", url: "https://www.youtube.com/watch?v=7x87M3lrWgI", publishedDate: "2020-07-05" }
+      { title: "The Evil Within 2 【精神的恐怖の世界へ】サイコブレイク２", url: "https://www.youtube.com/watch?v=gIqxMwnUtiA", publishedDate: "2020-06-30" },
+      { title: "#2 The Evil Within 2 【精神世界へ娘を探すパパ】サイコブレイク２", url: "https://www.youtube.com/watch?v=jox89zWmK5Y", publishedDate: "2020-07-01" },
+      { title: "#3 The Evil Within 2 【瞬間移動ジジイを倒せ】サイコブレイク２", url: "https://www.youtube.com/watch?v=UDu93lzNWe4", publishedDate: "2020-07-02" },
+      { title: "#4 The Evil Within 2 【変態芸術家を弱らせる】サイコブレイク２", url: "https://www.youtube.com/watch?v=M6VGrK-_KpE", publishedDate: "2020-07-03" },
+      { title: "#5 The Evil Within 2 【変態芸術家の次は変態牧師！？】サイコブレイク２", url: "https://www.youtube.com/watch?v=7x87M3lrWgI", publishedDate: "2020-07-06" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6134,7 +6134,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "和製ホラーゲーム！！Missing Children", url: "https://www.youtube.com/watch?v=DEz6_UnkNPU", publishedDate: "2020-07-21" }
+      { title: "和製ホラーゲーム！！Missing Children | 行方不明を初見プレイ！VTuber 桐生ココ", url: "https://www.youtube.com/watch?v=DEz6_UnkNPU", publishedDate: "2020-07-22" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6147,11 +6147,11 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【#桐生ココ】初めての壺おじ【#Gettingoverit】", url: "https://www.youtube.com/watch?v=9d6ycvo-aJA", publishedDate: "2020-07-22" },
-      { title: "【#桐生ココ】２回目の壺おじで難所を超えたる【#Gettingoverit】", url: "https://www.youtube.com/watch?v=dkI3zXpQEgs", publishedDate: "2020-08-05" },
+      { title: "【#桐生ココ】初めての壺おじ【#Gettingoverit】", url: "https://www.youtube.com/watch?v=9d6ycvo-aJA", publishedDate: "2020-07-23" },
+      { title: "【#桐生ココ】２回目の壺おじで難所を超えたる【#Gettingoverit】", url: "https://www.youtube.com/watch?v=dkI3zXpQEgs", publishedDate: "2020-08-06" },
       { title: "【#桐生ココ】ランプ越えたんで壺上層階とか余裕なのですね", url: "https://www.youtube.com/watch?v=ZNMnDD66ux4", publishedDate: "2020-08-11" },
-      { title: "THE WORLD'S WORST CLIMBER世界一下手くそな壺おじ#桐生ココ", url: "https://www.youtube.com/watch?v=zH7xnkf8sis", publishedDate: "2020-09-23" },
-      { title: "World's WORST CLIMBER: Getting Over It with Benett Foddy 世界一下手くそ壺", url: "https://www.youtube.com/watch?v=YgK2dFBrrDQ", publishedDate: "2020-09-25" },
+      { title: "THE WORLD'S WORST CLIMBER世界一下手くそな壺おじ#桐生ココ", url: "https://www.youtube.com/watch?v=zH7xnkf8sis", publishedDate: "2020-09-24" },
+      { title: "World's WORST CLIMBER: Getting Over It with Benett Foddy 世界一下手くそ壺", url: "https://www.youtube.com/watch?v=YgK2dFBrrDQ", publishedDate: "2020-09-26" },
       { title: "【壺男】BATTLE!!!! VS KANATA　1時間併走バトル【桐生ココ/ホロライブ4期生】", url: "https://www.youtube.com/watch?v=uArytUL2h7c", publishedDate: "2020-10-22" }
     ],
     note: "専用再生リストなし",
@@ -6165,8 +6165,8 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【#桐生ココ】予備知識ゼロからはじめるマイクラ生活！【なんもわからん】", url: "https://www.youtube.com/watch?v=PpxKf7trW9w", publishedDate: "2020-07-23" },
-      { title: "【#桐生ココ】なにもわからない初心者のマイクラ【なんもわからん】", url: "https://www.youtube.com/watch?v=mfdrEMOXtJA", publishedDate: "2020-08-03" }
+      { title: "【#桐生ココ】予備知識ゼロからはじめるマイクラ生活！【なんもわからん】", url: "https://www.youtube.com/watch?v=PpxKf7trW9w", publishedDate: "2020-07-24" },
+      { title: "【#桐生ココ】なにもわからない初心者のマイクラ【なんもわからん】", url: "https://www.youtube.com/watch?v=mfdrEMOXtJA", publishedDate: "2020-08-04" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6181,7 +6181,7 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【雀魂】初めての麻雀配信！少しはわかるけど、初めからやってみよう！桐生ココ", url: "https://www.youtube.com/watch?v=69mhTtfhVio", publishedDate: "2020-07-24" },
       { title: "【#桐生ココ】麻雀の役を覚えたい！まったり練習【雀魂】", url: "https://www.youtube.com/watch?v=gnYLxwCkb-k", publishedDate: "2020-07-30" },
-      { title: "【#桐生ココ】視聴者参加型！ガチンコ勝負で1位目指す！【雀魂】", url: "https://www.youtube.com/watch?v=7zafxGmwmIo", publishedDate: "2020-08-04" },
+      { title: "【#桐生ココ】視聴者参加型！ガチンコ勝負で1位目指す！【雀魂】", url: "https://www.youtube.com/watch?v=7zafxGmwmIo", publishedDate: "2020-08-05" },
       { title: "【#いながわココじ】初心者麻雀！高い点数の役をめざして！【#雀魂】", url: "https://www.youtube.com/watch?v=dAteKWOKTOw", publishedDate: "2020-08-13" }
     ],
     note: "専用再生リストなし",
@@ -6221,7 +6221,7 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【#桐生ココ】カニノケンカでガチファイト【大乱闘】", url: "https://www.youtube.com/watch?v=MhDOaynWH8Q", publishedDate: "2020-08-13" },
+      { title: "【#桐生ココ】カニノケンカでガチファイト【大乱闘】", url: "https://www.youtube.com/watch?v=MhDOaynWH8Q", publishedDate: "2020-08-14" },
       { title: "【#カニノケンカ】孤独なカニの本気の戦い・・・！【#桐生ココ】", url: "https://www.youtube.com/watch?v=kNQddErI6Q8", publishedDate: "2020-09-02" }
     ],
     note: "専用再生リストなし",
@@ -6235,13 +6235,13 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【#桐生ココ】Fall Guys初プレイ！", url: "https://www.youtube.com/watch?v=809wiuXtFKY", publishedDate: "2020-08-16" },
+      { title: "【#桐生ココ】Fall Guys初プレイ！", url: "https://www.youtube.com/watch?v=809wiuXtFKY", publishedDate: "2020-08-17" },
       { title: "【#Fall Guys】めんたいココ、TOPへのたび【#桐生ココ】", url: "https://www.youtube.com/watch?v=CjZ6KMULOb4", publishedDate: "2020-08-18" },
-      { title: "【#Fall Guys】トップをとりたい！！！二人でだ！【#ロボココ】", url: "https://www.youtube.com/watch?v=UWiFPJr4cO4", publishedDate: "2020-08-31" },
-      { title: "【#FallGuys】そろそろ勝利が欲しい！..Am I winning dad?【#桐生ココ】", url: "https://www.youtube.com/watch?v=h6i8Bmvzopc", publishedDate: "2020-09-03" },
+      { title: "【#Fall Guys】トップをとりたい！！！二人でだ！【#ロボココ】", url: "https://www.youtube.com/watch?v=UWiFPJr4cO4", publishedDate: "2020-09-01" },
+      { title: "【#FallGuys】そろそろ勝利が欲しい！..Am I winning dad?【#桐生ココ】", url: "https://www.youtube.com/watch?v=h6i8Bmvzopc", publishedDate: "2020-09-04" },
       { title: "#FallGuys 1位拝ませろ！I need to win dad【#桐生ココ】", url: "https://www.youtube.com/watch?v=7KHibdKaMWg", publishedDate: "2020-09-15" },
-      { title: "FALL GUYS SEASON2！！新しいステージ！？楽しみ！#桐生ココ", url: "https://www.youtube.com/watch?v=FtUri64J4a8", publishedDate: "2020-10-25" },
-      { title: "FALL GUYS SEASON3👑新シーズンだ！次こそ優勝！#桐生ココ", url: "https://www.youtube.com/watch?v=5P9skO8lBzE", publishedDate: "2021-01-18" }
+      { title: "FALL GUYS SEASON2！！新しいステージ！？楽しみ！#桐生ココ", url: "https://www.youtube.com/watch?v=FtUri64J4a8", publishedDate: "2020-10-26" },
+      { title: "FALL GUYS SEASON3👑新シーズンだ！次こそ優勝！#桐生ココ", url: "https://www.youtube.com/watch?v=5P9skO8lBzE", publishedDate: "2021-01-19" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6283,7 +6283,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【#Craftopia】クラフトピア初プレイだ！【#桐生ココ】", url: "https://www.youtube.com/watch?v=f2Vrz8xpi2s", publishedDate: "2020-09-12" },
-      { title: "【#Craftopia】クラフトピアで生活！！原始人を卒業したい！【#桐生ココ】", url: "https://www.youtube.com/watch?v=yjFm2qsp3Qg", publishedDate: "2020-09-19" },
+      { title: "【#Craftopia】クラフトピアで生活！！原始人を卒業したい！【#桐生ココ】", url: "https://www.youtube.com/watch?v=yjFm2qsp3Qg", publishedDate: "2020-09-20" },
       { title: "【#Craftopia】目指せ！神様のいる！？浮島！【#桐生ココ】", url: "https://www.youtube.com/watch?v=qYsOvTwIxpc", publishedDate: "2020-09-22" }
     ],
     note: "専用再生リストなし",
@@ -6297,7 +6297,7 @@ const STANDALONE_PLAYS = [
     genre: "sports",
     format: "multi",
     videos: [
-      { title: "PRO Golf Player COCO ゴルフじゃい！#桐生ココ", url: "https://www.youtube.com/watch?v=5xl_1kbw3Iw", publishedDate: "2020-10-30" },
+      { title: "PRO Golf Player COCO ゴルフじゃい！#桐生ココ", url: "https://www.youtube.com/watch?v=5xl_1kbw3Iw", publishedDate: "2020-10-31" },
       { title: "WHAT THE GOLF??? ゴルフとは⛳#桐生ココ", url: "https://www.youtube.com/watch?v=03Hh2HWDoSY", publishedDate: "2020-11-05" }
     ],
     note: "専用再生リストなし",
@@ -6311,15 +6311,15 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【Terraria/テラリア】　DIGGGGGGG!!!!　【初プレイ!!】", url: "https://www.youtube.com/watch?v=PHHVa-puhwM", publishedDate: "2020-10-31" },
-      { title: "【Terraria/テラリア】IRON DIGGGGGGER", url: "https://www.youtube.com/watch?v=G-l9DHJAbrg", publishedDate: "2020-11-02" },
+      { title: "【Terraria/テラリア】　DIGGGGGGG!!!!　【初プレイ!!】", url: "https://www.youtube.com/watch?v=PHHVa-puhwM", publishedDate: "2020-11-01" },
+      { title: "【Terraria/テラリア】IRON DIGGGGGGER", url: "https://www.youtube.com/watch?v=G-l9DHJAbrg", publishedDate: "2020-11-03" },
       { title: "🌳テラリア/Terraria🌳 家🏠完成！？HOME RENOVATION!!", url: "https://www.youtube.com/watch?v=NdQxt14cFs8", publishedDate: "2020-11-08" },
-      { title: "🔴Terraria/テラリア🌳　地底探検！掘り師となる⛏#Hololive #桐生ココ", url: "https://www.youtube.com/watch?v=aBB-9XRxJB4", publishedDate: "2020-11-09" },
-      { title: "🔴🌳Terraria/テラリア🌳　新しいバイオームを探検だ！", url: "https://www.youtube.com/watch?v=ML3ngBlXDcg", publishedDate: "2020-11-13" },
+      { title: "🔴Terraria/テラリア🌳　地底探検！掘り師となる⛏#Hololive #桐生ココ", url: "https://www.youtube.com/watch?v=aBB-9XRxJB4", publishedDate: "2020-11-10" },
+      { title: "🔴🌳Terraria/テラリア🌳　新しいバイオームを探検だ！", url: "https://www.youtube.com/watch?v=ML3ngBlXDcg", publishedDate: "2020-11-14" },
       { title: "[Terraria] Digging something rare [Deeper!]", url: "https://www.youtube.com/watch?v=qDjKE3HVPJk", publishedDate: "2021-01-04" },
       { title: "[Terraria] A Dungeon Dragon !?", url: "https://www.youtube.com/watch?v=TjsM6kKeP5M", publishedDate: "2021-01-11" },
-      { title: "[Terraria] BUZZZZZZZZZZZZZ", url: "https://www.youtube.com/watch?v=quf66yb4Eek", publishedDate: "2021-01-14" },
-      { title: "[Terraria] GOING HIGH!!!", url: "https://www.youtube.com/watch?v=WojNYdXH_XE", publishedDate: "2021-01-25" }
+      { title: "[Terraria] BUZZZZZZZZZZZZZ", url: "https://www.youtube.com/watch?v=quf66yb4Eek", publishedDate: "2021-01-15" },
+      { title: "[Terraria] GOING HIGH!!!", url: "https://www.youtube.com/watch?v=WojNYdXH_XE", publishedDate: "2021-01-26" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6332,11 +6332,11 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "AMONG US!!!!!!!! for the first time", url: "https://www.youtube.com/watch?v=3sS2Qa-hGuc", publishedDate: "2020-11-05" },
-      { title: "🔴AMONG US IQ3500 PLAY #Hololive #kiryucoco", url: "https://www.youtube.com/watch?v=z7eBFOnLqYY", publishedDate: "2020-11-06" },
-      { title: "🔴Among Us 視聴者参加型ガチ対決！VS viewers #桐生ココ#Hololive", url: "https://www.youtube.com/watch?v=fffXpLYlaKY", publishedDate: "2020-11-17" },
-      { title: "ホロAMONG US!! 桐生ココ視点", url: "https://www.youtube.com/watch?v=xhIpartjm6c", publishedDate: "2021-03-14" },
-      { title: "【#ホロAmongUs】ま　け　ん　ぞ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=klX-l3hj8jo", publishedDate: "2021-06-21" }
+      { title: "AMONG US!!!!!!!! for the first time", url: "https://www.youtube.com/watch?v=3sS2Qa-hGuc", publishedDate: "2020-11-06" },
+      { title: "🔴AMONG US IQ3500 PLAY #Hololive #kiryucoco", url: "https://www.youtube.com/watch?v=z7eBFOnLqYY", publishedDate: "2020-11-07" },
+      { title: "🔴Among Us 視聴者参加型ガチ対決！VS viewers #桐生ココ#Hololive", url: "https://www.youtube.com/watch?v=fffXpLYlaKY", publishedDate: "2020-11-18" },
+      { title: "ホロAMONG US!! 桐生ココ視点", url: "https://www.youtube.com/watch?v=xhIpartjm6c", publishedDate: "2021-03-15" },
+      { title: "【#ホロAmongUs】ま　け　ん　ぞ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=klX-l3hj8jo", publishedDate: "2021-06-22" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6349,20 +6349,20 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "🔴MINECRAFT　まじわからないHELP ME", url: "https://www.youtube.com/watch?v=-wz7XS-3n9M", publishedDate: "2020-11-06" },
-      { title: "🔴MINECRAFT⛏　ホロ鯖生活　下級者編", url: "https://www.youtube.com/watch?v=f5x3j3PB69U", publishedDate: "2020-11-08" },
-      { title: "🔴MINECRAFT ホロ鯖の地下には何がある！？素材集め！", url: "https://www.youtube.com/watch?v=KVlLoCB0XpE", publishedDate: "2020-11-11" },
-      { title: "🔴MINECRAFT ネザー探検する！！NETHER? WHAT'S THAT?", url: "https://www.youtube.com/watch?v=-F2f5nNlCH8", publishedDate: "2020-11-16" },
-      { title: "🔴MINECRAFT🏠 マイホーム建築・・・！HOME BUILDER COCO⛏️", url: "https://www.youtube.com/watch?v=IM2nIunXUDk", publishedDate: "2020-11-26" },
-      { title: "[MINECRAFT] 地下冒険の始まりだ！！[桐生ココ]", url: "https://www.youtube.com/watch?v=yCEzW4MbgIU", publishedDate: "2021-01-07" },
-      { title: "【マイクラ】ドット絵に初挑戦！！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=t55zz84TuS4", publishedDate: "2021-03-23" },
+      { title: "🔴MINECRAFT　まじわからないHELP ME", url: "https://www.youtube.com/watch?v=-wz7XS-3n9M", publishedDate: "2020-11-07" },
+      { title: "🔴MINECRAFT⛏　ホロ鯖生活　下級者編", url: "https://www.youtube.com/watch?v=f5x3j3PB69U", publishedDate: "2020-11-09" },
+      { title: "🔴MINECRAFT ホロ鯖の地下には何がある！？素材集め！", url: "https://www.youtube.com/watch?v=KVlLoCB0XpE", publishedDate: "2020-11-12" },
+      { title: "🔴MINECRAFT ネザー探検する！！NETHER? WHAT'S THAT?", url: "https://www.youtube.com/watch?v=-F2f5nNlCH8", publishedDate: "2020-11-17" },
+      { title: "🔴MINECRAFT🏠 マイホーム建築・・・！HOME BUILDER COCO⛏️", url: "https://www.youtube.com/watch?v=IM2nIunXUDk", publishedDate: "2020-11-27" },
+      { title: "[MINECRAFT] 地下冒険の始まりだ！！[桐生ココ]", url: "https://www.youtube.com/watch?v=yCEzW4MbgIU", publishedDate: "2021-01-08" },
+      { title: "【マイクラ】ドット絵に初挑戦！！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=t55zz84TuS4", publishedDate: "2021-03-24" },
       { title: "【マイクラ】巨大ドット絵を建築！！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=eymnX-JI8Zc", publishedDate: "2021-03-25" },
-      { title: "【マイクラ】巨大ドット絵を建築！！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=FZj32UQsF8Y", publishedDate: "2021-03-25" },
-      { title: "【マイクラ】初めてのドット絵！今日で完成！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=cp7Ycj1PE9I", publishedDate: "2021-03-29" },
-      { title: "【マイクラ】巨大建築の準備をまったりしよう！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=lcvSgblcG4A", publishedDate: "2021-04-25" },
-      { title: "【マイクラ】はい。【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=DPb638J0oz0", publishedDate: "2021-04-26" },
-      { title: "【MINECRAFT】ゆっくり巨大建築しようやぁ【桐生ココ】", url: "https://www.youtube.com/watch?v=GR83g-cXfRI", publishedDate: "2021-05-03" },
-      { title: "【MINECRAFT】巨大YAGOO完成目指すんじゃぁあ【桐生ココ】", url: "https://www.youtube.com/watch?v=VtJaDPoagGM", publishedDate: "2021-05-04" }
+      { title: "【マイクラ】巨大ドット絵を建築！！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=FZj32UQsF8Y", publishedDate: "2021-03-26" },
+      { title: "【マイクラ】初めてのドット絵！今日で完成！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=cp7Ycj1PE9I", publishedDate: "2021-03-30" },
+      { title: "【マイクラ】巨大建築の準備をまったりしよう！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=lcvSgblcG4A", publishedDate: "2021-04-26" },
+      { title: "【マイクラ】はい。【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=DPb638J0oz0", publishedDate: "2021-04-27" },
+      { title: "【MINECRAFT】ゆっくり巨大建築しようやぁ【桐生ココ】", url: "https://www.youtube.com/watch?v=GR83g-cXfRI", publishedDate: "2021-05-04" },
+      { title: "【MINECRAFT】巨大YAGOO完成目指すんじゃぁあ【桐生ココ】", url: "https://www.youtube.com/watch?v=VtJaDPoagGM", publishedDate: "2021-05-05" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6401,7 +6401,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【ホラーゲーム】DAT HOUSE ON THE HILL 【#桐生ココ】", url: "https://www.youtube.com/watch?v=na11tWnBVHU", publishedDate: "2020-12-17" }
+      { title: "【ホラーゲーム】DAT HOUSE ON THE HILL 【#桐生ココ】", url: "https://www.youtube.com/watch?v=na11tWnBVHU", publishedDate: "2020-12-18" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6414,7 +6414,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "single",
     videos: [
-      { title: "[7days to die] かかってこい超難関クエスト！ [桐生ココ]", url: "https://www.youtube.com/watch?v=jognpOE6BVw", publishedDate: "2020-12-26" }
+      { title: "[7days to die] かかってこい超難関クエスト！ [桐生ココ]", url: "https://www.youtube.com/watch?v=jognpOE6BVw", publishedDate: "2020-12-27" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6427,8 +6427,8 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【初心者雀士ココ】近代麻雀玄武杯、優勝する【龍が如く4©SEGA】", url: "https://www.youtube.com/watch?v=0vPy9nkf8l4", publishedDate: "2021-01-11" },
-      { title: "【初心者雀士ココ】近代麻雀玄武杯、1位とるまでやめられない【龍が如く4©SEGA】", url: "https://www.youtube.com/watch?v=_vZSOSkOuyg", publishedDate: "2021-01-20" }
+      { title: "【初心者雀士ココ】近代麻雀玄武杯、優勝する【龍が如く4©SEGA】", url: "https://www.youtube.com/watch?v=0vPy9nkf8l4", publishedDate: "2021-01-12" },
+      { title: "【初心者雀士ココ】近代麻雀玄武杯、1位とるまでやめられない【龍が如く4©SEGA】", url: "https://www.youtube.com/watch?v=_vZSOSkOuyg", publishedDate: "2021-01-21" }
     ],
     note: "再生リスト未収録の別企画(近代麻雀玄武杯)の補完登録",
     addedDate: "2026-11-27",
@@ -6444,7 +6444,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "コメントの指示に2時間絶対服従したらこうなった【#桐生ココ】", url: "https://www.youtube.com/watch?v=aSDdkqpPsdE", publishedDate: "2021-01-29" },
+      { title: "コメントの指示に2時間絶対服従したらこうなった【#桐生ココ】", url: "https://www.youtube.com/watch?v=aSDdkqpPsdE", publishedDate: "2021-01-30" },
       { title: "【マイクラ】3時間コメントの指示だけで動いたらどこまでいける⁉【指示クラ】", url: "https://www.youtube.com/watch?v=SyyEyLSCL64", publishedDate: "2021-01-30" },
       { title: "MINECRAFT FOR BACKSEATERS [指示厨クラフト]", url: "https://www.youtube.com/watch?v=T0MFrKxRdKo", publishedDate: "2021-02-13" }
     ],
@@ -6459,7 +6459,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "single",
     videos: [
-      { title: "🔴SUPERLIMINAL♙ 桐生ココ/ホロライブ", url: "https://www.youtube.com/watch?v=E3M6nvk_hO0", publishedDate: "2021-02-03" }
+      { title: "🔴SUPERLIMINAL♙ 桐生ココ/ホロライブ", url: "https://www.youtube.com/watch?v=E3M6nvk_hO0", publishedDate: "2021-02-04" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6472,8 +6472,8 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "[マイクラ]うさ建⛏️初出勤✨My First day at WERK⛏️[桐生ココ]", url: "https://www.youtube.com/watch?v=Ezs9kJI8f90", publishedDate: "2021-02-23" },
-      { title: "[マイクラ]うさ建⛏️続・地下労働⛏️[桐生ココ]", url: "https://www.youtube.com/watch?v=SerXt3Xk250", publishedDate: "2021-03-08" },
+      { title: "[マイクラ]うさ建⛏️初出勤✨My First day at WERK⛏️[桐生ココ]", url: "https://www.youtube.com/watch?v=Ezs9kJI8f90", publishedDate: "2021-02-24" },
+      { title: "[マイクラ]うさ建⛏️続・地下労働⛏️[桐生ココ]", url: "https://www.youtube.com/watch?v=SerXt3Xk250", publishedDate: "2021-03-09" },
       { title: "【マイクラ】うさ建新入社員の便所労働【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=cS-p7qaayGE", publishedDate: "2021-04-06" },
       { title: "【マイクラ】寝ながら　さぎょ　おしずかに", url: "https://www.youtube.com/watch?v=4LQLRQPuZMM", publishedDate: "2021-04-18" },
       { title: "【マイクラ】うさ建出勤！べんじょ！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=AJK9MVMVP_s", publishedDate: "2021-05-24" }
@@ -6489,9 +6489,9 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "MY FIRST EVER MARIO🍄マジガチ初見マリオ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=WOoQzNWaqTY", publishedDate: "2021-02-27" },
-      { title: "初見マリオだけどWORLD2を乗り越えたい【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=3haunPebls8", publishedDate: "2021-03-01" },
-      { title: "【マリオ】４面クリア目指すんだ！！桐生ココ/ホロライブ", url: "https://www.youtube.com/watch?v=69ZUKNoN_Eo", publishedDate: "2021-04-03" },
+      { title: "MY FIRST EVER MARIO🍄マジガチ初見マリオ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=WOoQzNWaqTY", publishedDate: "2021-02-28" },
+      { title: "初見マリオだけどWORLD2を乗り越えたい【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=3haunPebls8", publishedDate: "2021-03-02" },
+      { title: "【マリオ】４面クリア目指すんだ！！桐生ココ/ホロライブ", url: "https://www.youtube.com/watch?v=69ZUKNoN_Eo", publishedDate: "2021-04-04" },
       { title: "【マリオ】6面クリアやるぞぉぉぉぉ！！桐生ココ/ホロライブ", url: "https://www.youtube.com/watch?v=MuLHTdfUjiU", publishedDate: "2021-04-07" }
     ],
     note: "専用再生リストなし",
@@ -6505,7 +6505,7 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "single",
     videos: [
-      { title: "【龍が如く7インターナショナル】本日発売！早速プレイしてみる！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=Aj11HLWkKg0", publishedDate: "2021-03-02" }
+      { title: "【龍が如く7インターナショナル】本日発売！早速プレイしてみる！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=Aj11HLWkKg0", publishedDate: "2021-03-03" }
     ],
     note: "本人の再生リスト「桐生ココが如く！龍が如く７！！」未収録分の補完登録",
     addedDate: "2026-11-27",
@@ -6521,9 +6521,9 @@ const STANDALONE_PLAYS = [
     genre: "racing",
     format: "multi",
     videos: [
-      { title: "【マリオカート8DX】はじめてだから姫プしろ【視聴者参加型】桐生ココ", url: "https://www.youtube.com/watch?v=-hvLAbkJYAU", publishedDate: "2021-03-08" },
+      { title: "【マリオカート8DX】はじめてだから姫プしろ【視聴者参加型】桐生ココ", url: "https://www.youtube.com/watch?v=-hvLAbkJYAU", publishedDate: "2021-03-09" },
       { title: "みんなが頑張って私を1位にするマリオカート8DX", url: "https://www.youtube.com/watch?v=oteljbr-jUs", publishedDate: "2021-03-13" },
-      { title: "【マリオカート8DX】視聴者参加型！3位以内目指す！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=_bpxBguuIEs", publishedDate: "2021-05-25" }
+      { title: "【マリオカート8DX】視聴者参加型！3位以内目指す！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=_bpxBguuIEs", publishedDate: "2021-05-26" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6536,9 +6536,9 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "multi",
     videos: [
-      { title: "初心者ドラゴン娘、ウマ娘トレーナーデビュー！！！", url: "https://www.youtube.com/watch?v=EmBycwxevI8", publishedDate: "2021-03-13" },
-      { title: "【ミホノブルボン】ミ゛ホ゛ノ゛フ゛ル゛ホ゛ン゛ッ【ミホノブルボン】", url: "https://www.youtube.com/watch?v=sr4iFhvz5Ls", publishedDate: "2021-03-18" },
-      { title: "【ウマ娘】ナリタブライアンを神引き＆初育成！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=sZSt0B7PaqQ", publishedDate: "2021-05-22" }
+      { title: "初心者ドラゴン娘、ウマ娘トレーナーデビュー！！！", url: "https://www.youtube.com/watch?v=EmBycwxevI8", publishedDate: "2021-03-14" },
+      { title: "【ミホノブルボン】ミ゛ホ゛ノ゛フ゛ル゛ホ゛ン゛ッ【ミホノブルボン】", url: "https://www.youtube.com/watch?v=sr4iFhvz5Ls", publishedDate: "2021-03-19" },
+      { title: "【ウマ娘】ナリタブライアンを神引き＆初育成！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=sZSt0B7PaqQ", publishedDate: "2021-05-23" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6565,24 +6565,24 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【 MONSTER HUNTER RISE 】太古のハンター蘇る【 桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=qGVmLyBo2HI", publishedDate: "2021-03-26" },
-      { title: "【モンハンRISE】コラボに向けて古の知識を更新せよ！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=gpsAazLejEY", publishedDate: "2021-04-05" },
+      { title: "【モンハンRISE】コラボに向けて古の知識を更新せよ！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=gpsAazLejEY", publishedDate: "2021-04-06" },
       { title: "【Monster Hunter RISE】いにしえプレイ更新中【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=MI2viqJb9us", publishedDate: "2021-04-08" },
       { title: "【モンハンRISE】里クエガンガンすすめる！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=L8Q4PfhDIlA", publishedDate: "2021-04-09" },
-      { title: "【モンハンRISE】最終学歴MHP3のいにしえプレイ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=RtY7ayP-n3M", publishedDate: "2021-04-10" },
-      { title: "【モンハンライズ】オフ狩り行こうぜ！！！！【桐生ココ/白上フブキ/アキロゼ/角巻わため】", url: "https://www.youtube.com/watch?v=MgyBFCj-XBU", publishedDate: "2021-04-12" },
+      { title: "【モンハンRISE】最終学歴MHP3のいにしえプレイ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=RtY7ayP-n3M", publishedDate: "2021-04-11" },
+      { title: "【モンハンライズ】オフ狩り行こうぜ！！！！【桐生ココ/白上フブキ/アキロゼ/角巻わため】", url: "https://www.youtube.com/watch?v=MgyBFCj-XBU", publishedDate: "2021-04-13" },
       { title: "【モンハンライズ】上位モンスターきたあああ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=fXmJlXeMdXM", publishedDate: "2021-04-13" },
       { title: "【モンハンライズ】上位装備がないときつい【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=X4w883zT8Js", publishedDate: "2021-04-15" },
       { title: "【モンハンライズ】目指せ全身上位装備！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=EG1N7RqOhQA", publishedDate: "2021-04-16" },
       { title: "【かなココ】上位モンスター狩りに行こうぜ！【ししらみ】", url: "https://www.youtube.com/watch?v=slHzt7mCLY8", publishedDate: "2021-04-20" },
       { title: "【モンハンライズ】強く、なる！【ノエココかなるし】", url: "https://www.youtube.com/watch?v=20d7-LNaqcY", publishedDate: "2021-04-21" },
-      { title: "【モンハンライズ】★7チャレンジだぁ！！！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=7LIs0PjbT4g", publishedDate: "2021-04-27" },
+      { title: "【モンハンライズ】★7チャレンジだぁ！！！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=7LIs0PjbT4g", publishedDate: "2021-04-28" },
       { title: "【モンハンライズ】アプデ後初プレイ★HR上げたい【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=IBNuaGdlJzE", publishedDate: "2021-05-01" },
       { title: "【モンハンライズ】急務！コラボまでにHRを上げろ！！", url: "https://www.youtube.com/watch?v=7qbGxzHCJAQ", publishedDate: "2021-05-02" },
-      { title: "【かなココししラミ】みんなでたのしく！【桐生ココ視点】", url: "https://www.youtube.com/watch?v=EXOXmwVpu64", publishedDate: "2021-05-02" },
+      { title: "【かなココししラミ】みんなでたのしく！【桐生ココ視点】", url: "https://www.youtube.com/watch?v=EXOXmwVpu64", publishedDate: "2021-05-03" },
       { title: "【モンハンライズ】4期生みんなで狩りだぁ【桐生ココ視点】", url: "https://www.youtube.com/watch?v=N264SgsxeX0", publishedDate: "2021-05-05" },
-      { title: "【モンハンライズ】アプデきた！超初見バルファルク狩りじゃ！！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=v8g_rPCaaic", publishedDate: "2021-05-29" },
+      { title: "【モンハンライズ】アプデきた！超初見バルファルク狩りじゃ！！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=v8g_rPCaaic", publishedDate: "2021-05-30" },
       { title: "【モンハンライズ】#かなココとモンハン　視聴者参加型狩り！【桐生ココ/天音かなた】", url: "https://www.youtube.com/watch?v=eowuilXIdGo", publishedDate: "2021-06-01" },
-      { title: "【モンハンライズ】狩りだ狩りだ狩りだーー！【#バカタレドラゴンズ】", url: "https://www.youtube.com/watch?v=0Rm8uKYa51w", publishedDate: "2021-06-07" }
+      { title: "【モンハンライズ】狩りだ狩りだ狩りだーー！【#バカタレドラゴンズ】", url: "https://www.youtube.com/watch?v=0Rm8uKYa51w", publishedDate: "2021-06-08" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6595,8 +6595,8 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "multi",
     videos: [
-      { title: "【影廊】逃げろ！！！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=3ZBATHjvnK8", publishedDate: "2021-04-08" },
-      { title: "【影廊】逃　 げ　 る【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=Az2PjLiGLH4", publishedDate: "2021-04-16" }
+      { title: "【影廊】逃げろ！！！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=3ZBATHjvnK8", publishedDate: "2021-04-09" },
+      { title: "【影廊】逃　 げ　 る【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=Az2PjLiGLH4", publishedDate: "2021-04-17" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6609,8 +6609,8 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【slither.io】初めてのミミズびよーーーーーーーーん【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=p33MZpAIfAA", publishedDate: "2021-05-07" },
-      { title: "【slither.io】へたくそミミズ道🐉長さ1万耐久【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=h0spe3scsOM", publishedDate: "2021-05-18" }
+      { title: "【slither.io】初めてのミミズびよーーーーーーーーん【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=p33MZpAIfAA", publishedDate: "2021-05-08" },
+      { title: "【slither.io】へたくそミミズ道🐉長さ1万耐久【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=h0spe3scsOM", publishedDate: "2021-05-19" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6623,9 +6623,9 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "multi",
     videos: [
-      { title: "【あつまれどうぶつの森】初めての無人島？生活！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=hgIhAh72zJs", publishedDate: "2021-05-16" },
-      { title: "【あつまれどうぶつの森】今日で5000マイル返済ッ！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=H6S4Jr2oA2A", publishedDate: "2021-05-17" },
-      { title: "【あつまれどうぶつの森】マイホームでさらに借金生活ぅぅ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=ShtOgoWj7_4", publishedDate: "2021-05-27" }
+      { title: "【あつまれどうぶつの森】初めての無人島？生活！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=hgIhAh72zJs", publishedDate: "2021-05-17" },
+      { title: "【あつまれどうぶつの森】今日で5000マイル返済ッ！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=H6S4Jr2oA2A", publishedDate: "2021-05-18" },
+      { title: "【あつまれどうぶつの森】マイホームでさらに借金生活ぅぅ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=ShtOgoWj7_4", publishedDate: "2021-05-28" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6638,7 +6638,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【犬鳴トンネル】げぼこわホラゲ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=PV8s0vkBvNM", publishedDate: "2021-05-21" }
+      { title: "【犬鳴トンネル】げぼこわホラゲ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=PV8s0vkBvNM", publishedDate: "2021-05-22" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6651,7 +6651,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【君・・・】マッチングアプリで出会い厨してみた【写真と違わない？】桐生ココ", url: "https://www.youtube.com/watch?v=ulEXGKj4ioI", publishedDate: "2021-05-28" }
+      { title: "【君・・・】マッチングアプリで出会い厨してみた【写真と違わない？】桐生ココ", url: "https://www.youtube.com/watch?v=ulEXGKj4ioI", publishedDate: "2021-05-29" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6665,9 +6665,9 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【マイクラ】ウサ建夏祭りの準備をしなきゃぁ！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=2ds6W8tK3Ns", publishedDate: "2021-06-03" },
-      { title: "【Minecraft】ウサ建屋台🍉初めての旗づくり！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=jS3AsDT0M7Q", publishedDate: "2021-06-04" },
+      { title: "【Minecraft】ウサ建屋台🍉初めての旗づくり！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=jS3AsDT0M7Q", publishedDate: "2021-06-05" },
       { title: "【マイクラ】高みの見物台をスピード作成！ #うさ建ステージリレー【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=4U8bLa6egiU", publishedDate: "2021-06-24" },
-      { title: "【マイクラ】#うさ建夏祭り 何も考えずに楽しもう！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=a_Z5MobpBJo", publishedDate: "2021-06-27" }
+      { title: "【マイクラ】#うさ建夏祭り 何も考えずに楽しもう！【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=a_Z5MobpBJo", publishedDate: "2021-06-28" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6680,7 +6680,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【いただきストリートDQ＆FF】わちゃわちゃ資産争奪戦！【#アキるしかなココ】", url: "https://www.youtube.com/watch?v=IpeQYlRdDko", publishedDate: "2021-06-06" },
+      { title: "【いただきストリートDQ＆FF】わちゃわちゃ資産争奪戦！【#アキるしかなココ】", url: "https://www.youtube.com/watch?v=IpeQYlRdDko", publishedDate: "2021-06-07" },
       { title: "【いただきストリートDQ＆FF】覚悟ッ！🎲破産覚悟のガチぼこ再戦！💰【#アキるしかなココ】", url: "https://www.youtube.com/watch?v=jB48OrSwapc", publishedDate: "2021-06-22" }
     ],
     note: "専用再生リストなし",
@@ -6695,8 +6695,8 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【マイクラ】4期生ピクセルアート！💗思い出を作ろう💗【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=tzXmZIEfJn4", publishedDate: "2021-06-10" },
-      { title: "【マイクラ】4期生ピクセル作り💗わためぇ💗【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=_cv1CwIkGxQ", publishedDate: "2021-06-13" },
-      { title: "【マイクラ】思い出のピクセルアートすすめましょ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=Hax9u8qPpB8", publishedDate: "2021-06-20" }
+      { title: "【マイクラ】4期生ピクセル作り💗わためぇ💗【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=_cv1CwIkGxQ", publishedDate: "2021-06-14" },
+      { title: "【マイクラ】思い出のピクセルアートすすめましょ【桐生ココ/ホロライブ】", url: "https://www.youtube.com/watch?v=Hax9u8qPpB8", publishedDate: "2021-06-21" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6735,7 +6735,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "single",
     videos: [
-      { title: "【マイクラ】最後の4期コラボ🐉楽しもう！【＃ほろふぉーす】", url: "https://www.youtube.com/watch?v=3McazDzNuO4", publishedDate: "2021-06-30" }
+      { title: "【マイクラ】最後の4期コラボ🐉楽しもう！【＃ほろふぉーす】", url: "https://www.youtube.com/watch?v=3McazDzNuO4", publishedDate: "2021-07-01" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-27"
@@ -6748,15 +6748,15 @@ const STANDALONE_PLAYS = [
     genre: "racing",
     format: "multi",
     videos: [
-      { title: "【鬼畜】キノコが出るたびにテンションが上がるマリオカート8 with えーちゃん", url: "https://www.youtube.com/watch?v=mj9-GDUwDuk", publishedDate: "2018-12-30" },
-      { title: "【耐久】マリオカート8DXで『２連続１位』取れるまで終われない！【湊あくあ/絶対優勝卍】", url: "https://www.youtube.com/watch?v=GW_-YuCQCDE", publishedDate: "2019-11-09" },
+      { title: "【鬼畜】キノコが出るたびにテンションが上がるマリオカート8 with えーちゃん", url: "https://www.youtube.com/watch?v=mj9-GDUwDuk", publishedDate: "2018-12-31" },
+      { title: "【耐久】マリオカート8DXで『２連続１位』取れるまで終われない！【湊あくあ/絶対優勝卍】", url: "https://www.youtube.com/watch?v=GW_-YuCQCDE", publishedDate: "2019-11-10" },
       { title: "【 #ホロライブ杯 】目指すは『優勝』、ただそれだけ！【湊あくあ/絶対優勝卍】", url: "https://www.youtube.com/watch?v=23y5h8kQsv8", publishedDate: "2019-11-10" },
       { title: "【神回？】１位の時以外しゃべれないマリオカート8DX【湊あくあ/卍解】", url: "https://www.youtube.com/watch?v=uEZUH76Y32s", publishedDate: "2019-12-08" },
-      { title: "【決戦】行くぞ！一位の時以外しゃべれないマリオカート８DXだ！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=bRSiYWNsdpk", publishedDate: "2020-04-02" },
+      { title: "【決戦】行くぞ！一位の時以外しゃべれないマリオカート８DXだ！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=bRSiYWNsdpk", publishedDate: "2020-04-03" },
       { title: "【マリオカート8DX】湊あくあ杯開催！私に勝てる人おるうう？？（）【視聴者参加型】", url: "https://www.youtube.com/watch?v=PuCcwoQIM-I", publishedDate: "2020-08-06" },
       { title: "【マリオカート8DX】一位以外だと・・顔が・・おっきくなってしまうらしいッ・・！", url: "https://www.youtube.com/watch?v=EH2ng9Hxsqc", publishedDate: "2020-09-30" },
-      { title: "【マリオカート8DX】第一回湊あくあコソ練選手権会場【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pxzwceVuLk4", publishedDate: "2022-01-04" },
-      { title: "【#ホロお正月CUP2022】予選Bブロック！つよ杯いくぞ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=T0W2zNs8-Ns", publishedDate: "2022-01-06" }
+      { title: "【マリオカート8DX】第一回湊あくあコソ練選手権会場【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pxzwceVuLk4", publishedDate: "2022-01-05" },
+      { title: "【#ホロお正月CUP2022】予選Bブロック！つよ杯いくぞ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=T0W2zNs8-Ns", publishedDate: "2022-01-07" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -6782,7 +6782,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【夜勤事件】クリア耐久！流行りに乗り遅れたメイド、それでも見てくれますか・・？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qFOafAWSrSw", publishedDate: "2020-03-05" }
+      { title: "【夜勤事件】クリア耐久！流行りに乗り遅れたメイド、それでも見てくれますか・・？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qFOafAWSrSw", publishedDate: "2020-03-06" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -6823,13 +6823,13 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【復活のスマブラSP】VS視聴者『40連戦』全員まとめてかかってこい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Ajnxmj0GcoM", publishedDate: "2020-05-23" },
-      { title: "【スマブラSP】地 獄 の １ ０ ０ 人 組 手 【かかってこい】", url: "https://www.youtube.com/watch?v=sNY_e8_u-nk", publishedDate: "2020-08-04" },
+      { title: "【復活のスマブラSP】VS視聴者『40連戦』全員まとめてかかってこい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Ajnxmj0GcoM", publishedDate: "2020-05-24" },
+      { title: "【スマブラSP】地 獄 の １ ０ ０ 人 組 手 【かかってこい】", url: "https://www.youtube.com/watch?v=sNY_e8_u-nk", publishedDate: "2020-08-05" },
       { title: "【負けたら即終了】スマブラ！修行してきたので絶対に負けません。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=I5ohnxw-hnk", publishedDate: "2020-10-02" },
       { title: "【スマブラSP】スティーブ参戦！緊急！湊あくあ杯開催だああ！！【視聴者参加型】", url: "https://www.youtube.com/watch?v=c3D4CHDd5Yo", publishedDate: "2020-10-14" },
       { title: "【スマブラSP】視聴者参加型！強くなった私に勝てる人おる～？？？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=rxRfGL7lAro", publishedDate: "2020-11-07" },
-      { title: "【Super Smash Bros】視聴者参加型！『VIP』の私にかかってこい！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=LgXrX_TgQ2k", publishedDate: "2020-12-11" },
-      { title: "【スマブラSP】ついに来た！新キャラ『セフィロス』でVIP目指すっ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Go2JRGbhlE0", publishedDate: "2020-12-18" }
+      { title: "【Super Smash Bros】視聴者参加型！『VIP』の私にかかってこい！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=LgXrX_TgQ2k", publishedDate: "2020-12-12" },
+      { title: "【スマブラSP】ついに来た！新キャラ『セフィロス』でVIP目指すっ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Go2JRGbhlE0", publishedDate: "2020-12-19" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -6868,7 +6868,7 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "single",
     videos: [
-      { title: "【負けない】今話題の！ロリダークソウルをクリアまで！！【Little Witch Nobeta/湊あくあ】", url: "https://www.youtube.com/watch?v=J-qsc-0_aUQ", publishedDate: "2020-07-05" }
+      { title: "【負けない】今話題の！ロリダークソウルをクリアまで！！【Little Witch Nobeta/湊あくあ】", url: "https://www.youtube.com/watch?v=J-qsc-0_aUQ", publishedDate: "2020-07-06" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -6881,7 +6881,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "single",
     videos: [
-      { title: "【 #ホロARK探検隊 】 復 活 の A R K 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=3ileSPonDXI", publishedDate: "2020-07-05" }
+      { title: "【 #ホロARK探検隊 】 復 活 の A R K 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=3ileSPonDXI", publishedDate: "2020-07-06" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -6909,9 +6909,9 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【Slither.io】世界一位です。（予言）", url: "https://www.youtube.com/watch?v=bj7AUQGm0D8", publishedDate: "2020-07-19" },
+      { title: "【Slither.io】世界一位です。（予言）", url: "https://www.youtube.com/watch?v=bj7AUQGm0D8", publishedDate: "2020-07-20" },
       { title: "【世界一位】このゲームには必勝法がある【Slither.io】", url: "https://www.youtube.com/watch?v=ug-J1RPVK6k", publishedDate: "2020-07-30" },
-      { title: "【slither.io】深夜ゲリラ！みてみて！私がミミズ界のNo.1！！（願望）【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=16-RbPbKruw", publishedDate: "2020-11-09" },
+      { title: "【slither.io】深夜ゲリラ！みてみて！私がミミズ界のNo.1！！（願望）【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=16-RbPbKruw", publishedDate: "2020-11-10" },
       { title: "【slither.io】I AM MIMIZU!!!!No.1になる!!!!!!!!!!【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=fCJPjgYH0V0", publishedDate: "2020-11-11" }
     ],
     note: "専用再生リストなし",
@@ -6925,7 +6925,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【雀魂】『人生初役満』or『+15万点』するまで終われない麻雀部", url: "https://www.youtube.com/watch?v=dI_ND573rKM", publishedDate: "2020-07-20" }
+      { title: "【雀魂】『人生初役満』or『+15万点』するまで終われない麻雀部", url: "https://www.youtube.com/watch?v=dI_ND573rKM", publishedDate: "2020-07-21" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -6953,7 +6953,7 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "感謝と涙のホラーゲーム", url: "https://www.youtube.com/watch?v=7kGw1NU9a58", publishedDate: "2020-07-23" },
       { title: "【#湊あくあ24h最終回】極限状態…。突発ホラーでラストまで走り抜ける！", url: "https://www.youtube.com/watch?v=kmdHuz0fu08", publishedDate: "2020-08-09" },
-      { title: "【耐久】影廊クリアするまで終われない【湊あくあ/紫咲シオン】", url: "https://www.youtube.com/watch?v=C_GoaHrPVWc", publishedDate: "2020-09-10" }
+      { title: "【耐久】影廊クリアするまで終われない【湊あくあ/紫咲シオン】", url: "https://www.youtube.com/watch?v=C_GoaHrPVWc", publishedDate: "2020-09-11" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -6966,7 +6966,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【幽霊列車】う゛あ゛あ゛あ゛あ゛あ゛【in本社スタジオ】", url: "https://www.youtube.com/watch?v=I5sAMerT5to", publishedDate: "2020-07-27" }
+      { title: "【幽霊列車】う゛あ゛あ゛あ゛あ゛あ゛【in本社スタジオ】", url: "https://www.youtube.com/watch?v=I5sAMerT5to", publishedDate: "2020-07-28" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -6979,7 +6979,7 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "single",
     videos: [
-      { title: "【The Elder Scrolls V: Skyrim】完全初見！メイド、冒険の旅に出る！", url: "https://www.youtube.com/watch?v=hcu8HMk-Zro", publishedDate: "2020-07-30" }
+      { title: "【The Elder Scrolls V: Skyrim】完全初見！メイド、冒険の旅に出る！", url: "https://www.youtube.com/watch?v=hcu8HMk-Zro", publishedDate: "2020-07-31" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -6992,10 +6992,10 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【Jump King】ク リ ア 耐 久 ｜最 強 の 鬼 畜 ゲ ー ム", url: "https://www.youtube.com/watch?v=qFcisTLgkMY", publishedDate: "2020-07-31" },
-      { title: "【Jump King】ク リ ア 耐 久 ｜最 強 の 鬼 畜 ゲ ー ム 【二枠目】", url: "https://www.youtube.com/watch?v=E0ptngGsd04", publishedDate: "2020-07-31" },
-      { title: "【Jump King】執 念 で ク リ ア を 目 指 す ", url: "https://www.youtube.com/watch?v=vnvny8RdU6U", publishedDate: "2020-08-01" },
-      { title: "【耐久】Jump King｜今日こそ絶対にクリアしてみせる！", url: "https://www.youtube.com/watch?v=It9gNijCFWM", publishedDate: "2020-08-01" }
+      { title: "【Jump King】ク リ ア 耐 久 ｜最 強 の 鬼 畜 ゲ ー ム", url: "https://www.youtube.com/watch?v=qFcisTLgkMY", publishedDate: "2020-08-01" },
+      { title: "【Jump King】ク リ ア 耐 久 ｜最 強 の 鬼 畜 ゲ ー ム 【二枠目】", url: "https://www.youtube.com/watch?v=E0ptngGsd04", publishedDate: "2020-08-01" },
+      { title: "【Jump King】執 念 で ク リ ア を 目 指 す  | リ ベ ン ジ 【三枠目】", url: "https://www.youtube.com/watch?v=vnvny8RdU6U", publishedDate: "2020-08-02" },
+      { title: "【耐久】Jump King｜今日こそ絶対にクリアしてみせる！", url: "https://www.youtube.com/watch?v=It9gNijCFWM", publishedDate: "2020-08-02" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7008,7 +7008,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【空気読み】Japanese 空気めっちゃ読める陰キャ 【湊あくあ】", url: "https://www.youtube.com/watch?v=OCS2aYnErMo", publishedDate: "2020-08-02" }
+      { title: "【空気読み】Japanese 空気めっちゃ読める陰キャ 【湊あくあ】", url: "https://www.youtube.com/watch?v=OCS2aYnErMo", publishedDate: "2020-08-03" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7021,7 +7021,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【アソビ大全】はしゃげ！深夜、それは私たち『大人』の時間・・・・。【#湊あくあ24h】", url: "https://www.youtube.com/watch?v=PF5BjcnHrJU", publishedDate: "2020-08-08" },
+      { title: "【アソビ大全】はしゃげ！深夜、それは私たち『大人』の時間・・・・。【#湊あくあ24h】", url: "https://www.youtube.com/watch?v=PF5BjcnHrJU", publishedDate: "2020-08-09" },
       { title: "【闇のゲーム】負ける度に体が消えていく地獄のアソビ大全【負けない】", url: "https://www.youtube.com/watch?v=RwNZbBbGM50", publishedDate: "2020-08-11" },
       { title: "【突発コラボ】あくあマリンの絆？アソビ大全にそんなものはないんだよ！！【湊あくあ/宝鐘マリン】", url: "https://www.youtube.com/watch?v=dADPFSV_f-k", publishedDate: "2020-08-13" },
       { title: "【#あくおか真剣勝負】デートをかけた本気の戦い【湊あくあ/猫又おかゆ】", url: "https://www.youtube.com/watch?v=4cWokwztucQ", publishedDate: "2023-04-26" },
@@ -7055,9 +7055,9 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【Fall Guys】絶対に一位になる！！超最新ふにゃふにゃバトロワ！！【湊あくあ】", url: "https://www.youtube.com/watch?v=hvez5OoZ_FA", publishedDate: "2020-08-13" },
-      { title: "【FallGuys】大乱闘！？一位になるまで終わらない！負けない！！【湊あくあ】", url: "https://www.youtube.com/watch?v=G78DLSUPG_M", publishedDate: "2020-08-17" },
+      { title: "【FallGuys】大乱闘！？一位になるまで終わらない！負けない！！【湊あくあ】", url: "https://www.youtube.com/watch?v=G78DLSUPG_M", publishedDate: "2020-08-18" },
       { title: "【FallGuys】制限時間は３時間！チャンピオン取りまくるぞおおお！！", url: "https://www.youtube.com/watch?v=snh4iou-dfM", publishedDate: "2020-08-18" },
-      { title: "【FallGuys】負けたら即罰ゲーム！？自らを追い込んで強くなれ！地獄の激辛バトル🔥", url: "https://www.youtube.com/watch?v=tpPlNHgfUdk", publishedDate: "2020-09-03" }
+      { title: "【FallGuys】負けたら即罰ゲーム！？自らを追い込んで強くなれ！地獄の激辛バトル🔥", url: "https://www.youtube.com/watch?v=tpPlNHgfUdk", publishedDate: "2020-09-04" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7070,7 +7070,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【夏の終わり】新居とうちゃーーく！……え？ここ…事故物件…？【恐怖の始まり】", url: "https://www.youtube.com/watch?v=8KZwT1JOkJ4", publishedDate: "2020-08-27" }
+      { title: "【夏の終わり】新居とうちゃーーく！……え？ここ…事故物件…？【恐怖の始まり】", url: "https://www.youtube.com/watch?v=8KZwT1JOkJ4", publishedDate: "2020-08-28" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7140,9 +7140,9 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【スマブラSP】私と！マイクラと！人生初のVIPの景色！！【目指して一日目】", url: "https://www.youtube.com/watch?v=hn0zlzVoGJk", publishedDate: "2020-10-15" },
-      { title: "【スマブラSP】修行してきた！心も体もエンダーマン！！【VIPちゃれんじ2日目】", url: "https://www.youtube.com/watch?v=Mo6aKZrIeuI", publishedDate: "2020-10-26" },
-      { title: "【スマブラSP】あくあクラウドで本気でVIPいく！【VIPちゃれんじ3日目】", url: "https://www.youtube.com/watch?v=78_zDeMaz7w", publishedDate: "2020-11-02" },
-      { title: "【スマブラSP】ガチ耐久！『VIP』になるまでおわらないいいい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=w5XB0tXLsng", publishedDate: "2020-11-14" }
+      { title: "【スマブラSP】修行してきた！心も体もエンダーマン！！【VIPちゃれんじ2日目】", url: "https://www.youtube.com/watch?v=Mo6aKZrIeuI", publishedDate: "2020-10-27" },
+      { title: "【スマブラSP】あくあクラウドで本気でVIPいく！【VIPちゃれんじ3日目】", url: "https://www.youtube.com/watch?v=78_zDeMaz7w", publishedDate: "2020-11-03" },
+      { title: "【スマブラSP】ガチ耐久！『VIP』になるまでおわらないいいい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=w5XB0tXLsng", publishedDate: "2020-11-15" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7168,9 +7168,9 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【#雑ホロAmongUs】最強はこの私！宇 宙 人 狼 開 催 !!【湊あくあ視点/ホロライブ】", url: "https://www.youtube.com/watch?v=1PkWVn_p4TQ", publishedDate: "2020-10-27" },
+      { title: "【#雑ホロAmongUs】最強はこの私！宇 宙 人 狼 開 催 !!【湊あくあ視点/ホロライブ】", url: "https://www.youtube.com/watch?v=1PkWVn_p4TQ", publishedDate: "2020-10-28" },
       { title: "【#ポンホロAmongUs】IQ5000！これが陰キャの底力！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=JkZOXpGdzCw", publishedDate: "2020-11-04" },
-      { title: "【#ホロハロウィンAmongUs】あの～・・・天気いいですね・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=T2Z_07i2LsE", publishedDate: "2021-10-31" },
+      { title: "【#ホロハロウィンAmongUs】あの～・・・天気いいですね・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=T2Z_07i2LsE", publishedDate: "2021-11-01" },
       { title: "【#ホロAmongUs】ｱｯﾄﾞﾓｯｺﾝﾁﾊ･･･！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1aC8sy9DjOI", publishedDate: "2024-06-04" }
     ],
     note: "専用再生リストなし",
@@ -7224,7 +7224,7 @@ const STANDALONE_PLAYS = [
     genre: "fps",
     format: "single",
     videos: [
-      { title: "【CoD:MW】わっくわく！初めてのCampaignでうひょひょい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=WYVHM_3S22c", publishedDate: "2020-11-10" }
+      { title: "【CoD:MW】わっくわく！初めてのCampaignでうひょひょい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=WYVHM_3S22c", publishedDate: "2020-11-11" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7237,7 +7237,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【VISAGE】この屋敷…なんかおかしいよ…！？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=noTHD1YlKLM", publishedDate: "2020-11-11" }
+      { title: "【VISAGE】この屋敷…なんかおかしいよ…！？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=noTHD1YlKLM", publishedDate: "2020-11-12" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7263,7 +7263,7 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "single",
     videos: [
-      { title: "【Cooking Simulator】あなたの胃袋つかんじゃうぞ☆【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=mUCmIkyjnsw", publishedDate: "2020-11-26" }
+      { title: "【Cooking Simulator】あなたの胃袋つかんじゃうぞ☆【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=mUCmIkyjnsw", publishedDate: "2020-11-27" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7277,7 +7277,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【#おかころvsあくあマリン 】今宵は戦争だあああああ！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=NPHGv7uX3P0", publishedDate: "2020-12-02" },
-      { title: "【#おかころvsあくあマリン 】今宵は戦争だあああああ！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=n-R2FTtO1fk", publishedDate: "2020-12-02" }
+      { title: "【#おかころvsあくあマリン 】今宵は戦争だあああああ！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=n-R2FTtO1fk", publishedDate: "2020-12-03" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7290,7 +7290,7 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "single",
     videos: [
-      { title: "【マリオ64】完全初見！懐かしのマリオを一気にクリアする！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=dgLnduZt_oo", publishedDate: "2020-12-19" }
+      { title: "【マリオ64】完全初見！懐かしのマリオを一気にクリアする！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=dgLnduZt_oo", publishedDate: "2020-12-20" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7303,12 +7303,12 @@ const STANDALONE_PLAYS = [
     genre: "racing",
     format: "multi",
     videos: [
-      { title: "【深夜】95万人まで終わらない！本気のマリカ大会練習＾～＾【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=4_w_8mx3-3o", publishedDate: "2020-12-29" },
-      { title: "【マリカ8DX】あてぃし、しんや、がち、れんしゅう、！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=aUSGY1X6OA8", publishedDate: "2021-01-04" },
+      { title: "【深夜】95万人まで終わらない！本気のマリカ大会練習＾～＾【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=4_w_8mx3-3o", publishedDate: "2020-12-30" },
+      { title: "【マリカ8DX】あてぃし、しんや、がち、れんしゅう、！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=aUSGY1X6OA8", publishedDate: "2021-01-05" },
       { title: "【マリオカート8DX】修行【視聴者参加型】", url: "https://www.youtube.com/watch?v=-cCwhOW6sWo", publishedDate: "2021-01-07" },
-      { title: "【マリオカート8DX】本気の本気のガチ練習【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=agoz7sd1nGk", publishedDate: "2021-01-09" },
+      { title: "【マリオカート8DX】本気の本気のガチ練習【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=agoz7sd1nGk", publishedDate: "2021-01-10" },
       { title: "【#雑ホロ杯】大会前夜【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=oo56_BzlO3w", publishedDate: "2021-01-10" },
-      { title: "【大会前日】深夜の合同練習！#おかあくすば 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=jAQNkXzEgP0", publishedDate: "2021-01-10" },
+      { title: "【大会前日】深夜の合同練習！#おかあくすば 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=jAQNkXzEgP0", publishedDate: "2021-01-11" },
       { title: "【#ホロお正月CUP】予選【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=enMnSVOBAeE", publishedDate: "2021-01-11" },
       { title: "【#ホロお正月CUP】優勝祈願：決勝【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=cJVjD5Voh9k", publishedDate: "2021-01-11" }
     ],
@@ -7323,8 +7323,8 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【桃鉄耐久】目標は全国統一！？ひとりぼっちの100年戦争！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=oiBVIqhn034", publishedDate: "2021-01-02" },
-      { title: "【桃鉄耐久】目標は全国制覇！？ひとりぼっちの100年戦争…！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Tf3t9oVHrB4", publishedDate: "2021-01-03" }
+      { title: "【桃鉄耐久】目標は全国統一！？ひとりぼっちの100年戦争！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=oiBVIqhn034", publishedDate: "2021-01-03" },
+      { title: "【桃鉄耐久】目標は全国制覇！？ひとりぼっちの100年戦争…！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Tf3t9oVHrB4", publishedDate: "2021-01-04" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7337,7 +7337,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【Penguin/獄門ペンギン】なんかこのペンギン...ヤバくない！？！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=76ykVW5fiK8", publishedDate: "2021-01-19" }
+      { title: "【Penguin/獄門ペンギン】なんかこのペンギン...ヤバくない！？！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=76ykVW5fiK8", publishedDate: "2021-01-20" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7350,9 +7350,9 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "multi",
     videos: [
-      { title: "【ウマ娘 プリティーダービー】はじめてのウマ娘！やるよおおおおお！！【湊あくあ/馬】", url: "https://www.youtube.com/watch?v=xIxTMQNgQ3U", publishedDate: "2021-03-03" },
-      { title: "【ウマ娘】Aランク目指して！ゴルシとうまぴょい！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=4lAZUuNY7VQ", publishedDate: "2021-04-29" },
-      { title: "【ウマ娘】セイウンスカイとらぶらぶ温泉旅行♡【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Sywgq3l7ruk", publishedDate: "2021-06-11" }
+      { title: "【ウマ娘 プリティーダービー】はじめてのウマ娘！やるよおおおおお！！【湊あくあ/馬】", url: "https://www.youtube.com/watch?v=xIxTMQNgQ3U", publishedDate: "2021-03-04" },
+      { title: "【ウマ娘】Aランク目指して！ゴルシとうまぴょい！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=4lAZUuNY7VQ", publishedDate: "2021-04-30" },
+      { title: "【ウマ娘】セイウンスカイとらぶらぶ温泉旅行♡【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Sywgq3l7ruk", publishedDate: "2021-06-12" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7365,7 +7365,7 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "single",
     videos: [
-      { title: "はじめてのグランブルーファンタジー【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=DPS0ariCGBU", publishedDate: "2021-03-11" }
+      { title: "はじめてのグランブルーファンタジー【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=DPS0ariCGBU", publishedDate: "2021-03-12" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7391,11 +7391,11 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【MONSTER HUNTER RISE】最新作｜冒険の始まりだあああ！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=wtJj3CO_YR0", publishedDate: "2021-03-25" },
+      { title: "【MONSTER HUNTER RISE】最新作｜冒険の始まりだあああ！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=wtJj3CO_YR0", publishedDate: "2021-03-26" },
       { title: "【MONSTER HUNTER RISE】プロハンターへの道｜目標：上位【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=97DWg8tqo4M", publishedDate: "2021-03-27" },
       { title: "【MONSTER HUNTER RISE】プロハンターへの道｜上位到達編【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=sXnTgUkXqEE", publishedDate: "2021-03-28" },
       { title: "【 MONSTER HUNTER RISE 】行くぞ上位！出てこい！まだ見ぬモンスター！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=TDXBiMKQZpI", publishedDate: "2021-04-02" },
-      { title: "【 MONSTER HUNTER RISE 】初の視聴者参加型！いっしょに装備つくろおおおお！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=8QEhoC-DOjM", publishedDate: "2021-04-03" }
+      { title: "【 MONSTER HUNTER RISE 】初の視聴者参加型！いっしょに装備つくろおおおお！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=8QEhoC-DOjM", publishedDate: "2021-04-04" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7421,8 +7421,8 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "multi",
     videos: [
-      { title: "【BIOHAZARD 7】びびびびびび、びびってないし・・・？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=I3ryUDAz7kM", publishedDate: "2021-06-19" },
-      { title: "【BIOHAZARD 7】完全初見！絶対に叫ばない！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PiqfrGp8bQ8", publishedDate: "2021-06-20" }
+      { title: "【BIOHAZARD 7】びびびびびび、びびってないし・・・？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=I3ryUDAz7kM", publishedDate: "2021-06-20" },
+      { title: "【BIOHAZARD 7】完全初見！絶対に叫ばない！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PiqfrGp8bQ8", publishedDate: "2021-06-21" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7435,8 +7435,8 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "multi",
     videos: [
-      { title: "【BIOHAZARD 7】狂気のブラックジャック！？『21』【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=JO4QYfe4PI8", publishedDate: "2021-06-26" },
-      { title: "【耐久】本気で10人抜きする魂のブラックジャック『21 Survival+』", url: "https://www.youtube.com/watch?v=WEejHne5L6s", publishedDate: "2021-07-03" }
+      { title: "【BIOHAZARD 7】狂気のブラックジャック！？『21』【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=JO4QYfe4PI8", publishedDate: "2021-06-27" },
+      { title: "【耐久】本気で10人抜きする魂のブラックジャック『21 Survival+』", url: "https://www.youtube.com/watch?v=WEejHne5L6s", publishedDate: "2021-07-04" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7449,8 +7449,8 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "multi",
     videos: [
-      { title: "【完全初見】バイオハザードヴィレッジ：Resident Evil Village【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=eRZbt1K3iXE", publishedDate: "2021-07-24" },
-      { title: "【完全初見】バイオハザードヴィレッジ：Resident Evil Village【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=-hes2FlWUVM", publishedDate: "2021-07-25" },
+      { title: "【完全初見】バイオハザードヴィレッジ：Resident Evil Village【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=eRZbt1K3iXE", publishedDate: "2021-07-25" },
+      { title: "【完全初見】バイオハザードヴィレッジ：Resident Evil Village【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=-hes2FlWUVM", publishedDate: "2021-07-26" },
       { title: "【クリア耐久】バイオハザードヴィレッジ：Resident Evil Village【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=yqN97IcVpbA", publishedDate: "2021-08-01" }
     ],
     note: "専用再生リストなし",
@@ -7467,7 +7467,7 @@ const STANDALONE_PLAYS = [
       { title: "【NieR：Automata】これは呪いか。それとも罰か。※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=vYHFGPHUchU", publishedDate: "2021-08-28" },
       { title: "【NieR：Automata】人類に、栄光あれ。※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=hc8RC9qF8ak", publishedDate: "2021-08-29" },
       { title: "【NieR：Automata】Part 1：Weight of the World…※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=b58S2Y_YcQo", publishedDate: "2021-09-04" },
-      { title: "【NieR：Automata】今度こそ最終回！続きからクリアまでやる！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=lNs19dEP1SE", publishedDate: "2021-09-04" }
+      { title: "【NieR：Automata】今度こそ最終回！続きからクリアまでやる！※ネタバレあり【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=lNs19dEP1SE", publishedDate: "2021-09-05" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7480,7 +7480,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "multi",
     videos: [
-      { title: "【つぐのひ】びびびび、びびビビッてないよ・・・？！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=-zGFrAnsezQ", publishedDate: "2021-09-02" },
+      { title: "【つぐのひ】びびびび、びびビビッてないよ・・・？！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=-zGFrAnsezQ", publishedDate: "2021-09-03" },
       { title: "【つぐのひ】船長がホラゲーになったらしいけど一体これは・・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=zkgsBYenpGA", publishedDate: "2023-08-12" }
     ],
     note: "専用再生リストなし",
@@ -7522,7 +7522,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【邪神ころね】ｽｩｰｰｰｰｰ・・・・ゆびゆび・・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=oTuDC4fgE9M", publishedDate: "2021-11-29" }
+      { title: "【邪神ころね】ｽｩｰｰｰｰｰ・・・・ゆびゆび・・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=oTuDC4fgE9M", publishedDate: "2021-11-30" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7535,7 +7535,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【おじさんと遊ぼう】変な人からリプライがきて困っています。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=81EYhdvNMms", publishedDate: "2022-06-14" }
+      { title: "【おじさんと遊ぼう】変な人からリプライがきて困っています。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=81EYhdvNMms", publishedDate: "2022-06-15" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7562,7 +7562,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【あくありうむ。】本人が本人を攻略するゲームやるってまじ？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=gVP3vlN0D8o", publishedDate: "2022-08-27" }
+      { title: "【あくありうむ。】本人が本人を攻略するゲームやるってまじ？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=gVP3vlN0D8o", publishedDate: "2022-08-28" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7575,7 +7575,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【地獄銭湯】ひとりでおふろはいれるもん・・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=i-rvC08NHCA", publishedDate: "2022-10-02" }
+      { title: "【地獄銭湯】ひとりでおふろはいれるもん・・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=i-rvC08NHCA", publishedDate: "2022-10-03" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7588,11 +7588,11 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "multi",
     videos: [
-      { title: "【ポケモンSV】最新作！五億年ぶりにポケモンやってみる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=14-BZnF9aao", publishedDate: "2022-11-17" },
-      { title: "【ポケモンSV】最新作！五億年ぶりにポケモンやってみる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=U2N0sUYPNyA", publishedDate: "2022-11-17" },
-      { title: "【ポケモンSV】最新作！ポケモンが辞められなくなった女の末路【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=btgB01tyMmQ", publishedDate: "2022-11-18" },
-      { title: "【ポケモンSV】最新作！リーグ優勝目指して！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=-9FX-_ETv7Q", publishedDate: "2022-11-19" },
-      { title: "【ポケモンSV】最終回！ありがとう、ポケモン。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=X0VQvXkF1jA", publishedDate: "2022-11-21" }
+      { title: "【ポケモンSV】最新作！五億年ぶりにポケモンやってみる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=14-BZnF9aao", publishedDate: "2022-11-18" },
+      { title: "【ポケモンSV】最新作！五億年ぶりにポケモンやってみる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=U2N0sUYPNyA", publishedDate: "2022-11-18" },
+      { title: "【ポケモンSV】最新作！ポケモンが辞められなくなった女の末路【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=btgB01tyMmQ", publishedDate: "2022-11-19" },
+      { title: "【ポケモンSV】最新作！リーグ優勝目指して！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=-9FX-_ETv7Q", publishedDate: "2022-11-20" },
+      { title: "【ポケモンSV】最終回！ありがとう、ポケモン。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=X0VQvXkF1jA", publishedDate: "2022-11-22" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7606,8 +7606,8 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【ポケモンSV】ねえねえ、ポケモン交換しよ？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=aIM32qM9ZBE", publishedDate: "2022-12-24" },
-      { title: "【ポケモンSV】はじめてのレート戦！やるぞおお！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=0zJQeFyt7mo", publishedDate: "2023-01-27" },
-      { title: "【ポケモンSV】マスターボール級いくまで！やるぞおおお！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=g3bRW0CxHJ0", publishedDate: "2023-01-29" }
+      { title: "【ポケモンSV】はじめてのレート戦！やるぞおお！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=0zJQeFyt7mo", publishedDate: "2023-01-28" },
+      { title: "【ポケモンSV】マスターボール級いくまで！やるぞおおお！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=g3bRW0CxHJ0", publishedDate: "2023-01-30" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7620,7 +7620,7 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "single",
     videos: [
-      { title: "【HoloCure】は　じ　め　て　の　ほ　ろ　き　ゅ　あ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=smE_AseOJg0", publishedDate: "2023-02-11" }
+      { title: "【HoloCure】は　じ　め　て　の　ほ　ろ　き　ゅ　あ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=smE_AseOJg0", publishedDate: "2023-02-12" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7633,7 +7633,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "single",
     videos: [
-      { title: "【Q REMASTERED】超難問？？？IQ５０００だしよ、、、余裕だよね？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Fr1dzS2N9M0", publishedDate: "2023-04-17" }
+      { title: "【Q REMASTERED】超難問？？？IQ５０００だしよ、、、余裕だよね？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Fr1dzS2N9M0", publishedDate: "2023-04-18" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7646,7 +7646,7 @@ const STANDALONE_PLAYS = [
     genre: "sports",
     format: "single",
     videos: [
-      { title: "【Golf It!】打ち上げゴルフじゃ！！！！！！！#STAWIN 【湊あくあ/星街すいせい/常闇トワ】", url: "https://www.youtube.com/watch?v=g1dEsxMggEM", publishedDate: "2023-06-10" }
+      { title: "【Golf It!】打ち上げゴルフじゃ！！！！！！！#STAWIN 【湊あくあ/星街すいせい/常闇トワ】", url: "https://www.youtube.com/watch?v=g1dEsxMggEM", publishedDate: "2023-06-11" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7700,7 +7700,7 @@ const STANDALONE_PLAYS = [
     genre: "puzzle",
     format: "multi",
     videos: [
-      { title: "【スイカゲーム】３０００点以上取るまで終われないスイカゲーム【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=_iHaS6lBSgc", publishedDate: "2023-09-30" },
+      { title: "【スイカゲーム】３０００点以上取るまで終われないスイカゲーム【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=_iHaS6lBSgc", publishedDate: "2023-10-01" },
       { title: "【スイカゲーム】怪獣とオフコラボでスイカやる【湊あくあ/神楽めあ/ホロライブ】", url: "https://www.youtube.com/watch?v=stcM1jIS8us", publishedDate: "2024-04-05" },
       { title: "【凸待ち】絶対に負けられない地獄のスイカゲーム凸待ち【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Cgd3L1UFvXw", publishedDate: "2024-05-30" }
     ],
@@ -7715,8 +7715,8 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "multi",
     videos: [
-      { title: "【#あくしおみこめっと 】わちゃわちゃ人生ゲームコラボ！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=5K2NnusLYzs", publishedDate: "2023-11-20" },
-      { title: "【 #チームNASS 】新年！五億年ぶりに集まったからゲームする！やよ～【人生ゲーム for Nintendo Switch】", url: "https://www.youtube.com/watch?v=kXjZvS2XBpA", publishedDate: "2024-01-15" }
+      { title: "【#あくしおみこめっと 】わちゃわちゃ人生ゲームコラボ！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=5K2NnusLYzs", publishedDate: "2023-11-21" },
+      { title: "【 #チームNASS 】新年！五億年ぶりに集まったからゲームする！やよ～【人生ゲーム for Nintendo Switch】", url: "https://www.youtube.com/watch?v=kXjZvS2XBpA", publishedDate: "2024-01-16" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7729,7 +7729,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【８番出口】無　限　地　下【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=iPqNo_raztk", publishedDate: "2023-12-08" }
+      { title: "【８番出口】無　限　地　下【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=iPqNo_raztk", publishedDate: "2023-12-09" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7743,7 +7743,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【Poppy Playtime】かわいい・・・・？ぬいぐるみ・・・・・・？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ADCckZ1bWFQ", publishedDate: "2024-02-07" },
-      { title: "【Poppy Playtime2】負けない！泣かない！あきらめない！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=wVuMxIz-DOw", publishedDate: "2024-02-08" }
+      { title: "【Poppy Playtime2】負けない！泣かない！あきらめない！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=wVuMxIz-DOw", publishedDate: "2024-02-09" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7823,7 +7823,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【 新幹線０号】この新幹線・・・なにかがおかしい・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=8gOsOOGTva4", publishedDate: "2024-05-27" }
+      { title: "【 新幹線０号】この新幹線・・・なにかがおかしい・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=8gOsOOGTva4", publishedDate: "2024-05-28" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7836,16 +7836,16 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "【スト６】はじめてのストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=jJA0-XBnNJk", publishedDate: "2024-05-31" },
-      { title: "【スト6】ぺこちゃんと10本先取勝負！！！！！！！！あく！【ホロライブ/湊あくあ】", url: "https://www.youtube.com/watch?v=iyFueWk5qEs", publishedDate: "2024-06-03" },
-      { title: "【スト６】プラチナ目指して！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=K8Pe3uLaZ3M", publishedDate: "2024-06-11" },
-      { title: "【スト６】プラチナの魔境へ。ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=16uQSh4v5Kw", publishedDate: "2024-06-19" },
-      { title: "【スト６】ダイヤ目指して！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=LGrcDjiOI-U", publishedDate: "2024-06-22" },
-      { title: "【スト６】ダイヤ行くまで！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=87vm_Tr7Yj0", publishedDate: "2024-07-12" },
-      { title: "【スト６】ダイヤ帯ランク！！！！！！！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=6vh15KtlzlY", publishedDate: "2024-07-17" },
-      { title: "【スト６】ダイヤ４目指して！！！！！！！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=MVFB9L4zf90", publishedDate: "2024-08-05" },
+      { title: "【スト６】はじめてのストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=jJA0-XBnNJk", publishedDate: "2024-06-01" },
+      { title: "【スト6】ぺこちゃんと10本先取勝負！！！！！！！！あく！【ホロライブ/湊あくあ】", url: "https://www.youtube.com/watch?v=iyFueWk5qEs", publishedDate: "2024-06-04" },
+      { title: "【スト６】プラチナ目指して！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=K8Pe3uLaZ3M", publishedDate: "2024-06-12" },
+      { title: "【スト６】プラチナの魔境へ。ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=16uQSh4v5Kw", publishedDate: "2024-06-20" },
+      { title: "【スト６】ダイヤ目指して！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=LGrcDjiOI-U", publishedDate: "2024-06-23" },
+      { title: "【スト６】ダイヤ行くまで！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=87vm_Tr7Yj0", publishedDate: "2024-07-13" },
+      { title: "【スト６】ダイヤ帯ランク！！！！！！！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=6vh15KtlzlY", publishedDate: "2024-07-18" },
+      { title: "【スト６】ダイヤ４目指して！！！！！！！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=MVFB9L4zf90", publishedDate: "2024-08-06" },
       { title: "【スト６】ダイヤ５から！！！！！！！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=x9uBdJV-M4c", publishedDate: "2024-08-09" },
-      { title: "【スト６】マスターいくまで！！！！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Lcw7J2s9n2Y", publishedDate: "2024-08-11" }
+      { title: "【スト６】マスターいくまで！！！！ストリートファイター６【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Lcw7J2s9n2Y", publishedDate: "2024-08-12" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7871,7 +7871,7 @@ const STANDALONE_PLAYS = [
     genre: "action",
     format: "multi",
     videos: [
-      { title: "#1【Chained Together】誰かが落ちたら連帯責任の鬼畜登りゲーｗｗｗ【湊あくあ/兎田ぺこら/宝鐘マリン/常闇トワ】", url: "https://www.youtube.com/watch?v=izswJArUBkA", publishedDate: "2024-06-24" },
+      { title: "#1【Chained Together】誰かが落ちたら連帯責任の鬼畜登りゲーｗｗｗ【湊あくあ/兎田ぺこら/宝鐘マリン/常闇トワ】", url: "https://www.youtube.com/watch?v=izswJArUBkA", publishedDate: "2024-06-25" },
       { title: "#2【Chained Together】誰かが落ちたら連帯責任の鬼畜登りゲーでクリア目指す【湊あくあ/兎田ぺこら/宝鐘マリン/常闇トワ】", url: "https://www.youtube.com/watch?v=1Tnkvq8UcQ8", publishedDate: "2024-06-29" },
       { title: "#3【最終回】Chained Together４人でクリア目指す！！！！！【湊あくあ/兎田ぺこら/宝鐘マリン/常闇トワ】", url: "https://www.youtube.com/watch?v=lVjxDWyGlwU", publishedDate: "2024-07-06" }
     ],
@@ -7899,7 +7899,7 @@ const STANDALONE_PLAYS = [
     genre: "horror",
     format: "single",
     videos: [
-      { title: "【FNAF】Five Nights at Freddy'sビビりながらやってみる・・・・・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=hqCk9yZSQSk", publishedDate: "2024-07-01" }
+      { title: "【FNAF】Five Nights at Freddy'sビビりながらやってみる・・・・・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=hqCk9yZSQSk", publishedDate: "2024-07-02" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7976,7 +7976,7 @@ const STANDALONE_PLAYS = [
     genre: "sim",
     format: "single",
     videos: [
-      { title: "【Euro Truck Simulator 2】無　免　許　運　転【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PSndTjBn228", publishedDate: "2024-07-22" }
+      { title: "【Euro Truck Simulator 2】無　免　許　運　転【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PSndTjBn228", publishedDate: "2024-07-23" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -7989,13 +7989,13 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "#1【＃ホロARK】ついにやってきた！！！！ホロライブARK開幕！！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ViEgji7Iq_w", publishedDate: "2024-07-23" },
-      { title: "#2【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！２日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=VwwqmjSHYac", publishedDate: "2024-07-24" },
-      { title: "#3【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！３日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=_HrHXQDgIig", publishedDate: "2024-07-25" },
-      { title: "#4【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！４日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=vF72ShQ1yUk", publishedDate: "2024-07-26" },
-      { title: "#5【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！６日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=tbmayzv37f8", publishedDate: "2024-07-28" },
-      { title: "#6【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！７日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=w_9sY1a0J7c", publishedDate: "2024-07-29" },
-      { title: "#7【＃ホロARK】ホロライブARK最終日！！！！！みんなで共同生活だ！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=_aTnUA7eiZM", publishedDate: "2024-07-31" }
+      { title: "#1【＃ホロARK】ついにやってきた！！！！ホロライブARK開幕！！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ViEgji7Iq_w", publishedDate: "2024-07-24" },
+      { title: "#2【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！２日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=VwwqmjSHYac", publishedDate: "2024-07-25" },
+      { title: "#3【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！３日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=_HrHXQDgIig", publishedDate: "2024-07-26" },
+      { title: "#4【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！４日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=vF72ShQ1yUk", publishedDate: "2024-07-27" },
+      { title: "#5【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！６日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=tbmayzv37f8", publishedDate: "2024-07-29" },
+      { title: "#6【＃ホロARK】ホロライブARK開幕！！！！！みんなで共同生活だ！！！７日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=w_9sY1a0J7c", publishedDate: "2024-07-30" },
+      { title: "#7【＃ホロARK】ホロライブARK最終日！！！！！みんなで共同生活だ！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=_aTnUA7eiZM", publishedDate: "2024-08-01" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -8035,7 +8035,7 @@ const STANDALONE_PLAYS = [
     genre: "other",
     format: "single",
     videos: [
-      { title: "【お宝マウンテン】巷で噂のホロライブお宝マウンテンやってみる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=OCm3YTKz7r4", publishedDate: "2024-08-20" }
+      { title: "【お宝マウンテン】巷で噂のホロライブお宝マウンテンやってみる！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=OCm3YTKz7r4", publishedDate: "2024-08-21" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -8101,8 +8101,8 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【#あくぺこ並走対決】岩を転がして頂上目指すゲームで勝負！！！！！！！！！！あく！【ホロライブ/湊あくあ】", url: "https://www.youtube.com/watch?v=gDheU2cwCpQ", publishedDate: "2024-05-07" },
-      { title: "【#あくぺこ並走対決】岩を転がして頂上目指すゲームで勝負！！！！！！！！！！あく！【ホロライブ/湊あくあ】", url: "https://www.youtube.com/watch?v=PJAHkIBg3p0", publishedDate: "2024-05-08" },
-      { title: "【耐久】岩を転がすゲームで頂上目指す！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=dpwYtITrJv8", publishedDate: "2024-05-10" }
+      { title: "【#あくぺこ並走対決】岩を転がして頂上目指すゲームで勝負！！！！！！！！！！あく！【ホロライブ/湊あくあ】", url: "https://www.youtube.com/watch?v=PJAHkIBg3p0", publishedDate: "2024-05-09" },
+      { title: "【耐久】岩を転がすゲームで頂上目指す！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=dpwYtITrJv8", publishedDate: "2024-05-11" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-11-29"
@@ -8141,66 +8141,66 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【Vtuber】ホロライブレジスタンス出陣【悲しみを乗り越えて】", url: "https://www.youtube.com/watch?v=2oVs_gxR8Wg", publishedDate: "2019-01-11" },
-      { title: "【反省】ホロライブ鯖へ、今までありがとう・・・【Minecraft】", url: "https://www.youtube.com/watch?v=1-CbtYkvrjA", publishedDate: "2019-02-01" },
-      { title: "【Vtuber】超ハイスペックPCでホロライブ本社爆破してみたｗｗｗｗｗｗｗ【Minecraft】", url: "https://www.youtube.com/watch?v=49bm_Zxck2k", publishedDate: "2019-03-04" },
-      { title: "【耐久配信】ダイヤのクワが壊れるまで地面を耕すだけの生放送【Minecraft】", url: "https://www.youtube.com/watch?v=fNArtBpLho8", publishedDate: "2019-06-07" },
-      { title: "【チームNASS】今日の夜ご飯は茄子そうめん！【Minecraft】", url: "https://www.youtube.com/watch?v=uXYXC0jaN74", publishedDate: "2019-08-03" },
-      { title: "【混ぜるな危険】陰キャ×陽キャ!?交じりあう危険物コラボ！【Minecraft】", url: "https://www.youtube.com/watch?v=c5epucj2uGU", publishedDate: "2019-09-03" },
-      { title: "【新モデル耐久】ゼロからエンドラ初討伐するまで眠らない！【Minecraft】", url: "https://www.youtube.com/watch?v=BjZecMBGx2k", publishedDate: "2019-09-14" },
+      { title: "【Vtuber】ホロライブレジスタンス出陣【悲しみを乗り越えて】", url: "https://www.youtube.com/watch?v=2oVs_gxR8Wg", publishedDate: "2019-01-12" },
+      { title: "【反省】ホロライブ鯖へ、今までありがとう・・・【Minecraft】", url: "https://www.youtube.com/watch?v=1-CbtYkvrjA", publishedDate: "2019-02-02" },
+      { title: "【Vtuber】超ハイスペックPCでホロライブ本社爆破してみたｗｗｗｗｗｗｗ【Minecraft】", url: "https://www.youtube.com/watch?v=49bm_Zxck2k", publishedDate: "2019-03-05" },
+      { title: "【耐久配信】ダイヤのクワが壊れるまで地面を耕すだけの生放送【Minecraft】", url: "https://www.youtube.com/watch?v=fNArtBpLho8", publishedDate: "2019-06-08" },
+      { title: "【チームNASS】今日の夜ご飯は茄子そうめん！【Minecraft】", url: "https://www.youtube.com/watch?v=uXYXC0jaN74", publishedDate: "2019-08-04" },
+      { title: "【混ぜるな危険】陰キャ×陽キャ!?交じりあう危険物コラボ！【Minecraft】", url: "https://www.youtube.com/watch?v=c5epucj2uGU", publishedDate: "2019-09-04" },
+      { title: "【新モデル耐久】ゼロからエンドラ初討伐するまで眠らない！【Minecraft】", url: "https://www.youtube.com/watch?v=BjZecMBGx2k", publishedDate: "2019-09-15" },
       { title: "【涙の最終回】ホロライブ鯖へ、今までありがとう・・・【#湊あくあ生放送】", url: "https://www.youtube.com/watch?v=2OI5ZZoVEBc", publishedDate: "2019-10-11" },
       { title: "【Minecraft】知らぬ間に共有鯖がすごい発展してるってマ？【湊あくあ/浦島あく太郎】", url: "https://www.youtube.com/watch?v=N99L2ALq2LI", publishedDate: "2019-11-02" },
-      { title: "【Minecraft】全ロスに負けずにトライデント耐久準備・・・！【湊あくあ/瀕死】", url: "https://www.youtube.com/watch?v=E_1lhnRLtww", publishedDate: "2019-11-02" },
-      { title: "【地獄耐久】激レア武器『トライデント』手に入れるまで終われない！【Minecraft/湊あくあ】", url: "https://www.youtube.com/watch?v=wreRY3R064k", publishedDate: "2019-11-03" },
-      { title: "【（視聴者が）耐久】湊あくあが釣りするところを１時間見守る配信【湊あくあ】", url: "https://www.youtube.com/watch?v=MzgvKiKYGHM", publishedDate: "2019-11-14" },
-      { title: "【Minecraft】ホロ鯖で一人きり…？そうだ！いたずらしよう！【湊あくあ】", url: "https://www.youtube.com/watch?v=NECjE0zNko0", publishedDate: "2019-11-16" },
-      { title: "【Minecraft】自動収穫機で世界のじゃがいもを食べ尽くす！【湊あくあ/ソラニン中毒】", url: "https://www.youtube.com/watch?v=jwZ5fDJ_XnU", publishedDate: "2019-11-23" },
-      { title: "【Minecraft】クリスマスツリーの上に住みたい！！！【湊あくあ】", url: "https://www.youtube.com/watch?v=et4afyloaDM", publishedDate: "2019-12-18" },
+      { title: "【Minecraft】全ロスに負けずにトライデント耐久準備・・・！【湊あくあ/瀕死】", url: "https://www.youtube.com/watch?v=E_1lhnRLtww", publishedDate: "2019-11-03" },
+      { title: "【地獄耐久】激レア武器『トライデント』手に入れるまで終われない！【Minecraft/湊あくあ】", url: "https://www.youtube.com/watch?v=wreRY3R064k", publishedDate: "2019-11-04" },
+      { title: "【（視聴者が）耐久】湊あくあが釣りするところを１時間見守る配信【湊あくあ】", url: "https://www.youtube.com/watch?v=MzgvKiKYGHM", publishedDate: "2019-11-15" },
+      { title: "【Minecraft】ホロ鯖で一人きり…？そうだ！いたずらしよう！【湊あくあ】", url: "https://www.youtube.com/watch?v=NECjE0zNko0", publishedDate: "2019-11-17" },
+      { title: "【Minecraft】自動収穫機で世界のじゃがいもを食べ尽くす！【湊あくあ/ソラニン中毒】", url: "https://www.youtube.com/watch?v=jwZ5fDJ_XnU", publishedDate: "2019-11-24" },
+      { title: "【Minecraft】クリスマスツリーの上に住みたい！！！【湊あくあ】", url: "https://www.youtube.com/watch?v=et4afyloaDM", publishedDate: "2019-12-19" },
       { title: "【Minecraft】あくあサンタとクリスマス準備しよっ！！！【湊あくあ】", url: "https://www.youtube.com/watch?v=qg-RM8Y2fLM", publishedDate: "2019-12-23" },
       { title: "【Minecraft】おかゆがレジスタンス面接にやってきた！【湊あくあ/猫又おかゆ】", url: "https://www.youtube.com/watch?v=oKzDuDVxcgU", publishedDate: "2019-12-27" },
-      { title: "【Minecraft】ホロライブメンバーに爆破ドッキリ仕掛けるぞ！準備編【湊あくあ/ホロライブレジスタンス】", url: "https://www.youtube.com/watch?v=ezzSnXQoSh8", publishedDate: "2019-12-27" },
+      { title: "【Minecraft】ホロライブメンバーに爆破ドッキリ仕掛けるぞ！準備編【湊あくあ/ホロライブレジスタンス】", url: "https://www.youtube.com/watch?v=ezzSnXQoSh8", publishedDate: "2019-12-28" },
       { title: "【リベンジ】ホロライブメンバーに爆破ドッキリしたら絶対に面白い説【Minecraft/湊あくあ】", url: "https://www.youtube.com/watch?v=fdvuyvXTNEs", publishedDate: "2019-12-29" },
       { title: "【Minecraft】▼和服メイドは新衣装を貰ってウキウキ気分なようです。【湊あくあ/あげぽよ】", url: "https://www.youtube.com/watch?v=TB06WTVuDFk", publishedDate: "2020-01-02" },
       { title: "【Minecraft】ホロ鯖を秘密の地下通路で繋げたら影の支配者になれるのだ？【湊あくあ/IQ400】", url: "https://www.youtube.com/watch?v=HxRCOOKTvsQ", publishedDate: "2020-01-05" },
       { title: "【Minecraft】ホロ鯖全土に私のトラップ付き地下帝国を張り巡らせるのだ！【湊あくあ/IQ11111】", url: "https://www.youtube.com/watch?v=tXP-KzZrFj0", publishedDate: "2020-01-11" },
       { title: "【Minecraft】地下アジトドッキリ計画でメンバーを舎弟にしてみせるのだ！【湊あくあ/しんだ世界戦線】", url: "https://www.youtube.com/watch?v=eCVkaWF7W2U", publishedDate: "2020-01-13" },
-      { title: "【極秘任務】猫又おかゆに爆破ドッキリを仕掛けてやるのだ！！【湊あくあ/芸術は爆発】", url: "https://www.youtube.com/watch?v=yn0qEFUzux4", publishedDate: "2020-01-15" },
+      { title: "【極秘任務】猫又おかゆに爆破ドッキリを仕掛けてやるのだ！！【湊あくあ/芸術は爆発】", url: "https://www.youtube.com/watch?v=yn0qEFUzux4", publishedDate: "2020-01-16" },
       { title: "【Minecraft】次のドッキリ対象は誰だ・・！？秘密のトラップを張り巡らせるのだ！【反省会/湊あくあ】", url: "https://www.youtube.com/watch?v=KsHfyEsJP9s", publishedDate: "2020-01-16" },
-      { title: "【Minecraft】秘密の地下アジトがバレてきた？これは『秘策』の出番かな・・！！【湊あくあ】", url: "https://www.youtube.com/watch?v=O6_2PqwYBC0", publishedDate: "2020-01-20" },
-      { title: "【Minecraft】雲より高いガラスの道！？地上５０００ｍに天空あくあロードつくるのだ！【湊あくあ/だいてんし】", url: "https://www.youtube.com/watch?v=x0Y_yoYivnM", publishedDate: "2020-01-21" },
+      { title: "【Minecraft】秘密の地下アジトがバレてきた？これは『秘策』の出番かな・・！！【湊あくあ】", url: "https://www.youtube.com/watch?v=O6_2PqwYBC0", publishedDate: "2020-01-21" },
+      { title: "【Minecraft】雲より高いガラスの道！？地上５０００ｍに天空あくあロードつくるのだ！【湊あくあ/だいてんし】", url: "https://www.youtube.com/watch?v=x0Y_yoYivnM", publishedDate: "2020-01-22" },
       { title: "【耐久】裏ボス『ウィザー』の討伐報酬を天空拠点に飾るまで終わらないのだ！【湊あくあ】", url: "https://www.youtube.com/watch?v=DIcVCnvqwgA", publishedDate: "2020-01-26" },
-      { title: "【Minecraft】ホ ロ 鯖 に 舞 い 降 り た 天 使 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PksApsNDfB8", publishedDate: "2020-05-20" },
-      { title: "【Minecraft】 ホ ロ 鯖 天 空 爆 破 ド ッ キ リ 計 画  【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=JC54FFRk-jw", publishedDate: "2020-05-22" },
+      { title: "【Minecraft】ホ ロ 鯖 に 舞 い 降 り た 天 使 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PksApsNDfB8", publishedDate: "2020-05-21" },
+      { title: "【Minecraft】 ホ ロ 鯖 天 空 爆 破 ド ッ キ リ 計 画  【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=JC54FFRk-jw", publishedDate: "2020-05-23" },
       { title: "【#あくシオ隣人戦争 】ホ ロ 鯖 爆 破 ド ッ キ リ 計 画 本 番 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=2J7erW4AtGg", publishedDate: "2020-05-27" },
-      { title: "【Minecraft】ホ ロ 鯖 復 興 大 作 戦  第 一 話  【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=TPtVUCi1AMI", publishedDate: "2020-06-03" },
-      { title: "【Minecraft】深夜くらふと！ホロ鯖に新しいビーコンたてたああい作戦！！【湊あくあ】", url: "https://www.youtube.com/watch?v=BTJFY0F6B4g", publishedDate: "2020-09-24" },
-      { title: "【Minecraft】夜のホロ鯖と愛のいたずら大作戦！with建築【湊あくあ】", url: "https://www.youtube.com/watch?v=TxY6zQbUYs8", publishedDate: "2020-09-29" },
-      { title: "【Minecraft】深夜ホロ鯖！へ～。あなた、私に無断で引っ越したんだ？？【湊あくあ】", url: "https://www.youtube.com/watch?v=tgjyGcJVkvU", publishedDate: "2020-09-30" },
-      { title: "【Minecraft】ドキドキッ！深夜のホロ鯖Newドッキリ計画！！+α【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qelypSy-9wQ", publishedDate: "2020-10-02" },
-      { title: "【Minecraft】ただいま！深夜のゆるゆるホロ鯖～！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=B5ifs6_bVNU", publishedDate: "2020-10-12" },
+      { title: "【Minecraft】ホ ロ 鯖 復 興 大 作 戦  第 一 話  【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=TPtVUCi1AMI", publishedDate: "2020-06-04" },
+      { title: "【Minecraft】深夜くらふと！ホロ鯖に新しいビーコンたてたああい作戦！！【湊あくあ】", url: "https://www.youtube.com/watch?v=BTJFY0F6B4g", publishedDate: "2020-09-25" },
+      { title: "【Minecraft】夜のホロ鯖と愛のいたずら大作戦！with建築【湊あくあ】", url: "https://www.youtube.com/watch?v=TxY6zQbUYs8", publishedDate: "2020-09-30" },
+      { title: "【Minecraft】深夜ホロ鯖！へ～。あなた、私に無断で引っ越したんだ？？【湊あくあ】", url: "https://www.youtube.com/watch?v=tgjyGcJVkvU", publishedDate: "2020-10-01" },
+      { title: "【Minecraft】ドキドキッ！深夜のホロ鯖Newドッキリ計画！！+α【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qelypSy-9wQ", publishedDate: "2020-10-03" },
+      { title: "【Minecraft】ただいま！深夜のゆるゆるホロ鯖～！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=B5ifs6_bVNU", publishedDate: "2020-10-13" },
       { title: "【Minecraft】Halloween！ホラーハウス計画！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=r-kUBHFW5YM", publishedDate: "2020-10-24" },
       { title: "【Minecraft】お昼のホロ鯖！ドッキリびっくりハロウィン施設だじょ～～！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=7vdop_hHaLE", publishedDate: "2020-10-25" },
       { title: "【Minecraft】げりらくらふと！旅立ちの準備！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=iTFHrA-nO4Y", publishedDate: "2020-11-04" },
-      { title: "【Minecraft】深夜！ホロ鯖エンドワールドに潜入しちゃうよん！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=10hitoSpG_A", publishedDate: "2020-11-07" },
+      { title: "【Minecraft】深夜！ホロ鯖エンドワールドに潜入しちゃうよん！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=10hitoSpG_A", publishedDate: "2020-11-08" },
       { title: "【Minecraft】求むエリトラ！真・エンドワールド攻略作戦！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pPDEYs4gbWE", publishedDate: "2020-11-09" },
-      { title: "【Minecraft】85万人めざして！ひたむきな地下生活！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=XQiaiv-M0iQ", publishedDate: "2020-11-24" },
-      { title: "【Minecraft】海底5000ｍ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=KwGKOBSZf7s", publishedDate: "2020-11-29" },
-      { title: "【Minecraft】#あくシオにゃんにゃん ドット絵づくり！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=7LCF8kRMDvI", publishedDate: "2020-12-08" },
-      { title: "【Minecraft】Kawaii !! 幸せのあてぃしハウス！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1Lov6P5iss4", publishedDate: "2020-12-17" },
+      { title: "【Minecraft】85万人めざして！ひたむきな地下生活！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=XQiaiv-M0iQ", publishedDate: "2020-11-25" },
+      { title: "【Minecraft】海底5000ｍ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=KwGKOBSZf7s", publishedDate: "2020-11-30" },
+      { title: "【Minecraft】#あくシオにゃんにゃん ドット絵づくり！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=7LCF8kRMDvI", publishedDate: "2020-12-09" },
+      { title: "【Minecraft】Kawaii !! 幸せのあてぃしハウス！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1Lov6P5iss4", publishedDate: "2020-12-18" },
       { title: "【Minecraft】ホロ鯖さん・・・一年間ありがとう・・・；；【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=SV8p1RoCD3M", publishedDate: "2020-12-28" },
       { title: "【Minecraft】Ver1.16！ついにきた！アップデート後の世界へ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=sXaoj4JZ8zI", publishedDate: "2020-12-29" },
       { title: "【Minecraft】全ロスの、その先へ。魂のネザライト耐久。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=TzC5Hg17KMo", publishedDate: "2020-12-30" },
       { title: "【Minecraft】OCEAN MONUMENT! 4人で神殿攻略！ 🌊 #UMISEA", url: "https://www.youtube.com/watch?v=WIwVn-jByvw", publishedDate: "2021-09-17" },
-      { title: "【Minecraft】ゲリラあああああああああああああああああ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1OrAfIm7W4E", publishedDate: "2021-10-10" },
-      { title: "【Minecraft】EN鯖へ！！さいとしーいんぐ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=yQq3KLXypwQ", publishedDate: "2021-10-15" },
-      { title: "【ゲリラ】とつぜんすぎるお昼のゆるすぎマイクラ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=SYzi3uZaodY", publishedDate: "2022-01-13" },
-      { title: "【Minecraft】た　だ　い　ま　ホ　ロ　鯖【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pgvWMKIdbpY", publishedDate: "2023-03-12" },
-      { title: "【Minecraft】どなたか家の地下に住まわせてもらえませんか？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pZIMAI-Rnuw", publishedDate: "2023-03-24" },
-      { title: "【Minecraft】地　下　帝　国　拡　大【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Sdx8kCr9DvQ", publishedDate: "2023-03-30" },
-      { title: "【Minecraft】いっちょ地下もぐりますか！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=U12gD0IQBII", publishedDate: "2023-04-29" },
-      { title: "【Minecraft】おひさしぶりホロ鯖。観光、そして地下帝国へ―・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Qyym-6eo1hI", publishedDate: "2023-06-11" },
-      { title: "【Minecraft】ホロ鯖！観光したりふりかえるぞ！！！！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ZxN7raRF_24", publishedDate: "2024-08-22" },
-      { title: "【Minecraft】ホロメンへ最後のお手紙をかく！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=izMrbcgKVtY", publishedDate: "2024-08-27" }
+      { title: "【Minecraft】ゲリラあああああああああああああああああ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1OrAfIm7W4E", publishedDate: "2021-10-11" },
+      { title: "【Minecraft】EN鯖へ！！さいとしーいんぐ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=yQq3KLXypwQ", publishedDate: "2021-10-16" },
+      { title: "【ゲリラ】とつぜんすぎるお昼のゆるすぎマイクラ【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=SYzi3uZaodY", publishedDate: "2022-01-14" },
+      { title: "【Minecraft】た　だ　い　ま　ホ　ロ　鯖【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pgvWMKIdbpY", publishedDate: "2023-03-13" },
+      { title: "【Minecraft】どなたか家の地下に住まわせてもらえませんか？【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pZIMAI-Rnuw", publishedDate: "2023-03-25" },
+      { title: "【Minecraft】地　下　帝　国　拡　大【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Sdx8kCr9DvQ", publishedDate: "2023-03-31" },
+      { title: "【Minecraft】いっちょ地下もぐりますか！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=U12gD0IQBII", publishedDate: "2023-04-30" },
+      { title: "【Minecraft】おひさしぶりホロ鯖。観光、そして地下帝国へ―・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=Qyym-6eo1hI", publishedDate: "2023-06-12" },
+      { title: "【Minecraft】ホロ鯖！観光したりふりかえるぞ！！！！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ZxN7raRF_24", publishedDate: "2024-08-23" },
+      { title: "【Minecraft】ホロメンへ最後のお手紙をかく！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=izMrbcgKVtY", publishedDate: "2024-08-28" }
     ],
     note: "再生リスト未収録分の補完",
     addedDate: "2026-11-29",
@@ -8216,29 +8216,29 @@ const STANDALONE_PLAYS = [
     genre: "fps",
     format: "multi",
     videos: [
-      { title: "【APEX】ソロダイアモンドちゃれんじっ！一日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=aU_T6zGk7eE", publishedDate: "2020-04-28" },
-      { title: "【APEX】最終回！ソロダイアモンドになるまでおわらない！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=vRizsX9i57g", publishedDate: "2020-05-10" },
-      { title: "【APEX】ソロダイアモンド達成の瞬間！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pN6OIBfvIls", publishedDate: "2020-05-10" },
+      { title: "【APEX】ソロダイアモンドちゃれんじっ！一日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=aU_T6zGk7eE", publishedDate: "2020-04-29" },
+      { title: "【APEX】最終回！ソロダイアモンドになるまでおわらない！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=vRizsX9i57g", publishedDate: "2020-05-11" },
+      { title: "【APEX】ソロダイアモンド達成の瞬間！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pN6OIBfvIls", publishedDate: "2020-05-11" },
       { title: "【APEX/ソロ】シルバー⇒ダイアモンド ちゃれんじっ！【１日目】", url: "https://www.youtube.com/watch?v=Q9yLd9yXiTA", publishedDate: "2020-07-11" },
-      { title: "【APEX】プラチナまで！シルバー⇒ダイアモンド ちゃれんじっ！【４日目】", url: "https://www.youtube.com/watch?v=WdaV_mOeuOE", publishedDate: "2020-07-21" },
+      { title: "【APEX】プラチナまで！シルバー⇒ダイアモンド ちゃれんじっ！【４日目】", url: "https://www.youtube.com/watch?v=WdaV_mOeuOE", publishedDate: "2020-07-22" },
       { title: "【APEX】脱魔境！シルバー⇒ダイアモンド ちゃれんじっ！", url: "https://www.youtube.com/watch?v=abP9iH3I0bY", publishedDate: "2020-07-23" },
-      { title: "【APEX】残り７日！滑り込みソロダイヤモンドちゃれんじっ！", url: "https://www.youtube.com/watch?v=zSamSwAIFvE", publishedDate: "2020-08-11" },
-      { title: "【APEX】残り５日！滑り込みソロダイヤモンドちゃれんじっ！", url: "https://www.youtube.com/watch?v=Zt9UpXmGiR8", publishedDate: "2020-08-13" },
-      { title: "【APEX】残り２日！？行けるのか？ソロダイアモンドっ・・！", url: "https://www.youtube.com/watch?v=-0m8oAgEkWM", publishedDate: "2020-08-15" },
+      { title: "【APEX】残り７日！滑り込みソロダイヤモンドちゃれんじっ！", url: "https://www.youtube.com/watch?v=zSamSwAIFvE", publishedDate: "2020-08-12" },
+      { title: "【APEX】残り５日！滑り込みソロダイヤモンドちゃれんじっ！", url: "https://www.youtube.com/watch?v=Zt9UpXmGiR8", publishedDate: "2020-08-14" },
+      { title: "【APEX】残り２日！？行けるのか？ソロダイアモンドっ・・！", url: "https://www.youtube.com/watch?v=-0m8oAgEkWM", publishedDate: "2020-08-16" },
       { title: "【APEX耐久】ダイアモンドになるまで終わらないラストバトル！！【湊あくあ】", url: "https://www.youtube.com/watch?v=Mm0KCzYpMhQ", publishedDate: "2020-08-16" },
       { title: "【APEX】シーズン７ソロダイアちゃれんじっ！１日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=T33DtKaz-oU", publishedDate: "2020-11-14" },
       { title: "【APEX】シーズン７ソロダイアちゃれんじっ！２日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=2DC4YLfPgJ0", publishedDate: "2020-11-15" },
       { title: "【APEX】ダイアモンドに私はなる！！！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=vGYbP-f_wqA", publishedDate: "2020-11-23" },
       { title: "【APEX】ソロダイアモンドになりたいんだ！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=63tZVtraFSk", publishedDate: "2020-11-28" },
-      { title: "【APEX】今日は寝ない！ソロダイア本気で目指す！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=VTVn8HvvSq4", publishedDate: "2020-12-05" },
+      { title: "【APEX】今日は寝ない！ソロダイア本気で目指す！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=VTVn8HvvSq4", publishedDate: "2020-12-06" },
       { title: "【APEX】SOLO！ダイアモンド！ちゃれんじっ！！！絶対！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ozdYdMjLNP4", publishedDate: "2020-12-09" },
-      { title: "【APEX】SOLO！ダイアモンド！ちゃれんじっ！！！絶対！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=DW3G7Tj4Rr8", publishedDate: "2020-12-09" },
-      { title: "【APEX】耐久！SOLO！ダイアモンドまで！終わらない！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=gOEnxFFgIX0", publishedDate: "2020-12-12" },
-      { title: "【APEX】シーズン最終日！人生初のD3！ぜったい行く！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=h2Pcsejpme8", publishedDate: "2020-12-14" },
+      { title: "【APEX】SOLO！ダイアモンド！ちゃれんじっ！！！絶対！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=DW3G7Tj4Rr8", publishedDate: "2020-12-10" },
+      { title: "【APEX】耐久！SOLO！ダイアモンドまで！終わらない！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=gOEnxFFgIX0", publishedDate: "2020-12-13" },
+      { title: "【APEX】シーズン最終日！人生初のD3！ぜったい行く！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=h2Pcsejpme8", publishedDate: "2020-12-15" },
       { title: "【APEX】ソロダイアモンドⅢになりたい！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pos2Q5OVilo", publishedDate: "2021-01-16" },
       { title: "【APEX】行くぞソロダイア！げりらああえぺ！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=x2k0FCEHNqM", publishedDate: "2021-01-22" },
       { title: "【APEX】行くぞ！今日で！ソロダイアモンドに！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=ZKjwAwsEpDM", publishedDate: "2021-01-23" },
-      { title: "【APEX】ソロダイアモンド耐久！行くまでホントに終わらない！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=YSLj7ETWMMM", publishedDate: "2021-01-28" },
+      { title: "【APEX】ソロダイアモンド耐久！行くまでホントに終わらない！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=YSLj7ETWMMM", publishedDate: "2021-01-29" },
       { title: "【APEX】緊急！ゲリラ！人生初のソロｄ３へ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=WTuTPpx68DA", publishedDate: "2021-02-01" },
       { title: "【APEX】行くぞダイアモンド！行くぞキルムーブ！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=9y_h_L0l5e4", publishedDate: "2021-02-28" }
     ],
@@ -8256,16 +8256,16 @@ const STANDALONE_PLAYS = [
     genre: "fps",
     format: "multi",
     videos: [
-      { title: "【APEX】超耐久！１００キルするまでおわらない・・・！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=LDb02sw5bSk", publishedDate: "2020-05-16" },
-      { title: "【APEX】潜入！新シーズン！リハビリStarBurst Stream!!!!!!!!【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=yCPu9t2l4_0", publishedDate: "2020-11-05" },
-      { title: "【APEX】行くぞランク戦！新スプリットに潜入だあああああ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=aQk7m-0eWNQ", publishedDate: "2020-12-26" },
-      { title: "【APEX】アプデきたー！ランク行くぞおおお！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=UvbkmwwRuBo", publishedDate: "2021-01-07" },
+      { title: "【APEX】超耐久！１００キルするまでおわらない・・・！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=LDb02sw5bSk", publishedDate: "2020-05-17" },
+      { title: "【APEX】潜入！新シーズン！リハビリStarBurst Stream!!!!!!!!【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=yCPu9t2l4_0", publishedDate: "2020-11-06" },
+      { title: "【APEX】行くぞランク戦！新スプリットに潜入だあああああ！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=aQk7m-0eWNQ", publishedDate: "2020-12-27" },
+      { title: "【APEX】アプデきたー！ランク行くぞおおお！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=UvbkmwwRuBo", publishedDate: "2021-01-08" },
       { title: "【APEX】バグに負けない【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=raXwo_K8vd0", publishedDate: "2021-01-09" },
-      { title: "【APEX】突撃！新シーズン初チャンピオン取るまで終わらない！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=R1c0FMLNuhA", publishedDate: "2021-02-03" },
+      { title: "【APEX】突撃！新シーズン初チャンピオン取るまで終わらない！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=R1c0FMLNuhA", publishedDate: "2021-02-04" },
       { title: "【APEX】最強環境！はじめての2PCでランクする！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=taIGVZoKNzk", publishedDate: "2021-02-23" },
       { title: "【APEX】魔境D4の世界【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=AczcfXLz3GI", publishedDate: "2021-03-05" },
       { title: "【APEX】５億年ぶりのリハビリじゃああああ！！！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=JNz4eQAvFUg", publishedDate: "2023-06-05" },
-      { title: "【APEX】はじめまして新シーズン！手元ありでやってみる！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=bFRfneWsbHs", publishedDate: "2023-09-01" }
+      { title: "【APEX】はじめまして新シーズン！手元ありでやってみる！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=bFRfneWsbHs", publishedDate: "2023-09-02" }
     ],
     note: "再生リスト未収録分の補完",
     addedDate: "2026-11-29",
@@ -8281,7 +8281,7 @@ const STANDALONE_PLAYS = [
     genre: "fps",
     format: "multi",
     videos: [
-      { title: "【湊あくあ】世界一ド派手なデコイトラップに騙されたんだけど・・？【APEX Stream HighLights①】", url: "https://www.youtube.com/watch?v=9pHkss5g6os", publishedDate: "2020-07-14" },
+      { title: "【湊あくあ】世界一ド派手なデコイトラップに騙されたんだけど・・？【APEX Stream HighLights①】", url: "https://www.youtube.com/watch?v=9pHkss5g6os", publishedDate: "2020-07-15" },
       { title: "【 #週間APEX 】私の金アーマー盗まないでぇ・・・(つд⊂)【APEX LEGENDS Stream Highlights】", url: "https://www.youtube.com/watch?v=CTixPfOAtD4", publishedDate: "2020-07-24" }
     ],
     note: "再生リスト未収録分の補完",
@@ -8298,7 +8298,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【#湊あくあ24h】みんな寝ちゃった・・。特別な時間・・？？", url: "https://www.youtube.com/watch?v=qXMvd0_dCXw", publishedDate: "2020-08-08" },
+      { title: "【#湊あくあ24h】みんな寝ちゃった・・。特別な時間・・？？", url: "https://www.youtube.com/watch?v=qXMvd0_dCXw", publishedDate: "2020-08-09" },
       { title: "【最後の挑戦】もはや限界ギリギリ…。でもエンドラ倒すまで終わらない！！【#湊あくあ24h】", url: "https://www.youtube.com/watch?v=1B7aL_25eRc", publishedDate: "2020-08-09" }
     ],
     note: "再生リスト未収録分の補完",
@@ -8315,12 +8315,12 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【Minecraft】ホ ロ 鯖 深 夜 徘 徊 【#あくあマリンGO建設計画】", url: "https://www.youtube.com/watch?v=Zb2MlIS8lc8", publishedDate: "2020-09-15" },
-      { title: "【Minecraft】深夜のLOVELOVEあくあマリンGO！！！【つくるよ】", url: "https://www.youtube.com/watch?v=ofh2NXKaDqs", publishedDate: "2020-09-16" },
-      { title: "【Minecraft】重大発表！そして深夜のあくあマリン号！大作戦！！【湊あくあ】", url: "https://www.youtube.com/watch?v=YGQ1iZsvQVE", publishedDate: "2020-09-22" },
-      { title: "【Minecraft】深夜くらふとっ！あくあマリンLOVE☆LOVE☆GOをこの手に・・！【湊あくあ】", url: "https://www.youtube.com/watch?v=_bfuue-luq0", publishedDate: "2020-09-25" },
-      { title: "【Minecraft】夜のホロ鯖ぱーてぃーないと！！vs AQUAMARINGO!", url: "https://www.youtube.com/watch?v=N6H1udXvuRE", publishedDate: "2020-09-28" },
-      { title: "【Minecraft】ついに！あくあマリン号完結編【湊あくあ/宝鐘マリン】", url: "https://www.youtube.com/watch?v=mqwBMDIsRJQ", publishedDate: "2020-10-04" }
+      { title: "【Minecraft】ホ ロ 鯖 深 夜 徘 徊 【#あくあマリンGO建設計画】", url: "https://www.youtube.com/watch?v=Zb2MlIS8lc8", publishedDate: "2020-09-16" },
+      { title: "【Minecraft】深夜のLOVELOVEあくあマリンGO！！！【つくるよ】", url: "https://www.youtube.com/watch?v=ofh2NXKaDqs", publishedDate: "2020-09-17" },
+      { title: "【Minecraft】重大発表！そして深夜のあくあマリン号！大作戦！！【湊あくあ】", url: "https://www.youtube.com/watch?v=YGQ1iZsvQVE", publishedDate: "2020-09-23" },
+      { title: "【Minecraft】深夜くらふとっ！あくあマリンLOVE☆LOVE☆GOをこの手に・・！【湊あくあ】", url: "https://www.youtube.com/watch?v=_bfuue-luq0", publishedDate: "2020-09-26" },
+      { title: "【Minecraft】夜のホロ鯖ぱーてぃーないと！！vs AQUAMARINGO!", url: "https://www.youtube.com/watch?v=N6H1udXvuRE", publishedDate: "2020-09-29" },
+      { title: "【Minecraft】ついに！あくあマリン号完結編【湊あくあ/宝鐘マリン】", url: "https://www.youtube.com/watch?v=mqwBMDIsRJQ", publishedDate: "2020-10-05" }
     ],
     note: "再生リスト未収録分の補完",
     addedDate: "2026-11-29",
@@ -8338,21 +8338,21 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【AKUKIN建設】Emergency！第1回株主総会【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=F-qrv79PRao", publishedDate: "2020-10-27" },
       { title: "【AKUKIN建設】AKUKIN～BUNBUN~AKUKIN～【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=5tRTKC--p_M", publishedDate: "2020-10-29" },
-      { title: "【Minecraft】AKUKIN建設！ホロ鯖Halloween night！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=HnUsWAok_Lk", publishedDate: "2020-10-31" },
+      { title: "【Minecraft】AKUKIN建設！ホロ鯖Halloween night！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=HnUsWAok_Lk", publishedDate: "2020-11-01" },
       { title: "【AKUKIN建設】電車で街をぶんぶんぶん〜！したい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=5vZqrFOPG8k", publishedDate: "2020-11-13" },
-      { title: "【Minecraft】AKUKIN建設は今日も行く！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=i4-l-dIkYww", publishedDate: "2020-11-16" },
+      { title: "【Minecraft】AKUKIN建設は今日も行く！！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=i4-l-dIkYww", publishedDate: "2020-11-17" },
       { title: "【AKUKIN建設】ついに始動！地下帝国プロジェクト！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PPXybL1bJb0", publishedDate: "2020-11-17" },
-      { title: "【Minecraft】AKUKIN建設ぶんぶんぶん！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=egq_q7KCIIw", publishedDate: "2020-11-19" },
-      { title: "【Minecraft】AKUKIN建設！時代は自動化ぶんぶん！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=eciK6t1dKKU", publishedDate: "2020-11-27" },
-      { title: "【Minecraft】夜ふかしいいい！AKUKIN建設クラフト！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=yWiZBcMr_5Q", publishedDate: "2020-11-28" },
-      { title: "【Minecraft】深夜のAKUKIN建設！今日もげんきいいいいい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=jQd8NrsR-dA", publishedDate: "2020-12-07" },
+      { title: "【Minecraft】AKUKIN建設ぶんぶんぶん！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=egq_q7KCIIw", publishedDate: "2020-11-20" },
+      { title: "【Minecraft】AKUKIN建設！時代は自動化ぶんぶん！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=eciK6t1dKKU", publishedDate: "2020-11-28" },
+      { title: "【Minecraft】夜ふかしいいい！AKUKIN建設クラフト！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=yWiZBcMr_5Q", publishedDate: "2020-11-29" },
+      { title: "【Minecraft】深夜のAKUKIN建設！今日もげんきいいいいい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=jQd8NrsR-dA", publishedDate: "2020-12-08" },
       { title: "【#AKUKIN面接】求む！新入社員！面接会場はこちらです。【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=8Jkb48Ioj_E", publishedDate: "2020-12-26" },
-      { title: "【Minecraft】AKUKIN建設ううう！！れっつごー！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=az3YDI9eWVk", publishedDate: "2021-01-15" },
+      { title: "【Minecraft】AKUKIN建設ううう！！れっつごー！！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=az3YDI9eWVk", publishedDate: "2021-01-16" },
       { title: "【#AKUKIN建設株主総会】綺麗な！本社が！欲しい！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=SECC3_aiZWc", publishedDate: "2021-01-24" },
       { title: "【#AKUKIN本社建設リレー】素敵な！本社を！みんなで作る！！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1E8uHA5r3uE", publishedDate: "2021-01-25" },
-      { title: "【#AKUKIN本社建設リレー】ついに！本社完成！お披露目だあああ！！ 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=YICTdOYB5qM", publishedDate: "2021-01-25" },
-      { title: "【AKUKIN建設】新時代の給料システム－TARA GACHA－【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=bRYYJU88q6Y", publishedDate: "2021-02-02" },
-      { title: "【Minecraft】AKUKIN社長のホロ鯖お忍び計画【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PAVE5ykNRBs", publishedDate: "2021-08-07" },
+      { title: "【#AKUKIN本社建設リレー】ついに！本社完成！お披露目だあああ！！ 【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=YICTdOYB5qM", publishedDate: "2021-01-26" },
+      { title: "【AKUKIN建設】新時代の給料システム－TARA GACHA－【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=bRYYJU88q6Y", publishedDate: "2021-02-03" },
+      { title: "【Minecraft】AKUKIN社長のホロ鯖お忍び計画【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=PAVE5ykNRBs", publishedDate: "2021-08-08" },
       { title: "【ゲリラ】AKUKINは何度でも蘇る―・・・【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=iXY7m84ZEYw", publishedDate: "2022-02-17" }
     ],
     note: "再生リスト未収録分の補完",
@@ -8385,7 +8385,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【Minecraft】あくあとエンダードラゴンRTA：練習編【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=2rJwMl0VUpM", publishedDate: "2020-12-23" },
+      { title: "【Minecraft】あくあとエンダードラゴンRTA：練習編【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=2rJwMl0VUpM", publishedDate: "2020-12-24" },
       { title: "【Minecraft】ついに本番！聖夜のエンダードラゴンRTA！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=S5V8z-785M4", publishedDate: "2020-12-24" }
     ],
     note: "再生リスト未収録分の補完",
@@ -8407,15 +8407,15 @@ const STANDALONE_PLAYS = [
       { title: "【APEX】ソロマスターちゃれんじ！三日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=wfwg4Lhj79Y", publishedDate: "2021-03-12" },
       { title: "【APEX】ソロマスターちゃれんじ！四日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=StcHBb4AS3I", publishedDate: "2021-03-13" },
       { title: "【APEX】ソロマスターちゃれんじっ！涙のD3脱出編【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=42Q5M2Cqalw", publishedDate: "2021-03-14" },
-      { title: "【APEX】目指せD2！ソロマスターちゃれんじっ！６日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pXqUHGkp7xM", publishedDate: "2021-03-15" },
-      { title: "【APEX】D1目指して！ソロマスターちゃれんじっ！七日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qO8Ld-qLjb0", publishedDate: "2021-03-17" },
-      { title: "【APEX】行くぞD1！ソロマスターちゃれんじっ！八日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=k3Nzow_OqQY", publishedDate: "2021-03-19" },
-      { title: "【APEX】絶対行くぞ！ソロマスターちゃれんじっ！九日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=y3DCfZmX8iA", publishedDate: "2021-03-20" },
-      { title: "【APEX】絶対行くんだ！ソロマスターちゃれんじっ！十日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qHZwDxea7fQ", publishedDate: "2021-03-21" },
-      { title: "【APEX】絶対にあきらめない！ソロマスターちゃれんじっ！十一日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=cibdBr9TkEo", publishedDate: "2021-03-22" },
-      { title: "【APEX】くじけない！ソロマスターちゃれんじっ！最終日【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=rW8jSXVsW2E", publishedDate: "2021-03-23" },
+      { title: "【APEX】目指せD2！ソロマスターちゃれんじっ！６日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=pXqUHGkp7xM", publishedDate: "2021-03-16" },
+      { title: "【APEX】D1目指して！ソロマスターちゃれんじっ！七日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qO8Ld-qLjb0", publishedDate: "2021-03-18" },
+      { title: "【APEX】行くぞD1！ソロマスターちゃれんじっ！八日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=k3Nzow_OqQY", publishedDate: "2021-03-20" },
+      { title: "【APEX】絶対行くぞ！ソロマスターちゃれんじっ！九日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=y3DCfZmX8iA", publishedDate: "2021-03-21" },
+      { title: "【APEX】絶対行くんだ！ソロマスターちゃれんじっ！十日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=qHZwDxea7fQ", publishedDate: "2021-03-22" },
+      { title: "【APEX】絶対にあきらめない！ソロマスターちゃれんじっ！十一日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=cibdBr9TkEo", publishedDate: "2021-03-23" },
+      { title: "【APEX】くじけない！ソロマスターちゃれんじっ！最終日【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=rW8jSXVsW2E", publishedDate: "2021-03-24" },
       { title: "【APEX】復活のソロマスターちゃれんじっ！一日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=fkWB_8Yyt0A", publishedDate: "2021-04-03" },
-      { title: "【APEX】行くよ！ソロマスターちゃれんじっ！新章：二日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1kxCz6tt2MU", publishedDate: "2021-04-05" }
+      { title: "【APEX】行くよ！ソロマスターちゃれんじっ！新章：二日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=1kxCz6tt2MU", publishedDate: "2021-04-06" }
     ],
     note: "再生リスト未収録分の補完",
     addedDate: "2026-11-29",
@@ -8431,9 +8431,9 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【Minecraft】ハードコアちゃれんじ！一日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=7Lt-b2Eq99Y", publishedDate: "2021-08-17" },
-      { title: "【Minecraft】遂にネザーへ！ハードコアちゃれんじ２日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=e3yn9O7Pv84", publishedDate: "2021-08-30" },
-      { title: "【最終回】エンドラ討伐する！ハードコアちゃれんじ３日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=q2mmOwuhQRc", publishedDate: "2021-08-31" }
+      { title: "【Minecraft】ハードコアちゃれんじ！一日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=7Lt-b2Eq99Y", publishedDate: "2021-08-18" },
+      { title: "【Minecraft】遂にネザーへ！ハードコアちゃれんじ２日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=e3yn9O7Pv84", publishedDate: "2021-08-31" },
+      { title: "【最終回】エンドラ討伐する！ハードコアちゃれんじ３日目！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=q2mmOwuhQRc", publishedDate: "2021-09-01" }
     ],
     note: "再生リスト未収録分の補完",
     addedDate: "2026-11-29",
@@ -8497,7 +8497,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "single",
     videos: [
-      { title: "【#あくトワ１ブロック】あくトワてぇてぇするまで出られない部屋withすいせい【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=0tAX8zKK6Qk", publishedDate: "2023-07-18" }
+      { title: "【#あくトワ１ブロック】あくトワてぇてぇするまで出られない部屋withすいせい【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=0tAX8zKK6Qk", publishedDate: "2023-07-19" }
     ],
     note: "再生リスト未収録分の補完",
     addedDate: "2026-11-29",
@@ -8530,7 +8530,7 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "#1【ELDEN RING】残機０で即終了エルデンリングでクリア目指す！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=mDXRa9xiSbw", publishedDate: "2024-06-17" },
-      { title: "#2【ELDEN RING】残機０で即終了エルデンリングでクリア目指す！１．５日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=NM5wBYbFuN0", publishedDate: "2024-06-17" },
+      { title: "#2【ELDEN RING】残機０で即終了エルデンリングでクリア目指す！１．５日目【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=NM5wBYbFuN0", publishedDate: "2024-06-18" },
       { title: "#3【ELDEN RING】残機０で即終了エルデンリングでクリア目指す！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=VueywPLwGl0", publishedDate: "2024-06-22" },
       { title: "#4【ELDEN RING】〇んだら即終了エルデンリングでクリア目指す！涙の最終回！【湊あくあ/ホロライブ】", url: "https://www.youtube.com/watch?v=G_LLskc8ZP0", publishedDate: "2024-06-25" }
     ],
@@ -8568,7 +8568,7 @@ const STANDALONE_PLAYS = [
       { title: "【League of Legends】 orianna cute.. 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=Dg0x4yfl5SA", publishedDate: "2024-11-19" },
       { title: "【League of Legends】 w/ dyrus, yuuhi-senpai, jira & axel syrios!! 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=LCKxTRzLpek", publishedDate: "2024-12-26" },
       { title: "【League of Legends】 w/ viewers!! 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=DVHbXpJg1KU", publishedDate: "2025-12-14" },
-      { title: "【League of Legends】 vspo! en 5-stack omg 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=sKk0tL4NKNY", publishedDate: "2026-04-01" },
+      { title: "【League of Legends】 vspo! en 5-stack omg 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=sKk0tL4NKNY", publishedDate: "2026-04-02" },
       { title: "【League of Legends】 duo rank w/ juno YAY!!! 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=0k8hoetHORI", publishedDate: "2026-05-14" },
       { title: "【League of Legends】 duo rank w/ juno YAY!!! 【#VSPOEN #NarinMikure】", url: "https://www.youtube.com/watch?v=rupd0yGfkCY", publishedDate: "2026-05-19" }
     ],
@@ -8613,8 +8613,8 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【VCR ARK】お助けマンがしたい～！！！って感じです！！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=_En2fRX2jMw", publishedDate: "2023-10-03" },
-      { title: "【VCR ARK】アルゲンのサドルは作りたいところｯ【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=JYOMlbKJseY", publishedDate: "2023-10-04" }
+      { title: "【VCR ARK】お助けマンがしたい～！！！って感じです！！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=_En2fRX2jMw", publishedDate: "2023-10-04" },
+      { title: "【VCR ARK】アルゲンのサドルは作りたいところｯ【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=JYOMlbKJseY", publishedDate: "2023-10-05" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-12-08"
@@ -8628,14 +8628,14 @@ const STANDALONE_PLAYS = [
     format: "multi",
     videos: [
       { title: "【 ホロ鯖 ARK 】地に足を付けﾀｯ…！知識をつけてな…！！！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=ITuYKBaTbps", publishedDate: "2023-11-02" },
-      { title: "【 ホロ鯖 ARK 】PC変えました！！果たしてできるのか…？【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=F8YOm3ye2F8", publishedDate: "2023-11-08" },
+      { title: "【 ホロ鯖 ARK 】PC変えました！！果たしてできるのか…？【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=F8YOm3ye2F8", publishedDate: "2023-11-09" },
       { title: "【 ホロ鯖 ARK 】ダンジョンに行きたいと思っているので、まずは引っ越し！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=d3WCnDn-zHM", publishedDate: "2023-11-12" },
       { title: "【 ホロ鯖 ARK 】ダンジョンに行きますか～～！！！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=AGyc4JtZZpo", publishedDate: "2023-11-14" },
       { title: "【 ホロ鯖 ARK 】ダンジョンに必要なデスモを捕まえて、ヒーラーも確保したい！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=TtIT6XtiatM", publishedDate: "2023-11-16" },
-      { title: "【 ホロ鯖 ARK 】トワも先生になる日が来たんか…！楽しさ教えながらダンジョン攻略！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=3PDU0Z0ifu4", publishedDate: "2023-11-19" },
+      { title: "【 ホロ鯖 ARK 】トワも先生になる日が来たんか…！楽しさ教えながらダンジョン攻略！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=3PDU0Z0ifu4", publishedDate: "2023-11-20" },
       { title: "【 ホロ鯖 ARK 】ダンジョンをすべて攻略果たしてできるのか…！準備はできてい…る…！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=HjDq1rrqi5A", publishedDate: "2023-11-23" },
-      { title: "【 ホロ鯖 ARK 】ギガノトテイムしてから中ボス攻略するぞ！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=_sbYKmslqxM", publishedDate: "2023-11-25" },
-      { title: "【 ホロ鯖 ARK 】VSドラゴン、VSフェンリル！！果たして勝てるのか！？【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=KLj3G24D9G0", publishedDate: "2023-11-30" }
+      { title: "【 ホロ鯖 ARK 】ギガノトテイムしてから中ボス攻略するぞ！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=_sbYKmslqxM", publishedDate: "2023-11-26" },
+      { title: "【 ホロ鯖 ARK 】VSドラゴン、VSフェンリル！！果たして勝てるのか！？【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=KLj3G24D9G0", publishedDate: "2023-12-01" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-12-08"
@@ -8648,15 +8648,15 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【 #ホロARK 】待ってましたあ！ホロARK1日目🦕【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=fWJaOup3DXM", publishedDate: "2024-07-23" },
-      { title: "【 #ホロARK 】今日こそは1匹捕まえるゾ！ホロARK2日目🦕【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=8i_I1LO2SR4", publishedDate: "2024-07-24" },
-      { title: "【 #ホロARK 】ホロARK３日目🦕【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=JBS747sF6AE", publishedDate: "2024-07-25" },
-      { title: "【 #ホロARK 】ホロARK４日目！！やるぞおおおおおおおおおおおおお【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=aRgOS6wWuhs", publishedDate: "2024-07-26" },
-      { title: "【 #ホロARK 】ホロARK5日目！！鉄鉄鉄鉄鉄鉄鉄鉄【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=FhlxAv4NABA", publishedDate: "2024-07-27" },
-      { title: "【 #ホロARK 】ホロARK7日目！！レイドやイベントなどなど【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=SsurGH2N8ck", publishedDate: "2024-07-29" },
+      { title: "【 #ホロARK 】待ってましたあ！ホロARK1日目🦕【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=fWJaOup3DXM", publishedDate: "2024-07-24" },
+      { title: "【 #ホロARK 】今日こそは1匹捕まえるゾ！ホロARK2日目🦕【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=8i_I1LO2SR4", publishedDate: "2024-07-25" },
+      { title: "【 #ホロARK 】ホロARK３日目🦕【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=JBS747sF6AE", publishedDate: "2024-07-26" },
+      { title: "【 #ホロARK 】ホロARK４日目！！やるぞおおおおおおおおおおおおお【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=aRgOS6wWuhs", publishedDate: "2024-07-27" },
+      { title: "【 #ホロARK 】ホロARK5日目！！鉄鉄鉄鉄鉄鉄鉄鉄【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=FhlxAv4NABA", publishedDate: "2024-07-28" },
+      { title: "【 #ホロARK 】ホロARK7日目！！レイドやイベントなどなど【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=SsurGH2N8ck", publishedDate: "2024-07-30" },
       { title: "【 #ホロARK 】ホロARK６日目！！拠点復興【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=Crv7m7dRxkk", publishedDate: "2024-07-29" },
-      { title: "【 #ホロARK 】ホロARK８日目！！最終日まであと1日！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=SpofC0Yz-RQ", publishedDate: "2024-07-30" },
-      { title: "【 #ホロARK 】最終日！！！地面に足を付けておくぞ！！！！！！！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=hIV2T8AGAUU", publishedDate: "2024-07-31" }
+      { title: "【 #ホロARK 】ホロARK８日目！！最終日まであと1日！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=SpofC0Yz-RQ", publishedDate: "2024-07-31" },
+      { title: "【 #ホロARK 】最終日！！！地面に足を付けておくぞ！！！！！！！【常闇トワ/ホロライブ】", url: "https://www.youtube.com/watch?v=hIV2T8AGAUU", publishedDate: "2024-08-01" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-12-08"
@@ -8669,9 +8669,9 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "【 #ロゼキャンARK 】DAY1 │チームCこと、おかたづけできるもん！始動‼️【常闇トワ視点/ホロライブ】", url: "https://www.youtube.com/watch?v=Y1Gz4GlTB3s", publishedDate: "2026-09-04" },
-      { title: "【 #ロゼキャンARK 】DAY2 │おかたづけできるもん‼️ポイント稼ぐぞお🔥【常闇トワ視点/ホロライブ】", url: "https://www.youtube.com/watch?v=FrLpfQdAzuw", publishedDate: "2026-09-05" },
-      { title: "【 #ロゼキャンARK 】最終日 │おかたづけできるもん‼️まだ舞える🔥【常闇トワ視点/ホロライブ】", url: "https://www.youtube.com/watch?v=arAYHkUgA-4", publishedDate: "2026-09-06" }
+      { title: "【 #ロゼキャンARK 】DAY1 │チームCこと、おかたづけできるもん！始動‼️【常闇トワ視点/ホロライブ】", url: "https://www.youtube.com/watch?v=Y1Gz4GlTB3s", publishedDate: "2026-09-05" },
+      { title: "【 #ロゼキャンARK 】DAY2 │おかたづけできるもん‼️ポイント稼ぐぞお🔥【常闇トワ視点/ホロライブ】", url: "https://www.youtube.com/watch?v=FrLpfQdAzuw", publishedDate: "2026-09-06" },
+      { title: "【 #ロゼキャンARK 】最終日 │おかたづけできるもん‼️まだ舞える🔥【常闇トワ視点/ホロライブ】", url: "https://www.youtube.com/watch?v=arAYHkUgA-4", publishedDate: "2026-09-07" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-12-08"
@@ -8684,7 +8684,7 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "single",
     videos: [
-      { title: "【 マイクラ 】 イブラヒムと1マスしかない世界でエンドラ討伐！？【 にじさんじ/エビオ 】", url: "https://www.youtube.com/watch?v=VeyOcJMIHo0", publishedDate: "2023-08-07" }
+      { title: "【 マイクラ 】 イブラヒムと1マスしかない世界でエンドラ討伐！？【 にじさんじ/エビオ 】", url: "https://www.youtube.com/watch?v=VeyOcJMIHo0", publishedDate: "2023-08-08" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-12-08",
@@ -8700,11 +8700,11 @@ const STANDALONE_PLAYS = [
     genre: "sandbox",
     format: "multi",
     videos: [
-      { title: "1マスしかないマイクラ世界でハードコア！！with綾見ユラ『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=Dr2JRSRbhR8", publishedDate: "2026-03-04" },
-      { title: "1マスしかないマイクラ世界でハードコアリベンジ！！withユラ『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=B_o7YYRAGk8", publishedDate: "2026-03-06" },
-      { title: "1マスしかないマイクラ世界でハードコア！！ネザー編withユラ『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=myf-aYRkN1g", publishedDate: "2026-03-09" },
-      { title: "1マスしかないマイクラ世界でハードコア！！＆綾見ユラ『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=Xtr4K9PVVNg", publishedDate: "2026-03-12" },
-      { title: "1マスしかないマイクラ世界でハードコア！！vsユラ綾見『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=dW12klXZ9Fk", publishedDate: "2026-03-15" }
+      { title: "1マスしかないマイクラ世界でハードコア！！with綾見ユラ『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=Dr2JRSRbhR8", publishedDate: "2026-03-05" },
+      { title: "1マスしかないマイクラ世界でハードコアリベンジ！！withユラ『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=B_o7YYRAGk8", publishedDate: "2026-03-07" },
+      { title: "1マスしかないマイクラ世界でハードコア！！ネザー編withユラ『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=myf-aYRkN1g", publishedDate: "2026-03-10" },
+      { title: "1マスしかないマイクラ世界でハードコア！！＆綾見ユラ『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=Xtr4K9PVVNg", publishedDate: "2026-03-13" },
+      { title: "1マスしかないマイクラ世界でハードコア！！vsユラ綾見『 Minecraft 』【 エビオ/にじさんじ 】", url: "https://www.youtube.com/watch?v=dW12klXZ9Fk", publishedDate: "2026-03-16" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-12-08",
@@ -8790,15 +8790,15 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "#01【 VALORANT 】復活のくそじわばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=8zXY42cqpx4", publishedDate: "2024-09-04" },
       { title: "#02【 VALORANT 】復活のくそじわばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=h71Dzq9GBhU", publishedDate: "2024-09-05" },
-      { title: "【 VALORANT 】ローレン先生に教わるくそじわばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=W1fmA_n-aJA", publishedDate: "2024-09-09" },
+      { title: "【 VALORANT 】ローレン先生に教わるくそじわばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=W1fmA_n-aJA", publishedDate: "2024-09-10" },
       { title: "#03【 VALORANT 】くそじわばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=ItYBzZs5nQE", publishedDate: "2024-09-13" },
-      { title: "#04【 VALORANT 】くそじわばろらんと ～ランク認定編～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=FLLdDT0BTrs", publishedDate: "2024-09-23" },
+      { title: "#04【 VALORANT 】くそじわばろらんと ～ランク認定編～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=FLLdDT0BTrs", publishedDate: "2024-09-24" },
       { title: "#05【 VALORANT 】深夜のくそじわばろらんと ～アイアン～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=uRnn5ZSlrM4", publishedDate: "2024-09-25" },
       { title: "#06【 VALORANT 】深夜のくそじわばろらんと ～ぶろんず～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=a4vbW4Cfb94", publishedDate: "2024-10-01" },
       { title: "#07【 VALORANT 】深夜のくそじわばろらんと ～あいあん～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=93kJT1SOD4Q", publishedDate: "2024-10-02" },
-      { title: "#09【 VALORANT 】深夜のくそじわばろらんと ～ぶろんず～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=hrIrI7o5xos", publishedDate: "2024-10-03" },
+      { title: "#09【 VALORANT 】深夜のくそじわばろらんと ～ぶろんず～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=hrIrI7o5xos", publishedDate: "2024-10-04" },
       { title: "#08【 VALORANT 】深夜のくそじわばろらんと ～あいあん～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=RFfJV9XUzk4", publishedDate: "2024-10-03" },
-      { title: "【 VALORANT 】第２回 ローレン先生に教わるくそじわ のびしろ ばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=fs-FvU_mqe0", publishedDate: "2024-10-05" },
+      { title: "【 VALORANT 】第２回 ローレン先生に教わるくそじわ のびしろ ばろらんと【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=fs-FvU_mqe0", publishedDate: "2024-10-06" },
       { title: "#10【 VALORANT 】深夜のくそじわばろらんと ～ぶろんず～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=-AWXzLjay0g", publishedDate: "2024-10-05" },
       { title: "#11【 VALORANT 】早朝のくそじわばろらんと ～ジェット練習編～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=9q2cZ9anoVc", publishedDate: "2024-10-06" },
       { title: "#12【 VALORANT 】くそじわばろらんと ～シルバー耐久の予定だった～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=rGfLODZRFgU", publishedDate: "2024-10-11" },
@@ -8807,7 +8807,7 @@ const STANDALONE_PLAYS = [
       { title: "#15【 VALORANT 】くそじわばろらんと　 ～ブロンズ３～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=Sb2i35sv1PI", publishedDate: "2024-10-16" },
       { title: "#16【 VALORANT 】くそじわばろらんと　 ～ブロンズ～【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=WF5SnWuXqzI", publishedDate: "2024-10-17" },
       { title: "#17【 VALORANT 】くそじわばろらんと　 ~マップ勉強編~【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=LOy-Td4oEbM", publishedDate: "2024-12-24" },
-      { title: "#18【 VALORANT 】くそじわばろらんと　 ~しすこさんと~【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=OCa9L-FuebY", publishedDate: "2025-01-05" }
+      { title: "#18【 VALORANT 】くそじわばろらんと　 ~しすこさんと~【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=OCa9L-FuebY", publishedDate: "2025-01-06" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-12-08"
@@ -8833,7 +8833,7 @@ const STANDALONE_PLAYS = [
     genre: "fps",
     format: "single",
     videos: [
-      { title: "【VALORANT】まおちゃんとあそぶ【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=RJ_nkaRi80I", publishedDate: "2024-11-14" }
+      { title: "【VALORANT】まおちゃんとあそぶ【アルス・アルマル/にじさんじ】", url: "https://www.youtube.com/watch?v=RJ_nkaRi80I", publishedDate: "2024-11-15" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-12-08"
@@ -8846,7 +8846,7 @@ const STANDALONE_PLAYS = [
     genre: "rpg",
     format: "multi",
     videos: [
-      { title: "【ゼンゼロ】初めてのゼンゼロ【酒寄颯馬/にじさんじ】", url: "https://www.youtube.com/watch?v=gVreIkTd4IU", publishedDate: "2025-01-09" },
+      { title: "【ゼンゼロ】初めてのゼンゼロ【酒寄颯馬/にじさんじ】", url: "https://www.youtube.com/watch?v=gVreIkTd4IU", publishedDate: "2025-01-10" },
       { title: "【ゼンゼロ】第1章はじまり【酒寄颯馬/にじさんじ】", url: "https://www.youtube.com/watch?v=oDsRE0mnJv0", publishedDate: "2025-01-12" }
     ],
     note: "専用再生リストなし",
@@ -8863,7 +8863,7 @@ const STANDALONE_PLAYS = [
       { title: "【APEX LEGENDS】carry me pls (w/ reimu + uki)【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=0CiFVy22dAA", publishedDate: "2022-03-11" },
       { title: "【APEX LEGENDS】teach me senpai! (w/ selen)【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=THShg3vlOPY", publishedDate: "2022-03-24" },
       { title: "【APEX】APEX OPERATORS w/ Bon【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=762U2gXuQ8s", publishedDate: "2022-04-11" },
-      { title: "【APEX】grinding legends (w/ Alban and Suha)【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=VGRbTCqSd8o", publishedDate: "2022-05-24" },
+      { title: "【APEX】grinding legends (w/ Alban and Suha)【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=VGRbTCqSd8o", publishedDate: "2022-05-25" },
       { title: "【APEX】solo grinding arc【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=0m-0BTKKp2I", publishedDate: "2022-05-30" },
       { title: "【APEX】SABOTAGING MY SENPAI'S KILLS WOOOO【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=K7-1MuR7zx0", publishedDate: "2022-07-14" }
     ],
@@ -8880,7 +8880,7 @@ const STANDALONE_PLAYS = [
     videos: [
       { title: "【DUSK】the son will rise【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=J0hQ6petMNU", publishedDate: "2022-03-25" },
       { title: "【DUSK】until dawn【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=SNU8kVns1uM", publishedDate: "2022-03-30" },
-      { title: "【DUSK】the son will fall...【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=Wc2Er-9o2lI", publishedDate: "2022-04-08" }
+      { title: "【DUSK】the son will fall...【NIJISANJI EN | Sonny Brisko】", url: "https://www.youtube.com/watch?v=Wc2Er-9o2lI", publishedDate: "2022-04-09" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-12-08"
@@ -8926,7 +8926,7 @@ const STANDALONE_PLAYS = [
       { title: "【 Street Fighter 6 】 🔰 スト6　始めてみる！ 【 にじさんじ / 蝸堂みかる 】", url: "https://www.youtube.com/watch?v=Nahrd4sOK2c", publishedDate: "2026-05-05" },
       { title: "【 Street Fighter 6 】 🔰 スト6　どんな練習をすればいいのだ？ 【 にじさんじ / 蝸堂みかる 】", url: "https://www.youtube.com/watch?v=YCZQ5HQsJZ0", publishedDate: "2026-05-09" },
       { title: "【 Street Fighter 6 】 🔰 スト6　ガチャガチャ大会卒業したい 【 にじさんじ / 蝸堂みかる 】", url: "https://www.youtube.com/watch?v=PmJ1cut8sKo", publishedDate: "2026-05-13" },
-      { title: "【 Street Fighter 6 】 🔰 スト6　お久しぶりです。学び直しです 【 にじさんじ / 蝸堂みかる 】", url: "https://www.youtube.com/watch?v=8Af81Ps8QtE", publishedDate: "2026-06-16" }
+      { title: "【 Street Fighter 6 】 🔰 スト6　お久しぶりです。学び直しです 【 にじさんじ / 蝸堂みかる 】", url: "https://www.youtube.com/watch?v=8Af81Ps8QtE", publishedDate: "2026-06-17" }
     ],
     note: "専用再生リストなし",
     addedDate: "2026-12-08"

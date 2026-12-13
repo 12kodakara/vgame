@@ -4,6 +4,11 @@
  */
 const GENRE_PAGES = {
  "version": 1,
+ "apiValidUntil": {
+  "o": "2027-01-07T00:00:00Z",
+  "d": "2027-01-02T00:00:00Z",
+  "t": "2027-01-07T00:00:00Z"
+ },
  "genres": {
   "horror": {
    "stats": {
@@ -1501,7 +1506,7 @@ const GENRE_PAGES = {
      "game": "R.E.P.O.",
      "genre": "horror",
      "playlistId": "PL0EE7SG9o_r9j9fmgjtbA7Pe6Nv3S_9TG",
-     "thumbnailUrl": "https://i.ytimg.com/vi/40TcCBOlnw0/mqdefault.jpg",
+     "thumbnailUrl": "https://i.ytimg.com/vi/exNLG8SBQyA/maxresdefault.jpg",
      "videoCount": 26,
      "addedDate": "2026-09-19",
      "updatedDate": "2026-12-01"
@@ -1513,7 +1518,7 @@ const GENRE_PAGES = {
      "game": "R.E.P.O.",
      "genre": "horror",
      "playlistId": "PL6gUpTCMieF6qdubl2dleg83DKPOXINNO",
-     "thumbnailUrl": "https://i.ytimg.com/vi/fi8hjxILdR4/mqdefault.jpg",
+     "thumbnailUrl": "https://i.ytimg.com/vi/Fw3--Bk_zN0/maxresdefault.jpg",
      "videoCount": 10,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-12-01"
@@ -1549,7 +1554,7 @@ const GENRE_PAGES = {
      "game": "バイオハザード6",
      "genre": "horror",
      "playlistId": "PLfPP-p3bNRP4",
-     "thumbnailUrl": "https://i.ytimg.com/vi/fdqaPJFMO3E/mqdefault.jpg",
+     "thumbnailUrl": "https://i.ytimg.com/vi/C5eoKaenEa0/maxresdefault.jpg",
      "videoCount": 7,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-11-22"

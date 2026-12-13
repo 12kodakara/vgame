@@ -4,6 +4,11 @@
  */
 const NEW_LIST = {
  "version": 1,
+ "apiValidUntil": {
+  "o": "2027-01-07T00:00:00Z",
+  "d": "2027-01-02T00:00:00Z",
+  "t": "2027-01-07T00:00:00Z"
+ },
  "items": [
   {
    "id": "gap1009",
@@ -96,7 +101,7 @@ const NEW_LIST = {
    "game": "ほの暮らしの庭",
    "genre": "sim",
    "playlistId": "PLd3FrK5q6ZJ0",
-   "thumbnailUrl": "https://i.ytimg.com/vi/oSDHZxWxbcg/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/e7AL7Zy_5io/maxresdefault.jpg",
    "videoCount": 10,
    "addedDate": "2026-11-21",
    "updatedDate": "2026-09-04"
@@ -144,7 +149,7 @@ const NEW_LIST = {
    "game": "ぽこ あ ポケモン",
    "genre": "other",
    "playlistId": "PLgmRzcZ_Estf7ctSuV4uz5V17tw1Km9tz",
-   "thumbnailUrl": "https://i.ytimg.com/vi/PkTIItqfwb4/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/ivKpRoOswdo/maxresdefault.jpg",
    "videoCount": 4,
    "addedDate": "2026-11-21",
    "updatedDate": "2026-03-08"
@@ -276,7 +281,7 @@ const NEW_LIST = {
    "game": "Minecraft",
    "genre": "sandbox",
    "playlistId": "PLNvxSJodVoAuiazLDeA_Gg37DHgAEZUnd",
-   "thumbnailUrl": "https://i.ytimg.com/vi/I8haw5xyxOg/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/I8haw5xyxOg/maxresdefault.jpg",
    "videoCount": 24,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-08-27"
@@ -432,7 +437,7 @@ const NEW_LIST = {
    "game": "パワフルプロ野球",
    "genre": "sports",
    "playlistId": "PLgmRzcZ_Estc1avYVBhn8o9RMVcaLbqY1",
-   "thumbnailUrl": "https://i.ytimg.com/vi/ywSsUdiFhao/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/dzGU0b5ErXw/maxresdefault.jpg",
    "videoCount": 14,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-03-22"
@@ -588,7 +593,7 @@ const NEW_LIST = {
    "game": "7 Days to Die",
    "genre": "sandbox",
    "playlistId": "PLgmRzcZ_EstdEKv7w_xdyPU0GeUQW-_XD",
-   "thumbnailUrl": "https://i.ytimg.com/vi/eFps58Xx5zQ/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/eFps58Xx5zQ/maxresdefault.jpg",
    "videoCount": 2,
    "addedDate": "2026-11-21",
    "updatedDate": "2024-09-26"
