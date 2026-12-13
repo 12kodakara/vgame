@@ -43,7 +43,7 @@ function buildRecord({ state, playlists, prev, nowIso }) {
   const sp = (state && state.playlists) || {};
   const prevItems = (prev && prev.items) || {};
   const items = {};
-  let withO = 0, withD = 0, unknown = 0;
+  let withO = 0, withD = 0, withT = 0, unknown = 0;
   const ids = playlists.map((p) => p.id).sort();
   const byId = new Map(playlists.map((p) => [p.id, p]));
   for (const id of ids) {
@@ -51,14 +51,17 @@ function buildRecord({ state, playlists, prev, nowIso }) {
     const p = prevItems[id] || {};
     const o = later(floorDate(e && e.lastOverviewSuccessAt, true), FA.parseUtc(p.o) !== null ? p.o : null);
     const d = later(floorDate(e && e.lastDetailSuccessAt, false), FA.parseUtc(p.d) !== null ? p.d : null);
-    if (!o && !d) { unknown++; continue; }
+    // t: 再生リストタイトルを YouTube から取得して登録タイトルと一致を確認できた日(7日単位に切り下げ)
+    const t = later(floorDate(e && e.lastTitleConfirmedAt, true), FA.parseUtc(p.t) !== null ? p.t : null);
+    if (!o && !d && !t) { unknown++; continue; }
     items[id] = {};
     if (o) { items[id].o = o; withO++; }
     if (d) { items[id].d = d; withD++; }
+    if (t) { items[id].t = t; withT++; }
   }
   // graceStart: 取得日時が不明な項目の表示猶予の開始日。最初の実行で一度だけ記録し、以後は変えない(猶予を延ばさない)
   const graceStart = (prev && prev.graceStart && FA.parseUtc(prev.graceStart) !== null) ? prev.graceStart : nowIso.slice(0, 10);
-  return { record: { version: 1, updatedAt: nowIso.slice(0, 10), graceStart, graceUntil: (prev && prev.graceUntil) || '', items }, stats: { registered: ids.length, withO, withD, unknown } };
+  return { record: { version: 1, updatedAt: nowIso.slice(0, 10), graceStart, graceUntil: (prev && prev.graceUntil) || '', items }, stats: { registered: ids.length, withO, withD, withT, unknown } };
 }
 
 function renderRecord(r) {
@@ -66,7 +69,7 @@ function renderRecord(r) {
   return [
     '/**',
     ' * YouTube API 由来の項目の「取得日時」の公開記録(自動生成。export-fetch-record.js。手編集しないこと)。',
-    ' * API の値は含まない(サイト内 id と UTC の日付だけ)。o=概要の取得(動画数。7日単位に切り下げ) / d=明細の取得(最近更新日・サムネイル)。',
+    ' * API の値は含まない(サイト内 id と UTC の日付だけ)。o=概要の取得(動画数。7日単位に切り下げ) / d=明細の取得(最近更新日・サムネイル) / t=タイトルの取得確認(7日単位)。',
     ' * 記録の無い再生リストは取得日時不明として扱う(現在日時で補完しない)。不明な項目の表示猶予は graceStart(最初の記録の日)から21日までで、',
     ' * graceUntil で短くはできるが延ばせない(fetch-age.js の graceEndMs と UNKNOWN_HARD_LIMIT が上限)。',
     ' */',
@@ -103,7 +106,7 @@ function main(argv) {
   // 状態が無い・壊れていても、前回の記録は消えない(max で残る)。記録が変わらなければ書き換えない。
   const changed = old !== text;
   if (!argv.includes('--check') && changed) fs.writeFileSync(outPath, text);
-  console.log(`取得日時の記録: 状態=${stateOrigin} 登録${stats.registered}件 | 動画数の取得日時あり${stats.withO} 明細の取得日時あり${stats.withD} 不明${stats.unknown} | ${changed ? '更新' : '変更なし'}`);
+  console.log(`取得日時の記録: 状態=${stateOrigin} 登録${stats.registered}件 | 動画数の取得日時あり${stats.withO} 明細の取得日時あり${stats.withD} タイトルの確認あり${stats.withT} 不明${stats.unknown} | ${changed ? '更新' : '変更なし'}`);
   if (stats.unknown > 0) console.log(`::warning title=fetch record::取得日時が不明の再生リストが ${stats.unknown} 件あります(現在日時で補完していません。次の取得の成功で記録されます)。`);
   if (stateOrigin !== 'loaded') console.log(`::warning title=fetch record::取得状態が ${stateOrigin} のため、記録は前回の内容のままです(延長していません)。`);
   if (argv.includes('--check') && changed) process.exit(1);

@@ -122,7 +122,7 @@ $report = @{
   applied = (New-IdSet)
   entries = 0; overviewTarget = 0; detailTarget = 0
   overviewOk = (New-IdSet); overviewNg = (New-IdSet)
-  detailOk = (New-IdSet); detailNg = (New-IdSet); detailDeferred = (New-IdSet)
+  titleOk = (New-IdSet); detailOk = (New-IdSet); detailNg = (New-IdSet); detailDeferred = (New-IdSet)
   okCounts = (New-Object 'System.Collections.Generic.Dictionary[string,int]' ([System.StringComparer]::Ordinal))
   httpAttempts = 0; recoveredByRetry = 0; units = 0; countUp = 0; countDown = 0; invalidDateIds = 0
   periodic = [ordered]@{ enabled = $false; due = 0; overlapWithNormal = 0; skippedUnavailable = 0; selectedIds = 0; succeededIds = 0; failedIds = 0; notReachedIds = 0; units = 0 }
@@ -155,6 +155,7 @@ function Save-Result([string]$status) {
       registeredIds = [string[]]@($report.existing.Keys)
       overviewOk = @(foreach ($k in $report.okCounts.Keys) { , @($k, $report.okCounts[$k]) })
       detailOk = [string[]]@($report.detailOk)
+      titleOk = [string[]]@($report.titleOk)
       problems = @($problems.ToArray())
     }
     $path_ = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ResultPath)
@@ -264,6 +265,8 @@ $entries = foreach ($m in $objectMatches) {
     PlaylistId   = Get-Field $m.Value "playlistId"
     UpdatedDate  = Get-Field $m.Value "updatedDate"
     ThumbnailUrl = Get-Field $m.Value "thumbnailUrl"
+    Title        = Get-Field $m.Value "title"
+    TitleOwn     = ((Get-Field $m.Value "titleOrigin") -eq "own")
     VideoCount   = if ($vc.Success) { [int]$vc.Groups[1].Value } else { -1 }
   }
 }
@@ -271,6 +274,16 @@ foreach ($e in $entries) {
   if ($e.PlaylistId -and -not $report.existing.ContainsKey($e.PlaylistId)) {
     $report.existing[$e.PlaylistId] = $(if ($e.VideoCount -ge 0) { $e.VideoCount } else { $null })
   }
+}
+
+# 再生リストタイトルの取得確認(DISCOVER-187F-U): 概要フェーズの応答(snippet.title)が登録タイトルと一致したときだけ、
+# そのタイトルを「YouTube から取得して確認できた」と記録する。登録データのタイトルは書き換えない(独自タイトルを上書きしない)。
+# titleOrigin: "own" の登録(運営者が明示した独自タイトル)は対象外。API の値そのものは保存・出力しない。
+$registeredTitles = New-Object 'System.Collections.Generic.Dictionary[string,object]' ([System.StringComparer]::Ordinal)
+foreach ($e in $entries) {
+  if (-not $e.PlaylistId -or $e.TitleOwn -or -not $e.Title) { continue }
+  if (-not $registeredTitles.ContainsKey($e.PlaylistId)) { $registeredTitles[$e.PlaylistId] = (New-IdSet) }
+  [void]$registeredTitles[$e.PlaylistId].Add([string]$e.Title)
 }
 
 # 収録動画がすべて非公開・削除済みなどで、サムネイルをどうやっても取得できない
@@ -338,6 +351,34 @@ if (Test-Path $CachePath) {
   }
   Write-Output "既存キャッシュ: $($cache.Count) 件"
 }
+# 差分取得キャッシュの期限管理(DISCOVER-187F-U): 取得日時(checkedAt=明細の取得 / playlistThumbAt=概要の取得)から29日以上たった
+# API 由来の値(本数・更新日・サムネイル・最新動画ID)は、キャッシュを復元しても使わず取り除く。取得日時は復元しても延びない
+# (保存された日付のまま)。取得日時が読めない・無い値は、現在日時で補完せず残し、件数だけ警告に出す(次の取得の成功で記録される)。
+function Remove-ExpiredCacheValues {
+  $now = [datetime]::UtcNow; $dropped = 0; $unknown = 0
+  $specs = @(
+    @{ at = "checkedAt"; fields = @("itemCount", "date", "videoThumb", "latestThumb", "latestVideoId") },
+    @{ at = "playlistThumbAt"; fields = @("playlistThumb") }
+  )
+  foreach ($k in @($cache.Keys)) {
+    $c = $cache[$k]
+    foreach ($s in $specs) {
+      $has = $false; foreach ($f in $s.fields) { if ($c.ContainsKey($f)) { $has = $true } }
+      if (-not $has) { continue }
+      $d = [datetime]::MinValue
+      $ok = [datetime]::TryParseExact([string]$c[$s.at], "yyyy-MM-dd", [System.Globalization.CultureInfo]::InvariantCulture, ([System.Globalization.DateTimeStyles]::AssumeUniversal -bor [System.Globalization.DateTimeStyles]::AdjustToUniversal), [ref]$d)
+      if (-not $ok) { $unknown++; continue }
+      if (($now - $d).TotalDays -ge 29) {
+        foreach ($f in $s.fields) { [void]$c.Remove($f) }
+        [void]$c.Remove($s.at)
+        $dropped++
+      }
+    }
+  }
+  if ($dropped -gt 0) { Write-Output "差分取得キャッシュ: 取得から29日以上たった API 由来の値を $dropped 件分取り除きました。" }
+  if ($unknown -gt 0) { Write-Warning "差分取得キャッシュ: 取得日時が不明の値が $unknown 件分あります(現在日時で補完していません。次の取得の成功で記録されます)。" }
+}
+Remove-ExpiredCacheValues
 function Save-Cache {
   ($cache | ConvertTo-Json -Depth 5 -Compress) | Set-Content -Path $CachePath -Encoding UTF8
 }
@@ -499,6 +540,8 @@ if (-not $ApplyOnly) {
       } else {
         [void]$report.overviewOk.Add($id)
         $report.okCounts[$id] = $count
+        $known = $null
+        if (-not $ThumbOnly -and $registeredTitles.TryGetValue($id, [ref]$known) -and $it.snippet -and $known.Contains([string]$it.snippet.title)) { [void]$report.titleOk.Add($id) }
         if ($count -eq 0 -and -not $ThumbOnly) { Add-Issue $id "overview" "zero_count" $null $r.attempts 0 }
       }
     }
@@ -519,7 +562,7 @@ if (-not $ApplyOnly) {
     $inf = $info[$pid_]
     $c = $cache[$pid_]
     if (-not $c) { $c = @{}; $cache[$pid_] = $c }
-    if ($inf.thumb) { $c["playlistThumb"] = $inf.thumb }
+    if ($inf.thumb) { $c["playlistThumb"] = $inf.thumb; $c["playlistThumbAt"] = $today }
     # ThumbOnly: 明細フェーズの対象にせず、itemCount も記録しない(日次更新の動画数変化の検知を妨げないため)
     if ($ThumbOnly) { continue }
     # 本数を取得できていない応答は正常取得とみなさない(0 として比較・記録しない)

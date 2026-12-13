@@ -67,7 +67,7 @@ function loadData() {
   const now = Date.now();
   const guarded = pick('PLAYLISTS').map((p) => FA.guardRecord(p, fetched.items[p.id], now, fetched.graceUntil).record);
   const until = FA.validUntil(Object.keys(fetched.items).map((k) => fetched.items[k]), now);
-  return { playlists: guarded, standalone: pick('STANDALONE_PLAYS'), relatedByGame, apiValidUntil: until.o || until.d ? until : null };
+  return { playlists: guarded, standalone: pick('STANDALONE_PLAYS'), relatedByGame, apiValidUntil: until.o || until.d || until.t ? until : null };
 }
 
 /** 件数の多い順で limit 番目の件数以上の候補をすべて返す(同点は切らない)。順序は元データの出現順。 */

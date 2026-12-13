@@ -65,7 +65,7 @@ let _fetchGuardLoadFailed = false;
 const API_VOLATILE_FIELDS = ["videoCount", "updatedDate", "thumbnailUrl"];
 function guardPlaylistRecords(list, nowMs) {
   if (_fetchGuardLoadFailed) {
-    return list.map((p) => { const r = Object.assign({}, p); API_VOLATILE_FIELDS.forEach((f) => { delete r[f]; }); return r; });
+    return list.map((p) => { const r = Object.assign({}, p); API_VOLATILE_FIELDS.forEach((f) => { delete r[f]; }); if (r.titleOrigin !== "own" && r.titleOrigin !== "site") r.title = (r.game || "") + " 実況"; return r; });
   }
   if (typeof FetchAge === "undefined" || typeof FETCHED === "undefined" || !FETCHED || !FETCHED.items) return list;
   const grace = { start: FETCHED.graceStart || "", until: FETCHED.graceUntil || "" };   // 取得日時が不明な項目の猶予(上限は fetch-age.js が固定。設定では延ばせない)
@@ -121,7 +121,7 @@ function guardStandaloneEntries(list, nowMs) {
 function computeApiValidUntil(nowMs) {
   if (typeof FetchAge === "undefined" || typeof FETCHED === "undefined" || !FETCHED || !FETCHED.items) return null;
   const v = FetchAge.validUntil(Object.keys(FETCHED.items).map((k) => FETCHED.items[k]), nowMs);
-  return v.o || v.d ? v : null;
+  return v.o || v.d || v.t ? v : null;
 }
 
 /**
@@ -131,14 +131,20 @@ function computeApiValidUntil(nowMs) {
  */
 function stripExpiredApiFields(records, marker, nowMs) {
   if (!marker || !Array.isArray(records)) return records;
-  const kinds = { o: ["videoCount"], d: ["updatedDate", "thumbnailUrl"] };
+  const kinds = { o: ["videoCount"], d: ["updatedDate", "thumbnailUrl"], t: ["title"] };
   const drop = [];
   Object.keys(kinds).forEach((k) => {
     const t = marker[k] ? Date.parse(marker[k]) : NaN;
     if (!isNaN(t) && nowMs >= t) kinds[k].forEach((f) => drop.push(f));
   });
   if (!drop.length) return records;
-  return records.map((p) => { const r = Object.assign({}, p); drop.forEach((f) => { delete r[f]; }); return r; });
+  return records.map((p) => {
+    const r = Object.assign({}, p);
+    drop.forEach((f) => {
+      if (f === "title") { if (r.titleOrigin !== "own" && r.titleOrigin !== "site") r.title = (r.game || "") + " 実況"; } else delete r[f];
+    });
+    return r;
+  });
 }
 
 /**

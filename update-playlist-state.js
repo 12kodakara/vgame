@@ -21,12 +21,14 @@ function newEntry(at) {
     lastOverviewResult: null, lastDetailResult: null,
     consecutiveOverviewFailures: 0, consecutiveDetailFailures: 0,
     lastKnownVideoCount: null, detailPending: false, removedAt: null,
+    lastTitleConfirmedAt: null,
   };
 }
 
 function validEntry(e) {
   return !!e && typeof e === 'object' &&
     typeof e.firstTrackedAt === 'string' &&
+    (e.lastTitleConfirmedAt === undefined || e.lastTitleConfirmedAt === null || (typeof e.lastTitleConfirmedAt === 'string' && ISO.test(e.lastTitleConfirmedAt))) &&
     TIME_FIELDS.every((f) => e[f] === null || (typeof e[f] === 'string' && ISO.test(e[f]))) &&
     COUNT_FIELDS.every((f) => Number.isInteger(e[f]) && e[f] >= 0) &&
     (e.lastKnownVideoCount === null || (Number.isInteger(e.lastKnownVideoCount) && e.lastKnownVideoCount > 0));
@@ -112,6 +114,11 @@ function applyResult(state, result) {
     e.lastDetailResult = 'success';
     e.consecutiveDetailFailures = 0;
     e.detailPending = false;
+  }
+  // タイトルの取得確認(DISCOVER-187F-U): 概要の応答が登録タイトルと一致した再生リストだけ。失敗・不一致では動かさない
+  for (const id of Array.isArray(result.titleOk) ? result.titleOk : []) {
+    const e = entry(id);
+    if (e) e.lastTitleConfirmedAt = at;
   }
   const detailOk = new Set(result.detailOk);
   for (const p of result.problems) {

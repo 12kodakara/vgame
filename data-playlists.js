@@ -19,6 +19,11 @@
  *                (例: https://www.youtube.com/playlist?list=【ここ】)
  *
  * 任意項目:
+ *   titleOrigin: タイトルの由来(DISCOVER-187F-U)。
+ *                "own"  = 運営者が付けた独自のタイトル。API の取得結果で上書きせず、期限管理の対象にしない。
+ *                         ※ YouTube の再生リスト名のままのものには付けないこと(由来が確定できないタイトルは API 由来として扱う)。
+ *                "site" = サイトが自動で付けた「ゲーム名 実況」(期限切れの API 由来タイトルの置き換え。purge-expired-api-data.js が付ける)。
+ *                未指定   = 由来を確定できない = YouTube の再生リスト名と同じ場合だけ「取得確認」され、21日ごとの再確認・28日で非表示・29日で置き換えの対象。
  *   thumbnailUrl: 再生リストのサムネイル画像URL
  *                (例: "https://i.ytimg.com/vi/VIDEO_ID/mqdefault.jpg")。
  *                YouTube Data API(playlists.list、50件まとめ取得)から取得した値。

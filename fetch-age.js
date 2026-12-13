@@ -12,7 +12,7 @@
   const DAY = 86400000;
   const POLICY = Object.freeze({ refreshDays: 21, warnDays: 25, hideDays: 28, purgeDays: 29, maxDays: 30 });
   // 項目ごとの取得日時の種類: o=概要の取得(動画数) / d=明細の取得(最近更新日・サムネイル)
-  const VOLATILE_FIELDS = Object.freeze({ o: Object.freeze(['videoCount']), d: Object.freeze(['updatedDate', 'thumbnailUrl']) });
+  const VOLATILE_FIELDS = Object.freeze({ o: Object.freeze(['videoCount']), d: Object.freeze(['updatedDate', 'thumbnailUrl']), t: Object.freeze(['title']) });
   // 単発・専用再生リストなし実況の動画ごとの項目(s=動画の取得: videos.list)。タイトルは期限切れで運営者の表記(ゲーム名)に置き換える
   const STANDALONE_FIELDS = Object.freeze(['title', 'publishedDate']);
   // 取得日時が不明な項目を表示してよい期限の上限(コードで固定。設定では延ばせない)。猶予は1周期(21日)を超えない。
@@ -117,10 +117,23 @@
    *   stamp = { o, d }(取得日時。無ければ不明)。videoCount は o、updatedDate・thumbnailUrl は d で判定する。
    *   運営者の登録項目(id・title・streamer・game・genre・playlistId・addedDate など)には触れない。
    */
+  /** API 由来のタイトルを出せないときの、サイトの表記(ゲーム名がなければ空にせず「実況」)。 */
+  function fallbackTitle(rec) { return ((rec && rec.game) || '') + ' 実況'; }
+
   function guardRecord(rec, stamp, nowMs, graceInfo) {
     const out = Object.assign({}, rec);
     const removed = [];
-    for (const kind of ['o', 'd']) {
+    for (const kind of ['o', 'd', 't']) {
+      if (kind === 't') {
+        // 再生リストタイトル(DISCOVER-187F-U): 運営者が独自と明示した(titleOrigin: "own")・サイトが作った(titleOrigin: "site")タイトルは対象外。
+        // 由来が確定できないタイトルは API 由来として扱う。期限切れなら「ゲーム名 実況」に置き換える(件数・登録関係は変えない)
+        if (out.titleOrigin === 'own' || out.titleOrigin === 'site') continue;
+        const stt = classify(stamp ? stamp.t : undefined, nowMs).state;
+        if (isVisible(stt, nowMs, graceInfo)) continue;
+        const fb = fallbackTitle(out);
+        if (out.title !== fb) { out.title = fb; removed.push('title'); }
+        continue;
+      }
       const st = classify(stamp ? stamp[kind] : undefined, nowMs).state;
       if (isVisible(st, nowMs, graceInfo)) continue;
       for (const f of VOLATILE_FIELDS[kind]) if (f in out) { delete out[f]; removed.push(f); }
@@ -134,8 +147,8 @@
    * 生成データに入れておき、収集・更新が止まって再生成されなくなった場合に、ブラウザ側が期限を過ぎた項目を出さないために使う。
    */
   function validUntil(stamps, nowMs) {
-    const out = { o: null, d: null };
-    for (const kind of ['o', 'd']) {
+    const out = { o: null, d: null, t: null };
+    for (const kind of ['o', 'd', 't']) {
       let min = null;
       for (const st of stamps) {
         const t = parseUtc(st && st[kind]);
@@ -160,7 +173,7 @@
     return { record: out, hidden: true };
   }
 
-  const api = { DAY, POLICY, VOLATILE_FIELDS, STANDALONE_FIELDS, UNKNOWN_HARD_LIMIT, graceEndMs, guardStandalone, parseUtc, ageDays, classify, isVisible, schedule, applyAttempt, guardRecord, validUntil };
+  const api = { fallbackTitle, DAY, POLICY, VOLATILE_FIELDS, STANDALONE_FIELDS, UNKNOWN_HARD_LIMIT, graceEndMs, guardStandalone, parseUtc, ageDays, classify, isVisible, schedule, applyAttempt, guardRecord, validUntil };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   globalThis.FetchAge = api;   // ブラウザでは window と同じ。生成スクリプトの vm でも同じ名前で参照できるようにする
 })();

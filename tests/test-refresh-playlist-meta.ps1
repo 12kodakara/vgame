@@ -55,7 +55,8 @@ function global:Invoke-RestMethod {
     foreach ($id in $key.Split(",")) {
       foreach ($k in $global:RM.lists.Keys) {
         if ($k -cne $id) { continue }
-        $items += '{"id":"' + $k + '","snippet":{"thumbnails":' + $global:RM.listThumb + '}' + $global:RM.lists[$k] + '}'
+        $tt = ""; if ($global:RM.titles -and $global:RM.titles.ContainsKey($k)) { $tt = '"title":"' + $global:RM.titles[$k] + '",' }
+        $items += '{"id":"' + $k + '","snippet":{' + $tt + '"thumbnails":' + $global:RM.listThumb + '}' + $global:RM.lists[$k] + '}'
       }
     }
     return (('{"items":[' + ($items -join ",") + ']}') | ConvertFrom-Json)
@@ -386,6 +387,31 @@ try {
   $r = Invoke-Refresh $c "result-quota" @{ ResultPath = $res }
   $o = Get-Content -Raw -Encoding UTF8 $res | ConvertFrom-Json
   Check "8d. 中断した実行も aborted として書き出す" ($r.err -and $o.run.status -eq "aborted" -and @($o.overviewOk).Count -eq 0 -and $o.problems[0].category -eq "quota_exceeded") "$($r.err)"
+
+  Write-Output "8e. タイトルの取得確認(DISCOVER-187F-U)"
+  $own = (Entry "z" "PLz" 3).Replace("    streamer:", "    titleOrigin: `"own`",`r`n    streamer:")
+  $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 9), $own); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 4); PLz = (New-Detail 3) }
+  $global:RM.titles = @{ PLa = "title a"; PLb = "別の題名"; PLz = "title z" }
+  $res = Join-Path (Split-Path $c.data -Parent) "result.json"
+  $r = Invoke-Refresh $c "result-title" @{ ResultPath = $res }
+  $raw = [IO.File]::ReadAllText($res); $o = $raw | ConvertFrom-Json
+  Check "8e. 概要の応答が登録タイトルと一致した再生リストだけ titleOk に入る(不一致・独自(titleOrigin: own)は入らない)" (@($o.titleOk).Count -eq 1 -and @($o.titleOk) -contains "PLa") ($o.titleOk -join ",")
+  Check "8f. 登録データのタイトルは書き換えない・API のタイトルを結果に書かない" ($r.text -match 'title: "title a"' -and $r.text -match 'title: "title b"' -and $raw -notmatch "別の題名|title z")
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
+  $res = Join-Path (Split-Path $c.data -Parent) "result.json"
+  $r = Invoke-Refresh $c "result-notitle" @{ ResultPath = $res }
+  $o = Get-Content -Raw -Encoding UTF8 $res | ConvertFrom-Json
+  Check "8g. 応答にタイトルが無ければ確認しない(titleOk は空)" (@($o.titleOk).Count -eq 0)
+
+  Write-Output "8h. 差分取得キャッシュの期限管理(DISCOVER-187F-U)"
+  $c = New-Case @((Entry "a" "PLa" 22), (Entry "b" "PLb" 22), (Entry "c" "PLc" 22)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 22); PLc = (New-Detail 22) }
+  $yest = (Get-Date).AddDays(-1).ToString("yyyy-MM-dd")
+  $cj = '{"PLa":{"itemCount":22,"checkedAt":"2020-01-01","date":"2020-01-01","playlistThumb":"https://i.ytimg.com/vi/old/mqdefault.jpg","playlistThumbAt":"2020-01-01"},"PLb":{"itemCount":22,"checkedAt":"' + $yest + '","date":"2026-01-10"},"PLc":{"itemCount":22}}'
+  [IO.File]::WriteAllText($c.cache, $cj, $utf8)
+  $r = Invoke-Refresh $c "cache-expiry"
+  Check "8h. 取得から29日以上たったキャッシュの値(a: 明細・サムネイルの2種類)は使わず取り除く" ($r.out -match "2 件分取り除き") $r.out
+  Check "8i. 取得日時が無い値(c)は現在日時で補完せず残し、件数を警告に出す。29日未満(b)は取り除かない" ($r.out -match "不明の値が 1 件分" -and $r.out -notmatch "3 件分取り除き") $r.out
+  Check "8j. 期限切れの値を取り除いたあとも、実行はエラーなく完了する" ($r.err -eq $null) $r.err
 
   Write-Output "10. 定期詳細再取得(-PeriodicPlanPath)"
   function New-Plan($case, [string[]]$order, [int]$max = 10) {

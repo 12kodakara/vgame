@@ -234,7 +234,7 @@ const ago = (d) => iso(NOW - d * DAY);
   // 取得失敗が続いた場合: 28日間更新されない
   const stale = {}; PL.forEach((p) => { stale[p.id] = { o: iso(day0 + 20 * DAY).slice(0, 10), d: iso(day0 + 19 * DAY).slice(0, 10) }; });
   const failed = count(day0 + 20 * DAY + 29 * DAY, stale, '2026-12-14');
-  check('5d. 取得が全件失敗して28日たった場合(最悪ケース): 動画数・最近更新日・サムネイルが全 ' + PL.length + ' 件で非表示(タイトル・ゲーム・配信者は残り、一覧・検索・詳細ページの登録関係は変わらない)', failed.hiddenO === PL.length && failed.hiddenD === PL.length && PL.every((p) => { const g = A.guardRecord(p, stale[p.id], day0 + 49 * DAY, { start: '2026-12-14', until: '' }).record; return g.title === p.title && g.game === p.game && g.streamer === p.streamer && g.playlistId === p.playlistId && g.genre === p.genre; }));
+  check('5d. 取得が全件失敗して28日たった場合(最悪ケース): 動画数・最近更新日・サムネイルが全 ' + PL.length + ' 件で非表示(タイトルは「ゲーム名 実況」に置き換わり、ゲーム・配信者は残り、一覧・検索・詳細ページの登録関係は変わらない)', failed.hiddenO === PL.length && failed.hiddenD === PL.length && PL.every((p) => { const g = A.guardRecord(p, stale[p.id], day0 + 49 * DAY, { start: '2026-12-14', until: '' }).record; return g.title === p.game + ' 実況' && g.game === p.game && g.streamer === p.streamer && g.playlistId === p.playlistId && g.genre === p.genre; }));
   // 猶予の終了時: 一部が最後まで不明(取得失敗が続く再生リスト)
   const lost = Object.assign({}, full); PL.slice(0, 40).forEach((p) => { delete lost[p.id]; });
   const grace = count(day0 + 22 * DAY, lost, '2026-12-14');

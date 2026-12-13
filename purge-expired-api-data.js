@@ -26,7 +26,7 @@ function loadPlaylists(js) {
 function purgeText(text, record, nowMs) {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const lf = text.replace(/\r\n/g, '\n');
-  const removed = { videoCount: 0, updatedDate: 0, thumbnailUrl: 0 };
+  const removed = { videoCount: 0, updatedDate: 0, thumbnailUrl: 0, title: 0 };
   let entries = 0;
   const items = (record && record.items) || {};
   const out = lf.replace(ENTRY_RE, (whole, body) => {
@@ -43,6 +43,17 @@ function purgeText(text, record, nowMs) {
         if (re.test(b)) { b = b.replace(re, ''); removed[f]++; }
       }
     }
+    // 再生リストタイトル(t): 由来を確定できないタイトルは API 由来として扱う。独自(own)・サイト作成(site)は対象外。
+    // 29日以上たったら「ゲーム名 実況」に置き換え、titleOrigin: "site" を付ける(API の値は残さない。件数・登録関係は変えない)
+    if (FA.classify(stamp.t, nowMs).state === 'purge' && !/^[ \t]*titleOrigin:/m.test(b)) {
+      const gm = /^[ \t]*game:\s*"((?:[^"\\]|\\.)*)"/m.exec(b);
+      const tl = /^([ \t]*)title:[^\n]*$/m.exec(b);
+      if (gm && tl) {
+        const game = JSON.parse('"' + gm[1] + '"');
+        b = b.replace(tl[0], () => tl[1] + 'title: ' + JSON.stringify(game + ' 実況') + ',\n' + tl[1] + 'titleOrigin: "site",');
+        removed.title++;
+      }
+    }
     return b === body ? whole : whole.replace(body, () => b);
   });
   return { text: eol === '\r\n' ? out.replace(/\n/g, '\r\n') : out, removed, entries };
@@ -53,7 +64,11 @@ function verify(beforeText, afterText) {
   const a = loadPlaylists(beforeText), b = loadPlaylists(afterText);
   if (a.length !== b.length) throw new Error('再生リスト件数が変わるため書き換えません');
   const keep = ['id', 'title', 'streamer', 'game', 'genre', 'playlistId', 'addedDate'];
-  for (let i = 0; i < a.length; i++) for (const k of keep) if (a[i][k] !== b[i][k]) throw new Error('登録項目が変わるため書き換えません: ' + a[i].id);
+  for (let i = 0; i < a.length; i++) for (const k of keep) {
+    // 期限切れのタイトルだけは、サイトの表記(ゲーム名 実況 + titleOrigin: "site")に置き換わってよい
+    if (k === 'title' && b[i].titleOrigin === 'site' && a[i].titleOrigin !== 'site' && b[i].title === a[i].game + ' 実況') continue;
+    if (a[i][k] !== b[i][k]) throw new Error('登録項目が変わるため書き換えません: ' + a[i].id);
+  }
 }
 
 /** 単発実況: 動画行の title / publishedDate を、取得日時が29日以上前の動画だけ処理する(純粋関数)。 */
@@ -90,8 +105,8 @@ function main(argv) {
   const record = fs.existsSync(recPath) ? readFetched(fs.readFileSync(recPath, 'utf8')) : readFetched(null);
   const before = fs.readFileSync(dataPath, 'utf8');
   const r = purgeText(before, record, nowMs);
-  const total = r.removed.videoCount + r.removed.updatedDate + r.removed.thumbnailUrl;
-  console.log(`期限切れ(29日以上)の API 由来項目: 動画数${r.removed.videoCount} 最近更新日${r.removed.updatedDate} サムネイル${r.removed.thumbnailUrl} / 再生リスト${r.entries}件 | ${mode}`);
+  const total = r.removed.videoCount + r.removed.updatedDate + r.removed.thumbnailUrl + r.removed.title;
+  console.log(`期限切れ(29日以上)の API 由来項目: 動画数${r.removed.videoCount} 最近更新日${r.removed.updatedDate} サムネイル${r.removed.thumbnailUrl} タイトル${r.removed.title} / 再生リスト${r.entries}件 | ${mode}`);
 
   let saTotal = 0, sa = null, saBefore = null;
   if (saPath) {

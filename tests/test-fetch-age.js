@@ -78,9 +78,10 @@ check('7a. d が期限切れなら updatedDate・thumbnailUrl だけ外し、vid
 const g2 = A.guardRecord(rec, { o: at(40), d: at(2) }, NOW, '');
 check('7b. o が期限切れなら videoCount だけ外す', g2.removed.join() === 'videoCount' && g2.record.updatedDate === '2026-12-01' && g2.record.thumbnailUrl === rec.thumbnailUrl);
 const g3 = A.guardRecord(rec, undefined, NOW, '');
-check('7c. 取得日時の記録が無い項目は(graceUntil が空の間)そのまま・猶予を過ぎたら API 由来の項目だけ外す', g3.removed.length === 0 && A.guardRecord(rec, undefined, NOW, '2026-12-13').removed.length === 3 && A.guardRecord(rec, undefined, NOW, '2026-12-13').record.title === '独自タイトル');
+check('7c. 取得日時の記録が無い項目は(graceUntil が空の間)そのまま・猶予を過ぎたら API 由来の項目(動画数・更新日・サムネイル・由来が確定できないタイトル)だけ外す。タイトルは「ゲーム名 実況」に置き換え、運営者のメモは残る', g3.removed.length === 0 && A.guardRecord(rec, undefined, NOW, '2026-12-13').removed.length === 4 && A.guardRecord(rec, undefined, NOW, '2026-12-13').record.title === 'G 実況' && A.guardRecord(rec, undefined, NOW, '2026-12-13').record.note === '運営者のメモ');
+check('7c2. titleOrigin が own(運営者の独自)・site(サイト作成)のタイトルは期限があっても置き換えない', ['own', 'site'].every((o) => { const r2 = A.guardRecord(Object.assign({}, rec, { titleOrigin: o }), undefined, NOW, '2026-12-13'); return r2.record.title === '独自タイトル' && r2.removed.length === 3; }));
 check('7d. 元のレコードは変更しない', rec.videoCount === 9 && rec.thumbnailUrl && rec.updatedDate);
-check('7e. 不正な取得日時(読めない・未来)は期限切れと同じく外す', A.guardRecord(rec, { o: 'bad', d: '2030-01-01' }, NOW, '').removed.length === 3);
+check('7e. 不正な取得日時(読めない・未来)は期限切れと同じく外す', A.guardRecord(rec, { o: 'bad', d: '2030-01-01', t: 'bad' }, NOW, '').removed.length === 4);
 
 // ---- 8. 表示期限(生成データに入れる値) ----
 const stamps = [{ o: at(2), d: at(20) }, { o: at(10), d: at(26) }, { d: at(40) }, {}];

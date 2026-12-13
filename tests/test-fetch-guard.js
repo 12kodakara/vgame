@@ -173,7 +173,7 @@ const withNow = (ctx, ms, expr) => { ctx.__t = ms; return JSON.parse(JSON.string
   // 猶予(graceUntil)を過ぎたら、取得日時が不明の項目の API 由来の項目も外れる(独自の項目は残る)
   const ctx = loadCommon([guardJs, fetchedJs({ a: { o: ago(1), d: ago(1) } }, '2026-12-13')]);
   const m = Object.fromEntries(withNow(ctx, NOW, 'getAllPlaylists()').map((p) => [p.id, p]));
-  check('3c. graceUntil 経過後: 記録の無い項目(b・c・d)の動画数・更新日・サムネイルが外れ、タイトルなど運営者の項目は残る。記録のある a は残る', !('videoCount' in m.d) && !('thumbnailUrl' in m.b) && m.d.title.includes('取得日時なし') && m.d.game === 'G3' && m.a.videoCount === 10 && m.a.thumbnailUrl);
+  check('3c. graceUntil 経過後: 記録の無い項目(b・c・d)の動画数・更新日・サムネイルが外れ、タイトルなど運営者の項目は残る。記録のある a は残る', !('videoCount' in m.d) && !('thumbnailUrl' in m.b) && m.d.title === 'G3 実況' && m.d.game === 'G3' && m.a.videoCount === 10 && m.a.thumbnailUrl);
 }
 {
   const ctx = loadCommon([]);   // 規則・記録が読み込まれていない(通常のテスト・古いページ)
