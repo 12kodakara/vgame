@@ -96,6 +96,11 @@ const gjs = read('games.js');
 check('25. games.js: searchGames 利用・公開ジャンルのみ受理・genre は pushState・genre_select はチップ操作の1か所だけ・新規通信なし', /searchGames\(\{ q: raw, genre: genre, sort: sortChoice/.test(gjs) && /normalizeGenreParam\(rawGenre, \{ publicOnly: true \}\)/.test(gjs) && /history\.pushState/.test(gjs) && (gjs.match(/trackEvent\("genre_select"/g) || []).length === 1 && /if \(next\) trackEvent\("genre_select", \{ genre: next, source_page: trackPageName\(\) \}\)/.test(gjs) && !/fetch\(|XMLHttpRequest/.test(gjs));
 check('26. データ読み込みは data-core.js・data-counts.js のみ(games.html に新規スクリプトなし)', (read('games.html').match(/<script src="[^"]+"/g) || []).join() === '<script src="data-core.js",<script src="data-counts.js",<script src="common.js",<script src="games.js"');
 
+// QUALITY-13E-1: ジャンル解除後に前の検索結果が残る不具合(.index-list が display:grid で hidden 属性に勝っていた)の回帰
+const css = read('style.css');
+check('28. [回帰] .index-list[hidden] は display:none(hidden でも隠れない不具合の再発防止)', /\.index-list\[hidden\][^{]*\{[^}]*display:\s*none/.test(css));
+check('29. [回帰] games.js: 結果を畳むときは描画済みの一覧・件数も消す(hideResults を初期状態・0件で使用)', /function hideResults\(\) \{\s*resultsEl\.innerHTML = "";\s*resultsEl\.hidden = true;/.test(gjs) && (gjs.match(/hideResults\(\);/g) || []).length === 2);
+
 // ---- 速度 ----
 const t0 = process.hrtime.bigint(); for (let i = 0; i < 20; i++) S({ q: 'ドラ', genre: 'rpg' }); const ms = Number(process.hrtime.bigint() - t0) / 1e6 / 20;
 check('27. 1回の検索が十分速い(' + ms.toFixed(1) + 'ms/回 < 50ms)', ms < 50);

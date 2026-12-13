@@ -111,6 +111,15 @@
 
   // ---------- 表示 ----------
   let lastMatchCount = 0;
+  // 検索結果の表示を畳む(描画済みの一覧も消す)。.index-list は display:grid なので hidden 属性だけでは隠れない
+  function hideResults() {
+    resultsEl.innerHTML = "";
+    resultsEl.hidden = true;
+    countEl.hidden = true;
+    countEl.textContent = "";
+    pagination.hidden = true;
+    lastMatchCount = 0;
+  }
   function render(page) {
     const raw = input.value.trim();
     updateChips();
@@ -118,10 +127,8 @@
     if (!raw && !genre) {
       container.hidden = false;
       sortSelect.hidden = true;
-      countEl.hidden = true;
       emptyEl.hidden = true;
-      resultsEl.hidden = true;
-      pagination.hidden = true;
+      hideResults();
       return;
     }
 
@@ -134,10 +141,7 @@
     relevanceOpt.disabled = !raw;
 
     if (!matches.length) {
-      lastMatchCount = 0;
-      countEl.hidden = true;
-      resultsEl.hidden = true;
-      pagination.hidden = true;
+      hideResults();
       emptyEl.hidden = false;
       return;
     }

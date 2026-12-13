@@ -1982,7 +1982,7 @@ body.is-loading .content-box > .section-box:not(:first-child) { visibility: hidd
 
 /* ゲーム一覧のジャンル絞り込み(QUALITY-13C-2)。PC は常時表示のチップ、幅700px以下は折りたたみ(開くと2列) */
 .genre-filter { margin: 0 0 16px; }
-.genre-filter[hidden], .pagination[hidden] { display: none; }
+.genre-filter[hidden], .pagination[hidden], .index-list[hidden] { display: none; }
 .genre-filter-toggle { display: none; }
 .genre-filter-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .genre-chip, .genre-clear {
