@@ -1,0 +1,31 @@
+// DISCOVER-187F-U-1: タイトルの期限管理の影響を、実データの件数(メモリ上のモックの取得日時だけ)で確認する。実データ・API は使わない。
+'use strict';
+const path = require('path'), fs = require('fs'), vm = require('vm');
+const root = path.join(__dirname, '..');
+const FA = require(path.join(root, 'fetch-age.js'));
+const MT = require(path.join(root, 'mark-title-origin.js'));
+let pass = 0, fail = 0;
+function check(n, ok, d) { if (ok) { pass++; console.log('  [PASS] ' + n); } else { fail++; console.log('  [FAIL] ' + n + (d ? ' :: ' + d : '')); } }
+const DAY = 86400000;
+const PL = MT.load(fs.readFileSync(path.join(root, 'data-playlists.js'), 'utf8'));
+const day0 = Date.parse('2026-12-14T00:00:00Z');
+const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+const grace = { start: '2026-12-14', until: '' };
+const replaced = (nowMs, stamps, gr) => PL.filter((p) => FA.guardRecord(p, stamps[p.id], nowMs, gr || grace).record.title !== p.title).length;
+check('0. 前提: 実データの再生リストは ' + PL.length + ' 件・titleOrigin 付きは 0 件(根拠の無い付与をしていない)', PL.length === 6803 && PL.every((p) => !('titleOrigin' in p)));
+check('1. 移行開始前(全件不明・猶予中): タイトルの置き換え 0 件', replaced(day0 + 5 * DAY, {}) === 0);
+const half = {}; PL.forEach((p, i) => { if (i % 2 === 0) half[p.id] = { t: iso(day0 + 1 * DAY) }; });
+check('2. 取得確認が半数(猶予中): 置き換え 0 件', replaced(day0 + 11 * DAY, half) === 0);
+const full = {}; PL.forEach((p) => { full[p.id] = { t: iso(day0 + 1 * DAY) }; });
+check('3. 全件が確認済み(日次で更新され続ける): 猶予が終わっても 0 件', replaced(day0 + 22 * DAY, Object.fromEntries(PL.map((p) => [p.id, { t: iso(day0 + 21 * DAY) }]))) === 0);
+check('4. 27日目まで 0 件・28日目に全件(取得確認が28日止まる最悪ケース)。タイトル以外の登録項目は変わらない', replaced(day0 + 1 * DAY + 27 * DAY, full) === 0 && replaced(day0 + 1 * DAY + 28 * DAY, full) === PL.length && PL.every((p) => { const g = FA.guardRecord(p, full[p.id], day0 + 40 * DAY, grace).record; return g.game === p.game && g.streamer === p.streamer && g.playlistId === p.playlistId && g.genre === p.genre; }));
+const lost = Object.assign({}, full); PL.slice(0, 11).forEach((p) => { delete lost[p.id]; });
+check('5. 猶予終了時に確認できていない 11 件(YouTube 側で題名が変わった想定)だけが置き換わる', replaced(day0 + 22 * DAY, Object.assign({}, lost, Object.fromEntries(PL.filter((p) => lost[p.id]).map((p) => [p.id, { t: iso(day0 + 21 * DAY) }])))) === 11);
+const own = PL.slice(0, 11).map((p) => Object.assign({}, p, { titleOrigin: 'own' }));
+check('6. 運営者が own を付けた分は、確認が無くても置き換わらない', own.every((p) => FA.guardRecord(p, undefined, day0 + 60 * DAY, grace).record.title === p.title));
+const groups = new Map(); PL.forEach((p) => { const k = p.streamer + '|' + p.game; groups.set(k, (groups.get(k) || 0) + 1); });
+const dup = [...groups.values()].filter((n) => n > 1);
+console.log('  (参考) 全件が置き換わった最悪ケースで、同じ配信者・同じゲームに複数の再生リストがあり同じ表記になる組: ' + dup.length + ' 組・' + dup.reduce((a, b) => a + b, 0) + ' 件');
+console.log('');
+console.log('PASS: ' + pass + '  FAIL: ' + fail);
+process.exit(fail ? 1 : 0);
