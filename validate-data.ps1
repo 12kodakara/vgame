@@ -14,10 +14,12 @@
       - GENRES に存在しないジャンルIDを参照している
       - playlistId / thumbnailUrl の形式が不正(URLとして成立しない等)
       - 必須項目(id/title/streamer/game/genre/playlistId)の欠落
+        (genre は、GAMES で未分類の作品を正式名で参照する場合だけ省略できる)
       - videoCount が負数・非整数など不正な値
       - addedDate / updatedDate の形式が不正(YYYY-MM-DD形式以外)
     エラー(data-standalone.js の STANDALONE_PLAYS。単発・PLなし実況):
       - 必須項目(id/title/streamer/game/genre/format)の欠落、id の重複
+        (genre の省略条件は上と同じ)
       - format が single / multi / mixed-playlist 以外
       - STREAMERS / GAMES / GENRES に存在しない名前・IDを参照している
       - 動画URLから YouTube の video ID(11文字)を取り出せない、
@@ -285,6 +287,52 @@ foreach ($o in $gameObjs) {
   }
 }
 
+# ---- GAMES の主ジャンル(QUALITY-13F-3A) ----
+# GAMES.genre はゲーム作品の主ジャンルの正規情報源。移行期間中は問題があっても WARNING(収集・登録は止めない)。
+#   未設定・空・null  = 未分類(判定不能な新規ゲームの登録は許容。「その他(other)」とは別物)
+#   GENRES に無いID   = 不正ID(ERROR 化は DISCOVER 側の互換性確認後の別工程)
+#   文字列以外の値     = 型不正
+# 有効なIDは GENRES から取得する(18ジャンルの固定配列は持たない)。
+# 実況側(PLAYLISTS/STANDALONE_PLAYS)の旧 genre との不一致は、移行期間中は正常として扱い、ここでは比較しない。
+#
+# 未分類(genre 未設定・空・null)の作品は $unclassifiedGames に控える。この作品を参照する実況データ
+# (PLAYLISTS/STANDALONE_PLAYS)だけは genre を省略できる(QUALITY-13F-3A-1)。正式名の完全一致のみ
+# (大文字小文字も区別。別名・曖昧一致では免除しない)。不正ID・型不正の作品は未分類とは扱わない。
+$unclassifiedGames = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+foreach ($o in $gameObjs) {
+  $gname = Field $o "name"
+  if (-not $gname) { continue }
+  $gm = [regex]::Match($o, '(?<![A-Za-z0-9_])genre\s*:\s*("(?:\\.|[^"])*"|[^,}\s]+)')
+  if (-not $gm.Success) {
+    [void]$unclassifiedGames.Add($gname)
+    Add-Issue $warnings "GAMES:ジャンル未設定" $warningDetails "[game:$gname] genre が未設定です(未分類)"
+    continue
+  }
+  $raw = $gm.Groups[1].Value
+  if ($raw.StartsWith('"')) {
+    $gv = $raw.Substring(1, $raw.Length - 2)
+    if ($gv.Trim() -eq "") {
+      [void]$unclassifiedGames.Add($gname)
+      Add-Issue $warnings "GAMES:ジャンル未設定" $warningDetails "[game:$gname] genre が空文字です(未分類)"
+    }
+    elseif (-not $genreSet.ContainsKey($gv)) { Add-Issue $warnings "GAMES:不正ジャンルID" $warningDetails "[game:$gname] GENRESに存在しないジャンルIDです: $gv" }
+  } elseif ($raw -eq "null" -or $raw -eq "undefined") {
+    [void]$unclassifiedGames.Add($gname)
+    Add-Issue $warnings "GAMES:ジャンル未設定" $warningDetails "[game:$gname] genre が $raw です(未分類)"
+  } else {
+    Add-Issue $warnings "GAMES:ジャンル型不正" $warningDetails "[game:$gname] genre が文字列ではありません: $raw"
+  }
+}
+
+# 実況データの genre を省略できるか。作品が GAMES で未分類で、かつ genre が「無い・空文字・null」のときだけ。
+# 数値や配列などの型違い、GENRES に無いIDは省略扱いにしない(従来どおり ERROR)。
+function Test-EntryGenreOmittable([string]$obj, [string]$game) {
+  if (-not $game -or -not $unclassifiedGames.Contains($game)) { return $false }
+  $m = [regex]::Match($obj, '(?<![A-Za-z0-9_])genre\s*:\s*("(?:\\.|[^"])*"|[^,}\s]+)')
+  if (-not $m.Success) { return $true }
+  return ($m.Groups[1].Value -cin @('""', "null"))
+}
+
 $seenIds = @{}
 $seenPlaylistIds = @{}
 $requiredFields = @("id", "title", "streamer", "game", "genre", "playlistId")
@@ -302,6 +350,7 @@ foreach ($obj in $playlistObjs) {
   $label = if ($id) { $id } elseif ($title) { $title } else { "(id/titleとも空のエントリ)" }
 
   foreach ($req in $requiredFields) {
+    if ($req -eq "genre" -and (Test-EntryGenreOmittable $obj $game)) { continue }
     if (-not (Field $obj $req)) {
       Add-Issue $errors "必須項目欠落($req)" $errorDetails "[$label] $req が空です"
     }
@@ -395,6 +444,7 @@ foreach ($obj in $standaloneObjs) {
   $label = "単発:" + $(if ($id) { $id } else { Field $obj "title" })
 
   foreach ($req in $standaloneRequired) {
+    if ($req -eq "genre" -and (Test-EntryGenreOmittable $obj $game)) { continue }
     if (-not (Field $obj $req)) {
       Add-Issue $errors "単発:必須項目欠落($req)" $errorDetails "[$label] $req が空です"
     }
