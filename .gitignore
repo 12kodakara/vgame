@@ -46,3 +46,6 @@ desktop.ini
 *.bak
 ~$*
 *.lnk
+
+# ---- ジャンルの要確認の記録(ローカルの出力。公開リポジトリに置かない) ----
+genre-review.json*

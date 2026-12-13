@@ -160,8 +160,6 @@ foreach ($m in [regex]::Matches($plText.Substring($plStart), '\{[^{}]*\}')) {
 }
 $plByPair = @{}; foreach ($p in $playlists) { $k = $p.streamer + "|" + $p.game; if (-not $plByPair.ContainsKey($k)) { $plByPair[$k] = New-Object System.Collections.Generic.List[object] }; $plByPair[$k].Add($p) }
 $multiByPair = @{}; foreach ($s in $plays) { if ($s.format -eq "multi") { $k = $s.streamer + "|" + $s.game; if (-not $multiByPair.ContainsKey($k)) { $multiByPair[$k] = New-Object System.Collections.Generic.List[object] }; $multiByPair[$k].Add($s) } }
-$genreByGame = @{}
-foreach ($e in ($playlists.ToArray() + $plays.ToArray())) { if ($e.game -and $e.genre) { if (-not $genreByGame.ContainsKey($e.game)) { $genreByGame[$e.game] = @{} }; $genreByGame[$e.game][$e.genre] = 1 + [int]$genreByGame[$e.game][$e.genre] } }
 $channelIndex = @{}; $channelName = @{}
 if (Test-Path -LiteralPath $idsPath) { $i = 0; foreach ($e in (ConvertTo-FlatArray (Read-JsonFile $idsPath))) { $channelIndex[(Get-Str $e.channelId)] = $i; $channelName[(Get-Str $e.channelId)] = (Get-Str $e.streamer); $i++ } }
 $playlistVideoMap = @{}
@@ -510,6 +508,14 @@ if ($Action -eq "plan") {
 
 # ---- 登録案(emit)。承認済み・再確認不要・確認済みのグループだけ ----
 if (-not $OutDir) { Stop-Plan "emit には -OutDir が必要です" }
+# ジャンルの正規情報源(GAMES)。登録案を作るときだけ読む
+$corePath = Join-Path $DataDir "data-core.js"
+if (-not (Test-Path -LiteralPath $corePath)) { Stop-Plan "必要なファイルがありません: $corePath" }
+$genreModule = Join-Path $PSScriptRoot "game-genre.ps1"
+if (-not (Test-Path -LiteralPath $genreModule)) { Stop-Plan "game-genre.ps1 がありません(ジャンルを確認できないため登録案は作りません): $genreModule" }
+. $genreModule
+try { $genreTable = New-GameGenreTable $corePath } catch { Stop-Plan "data-core.js を読めません: $($_.Exception.Message)" }
+$genreReview = New-Object System.Collections.Generic.List[object]
 New-Item -ItemType Directory -Path $OutDir -Force | Out-Null
 $maxNum = 0; foreach ($p in $plays) { $m = [regex]::Match($p.id, '^single-(\d+)$'); if ($m.Success -and [int]$m.Groups[1].Value -gt $maxNum) { $maxNum = [int]$m.Groups[1].Value } }
 $candById = @{}; foreach ($c in $allCands) { $candById[(Get-Str $c.videoId)] = $c }
@@ -534,26 +540,42 @@ foreach ($g in ($groups | Sort-Object { $_.groupId })) {
   if ($g.classification -eq "C2") { if (-not (Get-Str $r.playlistCheckedAt)) { $bl.Add("playlistCheckedAt がありません") }; $u = @($g.videoIds | Where-Object { -not $verified.ContainsKey($_) }); if ($u.Count -gt 0) { $bl.Add("動画の公開状態が未確認($($u.Count)本)") } }
   $useIds = @($g.videoIds); if ($isEApproved) { $useIds = @($r.approvedVideoIds) }
   $vids = @($useIds | ForEach-Object { $candById[$_] } | Sort-Object { Get-Str $_.publishedDate }, { Get-Str $_.publishedAt }, { Get-Str $_.videoId })
+  $genreInfo = $null
+  if ($g.classification -ne "B") {
+    # ジャンルは GAMES[].genre が正(QUALITY-13F-3B)。不正・未登録は登録案にしない
+    $genreInfo = Get-GameGenreInfo $genreTable $g.game
+    if (-not (Test-GameGenreRegistrable $genreInfo)) {
+      $problem = Get-GameGenreProblem $genreInfo
+      if ($genreInfo.status -ceq "unregistered") { $official = Resolve-OfficialGameName $g.game $corePath; if ($official) { $problem += "(正式名の候補: $official)" } }
+      $bl.Add($problem); $genreReview.Add((New-GenreReviewEntry $genreInfo))
+    }
+  }
   if ($bl.Count -gt 0) { $blockedOut.Add([ordered]@{ groupId = $g.groupId; streamer = $g.streamer; game = $g.game; classification = $g.classificationDetail; blockers = [object[]]$bl.ToArray() }); continue }
   $videoObjs = @($vids | ForEach-Object { [ordered]@{ title = (Get-Str $_.title); url = "https://www.youtube.com/watch?v=" + (Get-Str $_.videoId); publishedDate = (Get-Str $_.publishedDate) } })
   if ($g.classification -eq "B") {
     $ready.Add([ordered]@{ groupId = $g.groupId; type = "append-to-multi"; existingEntryId = $g.existingEntryId; streamer = $g.streamer; game = $g.game; addVideos = [object[]]$videoObjs })
   } else {
     $newNum++; $newId = "single-" + $newNum.ToString("000")
-    $genre = "other"; if ($genreByGame.ContainsKey($g.game)) { $genre = ($genreByGame[$g.game].GetEnumerator() | Sort-Object { -$_.Value } | Select-Object -First 1).Key }
     $suffix = if ($g.kind -eq "event") { " 大会・コラボ 配信まとめ" } elseif ($g.kind -like "mode:*") { " (" + ($g.kind -replace '^mode:', '') + ") 配信まとめ" } else { " 配信まとめ" }
-    $entry = [ordered]@{ id = $newId; title = ($g.game + $suffix); streamer = $g.streamer; game = $g.game; genre = $genre; format = "multi"; videos = [object[]]$videoObjs; note = "専用再生リストなし"; addedDate = $Today }
+    $entry = [ordered]@{ id = $newId; title = ($g.game + $suffix); streamer = $g.streamer; game = $g.game; format = "multi"; videos = [object[]]$videoObjs; note = "専用再生リストなし"; addedDate = $Today }
+    if ($genreInfo.genre) { $entry.Insert(4, "genre", $genreInfo.genre) }   # 未分類は genre を省略する
+    if ($genreInfo.status -ceq "unclassified") { $genreReview.Add((New-GenreReviewEntry $genreInfo)) }
     if ($g.classification -eq "C2") { $entry.separateSeriesFrom = (@($g.playlistEntryIds) -join ","); $entry.separateSeriesReason = ("登録済み再生リストの更新が止まった後の別シリーズ(" + $g.reasons[0] + ")"); $entry.playlistCheckedAt = (Get-Str $r.playlistCheckedAt) }
     $ready.Add([ordered]@{ groupId = $g.groupId; type = "new-multi"; entry = $entry })
     [void]$snippet.AppendLine("  {")
     [void]$snippet.AppendLine("    id: " + (ConvertTo-JsLiteral $entry.id) + ","); [void]$snippet.AppendLine("    title: " + (ConvertTo-JsLiteral $entry.title) + ",")
     [void]$snippet.AppendLine("    streamer: " + (ConvertTo-JsLiteral $entry.streamer) + ","); [void]$snippet.AppendLine("    game: " + (ConvertTo-JsLiteral $entry.game) + ",")
-    [void]$snippet.AppendLine("    genre: " + (ConvertTo-JsLiteral $entry.genre) + ","); [void]$snippet.AppendLine('    format: "multi",'); [void]$snippet.AppendLine("    videos: [")
+    if ($entry.Contains("genre")) { [void]$snippet.AppendLine("    genre: " + (ConvertTo-JsLiteral $entry.genre) + ",") }
+    [void]$snippet.AppendLine('    format: "multi",'); [void]$snippet.AppendLine("    videos: [")
     foreach ($v in $videoObjs) { [void]$snippet.AppendLine("      { title: " + (ConvertTo-JsLiteral $v.title) + ", url: " + (ConvertTo-JsLiteral $v.url) + ", publishedDate: " + (ConvertTo-JsLiteral $v.publishedDate) + " },") }
     [void]$snippet.AppendLine("    ],"); [void]$snippet.AppendLine('    note: "専用再生リストなし",')
     if ($entry.Contains("separateSeriesFrom")) { [void]$snippet.AppendLine("    separateSeriesFrom: " + (ConvertTo-JsLiteral $entry.separateSeriesFrom) + ","); [void]$snippet.AppendLine("    separateSeriesReason: " + (ConvertTo-JsLiteral $entry.separateSeriesReason) + ","); [void]$snippet.AppendLine("    playlistCheckedAt: " + (ConvertTo-JsLiteral $entry.playlistCheckedAt) + ",") }
     [void]$snippet.AppendLine("    addedDate: " + (ConvertTo-JsLiteral $entry.addedDate) + ","); [void]$snippet.AppendLine("  },")
   }
+}
+if ($genreReview.Count -gt 0) {
+  try { [void](Update-GenreReviewFile (Join-Path $OutDir "genre-review.json") $genreReview.ToArray() $Today) }
+  catch { Stop-Plan ("要確認の記録を保存できないため登録案を出しません(対象: " + (@($genreReview | ForEach-Object { $_.game } | Select-Object -Unique) -join ", ") + "): " + $_.Exception.Message) }
 }
 Write-AtomicText (Join-Path $OutDir "proposals.json") (ConvertTo-JsonText ([ordered]@{ generatedAt = $nowStr; ruleVersion = $script:RuleVersion; note = "登録案(本番の data-standalone.js には書き込んでいません)。人が確認して反映すること"; ready = [object[]]$ready.ToArray(); blocked = [object[]]$blockedOut.ToArray() }))
 [IO.File]::WriteAllText((Join-Path $OutDir "data-standalone-additions.js.txt"), $snippet.ToString(), $utf8)

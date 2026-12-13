@@ -51,6 +51,9 @@ $outPath = Join-Path $scriptDir $OutFile
 $full = ([IO.File]::ReadAllText($corePath, [Text.Encoding]::UTF8)) + "`n" + ([IO.File]::ReadAllText($playlistsPath, [Text.Encoding]::UTF8))
 # 候補判定ロジック(信頼度 HIGH / MEDIUM / LOW)
 . (Join-Path $scriptDir "standalone-matching.ps1")
+# ジャンルは GAMES[].genre が正(QUALITY-13F-3B)。APIを呼ぶ前に読み込んでおく
+. (Join-Path $scriptDir "game-genre.ps1")
+$genreTable = New-GameGenreTable $corePath
 # STANDALONE_PLAYS に登録済みの動画は候補から外す(同じ単発実況を再提案しない)
 $standalonePath = Join-Path $scriptDir "data-standalone.js"
 $standaloneVideoIds = Get-StandaloneRegisteredVideoIds $(if (Test-Path $standalonePath) { [IO.File]::ReadAllText($standalonePath, [Text.Encoding]::UTF8) } else { "" })
@@ -133,7 +136,7 @@ $games = foreach ($obj in Get-Objects (Get-ArrayInner "GAMES")) {
 $registered = foreach ($obj in Get-Objects (Get-ArrayInner "PLAYLISTS")) {
   # $pid は PowerShell の読み取り専用自動変数($PID)と衝突して停止するため別名にする
   $playlistIdValue=Field $obj "playlistId"; if (-not $playlistIdValue) { continue }
-  [pscustomobject]@{ streamer=(Field $obj "streamer"); game=(Field $obj "game"); playlistId=$playlistIdValue; genre=(Field $obj "genre") }
+  [pscustomobject]@{ streamer=(Field $obj "streamer"); game=(Field $obj "game"); playlistId=$playlistIdValue }
 }
 
 $gameIndex = New-StandaloneGameIndex $games $allStreamerNames
@@ -219,11 +222,11 @@ foreach ($s in $streamers) {
   foreach ($grp in ($candidates | Group-Object game)) {
     $items=@($grp.Group | Sort-Object publishedDate)
     $first=$items[0]
-    $genre=($myRegistered | Where-Object game -eq $grp.Name | Select-Object -First 1).genre
-    if (-not $genre) { $genre='other' }
+    $genreInfo=Get-GameGenreInfo $genreTable $grp.Name
+    if (-not (Test-GameGenreRegistrable $genreInfo)) { Write-Warning (Get-GameGenreProblem $genreInfo) }
     $allGroups += [pscustomobject]@{
       candidateId=("cand-"+[guid]::NewGuid().ToString('N').Substring(0,10))
-      streamer=$s.name; game=$grp.Name; genre=$genre
+      streamer=$s.name; game=$grp.Name; genre=[string]$genreInfo.genre; genreStatus=$genreInfo.status   # 未分類などは空(登録時は genre を省略)
       suggestedFormat=$(if ($items.Count -eq 1) {'single'} else {'multi'})
       videoCount=$items.Count
       # グループの信頼度は、含まれる動画のうち最も低いもの(1本でも曖昧なら HIGH にしない)

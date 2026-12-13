@@ -885,26 +885,26 @@ if ($importReady.Count -gt 0) {
   $closeIdx = -1
   for ($i = 0; $i -lt $lines.Length; $i++) { if ($lines[$i].Trim() -eq "];") { $closeIdx = $i; break } }
 
-  $genreCache = @{}
-  function Get-SuggestedGenre([string]$game) {
-    if ($genreCache.ContainsKey($game)) { return $genreCache[$game] }
-    $m = [regex]::Match($playlistsText, [regex]::Escape('game: "' + $game + '"') + '[^}]*?genre:\s*"([^"]*)"')
-    $g = if ($m.Success) { $m.Groups[1].Value } else { "other" }
-    $genreCache[$game] = $g
-    return $g
-  }
+  # ジャンルは GAMES[].genre が正(QUALITY-13F-3B)。未分類は genre を書かない。不正・未登録も書かず、下の検証で ERROR になる。
+  . (Join-Path $scriptDir "game-genre.ps1")
+  $genreTable = New-GameGenreTable $corePath
+  $genreReview = New-Object System.Collections.Generic.List[object]
 
   $block = New-Object System.Collections.Generic.List[string]
   $seq = 0
   foreach ($c in $importReady) {
     $seq++
-    $genre = Get-SuggestedGenre $c.game
+    $genreInfo = Get-GameGenreInfo $genreTable $c.game
+    if ($genreInfo.status -cne "classified") {
+      $genreReview.Add((New-GenreReviewEntry $genreInfo))
+      if (-not (Test-GameGenreRegistrable $genreInfo)) { Write-Warning ("  " + (Get-GameGenreProblem $genreInfo)) }
+    }
     $block.Add("  {")
     $block.Add('    id: "dryrun-' + $cycleId + '-' + $seq + '",')
     $block.Add('    title: "' + ($c.title -replace '"', '\"') + '",')
     $block.Add('    streamer: "' + ($c.streamer -replace '"', '\"') + '",')
     $block.Add('    game: "' + ($c.game -replace '"', '\"') + '",')
-    $block.Add('    genre: "' + $genre + '",')
+    if ($genreInfo.genre) { $block.Add('    genre: "' + $genreInfo.genre + '",') }
     $block.Add('    playlistId: "' + $c.playlistId + '",')
     $block.Add('    videoCount: ' + [int]$c.itemCount + ',')
     $block.Add('    addedDate: "' + (Get-Date).ToString("yyyy-MM-dd") + '",')
@@ -927,6 +927,16 @@ if ($importReady.Count -gt 0) {
   Remove-Item -Recurse -Force $dryDir
 
   Write-Output ("  dry-run結果: 再生リスト{0}件(投入想定) / ERROR {1}" -f $dryResult.playlistCount, $dryRunErrorCount)
+  if ($genreReview.Count -gt 0) {
+    $genreReviewPath = Join-Path $cycleDir "genre-review.json"
+    try {
+      [void](Update-GenreReviewFile $genreReviewPath $genreReview.ToArray())
+      Write-Output ("  ジャンルが確定していないゲームあり(genre は省略)。要確認の記録: {0}" -f $genreReviewPath)
+    } catch {
+      # 記録に失敗しても巡回のレポートは残す。対象は黙って捨てず、ここに出す
+      Write-Warning ("  要確認の記録を保存できませんでした。次のゲームを手で控えてください: {0} / {1}" -f (@($genreReview | ForEach-Object { $_.game } | Select-Object -Unique) -join ", "), $_.Exception.Message)
+    }
+  }
   if (-not $dryRunPass) {
     Write-Warning "  dry-runでERRORを検出したため、import-ready候補はレポート上そのまま提示しますが、production投入には使用しないでください。"
   }

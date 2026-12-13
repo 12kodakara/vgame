@@ -16,7 +16,7 @@ $psExe = (Get-Process -Id $PID).Path
 $psArgs = @("-NoProfile"); if ($PSVersionTable.PSVersion.Major -lt 6 -or $IsWindows) { $psArgs += @("-ExecutionPolicy", "Bypass") }
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("plan-series-test-" + [guid]::NewGuid().ToString("N")); New-Item -ItemType Directory -Path $tmp | Out-Null
 $sb = Join-Path $tmp "sandbox"; New-Item -ItemType Directory -Path $sb | Out-Null
-foreach ($f in @("plan-series-registrations.ps1", "standalone-matching.ps1")) { Copy-Item -LiteralPath (Join-Path $repo $f) -Destination $sb }
+foreach ($f in @("plan-series-registrations.ps1", "standalone-matching.ps1", "game-genre.ps1", "resolve-game-id.ps1")) { Copy-Item -LiteralPath (Join-Path $repo $f) -Destination $sb }
 $script:dateKind = ($PSVersionTable.PSVersion.Major -ge 7 -and (Get-Command ConvertFrom-Json).Parameters.ContainsKey("DateKind"))
 function ConvertFrom-JsonText([string]$text) { if ($script:dateKind) { return ($text | ConvertFrom-Json -DateKind String) } else { return ($text | ConvertFrom-Json) } }
 function Read-J([string]$p) { return (ConvertFrom-JsonText ([IO.File]::ReadAllText($p, $utf8).TrimStart([char]0xFEFF))) }
@@ -24,7 +24,17 @@ function Cid([int]$n) { return "UC" + ("pln" + $n).PadRight(22, "x") }
 
 # ---- 固定データ ----
 $DATA = Join-Path $tmp "data"; New-Item -ItemType Directory -Path $DATA | Out-Null
+# GAMES(ジャンルの正規情報源)。$override で作品ごとの genre 行を差し替える($null は登録しない)
+function Write-Core($override = @{}) {
+  $g = [ordered]@{ "ゲームA1" = 'genre: "mystery"'; "ゲームA2" = ''; "C2ゲーム" = 'genre: "party"' }
+  foreach ($n in @("ゲームE弱", "ゲーム本数のみ", "ゲーム混在", "ゲーム版違い", "連番ゲーム", "既存まとめゲーム", "C1ゲーム", "単発ゲーム", "歌ゲーム", "低一致ゲーム", "登録済みゲーム", "再生リスト収録ゲーム", "状態ゲーム", "古いゲーム", "曖昧ゲーム", "ウォチパゲーム", "ガチャゲーム")) { $g[$n] = 'genre: "action"' }
+  foreach ($k in $override.Keys) { $g[$k] = $override[$k] }
+  $core = "const GENRES = [`n" + ((@("action", "rpg", "puzzle", "mystery", "party", "other") | ForEach-Object { "  { id: `"$_`", label: `"$_`" },`n" }) -join "") + "];`n"
+  $core += "const GAMES = [`n" + ((@($g.Keys) | Where-Object { $null -ne $g[$_] } | ForEach-Object { "  { name: `"$_`", kana: `"`"" + $(if ($g[$_]) { ", " + $g[$_] }) + " },`n" }) -join "") + "];`n"
+  [IO.File]::WriteAllText((Join-Path $DATA "data-core.js"), $core, $utf8)
+}
 function Write-Data {
+  Write-Core
   $pl = "const PLAYLISTS = [`n"
   $pl += "  {`n    id: `"pl-1`",`n    streamer: `"甲`",`n    game: `"C1ゲーム`",`n    genre: `"rpg`",`n    playlistId: `"PLfixture0000000000000000000000001`",`n    videoCount: 10,`n    updatedDate: `"2026-11-30`"`n  },`n"
   $pl += "  {`n    id: `"pl-2`",`n    streamer: `"甲`",`n    game: `"C2ゲーム`",`n    genre: `"action`",`n    playlistId: `"PLfixture0000000000000000000000002`",`n    videoCount: 3,`n    updatedDate: `"2026-01-01`"`n  },`n];`n"
@@ -299,6 +309,32 @@ try {
   $js = [IO.File]::ReadAllText((Join-Path $oE "data-standalone-additions.js.txt"), $utf8)
   Check "data-standalone.js 形式の追記用テキストが出る(本番ファイルは変更しない)" ($js -match 'format: "multi"' -and $js -match 'note: "専用再生リストなし"' -and $js -match 'id: "single-902"')
   Check "本番の登録データ(data-standalone.js・data-playlists.js)・入力は変更されない" ((Hash (Join-Path $DATA "data-standalone.js")) -eq (($h0 -split ",")[0]) -and (Hash (Join-Path $DATA "data-playlists.js")) -eq (($h0 -split ",")[1]))
+  # ジャンルは GAMES が正(QUALITY-13F-3B)
+  $pC2g = @($prop.ready | Where-Object { $_.groupId -eq $c2g.groupId })
+  Check "新規 multi の genre は GAMES の値(登録済み再生リストの旧 genre とは違っても GAMES を使う)" ($pa1[0].entry.genre -ceq "mystery" -and $pC2g[0].entry.genre -ceq "party")
+  $pa2 = @($prop.ready | Where-Object { $_.groupId -eq $gA2.groupId })
+  Check "未分類のゲームは genre キーを持たない登録案になる(other を入れない・登録は止めない)" ($pa2.Count -eq 1 -and -not $pa2[0].entry.PSObject.Properties["genre"] -and ($pa2[0].entry.PSObject.Properties.Name -join ",") -ceq "id,title,streamer,game,format,videos,note,addedDate")
+  $blockA2 = [regex]::Match($js, '(?s)game: "ゲームA2",.*?format: "multi"').Value
+  Check "追記用テキストも未分類は genre 行なし・分類済みは genre 行あり・other なし" ($blockA2 -and $blockA2 -notmatch 'genre:' -and $js -match 'genre: "mystery",' -and $js -notmatch 'genre: "other"')
+  $rv = Read-J (Join-Path $oE "genre-review.json")
+  Check "未分類のゲームは要確認の記録に残る(候補は空・needs-review)" (@($rv.records | Where-Object { $_.game -ceq "ゲームA2" -and $_.status -ceq "needs-review" -and -not $_.suggestedGenre }).Count -eq 1)
+  Write-Core @{ "ゲームA1" = 'genre: "no_such_genre"'; "ゲームA2" = $null; "C2ゲーム" = 'genre: 5' }
+  $oE3 = Join-Path $tmp "oe3"
+  $r = Run-Plan ($planArgs + @("-Action", "emit")) $oE3 "2026-12-11T04:00:00Z"
+  $prop3 = Read-J (Join-Path $oE3 "proposals.json")
+  $b1 = @($prop3.blocked | Where-Object { $_.groupId -eq $gid }); $b2 = @($prop3.blocked | Where-Object { $_.groupId -eq $gA2.groupId }); $b3 = @($prop3.blocked | Where-Object { $_.groupId -eq $c2g.groupId })
+  Check "不正ID・型不正は未分類扱いにせず登録案にしない(理由つき)" (($b1.blockers -join " ") -match "ジャンルIDが不正" -and ($b3.blockers -join " ") -match "型が不正" -and @($prop3.ready | Where-Object { $_.groupId -in @($gid, $c2g.groupId) }).Count -eq 0)
+  Check "GAMES に無いゲームは genre を省略して通さず、登録案にしない" (($b2.blockers -join " ") -match "GAMES に未登録" -and @($prop3.ready | Where-Object { $_.groupId -eq $gA2.groupId }).Count -eq 0)
+  Check "既存 multi への追加(B)はジャンルを持たないので従来どおり出る" (@($prop3.ready | Where-Object { $_.groupId -eq $gB.groupId }).Count -eq 1)
+  Write-Core
+  Remove-Item -LiteralPath (Join-Path $DATA "data-core.js")
+  $r = Run-Plan ($planArgs + @("-Action", "emit")) (Join-Path $tmp "oe4") "2026-12-11T04:00:00Z"
+  Check "data-core.js が無ければ登録案を作らず停止する(other で補わない)" ($r.Code -ne 0 -and -not (Test-Path -LiteralPath (Join-Path $tmp "oe4/proposals.json")))
+  Write-Core
+  Remove-Item -LiteralPath (Join-Path $sb "game-genre.ps1")
+  $r = Run-Plan ($planArgs + @("-Action", "emit")) (Join-Path $tmp "oe5") "2026-12-11T04:00:00Z"
+  Check "game-genre.ps1 が無い配置(189 の組み立てなど)では理由を出して停止し、登録案を作らない" ($r.Code -ne 0 -and -not (Test-Path -LiteralPath (Join-Path $tmp "oe5/proposals.json")))
+  Copy-Item -LiteralPath (Join-Path $repo "game-genre.ps1") -Destination $sb
   # 公開状態が未確認だと登録案は出ない
   $oE2 = Join-Path $tmp "oe2"
   $planArgsNoVer = @("-PlaylistStateDir", $psDone, "-PlaylistVideoMapPath", $mapP, "-DecisionsPath", $dec)

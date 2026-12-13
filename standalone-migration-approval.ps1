@@ -482,8 +482,9 @@ function New-MigrationStagedChange($cand, $site, [string]$root, [string]$staging
   $play = @($site.standalone | Where-Object { $_.id -eq $cand.standaloneId })[0]
   if (-not $play) { $r.message = "単発実況 $($cand.standaloneId) が現在のデータに無い"; $r.errors = @($r.message); return [pscustomobject]$r }
   if ($cand.type -eq 'new-playlist') {
-    $r.entry = [ordered]@{ id = $cand.newPlaylistId; title = $title; streamer = [string]$play.streamer; game = [string]$play.game; genre = [string]$play.genre
+    $r.entry = [ordered]@{ id = $cand.newPlaylistId; title = $title; streamer = [string]$play.streamer; game = [string]$play.game
       playlistId = [string]$cand.playlistId; videoCount = $videoCount; addedDate = (Get-MigrationAddedDate $play $now) }
+    if ([string]$play.genre) { $r.entry.Insert(4, 'genre', [string]$play.genre) }   # 未分類(元に genre が無い)ならキーごと省略
   }
   try {
     $r.newSa = Remove-MigrationStandaloneText $saText $cand.standaloneId
