@@ -287,6 +287,43 @@ foreach ($o in $gameObjs) {
   }
 }
 
+# ---- 旧URL転送の対応表 data-renames.js(QUALITY-14A-3)。異常があればエラー(公開しない)----
+# 1行1件の固定の形だけを許可する。名前の比較は大文字小文字を区別する。
+$renamesPath = Join-Path $scriptDir "data-renames.js"
+if (Test-Path -LiteralPath $renamesPath) {
+  $renamesText = [System.IO.File]::ReadAllText($renamesPath, [System.Text.Encoding]::UTF8).Replace("`r`n", "`n")
+  $block = [regex]::Match($renamesText, '(?ms)^const GAME_URL_RENAMES = \[\n(.*?)^\];')
+  if (-not $block.Success -or [regex]::Matches($renamesText, 'const GAME_URL_RENAMES\b').Count -ne 1) {
+    Add-Issue $errors "転送対応表:不正な形式" $errorDetails "data-renames.js の GAME_URL_RENAMES を読めません"
+  }
+  else {
+    $officialNames = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+    foreach ($o in $gameObjs) { $v = Field $o "name"; if ($v) { [void]$officialNames.Add($v) } }
+    $renames = New-Object 'System.Collections.Generic.Dictionary[string,string]' ([StringComparer]::Ordinal)
+    foreach ($line in $block.Groups[1].Value.Split("`n")) {
+      if ($line -match '^\s*(//.*)?$') { continue }
+      $m = [regex]::Match($line, '^\s*\{ from: "([^"\\]+)", to: "([^"\\]+)" \},?\s*$')
+      if (-not $m.Success) { Add-Issue $errors "転送対応表:不正な形式" $errorDetails "data-renames.js の行: $($line.Trim())"; continue }
+      $from = $m.Groups[1].Value; $to = $m.Groups[2].Value
+      if ($renames.ContainsKey($from)) { Add-Issue $errors "転送対応表:転送元の重複" $errorDetails "[rename:$from] 転送元が重複しています"; continue }
+      $renames.Add($from, $to)
+    }
+    foreach ($from in $renames.Keys) {
+      $to = $renames[$from]
+      if ([string]::Equals($from, $to, [StringComparison]::Ordinal)) { Add-Issue $errors "転送対応表:自己参照" $errorDetails "[rename:$from] 自分自身への転送です"; continue }
+      if ($officialNames.Contains($from)) { Add-Issue $errors "転送対応表:正式名と衝突" $errorDetails "[rename:$from] 転送元が現在の正式ゲーム名です" }
+      if ($renames.ContainsKey($to)) {
+        $path = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::Ordinal)
+        [void]$path.Add($from); $cur = $to
+        while ($renames.ContainsKey($cur) -and $path.Add($cur)) { $cur = $renames[$cur] }
+        $kind = if ($path.Contains($cur)) { "循環参照" } else { "多段転送" }
+        Add-Issue $errors "転送対応表:$kind" $errorDetails "[rename:$from] $to へは直接転送できません($kind)"
+      }
+      elseif (-not $officialNames.Contains($to)) { Add-Issue $errors "転送対応表:転送先なし" $errorDetails "[rename:$from] 転送先が GAMES にありません: $to" }
+    }
+  }
+}
+
 # ---- GAMES の主ジャンル(QUALITY-13F-3A) ----
 # GAMES.genre はゲーム作品の主ジャンルの正規情報源。移行期間中は問題があっても WARNING(収集・登録は止めない)。
 #   未設定・空・null  = 未分類(判定不能な新規ゲームの登録は許容。「その他(other)」とは別物)

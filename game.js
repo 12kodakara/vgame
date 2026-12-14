@@ -243,6 +243,7 @@ function buildGameDescription(game, items, standalone) {
 }
 
 (function () {
+  if (window.__vgRedirecting) return; // 旧URLから転送中(data-renames.js)
   const game = getQueryParam("game") || "";
 
   // このゲームの再生リスト(items)と関連ゲームの候補(related)を受け取って描画する。
