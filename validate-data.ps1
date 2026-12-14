@@ -470,6 +470,10 @@ $standaloneFormats = @("single", "multi", "mixed-playlist")
 $standaloneRequired = @("id", "title", "streamer", "game", "genre", "format")
 $seenStandaloneIds = @{}
 $seenStandaloneVideoIds = @{}
+# 同じ VTuber×ゲームの連続実況(multi)が複数あるものを後でまとめて確認する(DISCOVER-189F-3B)
+$multiByPair = @{}
+$multiCount = @{}
+foreach ($obj in $standaloneObjs) { if ((Field $obj "format") -eq "multi") { $k = (Field $obj "streamer") + "`t" + (Field $obj "game"); $multiCount[$k] = 1 + [int]$multiCount[$k] } }
 
 foreach ($obj in $standaloneObjs) {
   $id = Field $obj "id"
@@ -555,6 +559,12 @@ foreach ($obj in $standaloneObjs) {
     }
   }
 
+  if ($format -eq "multi" -and $streamer -and $game) {
+    $pairKey = "$streamer`t$game"
+    if (-not $multiByPair.ContainsKey($pairKey)) { $multiByPair[$pairKey] = New-Object System.Collections.Generic.List[object] }
+    $multiByPair[$pairKey].Add([pscustomobject]@{ label = $label; streamer = $streamer; game = $game; titles = @(@(Field $obj "title") + @($videoObjs | ForEach-Object { Field $_ "title" })); confirmed = [bool](Field $obj "separateSeriesReason").Trim() })
+  }
+
   # 再生リスト方式を優先: 同じVTuber×ゲームの再生リストがあれば、指定の無い単発実況は登録しない
   # 例外(再生リスト未収録分の補完・別シリーズ): separateSeriesFrom(再生リストid。複数はカンマ区切り) / separateSeriesReason / playlistCheckedAt の3項目を
   # すべて満たした登録だけ、同じVTuber×ゲームの再生リストがあっても許可する。個別指定のみで、他の登録には効かない。
@@ -578,8 +588,32 @@ foreach ($obj in $standaloneObjs) {
         Add-Issue $errors "単発:別シリーズ例外の不備" $errorDetails "[$label] playlistCheckedAt が未来の日付です: $sepChecked"
       }
     }
-  } elseif ($hasSeparateSeries) {
+  } elseif ($hasSeparateSeries -and -not ($format -eq "multi" -and $sepReason -and -not $sepFrom -and [int]$multiCount["$streamer`t$game"] -ge 2)) {
     Add-Issue $warnings "単発:不要な別シリーズ例外" $warningDetails "[$label] 同じ $streamer × $game の再生リストが無いため、separateSeries 系の項目は不要です"
+  }
+}
+
+# 同じ VTuber×ゲームの multi が複数: 表記(シーズン・周回・リメイク・大会など)が違うものと、separateSeriesReason を書いたものは
+# 別シリーズとして扱う。それ以外は重複の可能性を知らせるだけ(WARNING。登録・公開は止めない)。同じ動画の重複は上の ERROR
+function Get-SeriesMarkers($titles) {
+  $rx = '周目|再走|再プレイ|再挑戦|縛り|別ルート|裏ルート|ハードコア|\bRTA\b|Season\s*\d|シーズン\s*\d|リメイク|リマスター|DLC|体験版|NG\+|大会|コラボ|企画|カップ'
+  return (@($titles | ForEach-Object { [regex]::Matches(([string]$_).Normalize([Text.NormalizationForm]::FormKC), "(?i)$rx") | ForEach-Object { ($_.Value -replace '\s', '').ToLowerInvariant() } } | Sort-Object -Unique) -join ",")
+}
+function Get-EpisodeNumbers($titles) {
+  foreach ($t in $titles) {
+    $m = [regex]::Match(([string]$t).Normalize([Text.NormalizationForm]::FormKC), '(?i)#\s*(\d{1,4})|第\s*(\d{1,4})\s*(?:回|話|章|夜|日)|\bpart\s*\.?\s*(\d{1,4})|\bday\s*\.?\s*(\d{1,4})|\bep\s*\.?\s*(\d{1,4})')
+    if ($m.Success) { [int](@(1..5 | ForEach-Object { $m.Groups[$_].Value } | Where-Object { $_ })[0]) }
+  }
+}
+foreach ($pairKey in ($multiByPair.Keys | Sort-Object)) {
+  $list = @($multiByPair[$pairKey] | Where-Object { -not $_.confirmed })
+  if ($list.Count -lt 2) { continue }
+  foreach ($same in @($list | Group-Object { Get-SeriesMarkers $_.titles } | Where-Object { $_.Count -ge 2 })) {
+    $numbers = @($same.Group | ForEach-Object { , @(Get-EpisodeNumbers $_.titles | Sort-Object -Unique) })
+    $all = @($numbers | ForEach-Object { $_ })
+    $why = if ($all.Count -gt @($all | Sort-Object -Unique).Count) { "話数が重なる(同じシリーズの二重登録か再プレイ)" } else { "同じシリーズの分割か別シリーズか判別できない" }
+    $first = $same.Group[0]
+    Add-Issue $warnings "単発:連続実況の重複の可能性" $warningDetails "$((@($same.Group | ForEach-Object { '[' + $_.label + ']' })) -join ' ') $($first.streamer) × $($first.game): $why。別シリーズなら separateSeriesReason に理由を書いてください"
   }
 }
 

@@ -522,6 +522,23 @@ $candById = @{}; foreach ($c in $allCands) { $candById[(Get-Str $c.videoId)] = $
 $ready = New-Object System.Collections.Generic.List[object]; $blockedOut = New-Object System.Collections.Generic.List[object]; $newNum = $maxNum
 function ConvertTo-JsLiteral([string]$s) { return '"' + ($s -replace '\\', '\\' -replace '"', '\"') + '"' }
 $snippet = New-Object System.Text.StringBuilder
+# 取得日時の確認(DISCOVER-189F-3B)。無い・読めない・未来(10分超)・28日以上の候補は登録案にしない。現在日時で補わない
+function ConvertTo-FetchedUtc($value) {
+  if ($value -is [datetime]) { return $value.ToUniversalTime() }
+  $dto = [DateTimeOffset]::MinValue; $s = Get-Str $value
+  if ($s -and [DateTimeOffset]::TryParse($s, $inv, [Globalization.DateTimeStyles]::RoundtripKind, [ref]$dto)) { return $dto.UtcDateTime }
+  return $null
+}
+function Get-FetchGate($t) {
+  if ($null -eq $t) { return "undated" }
+  if (($t - $nowDto.UtcDateTime).TotalMinutes -gt 10) { return "future" }
+  if (($nowDto.UtcDateTime - $t).TotalDays -ge 28) { return "expired" }
+  return "ok"
+}
+function Get-CandidateFetchedUtc($c) {
+  foreach ($k in @("fetchedAt", "lastSeenAt", "firstSeenAt")) { if (Get-Str $c.$k) { return (ConvertTo-FetchedUtc $c.$k) } }
+  return $null
+}
 foreach ($g in ($groups | Sort-Object { $_.groupId })) {
   $r = $decById[$g.groupId]
   if ((Get-Str $r.state) -ne "approved") { continue }   # 未承認・保留・却下からは登録案を作らない
@@ -540,6 +557,15 @@ foreach ($g in ($groups | Sort-Object { $_.groupId })) {
   if ($g.classification -eq "C2") { if (-not (Get-Str $r.playlistCheckedAt)) { $bl.Add("playlistCheckedAt がありません") }; $u = @($g.videoIds | Where-Object { -not $verified.ContainsKey($_) }); if ($u.Count -gt 0) { $bl.Add("動画の公開状態が未確認($($u.Count)本)") } }
   $useIds = @($g.videoIds); if ($isEApproved) { $useIds = @($r.approvedVideoIds) }
   $vids = @($useIds | ForEach-Object { $candById[$_] } | Sort-Object { Get-Str $_.publishedDate }, { Get-Str $_.publishedAt }, { Get-Str $_.videoId })
+  $oldest = $null; $gate = @{ expired = 0; undated = 0; future = 0 }
+  foreach ($c in $vids) { $t = Get-CandidateFetchedUtc $c; $state = Get-FetchGate $t; if ($state -ne "ok") { $gate[$state]++ } elseif ($null -eq $oldest -or $t -lt $oldest) { $oldest = $t } }
+  if (($gate.expired + $gate.undated + $gate.future) -gt 0) { $bl.Add("取得日時が使えない候補があります(28日以上 $($gate.expired)本・日時なし $($gate.undated)本・未来 $($gate.future)本)。取得し直してください") }
+  if ($VerifiedVideosPath) {
+    $checked = ConvertTo-FetchedUtc $verifiedAt
+    if ((Get-FetchGate $checked) -ne "ok") { $bl.Add("公開状態の確認記録(checkedAt)が28日以上前か、日時がありません。確認し直してください") }
+    elseif ($null -ne $oldest -and $checked -lt $oldest) { $oldest = $checked }
+  }
+  if ($g.classification -eq "C2" -and (Get-Str $r.playlistCheckedAt) -and (Get-FetchGate (ConvertTo-FetchedUtc $r.playlistCheckedAt)) -ne "ok") { $bl.Add("playlistCheckedAt が28日以上前です。再生リストを確認し直してください") }
   $genreInfo = $null
   if ($g.classification -ne "B") {
     # ジャンルは GAMES[].genre が正(QUALITY-13F-3B)。不正・未登録は登録案にしない
@@ -552,8 +578,9 @@ foreach ($g in ($groups | Sort-Object { $_.groupId })) {
   }
   if ($bl.Count -gt 0) { $blockedOut.Add([ordered]@{ groupId = $g.groupId; streamer = $g.streamer; game = $g.game; classification = $g.classificationDetail; blockers = [object[]]$bl.ToArray() }); continue }
   $videoObjs = @($vids | ForEach-Object { [ordered]@{ title = (Get-Str $_.title); url = "https://www.youtube.com/watch?v=" + (Get-Str $_.videoId); publishedDate = (Get-Str $_.publishedDate) } })
+  $useBy = if ($null -ne $oldest) { $oldest.AddDays(28).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") } else { "" }   # この日時を過ぎた登録案は貼らない
   if ($g.classification -eq "B") {
-    $ready.Add([ordered]@{ groupId = $g.groupId; type = "append-to-multi"; existingEntryId = $g.existingEntryId; streamer = $g.streamer; game = $g.game; addVideos = [object[]]$videoObjs })
+    $ready.Add([ordered]@{ groupId = $g.groupId; type = "append-to-multi"; useBy = $useBy; existingEntryId = $g.existingEntryId; streamer = $g.streamer; game = $g.game; addVideos = [object[]]$videoObjs })
   } else {
     $newNum++; $newId = "single-" + $newNum.ToString("000")
     $suffix = if ($g.kind -eq "event") { " 大会・コラボ 配信まとめ" } elseif ($g.kind -like "mode:*") { " (" + ($g.kind -replace '^mode:', '') + ") 配信まとめ" } else { " 配信まとめ" }
@@ -561,7 +588,7 @@ foreach ($g in ($groups | Sort-Object { $_.groupId })) {
     if ($genreInfo.genre) { $entry.Insert(4, "genre", $genreInfo.genre) }   # 未分類は genre を省略する
     if ($genreInfo.status -ceq "unclassified") { $genreReview.Add((New-GenreReviewEntry $genreInfo)) }
     if ($g.classification -eq "C2") { $entry.separateSeriesFrom = (@($g.playlistEntryIds) -join ","); $entry.separateSeriesReason = ("登録済み再生リストの更新が止まった後の別シリーズ(" + $g.reasons[0] + ")"); $entry.playlistCheckedAt = (Get-Str $r.playlistCheckedAt) }
-    $ready.Add([ordered]@{ groupId = $g.groupId; type = "new-multi"; entry = $entry })
+    $ready.Add([ordered]@{ groupId = $g.groupId; type = "new-multi"; useBy = $useBy; entry = $entry })
     [void]$snippet.AppendLine("  {")
     [void]$snippet.AppendLine("    id: " + (ConvertTo-JsLiteral $entry.id) + ","); [void]$snippet.AppendLine("    title: " + (ConvertTo-JsLiteral $entry.title) + ",")
     [void]$snippet.AppendLine("    streamer: " + (ConvertTo-JsLiteral $entry.streamer) + ","); [void]$snippet.AppendLine("    game: " + (ConvertTo-JsLiteral $entry.game) + ",")
