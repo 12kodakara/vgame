@@ -3189,7 +3189,7 @@ const STANDALONE_PLAYS = [
     id: "single-228",
     title: "風来のシレン6 とぐろ島探検録 配信まとめ",
     streamer: "沙花叉クロヱ",
-    game: "風来のシレン6 とぐろ島探検録",
+    game: "不思議のダンジョン 風来のシレン6 とぐろ島探検録",
     genre: "rpg",
     format: "multi",
     videos: [

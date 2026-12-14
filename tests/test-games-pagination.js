@@ -146,7 +146,7 @@ check('2a. 全10行の初期表示は文字ボタンと「文字を選択して�
 check('2b. 全文字: 選んだ文字のゲームだけが、既存の並び順・欠落/混入なしで表示され、選択中の文字だけ強調される', allOk);
 check('2c. 全文字の表示件数の合計は登録の全ゲーム数と一致し、重複なし(合計 ' + rowTotal + ')', rowTotal === J('GAMES.length') && dupOk && countOk);
 check('2d. 0件の文字(' + zeros.join('') + ')も選べて、「この文字のゲームはまだ登録されていません。」を表示する', zeros.length > 0 && allOk);
-check('2e. 最多の文字(' + maxK + ' ' + maxN + '件)は1ページに全件表示し、ページ送りの部品はない', maxN === 83 && !p.doc.getElementById('pagination') && !/id="pagination"/.test(read('games-row.html')));
+check('2e. 最多の文字(' + maxK + ' ' + maxN + '件)は1ページに全件表示し、ページ送りの部品はない', maxN === 80 && !p.doc.getElementById('pagination') && !/id="pagination"/.test(read('games-row.html')));
 check('2f. 文字を選ぶと URL は ?row=◯&kana=◯(行を保つ)', urlOk);
 
 const HA = 'は';

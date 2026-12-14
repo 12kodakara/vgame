@@ -6,7 +6,7 @@
 const HOME_SUMMARY = {
   "version": 4,
   "playlistCount": 6803,
-  "gameCount": 943,
+  "gameCount": 936,
   "streamerCount": 281,
   "recentUpdated": [
     {

@@ -121,7 +121,7 @@ if (realMig && fs.existsSync(realMig)) {
   const ids = new Set(G.map((g) => g.id));
   const withG = m.games.filter((g) => g.genre !== undefined);
   check("7a. GAMESのgenreは全てGENRESに存在し(1作品1つ)、otherは明示設定のみ。未設定(未分類)はotherにしない", withG.every((g) => typeof g.genre === "string" && ids.has(g.genre)) && m.games.every((g) => g.genre === undefined || g.genre !== ""));
-  check("7b. GAMES総数に変化がなく、名前の重複がない", m.games.length === 1041 && new Set(m.games.map((g) => g.name)).size === 1041);
+  check("7b. GAMES総数に変化がなく、名前の重複がない", m.games.length === 1034 && new Set(m.games.map((g) => g.name)).size === 1034);
 }
 
 console.log("\n" + pass + " passed, " + fail + " failed");

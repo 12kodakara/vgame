@@ -11,6 +11,16 @@
  * ルールに反する行は、実行時にも転送しない。
  */
 const GAME_URL_RENAMES = [
+  { from: "ポケモン ポコピア", to: "ぽこ あ ポケモン" },
+  { from: "ポケモンカードゲーム Pokémon Trading Card Game Pocket", to: "Pokémon Trading Card Game Pocket" },
+  { from: "ポケポケ", to: "Pokémon Trading Card Game Pocket" },
+  { from: "Dave the Diver", to: "デイヴ・ザ・ダイバー" },
+  { from: "Black Myth: Wukong", to: "黒神話：悟空" },
+  { from: "風来のシレン6 とぐろ島探検録", to: "不思議のダンジョン 風来のシレン6 とぐろ島探検録" },
+  { from: "風来のシレン6", to: "不思議のダンジョン 風来のシレン6 とぐろ島探検録" },
+  { from: "風来のシレン5plus フォーチュンタワーと運命のダイス", to: "不思議のダンジョン 風来のシレン5plus フォーチュンタワーと運命のダイス" },
+  { from: "風来のシレン5+", to: "不思議のダンジョン 風来のシレン5plus フォーチュンタワーと運命のダイス" },
+  { from: "ドラゴンの島", to: "Voice of Cards ドラゴンの島" },
 ];
 
 /** 対応表の形とルールの検査。問題の説明を配列で返す(問題が無ければ空)。gameNames は GAMES の name の配列。 */

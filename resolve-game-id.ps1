@@ -991,8 +991,8 @@ elseif ($SelfTest) {
     @{ n = "106e. リトルナイトメア2 は独立作品"; input = "リトルナイトメア2";             expectType = "exact";            expectId = "リトルナイトメア2" },
     @{ n = "106f. 全角数字でも2へ";           input = "リトルナイトメア２";             expectType = "normalized-exact"; expectId = "リトルナイトメア2" },
     @{ n = "106g. ペーパーマリオRPG は独立作品"; input = "ペーパーマリオRPG";             expectType = "exact";            expectId = "ペーパーマリオRPG" },
-    # --- HOLD(分類C): ポケポケ と Pocket が同一製品で canonical が重複登録。統合は仕様判断のため現状を固定 ---
-    @{ n = "106h. ポケポケ(重複canonicalのためHOLD・現状維持)"; input = "ポケポケ";       expectType = "exact";            expectId = "ポケポケ" },
+    # ポケポケは Pokémon Trading Card Game Pocket に統合済み(alias。QUALITY-14B-1)
+    @{ n = "106h. ポケポケは統合先へ(alias)";  input = "ポケポケ";                      expectType = "alias-exact";      expectId = "Pokémon Trading Card Game Pocket" },
     # --- 改善⑧の前提: resolver は長さ制限を持たず、短い正式名も「入力全体の完全一致」だけで解決する(変更なし) ---
     @{ n = "107. 短い正式名は完全一致で解決"; input = "原神";                         expectType = "exact";            expectId = "原神" },
     @{ n = "107a. 英字の短い正式名(小文字)";  input = "ib";                           expectType = "normalized-exact"; expectId = "Ib" },

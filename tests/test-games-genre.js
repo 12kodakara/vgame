@@ -25,8 +25,8 @@ console.log('=== ジャンル検索ロジック(searchGames)テスト ===');
 // ---- 件数 ----
 const C = J('genreGameCounts()');
 const indep = {}; GAMES.forEach((g) => { if (g.genre) indep[g.genre] = (indep[g.genre] || 0) + 1; });
-check('1. 全作品1,041・設定済み1,040・未分類1(件数は GAMES から集計。独立計算と一致)', C.total === GAMES.length && GAMES.length === 1041 && C.unclassified === 1 && C.total - C.unclassified === 1040 && GENRES.every((g) => C.byGenre[g.id] === (indep[g.id] || 0)));
-check('2. 代表件数 ホラー135・推理24・アクションRPG68・ソシャゲ32・MMO8', C.byGenre.horror === 135 && C.byGenre.mystery === 24 && C.byGenre.action_rpg === 68 && C.byGenre.social === 32 && C.byGenre.mmo === 8, JSON.stringify(C.byGenre));
+check('1. 全作品1,034・設定済み1,033・未分類1(件数は GAMES から集計。独立計算と一致)', C.total === GAMES.length && GAMES.length === 1034 && C.unclassified === 1 && C.total - C.unclassified === 1033 && GENRES.every((g) => C.byGenre[g.id] === (indep[g.id] || 0)));
+check('2. 代表件数 ホラー135・推理24・アクションRPG67・ソシャゲ32・MMO8', C.byGenre.horror === 135 && C.byGenre.mystery === 24 && C.byGenre.action_rpg === 67 && C.byGenre.social === 32 && C.byGenre.mmo === 8, JSON.stringify(C.byGenre));
 check('3. ジャンル別件数の合計+未分類 = 全作品(重複計上・欠落なし)', Object.values(C.byGenre).reduce((a, b) => a + b, 0) + C.unclassified === C.total);
 check('4. 集計は初回のみ(同じオブジェクトを再利用)', E('genreGameCounts() === genreGameCounts()'));
 
@@ -39,14 +39,14 @@ for (const g of GENRES) {
 }
 check('5. 18ジャンルすべての絞り込み結果が GAMES の genre と完全一致(重複なし)', allOk && GENRES.length === 18, detail);
 check('6. 未分類作品はジャンル指定のどれにも含まれない(その他にも入らない)', GENRES.every((g) => !names(S({ genre: g.id })).includes('たまごっちのプチプチおみせっち')) && C.byGenre.other === (indep.other || 0));
-check('7. 通常検索(ジャンルなし)では未分類作品も対象', names(S({ q: 'たまごっちのプチプチ' })).includes('たまごっちのプチプチおみせっち') && S({}).matches.length === 1041);
+check('7. 通常検索(ジャンルなし)では未分類作品も対象', names(S({ q: 'たまごっちのプチプチ' })).includes('たまごっちのプチプチおみせっち') && S({}).matches.length === 1034);
 
 // ---- 代表作品 ----
 const rep = { '魔法少女ノ魔女裁判': 'mystery', '逆転裁判': 'mystery', 'ダンガンロンパ': 'mystery', 'ELDEN RING': 'action_rpg', '原神': 'social', 'FINAL FANTASY XIV': 'mmo', 'アスファルト9: Legends': 'racing' };
 check('8. 代表作品が正しいジャンルの結果に入り、他ジャンルには入らない', Object.entries(rep).every(([n, id]) => names(S({ genre: id })).includes(n) && GENRES.filter((g) => g.id !== id).every((g) => !names(S({ genre: g.id })).includes(n))));
 
 // ---- 入力の妥当性・公開制御 ----
-check('9. 不正なジャンルIDは「指定なし」扱い(全件)', S({ genre: 'nope' }).genre === null && S({ genre: 'nope' }).matches.length === 1041 && S({ genre: '__proto__' }).matches.length === 1041 && S({ genre: 123 }).matches.length === 1041);
+check('9. 不正なジャンルIDは「指定なし」扱い(全件)', S({ genre: 'nope' }).genre === null && S({ genre: 'nope' }).matches.length === 1034 && S({ genre: '__proto__' }).matches.length === 1034 && S({ genre: 123 }).matches.length === 1034);
 check('10. 18ID がすべて有効で、公開UI用(publicOnly)でも全て通る', GENRES.every((g) => E('normalizeGenreParam(' + JSON.stringify(g.id) + ')') === g.id) && GENRES.every((g) => E('normalizeGenreParam(' + JSON.stringify(g.id) + ', {publicOnly:true})') === g.id));
 // pending による公開制御は、一部ジャンルに pending を付けたテスト用データで維持して検証する
 {

@@ -22,7 +22,7 @@ const RENAMES_SRC = read('data-renames.js').replace(/\r\n/g, '\n');
 const withTable = (rows) => RENAMES_SRC.replace(/^const GAME_URL_RENAMES = \[\n[\s\S]*?^\];/m,
   () => 'const GAME_URL_RENAMES = [\n' + rows.map((r) => typeof r === 'string' ? r : '  { from: ' + JSON.stringify(r[0]) + ', to: ' + JSON.stringify(r[1]) + ' },').join('\n') + '\n];');
 
-// 14A-2 で決めた旧登録名10件(架空の適用後の状態として使う。本番の対応表には入れない)
+// 14A-2 で決めた旧登録名10件(QUALITY-14B-1 で本番の対応表に登録)
 const OLD10 = [
   ['ポケモン ポコピア', 'ぽこ あ ポケモン'],
   ['ポケポケ', 'Pokémon Trading Card Game Pocket'],
@@ -43,6 +43,9 @@ const OFFICIAL = vm.runInContext('GAMES.map((g) => g.name)', core);
 const prod = {}; vm.createContext(prod); vm.runInContext(RENAMES_SRC, prod);
 const errors = vm.runInContext('vgValidateRenames', prod)(vm.runInContext('GAME_URL_RENAMES', prod), OFFICIAL);
 check('1a. data-renames.js の対応表に異常が無い', errors.length === 0, errors.join(' / '));
+const table = JSON.parse(vm.runInContext('JSON.stringify(GAME_URL_RENAMES)', prod)).map((e) => [e.from, e.to]);
+check('1b. 本番の対応表は承認済みの旧登録名10件と一致し、旧名は GAMES の別名にも残る', JSON.stringify(table.slice().sort()) === JSON.stringify(OLD10.slice().sort())
+  && OLD10.every(([from, to]) => vm.runInContext('GAMES.find((g) => g.name === ' + JSON.stringify(to) + ').aliases', core).includes(from)));
 
 // ---- 2. 異常の検出 ----
 const validate = vm.runInContext('vgValidateRenames', prod);

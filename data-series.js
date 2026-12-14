@@ -42,7 +42,6 @@ const SERIES_PAGES = {
       "ポケットモンスター スカーレット・バイオレット",
       "Pokémon LEGENDS Z-A",
       "ぽこ あ ポケモン",
-      "ポケモン ポコピア",
       "Pokémon Champions",
       "ポケモンXD 闇の旋風ダーク・ルギア",
       "ポケモン不思議のダンジョン シリーズ",
@@ -51,7 +50,7 @@ const SERIES_PAGES = {
       "New ポケモンスナップ",
       "ピカチュウげんきでちゅう",
       "ポケモンユナイト",
-      "ポケモンカードゲーム Pokémon Trading Card Game Pocket",
+      "Pokémon Trading Card Game Pocket",
     ],
   },
   kirby: {
