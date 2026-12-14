@@ -10,28 +10,28 @@ const HOME_SUMMARY = {
   "streamerCount": 281,
   "recentUpdated": [
     {
-      "id": "holo-043",
-      "title": "ホロ７DTD",
-      "streamer": "大神ミオ",
-      "game": "7 Days to Die",
-      "genre": "sandbox",
-      "playlistId": "PLMUtkfkYDjAFrToqQ7H47tBSBaJ7QtAux",
-      "thumbnailUrl": "https://i.ytimg.com/vi/SVfAlo0OhrE/maxresdefault.jpg?v=6b1e49ad",
-      "videoCount": 20,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-13"
-    },
-    {
-      "id": "vspo-yuuhisendo-10",
-      "title": "Apex Legends",
-      "streamer": "千燈ゆうひ",
+      "id": "vspo-mimitosaki-09",
+      "title": "APEX",
+      "streamer": "兎咲ミミ",
       "game": "Apex Legends",
       "genre": "fps",
-      "playlistId": "PL7rBIMrt1ue5M1-VBqibQz5UXzf0IzFcB",
-      "thumbnailUrl": "https://i.ytimg.com/vi/Jp1VDNl-aC8/maxresdefault.jpg?v=6b1e3de4",
-      "videoCount": 4,
+      "playlistId": "PLrZeo6egs0S58nURtU_2if7FkTYlrEaD1",
+      "thumbnailUrl": "https://i.ytimg.com/vi/pnuv_DLIirA/maxresdefault.jpg?v=6b1fa771",
+      "videoCount": 194,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-13"
+      "updatedDate": "2026-12-14"
+    },
+    {
+      "id": "vspo-emaaizawa-10",
+      "title": "スト6",
+      "streamer": "藍沢エマ",
+      "game": "ストリートファイター6",
+      "genre": "action",
+      "playlistId": "PLyqh3naVl78Gi4C504n43RNBJGjdx1lP9",
+      "thumbnailUrl": "https://i.ytimg.com/vi/Swo2QCFI5us/maxresdefault.jpg",
+      "videoCount": 229,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-14"
     },
     {
       "id": "vspo-hanabichoya-19",
@@ -40,34 +40,34 @@ const HOME_SUMMARY = {
       "game": "Apex Legends",
       "genre": "fps",
       "playlistId": "PLku7p0RAD_yvm8ajQLfLG3KaxCkFawDDe",
-      "thumbnailUrl": "https://i.ytimg.com/vi/N2clmi2ksNI/maxresdefault.jpg",
-      "videoCount": 73,
+      "thumbnailUrl": "https://i.ytimg.com/vi/SZrY2TTwmdY/maxresdefault.jpg",
+      "videoCount": 74,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-13"
+      "updatedDate": "2026-12-14"
     },
     {
-      "id": "niji-1o46v-38",
-      "title": "【minecraft】にじ鯖",
-      "streamer": "弦月藤士郎",
-      "game": "Minecraft",
-      "genre": "sandbox",
-      "playlistId": "PLt1c9byI2pETueAvx3BGceBMSGlIX1JH_",
-      "thumbnailUrl": "https://i.ytimg.com/vi/hOPtPPfj-AM/maxresdefault.jpg",
-      "videoCount": 23,
+      "id": "niji-sarahoshikaw-06",
+      "title": "🌟Fate/Grand Order [FGO]",
+      "streamer": "星川サラ",
+      "game": "Fate/Grand Order",
+      "genre": "rpg",
+      "playlistId": "PLubTcmKzPseTLDQ2tiwFZNa9zSSD7dicB",
+      "thumbnailUrl": "https://i.ytimg.com/vi/qK3rB2RSF0c/maxresdefault.jpg?v=6b1f890d",
+      "videoCount": 98,
       "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-13"
+      "updatedDate": "2026-12-14"
     },
     {
-      "id": "niji-1o46v-45",
-      "title": "【サンドボックス】minecraft",
-      "streamer": "弦月藤士郎",
-      "game": "Minecraft",
-      "genre": "sandbox",
-      "playlistId": "PLt1c9byI2pETtyusCxrJLSkxXjbQX8JJp",
-      "thumbnailUrl": "https://i.ytimg.com/vi/hOPtPPfj-AM/maxresdefault.jpg",
-      "videoCount": 136,
+      "id": "niji-usamiritopow-35",
+      "title": "ストリートファイター６だぞ！",
+      "streamer": "宇佐美リト",
+      "game": "ストリートファイター6",
+      "genre": "action",
+      "playlistId": "PLudw-v3eSCjBnFvwgtZbsH7A0StZE92pr",
+      "thumbnailUrl": "https://i.ytimg.com/vi/Kfe7LpBi0gs/maxresdefault.jpg?v=6b1f8e29",
+      "videoCount": 89,
       "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-13"
+      "updatedDate": "2026-12-14"
     }
   ],
   "streamerPicks": [

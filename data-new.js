@@ -11,6 +11,30 @@ const NEW_LIST = {
  },
  "items": [
   {
+   "id": "gap1010",
+   "title": "魔法少女ノ魔女裁判",
+   "streamer": "水面まどか",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLedF0MGQNtNU",
+   "thumbnailUrl": "https://i.ytimg.com/vi/4EgUhWMJ_ps/maxresdefault.jpg",
+   "videoCount": 11,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-13"
+  },
+  {
+   "id": "gap1011",
+   "title": "魔法少女ノ魔女裁判",
+   "streamer": "花畑チャイカ",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLNX4T_pPPqFU",
+   "thumbnailUrl": "https://i.ytimg.com/vi/EXEnDjHfcRQ/maxresdefault.jpg",
+   "videoCount": 8,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-13"
+  },
+  {
    "id": "gap1009",
    "title": "🌟魔法少女ノ魔女裁判",
    "streamer": "星川サラ",
@@ -33,30 +57,6 @@ const NEW_LIST = {
    "videoCount": 12,
    "addedDate": "2026-12-10",
    "updatedDate": "2026-12-11"
-  },
-  {
-   "id": "gap1011",
-   "title": "魔法少女ノ魔女裁判",
-   "streamer": "花畑チャイカ",
-   "game": "魔法少女ノ魔女裁判",
-   "genre": "horror",
-   "playlistId": "PLNX4T_pPPqFU",
-   "thumbnailUrl": "https://i.ytimg.com/vi/m59ytFcxH08/mqdefault.jpg",
-   "videoCount": 7,
-   "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-08"
-  },
-  {
-   "id": "gap1010",
-   "title": "魔法少女ノ魔女裁判",
-   "streamer": "水面まどか",
-   "game": "魔法少女ノ魔女裁判",
-   "genre": "horror",
-   "playlistId": "PLedF0MGQNtNU",
-   "thumbnailUrl": "https://i.ytimg.com/vi/NGmQ44qTWtY/mqdefault.jpg",
-   "videoCount": 10,
-   "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-05"
   },
   {
    "id": "niji-shiinayuika-03",
@@ -161,7 +161,7 @@ const NEW_LIST = {
    "game": "Winning Post 10 2025",
    "genre": "sim",
    "playlistId": "PLgmRzcZ_EstdRPB3IYhYwJG_PTeEHQwIT",
-   "thumbnailUrl": "https://i.ytimg.com/vi/bBhr54XCdSo/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/y1U6QGP45FA/maxresdefault.jpg",
    "videoCount": 6,
    "addedDate": "2026-11-21",
    "updatedDate": "2026-01-13"
@@ -497,7 +497,7 @@ const NEW_LIST = {
    "game": "ストリートファイター6",
    "genre": "action",
    "playlistId": "PL1oImi9d0AXpiGruj1_NigcOAA9-GLe2f",
-   "thumbnailUrl": "https://i.ytimg.com/vi/GkXGFssQ1zk/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/5J64iDByzYs/maxresdefault.jpg",
    "videoCount": 6,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-01-02"
