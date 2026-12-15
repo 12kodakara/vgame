@@ -41,7 +41,7 @@
   既存GAMES全体に対して、正規化衝突・alias衝突・canonical alias衝突を監査する。
 
 .PARAMETER SelfTest
-  リゾルバの回帰テストを実行する。
+  リゾルバの回帰テストを実行する。失敗が1件でもあれば終了コード 1、全件成功なら 0。
 
 .PARAMETER Json
   結果をJSONで書き出す先(任意)。
@@ -838,7 +838,9 @@ elseif ($SelfTest) {
     # --- 句点なし表記 空気読み。合本「空気読み1+2+3」や続編番号には効かないこと ---
     @{ n = "70. 句点なし表記alias";          input = "空気読み";                      expectType = "alias-exact";      expectId = "空気読み。" },
     @{ n = "70a. 正式名は既存どおり";         input = "空気読み。";                    expectType = "exact";            expectId = "空気読み。" },
-    @{ n = "70b. 数字が続く場合は解決しない"; input = "空気読み2";                     expectType = "not-found";        expectId = $null },
+    # 「空気読み2」は別作品「空気読み。2」の別名として登録された(2026-11-21)。実データでは alias-exact が正しい。
+    # 「数字が続く名前を、数字のない作品へ解決しない」という元の目的は、固定データ(下の「固定データの数字ガード」)で検証する。
+    @{ n = "70b. 実データ: 空気読み2 は別作品「空気読み。2」の別名で解決する"; input = "空気読み2"; expectType = "alias-exact"; expectId = "空気読み。2" },
     @{ n = "70c. 全角数字でも解決しない";     input = "空気読み１";                    expectType = "not-found";        expectId = $null },
     @{ n = "70d. 部分語では解決しない";       input = "空気";                          expectType = "not-found";        expectId = $null },
     # --- 略称 ヨッシーアイランド。ヨッシー系の別作品には効かないこと ---
@@ -1088,6 +1090,42 @@ elseif ($SelfTest) {
     $rows.Add([PSCustomObject]@{ name = $c.n; input = $c.input; expectType = $c.expectType; expectId = $c.expectId; actualType = $r.matchType; actualId = $r.gameId; pass = $ok })
   }
 
+  # ---- 固定データの数字ガード(実データに依存しない) ----
+  #   「正式名に句点あり・別名は句点なし」の作品に対し、数字が続く名前を解決しないこと(70 系の元の目的)。
+  #   A: 数字付きの続編が未登録のカタログ / B: 続編が登録済みのカタログ(続編の別名だけが解決し、さらに続く数字は解決しない)。
+  #   実データに作品が追加されても結果は変わらない。
+  Write-Output ""
+  Write-Output "=== 固定データの数字ガード(固定カタログ) ==="
+  $fixDir = Join-Path ([IO.Path]::GetTempPath()) ("resolve-gameid-fixture-" + [guid]::NewGuid().ToString("N"))
+  New-Item -ItemType Directory -Path $fixDir | Out-Null
+  try {
+    $fixUtf8 = New-Object System.Text.UTF8Encoding($false)
+    $fixA = Join-Path $fixDir "a.js"; $fixB = Join-Path $fixDir "b.js"
+    $fixBase = '  { name: "テスト作品。", kana: "てすとさくひん", aliases: ["テスト作品"], series: "", genre: "party" },'
+    $fixSeq  = '  { name: "テスト作品。2", kana: "てすとさくひんつー", aliases: ["テスト作品2"], series: "", genre: "party" },'
+    [IO.File]::WriteAllText($fixA, ("const GAMES = [`n" + $fixBase + "`n];`n"), $fixUtf8)
+    [IO.File]::WriteAllText($fixB, ("const GAMES = [`n" + $fixBase + "`n" + $fixSeq + "`n];`n"), $fixUtf8)
+    $idxA = Get-GameIdIndex $fixA; $idxB = Get-GameIdIndex $fixB
+    $fixCases = @(
+      @{ n = "X1. 句点なしの別名は正式名へ";             idx = $idxA; input = "テスト作品";   expectType = "alias-exact"; expectId = "テスト作品。" },
+      @{ n = "X2. 数字が続く名前は解決しない";           idx = $idxA; input = "テスト作品2";  expectType = "not-found";  expectId = $null },
+      @{ n = "X3. 全角数字でも解決しない";               idx = $idxA; input = "テスト作品２";  expectType = "not-found";  expectId = $null },
+      @{ n = "X4. 部分語では解決しない";                 idx = $idxA; input = "テスト";       expectType = "not-found";  expectId = $null },
+      @{ n = "X5. 続編を登録すると、その別名は続編へ解決する"; idx = $idxB; input = "テスト作品2"; expectType = "alias-exact"; expectId = "テスト作品。2" },
+      @{ n = "X6. 続編の登録後も、元の別名は元の作品のまま"; idx = $idxB; input = "テスト作品";  expectType = "alias-exact"; expectId = "テスト作品。" },
+      @{ n = "X7. 続編があっても、さらに続く数字は解決しない"; idx = $idxB; input = "テスト作品3"; expectType = "not-found"; expectId = $null }
+    )
+    foreach ($c in $fixCases) {
+      $r = Resolve-GameId $c.input $c.idx
+      $ok = ($r.matchType -eq $c.expectType) -and ($r.gameId -eq $c.expectId)
+      if ($ok) { $pass++ } else { $fail++ }
+      Write-Output ("  [{0}] {1}: input=`"{2}`" -> {3}{4}" -f $(if ($ok) { "PASS" } else { "FAIL" }), $c.n, $c.input, $r.matchType, $(if ($r.gameId) { " / $($r.gameId)" } else { "" }))
+      if (-not $ok) { Write-Output ("        期待: matchType={0} gameId={1}" -f $c.expectType, $(if ($c.expectId) { "`"$($c.expectId)`"" } else { "(null)" })) }
+      $rows.Add([PSCustomObject]@{ name = $c.n; input = $c.input; expectType = $c.expectType; expectId = $c.expectId; actualType = $r.matchType; actualId = $r.gameId; pass = $ok })
+    }
+  }
+  finally { Remove-Item -LiteralPath $fixDir -Recurse -Force -ErrorAction SilentlyContinue }
+
   Write-Output ""
   Write-Output ("PASS: {0}  FAIL: {1}" -f $pass, $fail)
   $result = [PSCustomObject]@{ pass = $pass; fail = $fail; cases = $rows.ToArray(); sharedAliases = $sharedRows.ToArray() }
@@ -1112,3 +1150,7 @@ if ($Json -and $result) {
   Write-Output ""
   Write-Output "JSONを書き出しました: $Json"
 }
+
+# -SelfTest は、1件でも失敗があれば終了コード 1(全件成功なら 0)。呼び出し側(CI・手順)が失敗を検知できるようにする。
+# -Name / -Audit の終了コードは変えない(-Audit は共有 alias などの一覧表示で、正常でも衝突が出るため)。
+if ($SelfTest -and $result -and $result.fail -gt 0) { exit 1 }

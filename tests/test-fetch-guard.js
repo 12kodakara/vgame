@@ -18,6 +18,33 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let pass = 0, fail = 0;
 function check(name, ok, detail) { if (ok) pass++; else { fail++; console.log('  [FAIL] ' + name + (detail ? '\n         ' + detail : '')); } }
 const DAY = 86400000;
+// 取得日時の記録(data-fetched.js の FETCHED)が満たすべき整合性。問題の説明を配列で返す(問題が無ければ空)。
+// 記録の無い再生リスト(新規登録の直後など)は正当な状態なので問題にしない。更新日(updatedAt)が空なら、初期状態の空の記録のみ許す。
+function validateFetched(rec, playlistIds) {
+  const errs = [];
+  const dateOk = (v) => { if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false; const ms = Date.parse(v + 'T00:00:00Z'); return !Number.isNaN(ms) && new Date(ms).toISOString().slice(0, 10) === v; };
+  const ids = new Set(playlistIds);
+  const hasItems = Object.keys(rec.items).length > 0;
+  if (rec.updatedAt !== '' && !dateOk(rec.updatedAt)) errs.push('更新日の形式が不正: ' + rec.updatedAt);
+  if (rec.updatedAt === '' && hasItems) errs.push('記録があるのに更新日が空です');
+  for (const [id, it] of Object.entries(rec.items)) {
+    if (!ids.has(id)) errs.push('対応する再生リストが存在しない: ' + id);
+    for (const f of ['o', 'd', 't']) {
+      if (!(f in it)) continue;
+      if (!dateOk(it[f])) errs.push('日付の形式が不正: ' + id + '.' + f + '=' + JSON.stringify(it[f]));
+      else if (dateOk(rec.updatedAt) && it[f] > rec.updatedAt) errs.push('更新日より未来の取得日: ' + id + '.' + f + '=' + it[f]);
+    }
+  }
+  if (rec.graceStart !== '') {
+    if (!dateOk(rec.graceStart)) errs.push('猶予の開始日の形式が不正: ' + rec.graceStart);
+    else if (dateOk(rec.updatedAt) && rec.graceStart > rec.updatedAt) errs.push('猶予の開始日が更新日より未来: ' + rec.graceStart);
+  }
+  if (rec.graceUntil !== '') {
+    if (!dateOk(rec.graceUntil)) errs.push('猶予の期限の形式が不正: ' + rec.graceUntil);
+    else if (dateOk(rec.graceStart) && Date.parse(rec.graceUntil + 'T00:00:00Z') > Date.parse(rec.graceStart + 'T00:00:00Z') + 21 * DAY) errs.push('猶予の期限が上限(開始から21日)を超えている: ' + rec.graceUntil);
+  }
+  return errs;
+}
 const NOW = Date.parse('2026-12-13T05:00:00Z');
 const iso = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, 'Z');
 const ago = (d) => iso(NOW - d * DAY);
@@ -205,7 +232,25 @@ const withNow = (ctx, ms, expr) => { ctx.__t = ms; return JSON.parse(JSON.string
 {
   const gen = (name) => cp.spawnSync(process.execPath, [path.join(ROOT, name), '--check'], { encoding: 'utf8' });
   check('4a. 実データ(記録が空)では、生成データは従来どおりで最新(home / new / genre / detail)', ['generate-home-data.js', 'generate-list-data.js', 'generate-genre-data.js', 'generate-detail-data.js'].every((g) => gen(g).status === 0));
-  check('4b. 実データの取得日時の記録は空(取得日時を推測・補完していない)', Object.keys(E.readFetched(read('data-fetched.js')).items).length === 0 && E.readFetched(read('data-fetched.js')).graceUntil === '');
+  // 4b は、記録が空であることを前提にしていた(導入直後の状態)。記録は自動更新(refresh-playlist-meta)で増えるため、
+  // 実データの件数・日付には依存せず、記録が満たすべき整合性(下の validateFetched)を検査する。
+  const realIds = E.readPlaylists(read('data-playlists.js')).map((x) => x.id);
+  const realProblems = validateFetched(E.readFetched(read('data-fetched.js')), realIds);
+  check('4b. 実データの取得日時の記録は整合している(再生リストと対応・日付が正しい・更新日より未来がない・猶予が上限内。件数や日付には依存しない)', realProblems.length === 0, realProblems.slice(0, 5).join(' / '));
+  // 固定データ: 正当な状態(初期の空・自動更新後・新規再生リストで記録なし・一部の項目だけ)は問題なし
+  const fx = (o) => Object.assign({ version: 1, updatedAt: '2026-12-14', graceStart: '2026-12-13', graceUntil: '', items: {} }, o);
+  const ids3 = ['a', 'b', 'c'];
+  check('4c. 初期状態(記録が空)・自動更新後の記録・記録が未作成の新規再生リスト・項目の一部だけ、は正当で問題にしない',
+    validateFetched(fx({ updatedAt: '', graceStart: '', items: {} }), ids3).length === 0 &&
+    validateFetched(fx({ items: { a: { o: '2026-12-10', d: '2026-12-11', t: '2026-12-10' }, b: { o: '2026-12-14' }, c: {} } }), ids3).length === 0 &&
+    validateFetched(fx({ items: { a: { o: '2026-12-10' } } }), ids3).length === 0 &&
+    validateFetched(fx({ graceUntil: '2026-12-20', items: { b: { d: '2026-12-01' } } }), ids3).length === 0);
+  const has = (rec, re) => validateFetched(rec, ids3).some((m) => re.test(m));
+  check('4d. 異常な記録を検出する: 存在しない再生リストID', has(fx({ items: { zzz: { o: '2026-12-10' } } }), /存在しない|対応/));
+  check('4e. 異常な記録を検出する: 日付の形式(月日の範囲外・桁・時刻付き・空でない別の型)', ['2026-13-40', '2026-02-30', '20261210', '2026-12-10T00:00:00Z', 5].every((v) => has(fx({ items: { a: { o: v } } }), /形式|日付/)));
+  check('4f. 異常な記録を検出する: 更新日より未来の取得日(o・d・t のどれでも)', ['o', 'd', 't'].every((f) => has(fx({ items: { a: { [f]: '2026-12-15' } } }), /未来/)) && has(fx({ updatedAt: '2026-12-14', items: {} , graceStart: '2026-12-15' }), /未来/));
+  check('4g. 異常な記録を検出する: 猶予の期限(graceUntil)が形式不正、または猶予の上限(開始から21日)を超えて延びている', has(fx({ graceUntil: '2027-01-04' }), /猶予/) && has(fx({ graceUntil: 'soon' }), /猶予|形式/) && !has(fx({ graceUntil: '2027-01-03' }), /猶予/));
+  check('4h. 異常な記録を検出する: 更新日の形式不正(空でないとき)', has(fx({ updatedAt: '14/12/2026' }), /形式|更新日/));
 }
 
 // ---- 5. ワークフロー・計画の配線(文字列の検査) ----
