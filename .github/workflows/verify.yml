@@ -170,7 +170,7 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP "verify-logs"; New-Item -ItemType Directory -Force -Path $dir | Out-Null
           $tests = Get-ChildItem -LiteralPath ./tests -Filter "test-*.ps1" -File | Sort-Object Name |
             Where-Object { $_.Name -notin @("test-resolve-game-id-exit.ps1", "test-candidate-freshness.ps1", "test-validate-multi-duplicate.ps1") }
-          $bad = 0; $lines = @(); $ann = @()
+          $bad = 0; $lines = @()
           foreach ($t in $tests) {
             $sw = [Diagnostics.Stopwatch]::StartNew()
             $o = @(& pwsh -NoProfile -File $t.FullName 2>&1); $code = $LASTEXITCODE; $sw.Stop()
@@ -179,11 +179,10 @@ jobs:
             $m = [regex]::Match($last, 'FAIL[: ]+(\d+)')
             $ng = ($code -ne 0) -or ($m.Success -and [int]$m.Groups[1].Value -gt 0)
             if ($ng) { $bad++ }
-            if ($ng) { $err = ([string]($o | Where-Object { "$_" -match 'FAIL\]|Exception|not recognized|Cannot find|ParserError|is not' } | Select-Object -First 2)) -replace '\x1b\[[0-9;]*m','' -replace '[\r\n]+',' / '; if ($err.Length -gt 200) { $err = $err.Substring(0,200) }; $ann += "  err: $($t.Name) | $err" }
-            $ann += "$($t.Name) | $(if ($ng) { 'FAIL' } else { 'PASS' }) | $last | exit $code | $([int]$sw.Elapsed.TotalSeconds)s"
+            if ($ng) { $err = [string]($o | Where-Object { "$_" -match 'FAIL]|Exception|not recognized|Cannot find|ParserError|is not' } | Select-Object -First 2) -replace '[\r\n]+',' / '; Write-Output "::notice title=pwsh-first-error::$($t.Name) | $(if ($err.Length -gt 300) { $err.Substring(0,300) } else { $err })" }
+            Write-Output "::notice title=pwsh-result::$($t.Name) | $(if ($ng) { 'FAIL' } else { 'PASS' }) | $last | exit $code | $([int]$sw.Elapsed.TotalSeconds)s"
             $lines += "- $($t.Name): $(if ($ng) { '**失敗**' } else { '合格' }) / $last / 終了コード $code / $([int]$sw.Elapsed.TotalSeconds) 秒"
           }
-          Write-Output "::notice title=pwsh-all::$($ann -join '%0A')"
           "### PowerShell tests (Linux unverified)`n$($lines -join "`n")`n- 失敗 $bad 本 / 全 $($tests.Count) 本" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
           if ($bad -gt 0) { throw "Linux で失敗した PowerShell テストがあります($bad 本)。互換性の確認用で、必須検証ではありません" }
 
