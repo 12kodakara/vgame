@@ -269,7 +269,7 @@ const NEW_LIST = {
    "game": "スーパードンキーコング",
    "genre": "action",
    "playlistId": "PLgmRzcZ_EstcM6vb4WtT9ykIvSFra37be",
-   "thumbnailUrl": "https://i.ytimg.com/vi/TRtMx5KqTeo/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/rQ5YtV2e0TA/maxresdefault.jpg",
    "videoCount": 7,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-08-30"
@@ -449,7 +449,7 @@ const NEW_LIST = {
    "game": "Liar's Bar",
    "genre": "other",
    "playlistId": "PL1oImi9d0AXrEuOI3dsAHU0MbU-Qked01",
-   "thumbnailUrl": "https://i.ytimg.com/vi/FARFhog4Fc8/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/M3tsIzVqyKA/maxresdefault.jpg",
    "videoCount": 7,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-01-02"
@@ -485,7 +485,7 @@ const NEW_LIST = {
    "game": "Grand Theft Auto V",
    "genre": "action",
    "playlistId": "PL1oImi9d0AXqWdpIJWhntEAwQlIkAEiiW",
-   "thumbnailUrl": "https://i.ytimg.com/vi/dHnsC3asUwo/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/L34GX4PvaS4/maxresdefault.jpg",
    "videoCount": 7,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-01-02"
@@ -521,7 +521,7 @@ const NEW_LIST = {
    "game": "Grand Theft Auto V",
    "genre": "action",
    "playlistId": "PLgmRzcZ_Estct8pvmemgLh2LB05Xn5weJ",
-   "thumbnailUrl": "https://i.ytimg.com/vi/mYNqvE3_bhg/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/JQHB3mFzgYc/maxresdefault.jpg",
    "videoCount": 6,
    "addedDate": "2026-11-21",
    "updatedDate": "2024-12-11"
