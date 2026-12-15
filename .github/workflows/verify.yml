@@ -179,8 +179,6 @@ jobs:
             $m = [regex]::Match($last, 'FAIL[: ]+(\d+)')
             $ng = ($code -ne 0) -or ($m.Success -and [int]$m.Groups[1].Value -gt 0)
             if ($ng) { $bad++ }
-            if ($ng) { $err = [string]($o | Where-Object { "$_" -match 'FAIL]|Exception|not recognized|Cannot find|ParserError|is not' } | Select-Object -First 2) -replace '[\r\n]+',' / '; Write-Output "::notice title=pwsh-first-error::$($t.Name) | $(if ($err.Length -gt 300) { $err.Substring(0,300) } else { $err })" }
-            Write-Output "::notice title=pwsh-result::$($t.Name) | $(if ($ng) { 'FAIL' } else { 'PASS' }) | $last | exit $code | $([int]$sw.Elapsed.TotalSeconds)s"
             $lines += "- $($t.Name): $(if ($ng) { '**失敗**' } else { '合格' }) / $last / 終了コード $code / $([int]$sw.Elapsed.TotalSeconds) 秒"
           }
           "### PowerShell tests (Linux unverified)`n$($lines -join "`n")`n- 失敗 $bad 本 / 全 $($tests.Count) 本" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
