@@ -102,3 +102,7 @@ const mkResult = (startedAt, titleOk, extra) => Object.assign({ schemaVersion: 1
 console.log('');
 console.log('PASS: ' + pass + '  FAIL: ' + fail);
 process.exit(fail ? 1 : 0);
+
+// QUALITY-15B-3B-2: temporary intentional failure (to be reverted)
+console.log("FAIL: [QUALITY-15B-3B-2] intentional failure to verify CI failure detection");
+process.exit(1);
