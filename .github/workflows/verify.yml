@@ -152,7 +152,7 @@ jobs:
   # push・schedule では動かない=必須検証ではない。確認できたテストは、別工程で site-checks か専用ジョブに移す。
   pwsh-unverified:
     name: PowerShell tests (Linux unverified)
-    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.include_unverified) || (github.event_name == 'push' && github.ref == 'refs/heads/quality/verify-workflow') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.include_unverified }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
