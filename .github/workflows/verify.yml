@@ -5,8 +5,11 @@
 #   schedule は、GITHUB_TOKEN による自動データ更新の push では push 起動の検証が動かないことを補う。
 #   「その時点の main の最新状態」を検証するもので、個々の自動更新の直後の検証を保証するものではない。
 # - ERROR は失敗、WARNING は件数・内容の表示のみ(既存の WARNING を ERROR にしない)。-Audit は実行しない。
-# - PowerShell テストのうち Linux での動作が未確認のものは、手動実行の入力 include_unverified を true にしたときだけ実行する
-#   (確認できるまでは必須にしない。結果は Step Summary に出る)。
+# - 必須(push・定期実行・手動のすべて): JS 全テスト、validate-data、check-site、resolve-game-id の SelfTest と終了コード検証、
+#   Linux で成功を確認済みの PowerShell テスト4本(refresh-playlist-meta、standalone-matching、prune-discovery-cache、collector-template)。
+# - 手動専用(既定 false): 実行時間が長い PowerShell テスト2本(watch-playlists 約3分、plan-series-registrations 約1.5分)。入力で選ぶ。
+# - 対象外: Windows 専用の8本(子プロセスで powershell / powershell.exe を呼ぶ)と、要調査の3本(series-state、standalone-followups-cache、
+#   standalone-migration-derived)。Linux の失敗11本の詳細ログは未確認。別工程で扱う(ここには入れない)。
 name: verify (no API)
 
 on:
@@ -19,8 +22,12 @@ on:
       - "docs/**"
   workflow_dispatch:
     inputs:
-      include_unverified:
-        description: "Linux での動作が未確認の PowerShell テストも実行する(互換性の確認用。結果の表示のみ)"
+      run_watch_playlists:
+        description: "test-watch-playlists.ps1 も実行する(約3分。モックのみ)"
+        type: boolean
+        default: false
+      run_plan_series_registrations:
+        description: "test-plan-series-registrations.ps1 も実行する(約1.5分。モックのみ)"
         type: boolean
         default: false
   schedule:
@@ -139,6 +146,26 @@ jobs:
           "- test-resolve-game-id-exit: $last(終了コード $code)" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
           if ($code -ne 0 -or $last -notmatch 'FAIL 0\s*$') { throw "終了コードの検証が失敗しました(終了コード $code / $last)" }
 
+      # Linux(ubuntu・pwsh)で成功を確認済みの PowerShell テスト4本(各数秒。QUALITY-15B-3B-3)。終了コードと結果行の FAIL 件数の両方を見る。
+      - name: Linux-verified PowerShell tests (4)
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "verify-logs"; New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          $tests = @("test-refresh-playlist-meta.ps1", "test-standalone-matching.ps1", "test-prune-discovery-cache.ps1", "test-collector-template.ps1")
+          $bad = 0; $lines = @()
+          foreach ($name in $tests) {
+            $o = @(& pwsh -NoProfile -File (Join-Path "./tests" $name) 2>&1); $code = $LASTEXITCODE
+            $o | Set-Content -LiteralPath (Join-Path $dir "$name.log") -Encoding utf8
+            $last = [string]($o | Where-Object { "$_" -match '(結果: PASS \d+ / FAIL \d+|PASS:\s*\d+\s+FAIL:\s*\d+)' } | Select-Object -Last 1)
+            $m = [regex]::Match($last, 'FAIL[: ]+(\d+)')
+            $ng = ($code -ne 0) -or (-not $m.Success) -or ([int]$m.Groups[1].Value -gt 0)
+            if ($ng) { $bad++; $o | Where-Object { "$_" -match '\[FAIL\]' } | Select-Object -First 10 | Out-Host; Write-Output "::error title=テスト失敗::$name (終了コード $code / $last)" }
+            $lines += "- $name : $(if ($ng) { '**失敗**' } else { '合格' }) / $last / 終了コード $code"
+          }
+          "### Linux-verified PowerShell tests`n$($lines -join "`n")" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          if ($bad -gt 0) { throw "PowerShell テストに失敗があります($bad 本)" }
+
       - name: Upload logs (only on failure, 7 days)
         if: ${{ failure() }}
         uses: actions/upload-artifact@v7
@@ -148,13 +175,12 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # Linux での動作が未確認の PowerShell テスト(互換性の確認用)。手動実行で include_unverified を true にしたときだけ動く。
-  # push・schedule では動かない=必須検証ではない。確認できたテストは、別工程で site-checks か専用ジョブに移す。
-  pwsh-unverified:
-    name: PowerShell tests (Linux unverified)
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.include_unverified }}
+  # 手動専用の PowerShell テスト(Linux で成功済みだが実行時間が長い)。入力で選んだものだけ実行する。push・定期実行では動かない。
+  pwsh-manual:
+    name: PowerShell tests (manual only)
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.run_watch_playlists || inputs.run_plan_series_registrations) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -162,30 +188,31 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      # 次のテストは、既に別のジョブ・非公開側の Linux 検証で確認済みのため含めない: test-resolve-game-id-exit(site-checks)、
-      # test-candidate-freshness / test-validate-multi-duplicate(非公開 vgame-collector の Linux 検証で確認済み)。
-      - name: Run unverified PowerShell tests (report only per test)
+      - name: Run the selected PowerShell tests
         shell: pwsh
+        env:
+          RUN_WATCH: ${{ inputs.run_watch_playlists }}
+          RUN_PLAN: ${{ inputs.run_plan_series_registrations }}
         run: |
           $dir = Join-Path $env:RUNNER_TEMP "verify-logs"; New-Item -ItemType Directory -Force -Path $dir | Out-Null
-          $tests = Get-ChildItem -LiteralPath ./tests -Filter "test-*.ps1" -File | Sort-Object Name |
-            Where-Object { $_.Name -notin @("test-resolve-game-id-exit.ps1", "test-candidate-freshness.ps1", "test-validate-multi-duplicate.ps1") }
+          $tests = @()
+          if ($env:RUN_WATCH -eq "true") { $tests += "test-watch-playlists.ps1" }
+          if ($env:RUN_PLAN -eq "true") { $tests += "test-plan-series-registrations.ps1" }
           $bad = 0; $lines = @()
-          foreach ($t in $tests) {
-            $sw = [Diagnostics.Stopwatch]::StartNew()
-            $o = @(& pwsh -NoProfile -File $t.FullName 2>&1); $code = $LASTEXITCODE; $sw.Stop()
-            $o | Set-Content -LiteralPath (Join-Path $dir "$($t.BaseName).log") -Encoding utf8
+          foreach ($name in $tests) {
+            $o = @(& pwsh -NoProfile -File (Join-Path "./tests" $name) 2>&1); $code = $LASTEXITCODE
+            $o | Set-Content -LiteralPath (Join-Path $dir "$name.log") -Encoding utf8
             $last = [string]($o | Where-Object { "$_" -match '(結果: PASS \d+ / FAIL \d+|PASS:\s*\d+\s+FAIL:\s*\d+)' } | Select-Object -Last 1)
             $m = [regex]::Match($last, 'FAIL[: ]+(\d+)')
-            $ng = ($code -ne 0) -or ($m.Success -and [int]$m.Groups[1].Value -gt 0)
-            if ($ng) { $bad++ }
-            $lines += "- $($t.Name): $(if ($ng) { '**失敗**' } else { '合格' }) / $last / 終了コード $code / $([int]$sw.Elapsed.TotalSeconds) 秒"
+            $ng = ($code -ne 0) -or (-not $m.Success) -or ([int]$m.Groups[1].Value -gt 0)
+            if ($ng) { $bad++; $o | Where-Object { "$_" -match '\[FAIL\]' } | Select-Object -First 10 | Out-Host; Write-Output "::error title=テスト失敗::$name (終了コード $code / $last)" }
+            $lines += "- $name : $(if ($ng) { '**失敗**' } else { '合格' }) / $last / 終了コード $code"
           }
-          "### PowerShell tests (Linux unverified)`n$($lines -join "`n")`n- 失敗 $bad 本 / 全 $($tests.Count) 本" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
-          if ($bad -gt 0) { throw "Linux で失敗した PowerShell テストがあります($bad 本)。互換性の確認用で、必須検証ではありません" }
+          "### PowerShell tests (manual only)`n$($lines -join "`n")" | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
+          if ($bad -gt 0) { throw "PowerShell テストに失敗があります($bad 本)" }
 
-      - name: Upload logs (always, 7 days)
-        if: ${{ !cancelled() }}
+      - name: Upload logs (only on failure, 7 days)
+        if: ${{ failure() }}
         uses: actions/upload-artifact@v7
         with:
           name: verify-pwsh-logs-${{ github.run_id }}
