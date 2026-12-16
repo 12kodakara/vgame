@@ -80,6 +80,24 @@ function applyStreamerPageRole(streamer, role) {
   }
 }
 
+// ジャンル別の実況作品数(QUALITY-16B-4)。1作品(ゲーム名)は1回だけ数える。ジャンルは genreFn(ゲームマスター優先)が返す ID で、
+// 返せないもの(未分類・公開前)は "none" にまとめる。合計は「実況したゲーム数」と一致する。
+function gameGenresOf(entries, genreFn) {
+  const genres = new Map();
+  entries.forEach((p) => {
+    if (!genres.has(p.game) || genres.get(p.game) === "none") genres.set(p.game, genreFn(p) || "none");
+  });
+  return genres;
+}
+/** [[ジャンルID, 表示名, 作品数], ...]。作品数の多い順(同数は名前順)、「未分類」は最後 */
+function genreWorkCountsOf(gameGenres, labelFn) {
+  const counts = new Map();
+  gameGenres.forEach((id) => counts.set(id, (counts.get(id) || 0) + 1));
+  return [...counts]
+    .map(([id, n]) => [id, id === "none" ? "未分類" : labelFn(id), n])
+    .sort((a, b) => (a[0] === "none") - (b[0] === "none") || b[2] - a[2] || a[1].localeCompare(b[1], "ja"));
+}
+
 (function () {
   const streamer = getQueryParam("streamer") || "";
   const pageRole = streamerPageRoleOf(streamer);
@@ -251,20 +269,24 @@ function applyStreamerPageRole(streamer, role) {
     const gameList = gameOrder
       .map((name) => ({ name: name, count: gameCounts[name] }))
       .sort((a, b) => b.count - a.count || gameDisplayName(a.name).localeCompare(gameDisplayName(b.name), "ja"));
-    if (gamesSection && gamesList && gameList.length) {
-      gamesSection.hidden = false;
-      const addItems = (list, items) => items.forEach(({ name, count }) => {
-        list.appendChild(createCountIndexItem(gameUrl(name), gameDisplayName(name), count));
+    function fillFilteredGames(list) {
+      const addItems = (ul, entries) => entries.forEach(({ name, count }) => {
+        ul.appendChild(createCountIndexItem(gameUrl(name), gameDisplayName(name), count));
       });
       gamesList.innerHTML = "";
-      addItems(gamesList, gameList.slice(0, GAMES_SHOWN_INITIALLY));
-
-      const rest = gameList.slice(GAMES_SHOWN_INITIALLY);
-      if (gamesMore && gamesRest && rest.length) {
-        gamesRest.innerHTML = "";
-        addItems(gamesRest, rest);
-        document.getElementById("streamer-games-rest-count").textContent = rest.length;
-        gamesMore.hidden = false;
+      addItems(gamesList, list.slice(0, GAMES_SHOWN_INITIALLY));
+      const rest = list.slice(GAMES_SHOWN_INITIALLY);
+      if (!gamesMore || !gamesRest) return;
+      gamesRest.innerHTML = "";
+      addItems(gamesRest, rest);
+      document.getElementById("streamer-games-rest-count").textContent = rest.length;
+      gamesMore.open = false;
+      gamesMore.hidden = !rest.length;
+    }
+    if (gamesSection && gamesList && gameList.length) {
+      gamesSection.hidden = false;
+      fillFilteredGames(gameList);
+      if (gamesMore && gamesRest && gameList.length > GAMES_SHOWN_INITIALLY) {
         // 長い一覧の末尾からも閉じられるようにする(閉じたら見出し位置へ戻す)
         document.getElementById("streamer-games-close").addEventListener("click", () => {
           gamesMore.open = false;
@@ -275,32 +297,16 @@ function applyStreamerPageRole(streamer, role) {
       }
     }
 
-    // ---------- よく実況しているジャンル ----------
-    const genreCounts = {};
-    const genreOrder = [];
-    items.forEach((p) => {
-      const gid = genreIdOf(p);
-      // 未分類と公開前(pending)の新ジャンルは、絞り込みの行き先が無いので出さない
-      if (!gid || (genreById[gid] && genreById[gid].pending)) return;
-      if (!genreCounts[gid]) {
-        genreCounts[gid] = 0;
-        genreOrder.push(gid);
-      }
-      genreCounts[gid] += 1;
+    // ---------- ジャンル別の実況作品数(QUALITY-16B-4) ----------
+    const gameGenres = gameGenresOf(items.concat(standalone), (p) => {
+      const id = genreIdOf(p);
+      return id && genreById[id] && !genreById[id].pending ? id : "";
     });
-    const genreList = genreOrder
-      .map((id) => ({ id: id, label: (genreById[id] || genreById.other).label, count: genreCounts[id] }))
-      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "ja"));
-
-    const genresSection = document.getElementById("streamer-genres-section");
-    const genresListEl = document.getElementById("streamer-genres-list");
-    if (genresSection && genresListEl && genreList.length) {
-      genresSection.hidden = false;
-      genresListEl.innerHTML = "";
-      genreList.forEach(({ id, label, count }) => {
-        const href = "playlists.html?streamer=" + encodeURIComponent(streamer) + "&genre=" + encodeURIComponent(id);
-        genresListEl.appendChild(createCountIndexItem(href, label, count));
-      });
+    const genreCounts = genreWorkCountsOf(gameGenres, (id) => genreById[id].label);
+    const breakdownEl = document.getElementById("streamer-genre-breakdown");
+    if (breakdownEl && genreCounts.length) {
+      breakdownEl.textContent = "ジャンル別の実況作品数(掲載分): " + genreCounts.map(([, label, n]) => label + " " + n).join("、");
+      breakdownEl.hidden = false;
     }
 
     // ---------- 同じゲームを実況しているVTuber ----------
@@ -338,20 +344,33 @@ function applyStreamerPageRole(streamer, role) {
       });
     }
 
+    // ジャンルの絞り込み。対象は再生リスト・単発実況・実況したゲームの一覧(上の集計や VTuber の欄は変えない)
+    let genreFilter = "";
+    const byGenre = (list) => (genreFilter ? list.filter((p) => gameGenres.get(p.game) === genreFilter) : list);
+    const genreLabel = () => (genreCounts.find(([id]) => id === genreFilter) || [])[1] || "";
+
     const grid = document.getElementById("grid");
-    document.getElementById("result-count").textContent = items.length + " 件の再生リスト / " + standalone.length + " 件の単発・PLなし実況";
+    const resultCount = document.getElementById("result-count");
+    function showResultCount() {
+      resultCount.textContent = byGenre(items).length + " 件の再生リスト / " + byGenre(standalone).length + " 件の単発・PLなし実況";
+    }
+    showResultCount();
 
     const setPageItems = initPagination((pageItems) => {
-      renderTable(grid, pageItems, "この実況者の再生リストはまだ登録されていません。", { showStreamer: false });
+      renderTable(grid, pageItems, genreFilter
+        ? genreLabel() + "の再生リストは登録されていません。"
+        : "この実況者の再生リストはまだ登録されていません。", { showStreamer: false });
     }, 20);
     const render = initColumnSort((sortKey, dir) => {
-      setPageItems(sortByColumn(items, sortKey, dir));
+      setPageItems(sortByColumn(byGenre(items), sortKey, dir));
     }, "updatedDate", -1);
     render();
 
     const section = document.getElementById("standalone-section");
     const sg = document.getElementById("standalone-grid");
     const ss = document.getElementById("standalone-summary");
+    let standaloneList = null;
+    const standaloneOpts = { showGame: true };
     if (section && standalone.length) {
       section.hidden = false;
       const counts = { single: 0, multi: 0, "mixed-playlist": 0 };
@@ -364,7 +383,33 @@ function applyStreamerPageRole(streamer, role) {
         ss.appendChild(chip);
       });
       // 同じゲームの実況を表示上1カードにまとめ、最新の動画投稿日が新しい順に10件ずつ並べる(common.js)
-      initStandaloneGroupList(standalone, { showGame: true });
+      standaloneList = initStandaloneGroupList(standalone, standaloneOpts);
+    }
+
+    // ---------- ジャンルの絞り込み(2ジャンル以上あるVTuberだけ出す) ----------
+    const filterRow = document.getElementById("streamer-genre-filter");
+    const filterSelect = document.getElementById("streamer-genre-select");
+    const filterClear = document.getElementById("streamer-genre-clear");
+    if (filterRow && filterSelect && filterClear && genreCounts.length > 1) {
+      [["", "すべてのジャンル"]].concat(genreCounts.map(([id, label, n]) => [id, label + "(" + n + "作品)"])).forEach(([value, label]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        filterSelect.appendChild(option);
+      });
+      const applyFilter = (value) => {
+        genreFilter = value;
+        filterSelect.value = value;
+        filterClear.hidden = !value;
+        standaloneOpts.emptyMessage = value ? genreLabel() + "の単発・PLなし実況は登録されていません。" : "";
+        showResultCount();
+        render();
+        if (standaloneList) standaloneList.update(byGenre(standalone));
+        if (gamesList && gameList.length) fillFilteredGames(value ? gameList.filter((g) => gameGenres.get(g.name) === value) : gameList);
+      };
+      filterSelect.addEventListener("change", () => applyFilter(filterSelect.value));
+      filterClear.addEventListener("click", () => { applyFilter(""); filterSelect.focus(); });
+      filterRow.hidden = false;
     }
 
     // ---------- ページ内ジャンプリンク(いま表示されているセクションだけ) ----------
@@ -374,7 +419,6 @@ function applyStreamerPageRole(streamer, role) {
       { id: "streamer-popular-section", label: "動画数の多い実況" },
       { id: "streamer-games-section", label: "実況したゲーム" },
       { id: "streamer-agency-section", label: "同じ事務所のVTuber" },
-      { id: "streamer-genres-section", label: "よく実況するジャンル" },
       { id: "streamer-related-section", label: "同じゲームのVTuber" },
     ]);
   }

@@ -66,7 +66,7 @@ check('4g. ranking.html へのナビ文言はすべて「⭐ おすすめ実況�
   navPages.length >= 18 && navPages.every((f) => !read(f).includes('🏆 動画数の多い再生リスト')) && navPages.filter((f) => f !== 'ranking.html' && f !== 'search.html' && f !== 'singles.html' && f !== 'index.html').every((f) => read(f).includes('<a href="ranking.html">⭐ おすすめ実況</a>') || read(f).includes('⭐ おすすめ実況')), navPages.filter((f) => !read(f).includes('⭐ おすすめ実況')).join(','));
 check('4h. トップの欄は hidden で始まり、home.js が運営者の登録があるときだけ表示する(旧「動画数の多いゲーム」の欄・データは無い)', /id="picked-games-section" hidden/.test(index) && /data\/picks\.js/.test(index) && !/動画数の多いゲーム/.test(index + home));
 check('4i. 全ページのフッターに出所の注記を追加する(common.js の addSourceNote)・about.html に出所の説明がある・「YouTube上の動画数」と独自の登録件数を区別する',
-  /function addSourceNote\(\)/.test(read('common.js')) && /YouTube から取得した情報です/.test(read('common.js')) && /id="about-sources"/.test(read('about.html')) && /YouTube上の動画数/.test(read('common.js')) && /YouTube動画数/.test(read('playlists.html')));
+  /function addSourceNote\(\)/.test(read('common.js')) && /YouTube から取得した情報です/.test(read('common.js')) && /id="about-sources"/.test(read('about.html')) && /YouTube上の動画数/.test(read('common.js')) && /YouTube(<wbr>)?動画数/.test(read('playlists.html')));
 check('4j. build-public.ps1 は data/picks.js を公開物へコピーし、data-ranking.js をコピーしない・ワークフローも data-ranking.js を扱わない',
   /data\\picks\.js/.test(read('build-public.ps1')) && !/data-ranking/.test(read('build-public.ps1') + read('.github/workflows/home-data.yml') + read('.github/workflows/refresh-playlist-meta.yml') + read('check-site.ps1')));
 

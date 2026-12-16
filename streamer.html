@@ -140,9 +140,17 @@
         </div>
       </div>
 
+      <p class="page-meta" id="streamer-genre-breakdown" hidden></p>
+
       <nav class="page-jump-nav" id="page-jump-nav" aria-label="このページの内容" hidden>
         <ul id="page-jump-list"></ul>
       </nav>
+
+      <div class="controls-row agency-filter" id="streamer-genre-filter" hidden>
+        <label for="streamer-genre-select">絞り込み</label>
+        <select id="streamer-genre-select"></select>
+        <button type="button" id="streamer-genre-clear" hidden>解除</button>
+      </div>
 
       <section class="section-box" id="streamer-playlist-section">
         <h2>すべての再生リスト</h2>
@@ -158,7 +166,7 @@
           <table class="wiki-table">
             <thead>
               <tr>
-                <th class="sortable col-genre" data-sort="genre"><button type="button" class="th-sort-btn"><span class="th-label">ジャンル</span><span class="sort-arrow"></span></button></th><th class="sortable title-cell" data-sort="title"><button type="button" class="th-sort-btn"><span class="th-label">タイトル</span><span class="sort-arrow"></span></button></th><th class="sortable col-game" data-sort="game"><button type="button" class="th-sort-btn"><span class="th-label">ゲーム</span><span class="sort-arrow"></span></button></th><th class="sortable col-count" data-sort="videoCount"><button type="button" class="th-sort-btn"><span class="th-label">YouTube動画数</span><span class="sort-arrow"></span></button></th>
+                <th class="sortable col-genre" data-sort="genre"><button type="button" class="th-sort-btn"><span class="th-label">ジャンル</span><span class="sort-arrow"></span></button></th><th class="sortable title-cell" data-sort="title"><button type="button" class="th-sort-btn"><span class="th-label">タイトル</span><span class="sort-arrow"></span></button></th><th class="sortable col-game" data-sort="game"><button type="button" class="th-sort-btn"><span class="th-label">ゲーム</span><span class="sort-arrow"></span></button></th><th class="sortable col-count" data-sort="videoCount"><button type="button" class="th-sort-btn"><span class="th-label">YouTube<wbr>動画数</span><span class="sort-arrow"></span></button></th>
                 <th class="sortable col-date" data-sort="updatedDate"><button type="button" class="th-sort-btn"><span class="th-label">更新日</span><span class="sort-arrow"></span></button></th>
               </tr>
             </thead>
@@ -222,11 +230,6 @@
       <section class="section-box" id="streamer-agency-section" hidden>
         <h2>同じ事務所・グループのVTuber</h2>
         <ul class="streamer-grid" id="streamer-agency-grid"></ul>
-      </section>
-
-      <section class="section-box" id="streamer-genres-section" hidden>
-        <h2>よく実況しているジャンル</h2>
-        <ul class="index-list" id="streamer-genres-list"></ul>
       </section>
 
       <section class="section-box" id="streamer-related-section" hidden>

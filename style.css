@@ -775,10 +775,11 @@ main:has(#grid:empty) #pagination {
   border-radius: 3px;
 }
 
-/* ゲーム詳細の事務所絞り込み(再生リスト・単発実況の一覧の直前。指で押せる高さにする) */
+/* 詳細ページの絞り込み行(ゲーム詳細=事務所、VTuber詳細=ジャンル。一覧の直前。指で押せる高さにする) */
 .agency-filter { align-items: center; margin: 12px 0 8px; font-size: 0.82rem; }
 .agency-filter[hidden], .agency-filter [hidden] { display: none; }
 .agency-filter select, .agency-filter button { min-height: 40px; }
+.controls-row.agency-filter { flex-wrap: nowrap; } .agency-filter label, .agency-filter button { flex: none; } .agency-filter select { min-width: 0; }
 .agency-filter button { background: #fff; border: 1px solid var(--border-strong); color: var(--text); padding: 6px 14px; border-radius: 2px; cursor: pointer; }
 
 .controls-row {
@@ -1042,11 +1043,11 @@ main:has(#grid:empty) #pagination {
 
 /* playlists.html: ジャンル/タイトル/ゲーム/事務所/実況者/動画数/更新日 の7列 */
 .playlists-page .wiki-table .col-genre { width: 8%; }
-.playlists-page .wiki-table .title-cell { width: 33%; }
+.playlists-page .wiki-table .title-cell { width: 31%; }
 .playlists-page .wiki-table .col-game { width: 15%; }
 .playlists-page .wiki-table .col-agency { width: 11%; }
 .playlists-page .wiki-table .col-streamer { width: 14%; }
-.playlists-page .wiki-table .col-count { width: 8%; }
+.playlists-page .wiki-table .col-count { width: 10%; }
 .playlists-page .wiki-table .col-date { width: 11%; }
 
 /* streamer.html: このVTuber専用ページなので「事務所」「実況者」列は
@@ -1057,6 +1058,11 @@ main:has(#grid:empty) #pagination {
 .streamer-page .wiki-table .col-game { width: 19%; }
 .streamer-page .wiki-table .col-count { width: 9%; }
 .streamer-page .wiki-table .col-date { width: 17%; }
+
+/* 「YouTube動画数」の見出しは列より長いため、<wbr> の位置で2行にする(隣の「更新日」に重ねない) */
+.playlists-page .wiki-table th.col-count,
+.streamer-page .wiki-table th.col-count { white-space: normal; word-break: keep-all; }
+th.col-count .th-sort-btn { flex-wrap: wrap; }
 
 /* 721px〜1000px: サイドバー(220px)分の割合が大きくなり表の使える幅が
    狭くなるため、セルの左右paddingを縮め、playlists.html では優先度の低い
@@ -1075,16 +1081,18 @@ main:has(#grid:empty) #pagination {
     display: none;
   }
   .playlists-page .wiki-table .col-genre { width: 9%; }
-  .playlists-page .wiki-table .title-cell { width: 37%; }
+  .playlists-page .wiki-table .title-cell { width: 33%; }
   .playlists-page .wiki-table .col-game { width: 13%; }
   .playlists-page .wiki-table .col-streamer { width: 13%; }
-  .playlists-page .wiki-table .col-count { width: 10%; }
+  .playlists-page .wiki-table .col-count { width: 14%; }
   .playlists-page .wiki-table .col-date { width: 18%; }
+  .playlists-page .wiki-table th.col-count,
+  .streamer-page .wiki-table th.col-count { font-size: 0.72rem; padding: 6px 2px; }
 
   .streamer-page .wiki-table .col-genre { width: 9%; }
-  .streamer-page .wiki-table .title-cell { width: 43%; }
+  .streamer-page .wiki-table .title-cell { width: 41%; }
   .streamer-page .wiki-table .col-game { width: 16%; }
-  .streamer-page .wiki-table .col-count { width: 11%; }
+  .streamer-page .wiki-table .col-count { width: 13%; }
   .streamer-page .wiki-table .col-date { width: 21%; }
 }
 

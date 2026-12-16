@@ -165,7 +165,7 @@ check('Q06D-1. 全VTuber(' + STREAMERS.length + ')でページ内ジャンプリ
 }
 check('1b. 末尾の「閉じる」は details を閉じるだけで、リンクを作り直さない', listenerRenders === 0, listenerRenders + ' 件');
 const js = read('streamer.js');
-const gamesBlock = (/\/\/ ---------- このVTuberが実況したゲーム一覧 ----------([\s\S]*?)\/\/ ---------- よく実況しているジャンル/.exec(js) || [])[1] || '';
+const gamesBlock = (/\/\/ ---------- このVTuberが実況したゲーム一覧 ----------([\s\S]*?)\/\/ ---------- ジャンル別の実況作品数/.exec(js) || [])[1] || '';
 const listenerBody = (/addEventListener\("click", \(\) => \{([\s\S]*?)\}\);/.exec(gamesBlock) || [])[1] || 'x';
 check('1c. クリック時にリンクを生成する処理が無い(addItems / createCountIndexItem はイベントの外)', !/addItems|createCountIndexItem|appendChild/.test(listenerBody) && /addItems\(gamesRest, rest\);/.test(gamesBlock));
 check('3a. ケースを網羅: 0件 ' + cases.zero + ' / 10件以下 ' + cases.upTo10 + ' / 11件以上 ' + cases.over10 + ' / 100件超 ' + cases.over100, cases.zero > 0 && cases.upTo10 > 0 && cases.over10 > 0 && cases.over100 > 0);
