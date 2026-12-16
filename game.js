@@ -240,6 +240,23 @@ function buildGameDescription(game, items, standalone) {
     (details.length ? "(" + details.join("・") + ")" : "") + "を掲載しています。";
 }
 
+// 事務所別の実況者数の1行(QUALITY-16B-2)。対象はぶいゲーに登録した再生リスト+単発実況の実況者で、同じ名前は1組として数える。
+// 所属は data-core.js の登録内容(agencyOf)。登録の無い実況者は「その他」。YouTube 由来の値(動画数・更新日)は使わない・合算しない。
+// 並びは人数の多い順(同数は名前順)、「その他」は最後。実況者がいなければ空文字(欄を出さない)。
+function agencyBreakdownText(streamerNames, agencyFn) {
+  const counts = new Map();
+  new Set([...streamerNames].filter(Boolean)).forEach((name) => {
+    const agency = agencyFn(name);
+    counts.set(agency, (counts.get(agency) || 0) + 1);
+  });
+  if (!counts.size) return "";
+  const rank = (a) => (a === "その他" ? 1 : 0);
+  return "事務所別の実況VTuber(掲載分): " + [...counts]
+    .sort((a, b) => rank(a[0]) - rank(b[0]) || b[1] - a[1] || a[0].localeCompare(b[0], "ja"))
+    .map(([agency, n]) => agency + " " + n + "組")
+    .join("・");
+}
+
 (function () {
   if (window.__vgRedirecting) return; // 旧URLから転送中(data-renames.js)
   const game = getQueryParam("game") || "";
@@ -333,6 +350,14 @@ function buildGameDescription(game, items, standalone) {
     document.getElementById("stat-playlists").textContent = formatNumberJa(items.length) + "件";
     document.getElementById("stat-updated").textContent = lastUpdated ? formatDate(lastUpdated) : "-";
 
+    // ---------- 事務所別の実況者数(QUALITY-16B-2) ----------
+    const agencyEl = document.getElementById("game-agency-breakdown");
+    const agencyText = agencyEl ? agencyBreakdownText(streamerNames, agencyOf) : "";
+    if (agencyText) {
+      agencyEl.textContent = agencyText;
+      agencyEl.hidden = false;
+    }
+
     // ---------- 実況データサマリー ----------
     // 上の統計(実況VTuber数・再生リスト数・動画数・最終更新日)だけを使って短い文章にする。
     // ゲーム内容・発売日等の推測は一切行わない。再生リストが1件以上あるゲームでは全件表示する
@@ -368,7 +393,7 @@ function buildGameDescription(game, items, standalone) {
       );
     }
 
-    // 「動画数の多い実況」が「再生リストを探す」の実データ集合と実質同じ内容になる場合、
+    // 「最近追加された実況」が「再生リストを探す」の実データ集合と実質同じ内容になる場合、
     // セクションごと非表示にする。件数の一致ではなく、一意なplaylist id集合が
     // 完全に一致するかで判定するため、データが増減しても自動で正しく動作する。
     function isSameItemSet(subset, mainSet) {
@@ -584,7 +609,7 @@ function buildGameDescription(game, items, standalone) {
       { id: "game-playlist-section", label: "再生リスト" },
       { id: "standalone-section", label: "単発・PLなし実況" },
       { id: "game-streamer-section", label: "実況VTuber" },
-      { id: "game-featured-section", label: "動画数の多い実況" },
+      { id: "game-featured-section", label: "最近追加された実況" },
       { id: "game-editorial-section", label: "実況について・探し方" },
       { id: "game-affiliate-section", label: "関連商品" },
       { id: "game-related-section", label: "関連ゲーム" },

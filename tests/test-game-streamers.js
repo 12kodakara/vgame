@@ -228,7 +228,7 @@ check('5f2. Apex Legends: title は「Apex LegendsのVTuber実況者一覧 | 再
   const labelsOf = (g) => renderFor(g, undefined, true).doc.getElementById('page-jump-list').querySelectorAll('a').map((a) => a.textContent);
   const apexL = labelsOf('Apex Legends');
   check('Q06D-2. Apex Legends: 再生リスト・単発・PLなし実況・実況VTuber・動画数の多い実況・関連ゲームの順にリンク(表示されているセクションのみ)',
-    JSON.stringify(apexL.slice(0, 4)) === JSON.stringify(['再生リスト', '単発・PLなし実況', '実況VTuber', '動画数の多い実況']) && apexL[apexL.length - 1] === '関連ゲーム', apexL.join(','));
+    JSON.stringify(apexL.slice(0, 4)) === JSON.stringify(['再生リスト', '単発・PLなし実況', '実況VTuber', '最近追加された実況']) && apexL[apexL.length - 1] === '関連ゲーム', apexL.join(','));
   const sdctx = {}; vm.createContext(sdctx); vm.runInContext(read('data-standalone.js'), sdctx);
   const SA = vm.runInContext('STANDALONE_PLAYS', sdctx);
   const soloGame = GAMES.find((x) => SA.some((p) => p.game === x.name) && !PLAYLISTS.some((p) => p.game === x.name));
