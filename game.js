@@ -243,16 +243,21 @@ function buildGameDescription(game, items, standalone) {
 // 事務所別の実況者数の1行(QUALITY-16B-2)。対象はぶいゲーに登録した再生リスト+単発実況の実況者で、同じ名前は1組として数える。
 // 所属は data-core.js の登録内容(agencyOf)。登録の無い実況者は「その他」。YouTube 由来の値(動画数・更新日)は使わない・合算しない。
 // 並びは人数の多い順(同数は名前順)、「その他」は最後。実況者がいなければ空文字(欄を出さない)。
-function agencyBreakdownText(streamerNames, agencyFn) {
+// 事務所ごとの実況者数 [[事務所, 人数], ...]。上の1行と事務所の絞り込みで共通。
+function agencyCountsOf(streamerNames, agencyFn) {
   const counts = new Map();
   new Set([...streamerNames].filter(Boolean)).forEach((name) => {
     const agency = agencyFn(name);
     counts.set(agency, (counts.get(agency) || 0) + 1);
   });
-  if (!counts.size) return "";
   const rank = (a) => (a === "その他" ? 1 : 0);
-  return "事務所別の実況VTuber(掲載分): " + [...counts]
-    .sort((a, b) => rank(a[0]) - rank(b[0]) || b[1] - a[1] || a[0].localeCompare(b[0], "ja"))
+  return [...counts].sort((a, b) => rank(a[0]) - rank(b[0]) || b[1] - a[1] || a[0].localeCompare(b[0], "ja"));
+}
+
+function agencyBreakdownText(streamerNames, agencyFn) {
+  const counts = agencyCountsOf(streamerNames, agencyFn);
+  if (!counts.length) return "";
+  return "事務所別の実況VTuber(掲載分): " + counts
     .map(([agency, n]) => agency + " " + n + "組")
     .join("・");
 }
@@ -572,27 +577,39 @@ function agencyBreakdownText(streamerNames, agencyFn) {
       container.appendChild(fragment);
     }
 
+    // 事務所の絞り込み(QUALITY-16B-3)。対象は再生リストと単発・PLなし実況の一覧だけ(上の集計・VTuber一覧・関連ゲームは変えない)
+    let agencyFilter = "";
+    const byAgency = (list) => (agencyFilter ? list.filter((p) => agencyOf(p.streamer) === agencyFilter) : list);
+
     const grid = document.getElementById("grid");
-    document.getElementById("result-count").textContent =
-      items.length + " 件の再生リスト / " + standalone.length + " 件の単発・PLなし実況";
+    const resultCount = document.getElementById("result-count");
 
     const setPageItems = initPagination((pageItems) => {
-      renderCards(grid, pageItems, "このゲームの再生リストはまだ登録されていません。");
+      renderCards(grid, pageItems, agencyFilter
+        ? agencyFilter + "の再生リストは登録されていません。"
+        : "このゲームの再生リストはまだ登録されていません。");
     }, 10);
 
     const sortSelect = document.getElementById("sort-select");
     function applySort() {
       const key = sortSelect ? sortSelect.value : "updatedDate";
       const dir = key === "streamer" ? 1 : -1;
-      setPageItems(sortByColumn(items, key, dir));
+      setPageItems(sortByColumn(byAgency(items), key, dir));
+    }
+    function showResultCount() {
+      resultCount.textContent =
+        byAgency(items).length + " 件の再生リスト / " + byAgency(standalone).length + " 件の単発・PLなし実況";
     }
     if (sortSelect) sortSelect.addEventListener("change", applySort);
+    showResultCount();
     applySort();
 
     // ---------- 単発・専用再生リストなし実況(既存機能のまま) ----------
     const section = document.getElementById("standalone-section");
     const sg = document.getElementById("standalone-grid");
     const ss = document.getElementById("standalone-summary");
+    let standaloneList = null;
+    const standaloneOpts = { showGame: false };
     if (section && standalone.length) {
       section.hidden = false;
       ss.innerHTML = "";
@@ -601,7 +618,33 @@ function agencyBreakdownText(streamerNames, agencyFn) {
       chip.textContent = standalone.length + "件";
       ss.appendChild(chip);
       // 同じVTuberの実況を表示上1カードにまとめ、最新の動画投稿日が新しい順に10件ずつ並べる(common.js)
-      initStandaloneGroupList(standalone, { showGame: false });
+      standaloneList = initStandaloneGroupList(standalone, standaloneOpts);
+    }
+
+    // ---------- 事務所の絞り込み(2事務所以上あるゲームだけ出す) ----------
+    const filterRow = document.getElementById("game-agency-filter");
+    const filterSelect = document.getElementById("game-agency-select");
+    const filterClear = document.getElementById("game-agency-clear");
+    const agencyCounts = agencyCountsOf(streamerNames, agencyOf);
+    if (filterRow && filterSelect && filterClear && agencyCounts.length > 1) {
+      [["", "すべての事務所"]].concat(agencyCounts.map(([agency, n]) => [agency, agency + "(" + n + "組)"])).forEach(([value, label]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        filterSelect.appendChild(option);
+      });
+      const applyFilter = (value) => {
+        agencyFilter = value;
+        filterSelect.value = value;
+        filterClear.hidden = !value;
+        standaloneOpts.emptyMessage = value ? value + "の単発・PLなし実況は登録されていません。" : "";
+        showResultCount();
+        applySort();
+        if (standaloneList) standaloneList.update(byAgency(standalone));
+      };
+      filterSelect.addEventListener("change", () => applyFilter(filterSelect.value));
+      filterClear.addEventListener("click", () => { applyFilter(""); filterSelect.focus(); });
+      filterRow.hidden = false;
     }
 
     // ---------- ページ内ジャンプリンク(いま表示されているセクションだけ) ----------

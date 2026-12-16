@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const src = fs.readFileSync(path.join(ROOT, 'game.js'), 'utf8').replace(/\r\n/g, '\n');
-const body = src.match(/^function agencyBreakdownText[\s\S]*?\n}\n/m);
+const body = src.match(/^function agencyCountsOf[\s\S]*?^function agencyBreakdownText[\s\S]*?\n}\n/m);
 let pass = 0, fail = 0;
 const check = (name, ok, detail) => { if (ok) { pass++; console.log('  [PASS] ' + name); } else { fail++; console.log('  [FAIL] ' + name + (detail ? ' : ' + detail : '')); } };
 check('関数がある', !!body);

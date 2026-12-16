@@ -1488,13 +1488,17 @@ function initStandaloneGroupList(standalone, opts) {
   opts = opts || {};
   const grid = document.getElementById("standalone-grid");
   if (!grid) return null;
-  const groups = sortStandaloneByLatest(groupStandaloneByGameStreamer(standalone));
-  const videoTotal = groups.reduce((sum, g) => sum + g.videos.length, 0);
   const count = document.getElementById("standalone-result-count");
-  if (count) {
-    count.textContent = groups.length + " 件(同じ" + (opts.showGame ? "ゲーム" : "VTuber") + "の実況を1件にまとめて表示 / 登録 " +
-      standalone.length + " 件・動画 " + videoTotal + " 本)";
+  function groupsOf(list) {
+    const grouped = sortStandaloneByLatest(groupStandaloneByGameStreamer(list));
+    const videoTotal = grouped.reduce((sum, g) => sum + g.videos.length, 0);
+    if (count) {
+      count.textContent = grouped.length + " 件(同じ" + (opts.showGame ? "ゲーム" : "VTuber") + "の実況を1件にまとめて表示 / 登録 " +
+        list.length + " 件・動画 " + videoTotal + " 本)";
+    }
+    return grouped;
   }
+  const groups = groupsOf(standalone);
   const el = (id) => document.getElementById(id);
   const elements = { pagesize: el("standalone-pagesize-select"), prev: el("standalone-page-prev"), next: el("standalone-page-next"),
     indicator: el("standalone-page-indicator"), jumpForm: el("standalone-page-jump-form"), jumpInput: el("standalone-page-jump-input") };
@@ -1503,17 +1507,28 @@ function initStandaloneGroupList(standalone, opts) {
     const fragment = document.createDocumentFragment();
     pageItems.forEach((g) => fragment.appendChild(createStandaloneGroupCard(g, opts)));
     grid.appendChild(fragment);
+    // 絞り込みで0件になったとき(opts.emptyMessage を渡すページだけ)
+    if (!pageItems.length && opts.emptyMessage) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = opts.emptyMessage;
+      grid.appendChild(empty);
+    }
   };
   if (!Object.values(elements).every(Boolean)) {
     draw(groups);
-    return { groups: groups };
+    return { groups: groups, update: (list) => draw(groupsOf(list)) };
   }
   const setItems = initPagination(draw, 10, { elements: elements });
-  setItems(groups);
-  // 表示件数の最小(10件)以下なら、件数・ページ送りの操作は要らないので隠す
-  const hideControls = groups.length <= 10;
-  ["standalone-controls", "standalone-pagination"].forEach((id) => { const e = el(id); if (e) e.hidden = hideControls; });
-  return { groups: groups, setItems: setItems };
+  // 一覧を差し替える(絞り込み用)。1ページ目へ戻る。ページ送りの操作は初期化し直さない。
+  function show(grouped) {
+    setItems(grouped);
+    // 表示件数の最小(10件)以下なら、件数・ページ送りの操作は要らないので隠す
+    const hideControls = grouped.length <= 10;
+    ["standalone-controls", "standalone-pagination"].forEach((id) => { const e = el(id); if (e) e.hidden = hideControls; });
+  }
+  show(groups);
+  return { groups: groups, setItems: setItems, update: (list) => show(groupsOf(list)) };
 }
 
 /**

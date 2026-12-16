@@ -775,6 +775,12 @@ main:has(#grid:empty) #pagination {
   border-radius: 3px;
 }
 
+/* ゲーム詳細の事務所絞り込み(再生リスト・単発実況の一覧の直前。指で押せる高さにする) */
+.agency-filter { align-items: center; margin: 12px 0 8px; font-size: 0.82rem; }
+.agency-filter[hidden], .agency-filter [hidden] { display: none; }
+.agency-filter select, .agency-filter button { min-height: 40px; }
+.agency-filter button { background: #fff; border: 1px solid var(--border-strong); color: var(--text); padding: 6px 14px; border-radius: 2px; cursor: pointer; }
+
 .controls-row {
   display: flex;
   flex-wrap: wrap;
