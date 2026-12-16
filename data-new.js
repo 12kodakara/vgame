@@ -11,6 +11,18 @@ const NEW_LIST = {
  },
  "items": [
   {
+   "id": "gap1011",
+   "title": "魔法少女ノ魔女裁判",
+   "streamer": "花畑チャイカ",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLNX4T_pPPqFU",
+   "thumbnailUrl": "https://i.ytimg.com/vi/PgMEdn3_mkQ/maxresdefault.jpg?v=6b2242c8",
+   "videoCount": 9,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-16"
+  },
+  {
    "id": "gap1010",
    "title": "魔法少女ノ魔女裁判",
    "streamer": "水面まどか",
@@ -19,18 +31,6 @@ const NEW_LIST = {
    "playlistId": "PLedF0MGQNtNU",
    "thumbnailUrl": "https://i.ytimg.com/vi/4EgUhWMJ_ps/maxresdefault.jpg",
    "videoCount": 11,
-   "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-13"
-  },
-  {
-   "id": "gap1011",
-   "title": "魔法少女ノ魔女裁判",
-   "streamer": "花畑チャイカ",
-   "game": "魔法少女ノ魔女裁判",
-   "genre": "horror",
-   "playlistId": "PLNX4T_pPPqFU",
-   "thumbnailUrl": "https://i.ytimg.com/vi/EXEnDjHfcRQ/maxresdefault.jpg",
-   "videoCount": 8,
    "addedDate": "2026-12-10",
    "updatedDate": "2026-12-13"
   },
@@ -125,7 +125,7 @@ const NEW_LIST = {
    "game": "トモダチコレクション わくわく生活",
    "genre": "sim",
    "playlistId": "PLgmRzcZ_EsteAORFib_lhZ3GdrFl5vh7d",
-   "thumbnailUrl": "https://i.ytimg.com/vi/klbiqBQ0LSY/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/klbiqBQ0LSY/maxresdefault.jpg",
    "videoCount": 21,
    "addedDate": "2026-11-21",
    "updatedDate": "2026-06-08"
@@ -137,7 +137,7 @@ const NEW_LIST = {
    "game": "ポケットモンスター ファイアレッド・リーフグリーン",
    "genre": "rpg",
    "playlistId": "PLgmRzcZ_EstesPuB60oaoVB6UPSgq7xus",
-   "thumbnailUrl": "https://i.ytimg.com/vi/-Wm6niHE6Bk/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/-Wm6niHE6Bk/maxresdefault.jpg",
    "videoCount": 6,
    "addedDate": "2026-11-21",
    "updatedDate": "2026-05-26"
@@ -377,7 +377,7 @@ const NEW_LIST = {
    "game": "FINAL FANTASY XIV",
    "genre": "rpg",
    "playlistId": "PLNvxSJodVoAtGEXKKs4v3V0dNkx1E5yVA",
-   "thumbnailUrl": "https://i.ytimg.com/vi/T23GfjvkwBQ/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/AtY1xwxjUTA/maxresdefault.jpg",
    "videoCount": 3,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-05-06"
@@ -425,7 +425,7 @@ const NEW_LIST = {
    "game": "Farming Simulator 25",
    "genre": "sim",
    "playlistId": "PLgmRzcZ_Estee6GoihzVXl-WmYDQy88y5",
-   "thumbnailUrl": "https://i.ytimg.com/vi/QOnK8F5fSJI/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/QOnK8F5fSJI/maxresdefault.jpg",
    "videoCount": 1,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-03-22"
@@ -581,7 +581,7 @@ const NEW_LIST = {
    "game": "Minecraft",
    "genre": "sandbox",
    "playlistId": "PLNvxSJodVoAtcH9AfUzjvGS5hkcoeRZGZ",
-   "thumbnailUrl": "https://i.ytimg.com/vi/Nz0WJAbrd6k/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/DBwcusqizX8/maxresdefault.jpg",
    "videoCount": 2,
    "addedDate": "2026-11-21",
    "updatedDate": "2024-09-30"

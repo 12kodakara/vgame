@@ -10,28 +10,40 @@ const HOME_SUMMARY = {
   "streamerCount": 281,
   "recentUpdated": [
     {
-      "id": "niji-434",
-      "title": "Path of Exile 2┊︎パスオブエグザイル 2",
-      "streamer": "葉山舞鈴",
-      "game": "Path of Exile 2",
-      "genre": "action",
-      "playlistId": "PLfeoyQHLFPySvPt5Vs8k4fSjj8yBUVckC",
-      "thumbnailUrl": "https://i.ytimg.com/vi/qQVsFSxERYM/maxresdefault.jpg?v=6b211819",
-      "videoCount": 44,
+      "id": "holo-141",
+      "title": "マリオカート",
+      "streamer": "水宮枢",
+      "game": "マリオカート8 デラックス",
+      "genre": "racing",
+      "playlistId": "PL4iqAdch7qU-jO3s-8Zh3ZkzrnDwD7e2c",
+      "thumbnailUrl": "https://i.ytimg.com/vi/hHRWtS5UqXg/mqdefault.jpg?v=6b21ba4f",
+      "videoCount": 29,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-15"
+      "updatedDate": "2026-12-16"
     },
     {
-      "id": "niji-594",
-      "title": "凛LIVE --- PathOfExile2 0.4&0.5",
-      "streamer": "静凛",
-      "game": "Path of Exile 2",
-      "genre": "action",
-      "playlistId": "PLPfPkJxD7xx4",
-      "thumbnailUrl": "https://i.ytimg.com/vi/qMey4_GAOiY/maxresdefault.jpg?v=6b212de3",
-      "videoCount": 45,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-15"
+      "id": "hd-0018",
+      "title": "🎮麻雀",
+      "streamer": "ロボ子さん",
+      "game": "雀魂",
+      "genre": "other",
+      "playlistId": "PLF54qiUa9cTuXP5YY9aMbElVoicOK8exS",
+      "thumbnailUrl": "https://i.ytimg.com/vi/AkAfmJY3-Z4/maxresdefault.jpg",
+      "videoCount": 37,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-16"
+    },
+    {
+      "id": "hd-0244",
+      "title": "マリオカート８",
+      "streamer": "白上フブキ",
+      "game": "マリオカート8 デラックス",
+      "genre": "racing",
+      "playlistId": "PL7LdRPp7xCkPJ0VYR3bJxyj5elT_D6zZ1",
+      "thumbnailUrl": "https://i.ytimg.com/vi/WMbnxdxYTrk/maxresdefault.jpg?v=6b221203",
+      "videoCount": 35,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-16"
     },
     {
       "id": "hd-1340",
@@ -40,34 +52,22 @@ const HOME_SUMMARY = {
       "game": "マリオカート8 デラックス",
       "genre": "racing",
       "playlistId": "PL2H2Dodieiz4mY5Uj1ON2w8OGTjtY_fWA",
-      "thumbnailUrl": "https://i.ytimg.com/vi/HACLEX6VvAA/maxresdefault.jpg?v=6b20f6e3",
-      "videoCount": 15,
+      "thumbnailUrl": "https://i.ytimg.com/vi/Y0r-3f0WE6M/maxresdefault.jpg?v=6b224a2f",
+      "videoCount": 16,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-15"
+      "updatedDate": "2026-12-16"
     },
     {
-      "id": "vspo-tsunanekota-32",
-      "title": "APEX",
-      "streamer": "猫汰つな",
+      "id": "vspo-totokogara-16",
+      "title": "コラボ Apex",
+      "streamer": "小雀とと",
       "game": "Apex Legends",
       "genre": "fps",
-      "playlistId": "PLAu9d4ZNkEX52vmwihd9CGubDazFNgbKv",
-      "thumbnailUrl": "https://i.ytimg.com/vi/ZTyNuFSjngc/maxresdefault.jpg?v=6b213677",
-      "videoCount": 298,
+      "playlistId": "PLuXZStCIRGE1i-TXbmNjAwJ3F-Co-hV09",
+      "thumbnailUrl": "https://i.ytimg.com/vi/JeEyfTv_lmc/maxresdefault.jpg?v=6b222d77",
+      "videoCount": 94,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-15"
-    },
-    {
-      "id": "vspo-kokagetsumug-13",
-      "title": "VALORANT",
-      "streamer": "紡木こかげ",
-      "game": "VALORANT",
-      "genre": "fps",
-      "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
-      "thumbnailUrl": "https://i.ytimg.com/vi/lsncu50CYe4/maxresdefault.jpg?v=6b212dda",
-      "videoCount": 421,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-15"
+      "updatedDate": "2026-12-16"
     }
   ],
   "streamerPicks": [
