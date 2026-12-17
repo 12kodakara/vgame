@@ -317,7 +317,7 @@ const NEW_LIST = {
    "game": "プロ野球スピリッツ2024-2025",
    "genre": "sports",
    "playlistId": "PLNvxSJodVoAva7SJOZiHV9mDL3txhQJFa",
-   "thumbnailUrl": "https://i.ytimg.com/vi/rnReEIBOMrw/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/5BlzxVhRh6k/maxresdefault.jpg",
    "videoCount": 9,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-07-14"
@@ -353,7 +353,7 @@ const NEW_LIST = {
    "game": "モンスターハンターワイルズ",
    "genre": "action",
    "playlistId": "PLNvxSJodVoAvZrTr2nZzIVe2THgXiyKFD",
-   "thumbnailUrl": "https://i.ytimg.com/vi/djvEGxUUpy4/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/mt5GxY6tvk8/maxresdefault.jpg",
    "videoCount": 4,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-05-15"
