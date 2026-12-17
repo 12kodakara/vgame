@@ -461,7 +461,7 @@ const NEW_LIST = {
    "game": "バイオハザード7 レジデント イービル",
    "genre": "horror",
    "playlistId": "PL1oImi9d0AXo__7FyaQBnphESPoM4rYCS",
-   "thumbnailUrl": "https://i.ytimg.com/vi/ojmcksmK56U/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/XQowU4oUVks/maxresdefault.jpg",
    "videoCount": 5,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-01-02"

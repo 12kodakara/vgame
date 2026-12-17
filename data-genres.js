@@ -1542,7 +1542,7 @@ const GENRE_PAGES = {
      "game": "SILENT HILL 2",
      "genre": "horror",
      "playlistId": "PLpqGQe-iRfDS4qvq5PnTTsDbD4ykzyo0V",
-     "thumbnailUrl": "https://i.ytimg.com/vi/Jwlm9qAFrrc/mqdefault.jpg",
+     "thumbnailUrl": "https://i.ytimg.com/vi/pTXdGLtreYE/maxresdefault.jpg",
      "videoCount": 18,
      "addedDate": "2026-09-08",
      "updatedDate": "2026-11-23"
