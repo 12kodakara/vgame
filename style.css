@@ -2027,3 +2027,97 @@ body.is-loading .content-box > .section-box:not(:first-child) { visibility: hidd
 /* トップの検索ボックス直下の小さなリンク / ジャンル絞り込みへのアンカー(QUALITY-13C-3) */
 .home-genre-link { margin: 6px 2px 0; font-size: 0.85rem; }
 .genre-filter { scroll-margin-top: 12px; }
+
+/* ---------- QUALITY-21B-1: スマホの表示・操作性(幅720px以下のみ。PCのレイアウトは変更しない。CSSだけで、情報・機能は削除しない) ----------
+   P2 余白: ヘッダー・見出し・統計・ページ内ジャンプの余白を詰め、詳細ページで最初の実況一覧までの距離を短くする
+   P3 タップ対象: ページ内ジャンプ・カード内リンク(ゲーム名・事務所名・VTuber名)・お気に入り・フッターを 40〜44px に。隣のリンクとは 6px 以上あける
+   P6 文字: 10px 前後のバッジと 11〜12px の補助文字を拡大(12px 以上) */
+@media (max-width: 720px) {
+  /* ---- P2: 余白 ---- */
+  .wiki-banner-inner { padding: 10px 14px; gap: 8px; }
+  .content-box { padding: 12px 14px 20px; }
+  .breadcrumb-wiki { margin: 0 0 6px; }
+  /* 見出しとお気に入りボタンは、収まるときは同じ行に並べる(収まらない長い名前は従来どおりボタンが次の行)。見出しの下線は行全体に引く */
+  .page-title-row { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 0 0 6px; border-bottom: 2px solid var(--accent); }
+  .page-title-row .page-title { flex: 1 1 4em; margin: 0; padding-bottom: 6px; border-bottom: 0; }
+  .page-title-row .favorite-btn { align-self: center; margin: 0 0 4px; padding: 8px 12px; }
+  .page-lead { margin: 0 0 10px; }
+  .page-meta { margin: 6px 0 10px; }
+  .note-box-wrap { margin: 0 0 10px; }
+  /* 統計タイル: 2列のまま、ラベルと数値を横に並べて1枚の高さを約半分に(4項目とも残す) */
+  .stat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; margin: 8px 0 12px; }
+  .stat-tile { display: flex; flex-direction: row-reverse; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: 8px; padding: 6px 10px; }
+  .stat-tile-value { font-size: 1.05rem; }
+  .stat-tile-label { margin-top: 0; font-size: 0.78rem; }
+  /* ページ内ジャンプ(P3 も兼ねる): 44px 高のボタン形にして、枠の余白は詰める */
+  .page-jump-nav { margin: 0 0 8px; padding: 0; background: none; border: 0; }
+  .page-jump-nav ul { gap: 6px; }
+  .page-jump-nav a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 999px; background: #fff; font-size: 0.8rem; }
+  .agency-filter { margin: 6px 0 6px; }
+  .section-box { margin: 0 0 18px; }
+  .section-box h2 { margin: 0 0 6px; }
+  .playlist-cards { gap: 10px; margin: 8px 0 14px; }
+  .controls-row { gap: 6px; }
+
+  /* ---- P3: タップ対象 ---- */
+  .favorite-btn { min-height: 44px; font-size: 0.88rem; }
+  /* 再生リストカード内の実況VTuber名 */
+  /* 操作領域は 40px のまま、上下 3px はカード内の文字の領域に重ねて(隣にリンクは無い)カードの高さを抑える */
+  .playlist-card-streamer { display: inline-flex; align-items: center; min-height: 40px; margin: -3px 0; padding: 0 6px 0 0; font-size: 0.88rem; }
+  /* 一覧のカード(表をカード化したもの)内のゲーム名・事務所名・VTuber名。1行ずつ 40px の高さにし、行間の隙間は詰める */
+  .wiki-table tbody tr { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 8px 12px; }
+  .wiki-table tbody tr > td { flex: 1 1 100%; }
+  .wiki-table td[data-label] { display: flex; align-items: center; flex-wrap: wrap; }
+  .wiki-table td .game-link, .wiki-table td .agency-link, .wiki-table td .streamer-link { display: inline-flex; align-items: center; min-height: 40px; padding-right: 6px; }
+  .more-link { display: flex; justify-content: flex-end; align-items: center; min-height: 44px; font-size: 0.84rem; }
+  .controls-more > summary { padding: 12px 0; font-size: 0.88rem; }
+  .kana-nav { gap: 8px; }
+  .kana-nav a, .kana-nav button { min-height: 44px; min-width: 44px; }
+  .wiki-footer { font-size: 0.8rem; }
+  .footer-nav { gap: 0 10px; }
+  .wiki-footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; }
+
+  /* ---- P6: 文字 ---- */
+  .badge { font-size: 0.75rem; padding: 2px 8px; }
+  .new-badge { font-size: 0.75rem; padding: 1px 7px; }
+  .format-badge { font-size: 0.78rem; }
+  .event-label { font-size: 0.75rem; }
+  .breadcrumb-wiki { font-size: 0.82rem; }
+  .page-meta { font-size: 0.82rem; min-height: calc(0.82rem * 1.7); }
+  .result-count { font-size: 0.84rem; }
+  #result-count { min-height: calc(0.84rem * 1.7); }
+  .playlist-card-date { font-size: 0.78rem; }
+  .playlist-card-meta, .playlist-card-event { font-size: 0.84rem; }
+  .wiki-table td { font-size: 0.88rem; }
+  .wiki-table td[data-label]::before { font-size: 0.76rem; }
+  .wiki-table .note-cell, .wiki-table .event-cell { font-size: 0.82rem; }
+  /* 追加(同じ P3・P6): 一覧の「最近追加された実況」・単発カードの小さなリンクと文字 */
+  .discover-meta { font-size: 0.82rem; }
+  .discover-meta a { display: inline-flex; align-items: center; min-height: 40px; padding-right: 6px; }
+  .title-link { display: inline-block; padding: 6px 0; }
+  /* カードの内側の余白を少し詰めて、リンクを大きくした分の高さを相殺する */
+  .playlist-card { padding: 10px; gap: 4px 10px; }
+  .discover-item { padding: 6px 6px; }
+  .more-toggle, .more-details > summary { padding: 12px 0; font-size: 0.84rem; }
+  .index-list .count { font-size: 0.8rem; }
+  .streamer-card .count { font-size: 0.78rem; }
+  .standalone-card .playlist-card-top .badge, .standalone-card .playlist-card-top .format-badge { font-size: 0.75rem; padding: 2px 6px; }
+  .standalone-card > .playlist-card-meta { font-size: 0.82rem; }
+  .list-hidden-games-note { font-size: 0.8rem; }
+  /* 21B-1A: 高さの増加を抑える。関連の近い情報を同じ行に並べる(リンクの 40px の高さは維持) */
+  /* 一覧カード: 「VTuber」と「事務所」を同じ行に、「更新日」「ジャンル」「動画数」を続けて並べる(表示順は 事務所 が 更新日 の前になる) */
+  .wiki-table .col-streamer { order: 2; flex: 0 1 auto; }
+  .wiki-table .col-agency { order: 3; flex: 0 1 auto; }
+  .wiki-table .col-date { order: 4; flex: 0 1 auto; }
+  .wiki-table .col-genre { order: 5; flex: 0 1 auto; }
+  .wiki-table .col-count { order: 6; flex: 0 1 auto; }
+  .wiki-table td[data-label]::before { min-width: 0; margin-right: 4px; }
+  /* 再生リストカード: 見出し・上段は全幅、VTuber名とゲーム名のリンクは収まれば同じ行に */
+  .playlist-card-body { flex-direction: row; flex-wrap: wrap; align-items: flex-start; column-gap: 8px; }
+  .playlist-card-body > .playlist-card-top, .playlist-card-body > .playlist-card-title, .playlist-card-body > .playlist-card-event { flex: 0 0 100%; }
+  .playlist-card-top { margin-bottom: 2px; gap: 2px 8px; }
+  .playlist-card-title { margin: 0 0 2px; }
+  /* カードの見出しは行数の上限で切るため、見出し内のリンクは inline のまま(inline-block + 余白にすると上限が効かず高くなる) */
+  .playlist-card-title .title-link { display: inline; padding: 0; }
+  .discover-title { padding: 5px 0; }
+}
