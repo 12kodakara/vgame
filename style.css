@@ -2144,3 +2144,59 @@ body.is-loading .content-box > .section-box:not(:first-child) { visibility: hidd
 @media (max-width: 720px) and (prefers-reduced-motion: reduce) {
   .back-to-top { transition: none; transform: none; }
 }
+
+/* ---------- QUALITY-21C-2: スマホのヘッダー検索・メニュー(幅720px以下だけ。common.js の initMobileMenu) ---------- */
+.header-search-toggle, .header-search-panel, .header-backdrop { display: none; }
+@media (max-width: 720px) {
+  .wiki-banner { position: relative; z-index: 60; }
+  .wiki-banner-inner { gap: 4px; }
+  .wiki-banner-title { margin-right: auto; }
+  .mobile-menu-toggle, .header-search-toggle {
+    display: inline-flex; flex: 0 0 52px; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    width: 52px; height: 48px; padding: 0;
+    color: var(--accent); background: var(--content-bg); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+    font-family: inherit; font-size: 0.75rem; line-height: 1.2; white-space: nowrap;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .mobile-menu-toggle > span, .header-search-toggle > span { font-size: 1.15rem; line-height: 20px; }
+  /* 検索ボタンは JS が作る。作られる前から場所を空けておき、ロゴの幅が変わるずれを防ぐ */
+  .wiki-banner-inner:not(:has(.header-search-toggle)) .mobile-menu-toggle { margin-left: 56px; }
+
+  .header-search-panel.is-open {
+    display: block; position: absolute; left: 0; right: 0; top: 100%;
+    background: var(--content-bg); border-bottom: 1px solid var(--border-strong); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  }
+  .header-search-panel .menu-search {
+    gap: 6px;
+    padding: 8px max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+  }
+  /* 検索はヘッダーの検索ボタンに一本化する(PC のサイドバーの検索欄はそのまま) */
+  .wiki-sidebar .menu-search { display: none; }
+
+  /* メニュー: 既存のサイドバーをヘッダーの直下に重ねる(本文は動かさない)。-16px は .wiki-body の上の余白の分 */
+  .wiki-body { position: relative; }
+  .wiki-sidebar.is-open {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 8px;
+    position: absolute; z-index: 50; top: -16px; left: 0; right: 0; width: auto; margin: 0; box-sizing: border-box;
+    padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    max-height: calc(100vh - var(--menu-top, 88px)); max-height: calc(100dvh - var(--menu-top, 88px));
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+    background: var(--content-bg); border-bottom: 1px solid var(--border-strong); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  }
+  .wiki-sidebar .menu-box:nth-child(3) { grid-column: 1 / -1; }
+  .menu-list > li > a, .menu-list button.menu-action { min-height: 44px; padding: 10px 8px; font-size: 0.84rem; box-sizing: border-box; }
+  .sidebar-popular-list { font-size: 0.84rem; }
+  .sidebar-popular-list li { padding: 0 12px; }
+  .sidebar-popular-list a { line-height: 44px; }
+  .sidebar-popular-list .rank { font-size: 0.75rem; }
+
+  .header-backdrop.is-open { display: block; position: fixed; inset: 0; z-index: 45; background: rgba(0, 0, 0, 0.15); }
+}
+/* ---------- QUALITY-21C-2: 実況者一覧の名前での絞り込み(PC・スマホ共通。streamers.js) ---------- */
+.streamer-filter { margin: 0 0 12px; }
+.streamer-filter-row { display: flex; gap: 6px; max-width: 480px; }
+.streamer-filter input { flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 8px 12px; font-family: inherit; font-size: 1rem; color: var(--text); background: #fff; border: 1px solid var(--border-strong); border-radius: 3px; }
+.streamer-filter button { flex: none; min-height: 44px; padding: 8px 14px; font-family: inherit; font-size: 0.88rem; color: var(--text); background: #fff; border: 1px solid var(--border-strong); border-radius: 3px; cursor: pointer; }
+.streamer-filter button:hover { background: var(--row-hover); }
+.streamer-filter-status { margin: 6px 2px 0; font-size: 0.84rem; color: var(--text-dim); }
+.streamer-filter [hidden], .streamer-agency-nav[hidden], .streamer-agency-nav button[hidden] { display: none; }

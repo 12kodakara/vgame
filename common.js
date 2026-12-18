@@ -2868,21 +2868,103 @@ function initSidebarRandom() {
 }
 
 /**
- * スマートフォン表示でのサイドバー開閉(ハンバーガーメニュー)。
- * PC(720px超)ではCSS側でボタンを非表示にし、サイドバーは常時表示のまま。
+ * スマートフォン表示(幅720px以下)のヘッダー: 検索ボタンとメニューボタン(QUALITY-21C-2)。全ページ共通。
+ * PC(720px超)ではCSS側でボタン・検索欄を非表示にし、サイドバーは常時表示のまま。
+ * - 検索欄・メニュー(サイドバー)はどちらもヘッダーの直下に重ねて出す(本文は動かさない)。開いているのは常に1つだけ
+ * - 閉じる操作: 同じボタンの再タップ・外側のタップ・Esc・項目の選択・外側へのフォーカス移動・PC幅への変更
+ * - 検索欄は .menu-search として作り、入力候補(initSearchSuggest)と送信(wikiSearchSubmit)は既存のものを使う。
+ *   そのため initSearchSuggest より先に呼ぶこと。計測(GA4)は追加しない
  */
 function initMobileMenu() {
   const toggle = document.getElementById("mobile-menu-toggle");
   const sidebar = document.getElementById("wiki-sidebar");
   if (!toggle || !sidebar) return;
+  const banner = document.querySelector(".wiki-banner");
+  const inner = toggle.parentNode;
 
-  toggle.addEventListener("click", () => {
-    const isOpen = sidebar.classList.toggle("is-open");
-    toggle.setAttribute("aria-expanded", String(isOpen));
-    toggle.innerHTML = isOpen
+  const searchBtn = document.createElement("button");
+  searchBtn.type = "button";
+  searchBtn.id = "header-search-toggle";
+  searchBtn.className = "header-search-toggle";
+  searchBtn.setAttribute("aria-controls", "header-search-panel");
+
+  const panel = document.createElement("div");
+  panel.id = "header-search-panel";
+  panel.className = "header-search-panel";
+  panel.innerHTML = '<form class="menu-search" role="search" onsubmit="return wikiSearchSubmit(this)">'
+    + '<input type="search" name="q" enterkeyhint="search" placeholder="ゲーム名・VTuber名" aria-label="ゲーム名・VTuber を検索">'
+    + '<button type="submit">検索</button></form>';
+
+  // 開いている間だけ本文の上に敷く幕。外側のタップはこれが受けるので、下にあるリンクを誤って押すことがない
+  const backdrop = document.createElement("div");
+  backdrop.className = "header-backdrop";
+  backdrop.setAttribute("aria-hidden", "true");
+
+  if (!banner || !inner) return;
+  inner.insertBefore(searchBtn, toggle);
+  banner.appendChild(panel);
+  document.body.appendChild(backdrop);
+  const searchInput = panel.querySelector("input");
+
+  let opened = null; // null / "menu" / "search"
+
+  function fitHeight() {
+    // メニューの高さの上限 = 画面の高さ - ヘッダーの下端(超える分はメニューの中でスクロール)
+    sidebar.style.setProperty("--menu-top", Math.max(0, Math.round(banner.getBoundingClientRect().bottom)) + "px");
+  }
+
+  function setOpened(next) {
+    if (opened === "search" && next !== "search") searchInput.blur(); // 入力候補も閉じる
+    opened = next;
+    const menuOpen = next === "menu";
+    const searchOpen = next === "search";
+    sidebar.classList.toggle("is-open", menuOpen);
+    panel.classList.toggle("is-open", searchOpen);
+    backdrop.classList.toggle("is-open", menuOpen || searchOpen);
+    toggle.setAttribute("aria-expanded", String(menuOpen));
+    searchBtn.setAttribute("aria-expanded", String(searchOpen));
+    toggle.innerHTML = menuOpen
       ? '<span aria-hidden="true">✕</span> 閉じる'
       : '<span aria-hidden="true">☰</span> メニュー';
+    searchBtn.innerHTML = searchOpen
+      ? '<span aria-hidden="true">✕</span> 閉じる'
+      : '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg> 検索';
+    if (menuOpen) { fitHeight(); sidebar.scrollTop = 0; }
+    // タップの処理の中で直接フォーカスする(遅らせると iPhone でキーボードが出ない)
+    if (searchOpen) searchInput.focus({ preventScroll: true });
+  }
+
+  setOpened(null);
+  toggle.addEventListener("click", () => setOpened(opened === "menu" ? null : "menu"));
+  searchBtn.addEventListener("click", () => setOpened(opened === "search" ? null : "search"));
+  backdrop.addEventListener("click", () => setOpened(null));
+  // ヘッダーの余白のタップも「外側」として閉じる(ロゴ・ボタン・検索欄は除く)
+  // capture で受ける: ボタンの処理が中のアイコンを差し替えた後だと、押された要素がボタンの中だと判定できない
+  banner.addEventListener("click", (e) => {
+    if (opened && !e.target.closest("a, button, .header-search-panel")) setOpened(null);
+  }, true);
+  // 項目を選んだら閉じる(同じページ内への移動でもメニューを残さない)
+  sidebar.addEventListener("click", (e) => {
+    if (opened === "menu" && e.target.closest("a, button")) setOpened(null);
   });
+  // Esc。入力候補が出ているときは候補だけを閉じ(既存の動作)、次の Esc で検索欄を閉じる。
+  // 候補側の処理より先に「候補が出ていたか」を確かめるため capture で受ける。日本語変換中の Esc は無視する
+  document.addEventListener("keydown", (e) => {
+    if (!opened || e.key !== "Escape" || e.isComposing) return;
+    if (opened === "search" && document.querySelector(".search-suggest-list:not([hidden])")) return;
+    const back = opened === "menu" ? toggle : searchBtn;
+    setOpened(null);
+    back.focus();
+  }, true);
+  // Tab で外へ出たら閉じる(重なったメニューの下にフォーカスが隠れないように)
+  document.addEventListener("focusin", (e) => {
+    if (opened && !banner.contains(e.target) && !sidebar.contains(e.target)) setOpened(null);
+  });
+  window.addEventListener("resize", () => { if (opened === "menu") fitHeight(); });
+  if (typeof window.matchMedia === "function") {
+    const narrow = window.matchMedia("(max-width: 720px)");
+    if (typeof narrow.addEventListener === "function") narrow.addEventListener("change", () => { if (opened && !narrow.matches) setOpened(null); });
+  }
 }
 
 /**
