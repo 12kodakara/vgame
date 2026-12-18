@@ -10,6 +10,54 @@ const HOME_SUMMARY = {
   "streamerCount": 281,
   "recentUpdated": [
     {
+      "id": "niji-nesssakaki-02",
+      "title": "死んだら即終了マイクラハードコア with 花籠つばさ",
+      "streamer": "榊ネス",
+      "game": "Minecraft",
+      "genre": "sandbox",
+      "playlistId": "PLE8B3Zkgr_v9KlmgWCT5-wQmK8LSjYcm-",
+      "thumbnailUrl": "https://i.ytimg.com/vi/fKgbdSks1mQ/maxresdefault.jpg?v=6b255ec9",
+      "videoCount": 11,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-19"
+    },
+    {
+      "id": "niji-togawanonoha-01",
+      "title": "🐉 デュエプレ / デュエル・マスターズ プレイス",
+      "streamer": "十河ののは",
+      "game": "デュエル・マスターズ プレイス",
+      "genre": "other",
+      "playlistId": "PLeZiTq1Mf8io",
+      "thumbnailUrl": "https://i.ytimg.com/vi/oRbrGliuliM/maxresdefault.jpg?v=6b2561f5",
+      "videoCount": 12,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-19"
+    },
+    {
+      "id": "niji-hanakago2434-03",
+      "title": "デスしたら即終了ハードコアマイクラ",
+      "streamer": "花籠つばさ",
+      "game": "Minecraft",
+      "genre": "sandbox",
+      "playlistId": "PLEAaPiFJFVXtRPC49-uOHLzKfmdFSAdWi",
+      "thumbnailUrl": "https://i.ytimg.com/vi/dKKKAi_Ep0U/maxresdefault.jpg?v=6b257bbb",
+      "videoCount": 11,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-19"
+    },
+    {
+      "id": "holo-104",
+      "title": "🍑マリオカート🍑",
+      "streamer": "桃鈴ねね",
+      "game": "マリオカート8 デラックス",
+      "genre": "racing",
+      "playlistId": "PLet0wKVboCzFfudJB_SuiAuvxFPAKKjEX",
+      "thumbnailUrl": "https://i.ytimg.com/vi/UaqtMzs0OkQ/maxresdefault.jpg",
+      "videoCount": 28,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-12-18"
+    },
+    {
       "id": "holo-141",
       "title": "マリオカート",
       "streamer": "水宮枢",
@@ -20,54 +68,6 @@ const HOME_SUMMARY = {
       "videoCount": 31,
       "addedDate": "2026-09-06",
       "updatedDate": "2026-12-18"
-    },
-    {
-      "id": "hd-1340",
-      "title": "マリオカート",
-      "streamer": "轟はじめ",
-      "game": "マリオカート8 デラックス",
-      "genre": "racing",
-      "playlistId": "PL2H2Dodieiz4mY5Uj1ON2w8OGTjtY_fWA",
-      "thumbnailUrl": "https://i.ytimg.com/vi/BiFPBVcznGo/maxresdefault.jpg?v=6b245065",
-      "videoCount": 17,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-18"
-    },
-    {
-      "id": "vspo-kokagetsumug-13",
-      "title": "VALORANT",
-      "streamer": "紡木こかげ",
-      "game": "VALORANT",
-      "genre": "fps",
-      "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
-      "thumbnailUrl": "https://i.ytimg.com/vi/OFLNshIES1U/maxresdefault.jpg?v=6b242ae1",
-      "videoCount": 424,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-18"
-    },
-    {
-      "id": "holo-090",
-      "title": "いろはスマイクラ",
-      "streamer": "ラプラス・ダークネス",
-      "game": "Minecraft",
-      "genre": "sandbox",
-      "playlistId": "PL-ksV7rAwJHWWFmje0c5vqy9yhDZwalCM",
-      "thumbnailUrl": "https://i.ytimg.com/vi/zo2A8-C9uow/maxresdefault.jpg",
-      "videoCount": 53,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-17"
-    },
-    {
-      "id": "holo-104",
-      "title": "🍑マリオカート🍑",
-      "streamer": "桃鈴ねね",
-      "game": "マリオカート8 デラックス",
-      "genre": "racing",
-      "playlistId": "PLet0wKVboCzFfudJB_SuiAuvxFPAKKjEX",
-      "thumbnailUrl": "https://i.ytimg.com/vi/1RjMc8jvE6s/maxresdefault.jpg",
-      "videoCount": 27,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-17"
     }
   ],
   "streamerPicks": [

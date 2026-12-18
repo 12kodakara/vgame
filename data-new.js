@@ -11,6 +11,30 @@ const NEW_LIST = {
  },
  "items": [
   {
+   "id": "gap1009",
+   "title": "🌟魔法少女ノ魔女裁判",
+   "streamer": "星川サラ",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLEneuhbtcye8",
+   "thumbnailUrl": "https://i.ytimg.com/vi/dquMPQHZ1CA/maxresdefault.jpg?v=6b2548c7",
+   "videoCount": 9,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-18"
+  },
+  {
+   "id": "gap1010",
+   "title": "魔法少女ノ魔女裁判",
+   "streamer": "水面まどか",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLedF0MGQNtNU",
+   "thumbnailUrl": "https://i.ytimg.com/vi/_Qp9bumzY3U/maxresdefault.jpg",
+   "videoCount": 12,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-18"
+  },
+  {
    "id": "gap1011",
    "title": "魔法少女ノ魔女裁判",
    "streamer": "花畑チャイカ",
@@ -21,30 +45,6 @@ const NEW_LIST = {
    "videoCount": 9,
    "addedDate": "2026-12-10",
    "updatedDate": "2026-12-16"
-  },
-  {
-   "id": "gap1010",
-   "title": "魔法少女ノ魔女裁判",
-   "streamer": "水面まどか",
-   "game": "魔法少女ノ魔女裁判",
-   "genre": "horror",
-   "playlistId": "PLedF0MGQNtNU",
-   "thumbnailUrl": "https://i.ytimg.com/vi/4EgUhWMJ_ps/maxresdefault.jpg",
-   "videoCount": 11,
-   "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-13"
-  },
-  {
-   "id": "gap1009",
-   "title": "🌟魔法少女ノ魔女裁判",
-   "streamer": "星川サラ",
-   "game": "魔法少女ノ魔女裁判",
-   "genre": "horror",
-   "playlistId": "PLEneuhbtcye8",
-   "thumbnailUrl": "https://i.ytimg.com/vi/XR41K-6T8ns/maxresdefault.jpg?v=6b1d1406",
-   "videoCount": 8,
-   "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-12"
   },
   {
    "id": "gap1008",
@@ -113,7 +113,7 @@ const NEW_LIST = {
    "game": "パワフルプロ野球2026",
    "genre": "sports",
    "playlistId": "PLWzSoBTpeQDE",
-   "thumbnailUrl": "https://i.ytimg.com/vi/gNoza2NCkQY/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/gNoza2NCkQY/maxresdefault.jpg",
    "videoCount": 11,
    "addedDate": "2026-11-21",
    "updatedDate": "2026-07-04"
@@ -293,7 +293,7 @@ const NEW_LIST = {
    "game": "キャプテン翼 -RISE OF NEW CHAMPIONS-",
    "genre": "sports",
    "playlistId": "PLNvxSJodVoAsMzvdibrx2wbp9m7HmUJs_",
-   "thumbnailUrl": "https://i.ytimg.com/vi/jzVVy3G_eCU/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/OouJXlZYTOI/maxresdefault.jpg",
    "videoCount": 2,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-08-23"
@@ -605,7 +605,7 @@ const NEW_LIST = {
    "game": "Grand Theft Auto V",
    "genre": "action",
    "playlistId": "PLNvxSJodVoAu3UPdyKYxCbznYVdVBrvcj",
-   "thumbnailUrl": "https://i.ytimg.com/vi/DfMQtNz4WDU/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/DfMQtNz4WDU/maxresdefault.jpg",
    "videoCount": 8,
    "addedDate": "2026-11-21",
    "updatedDate": "2024-09-25"
