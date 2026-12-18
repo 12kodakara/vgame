@@ -2121,3 +2121,26 @@ body.is-loading .content-box > .section-box:not(:first-child) { visibility: hidd
   .playlist-card-title .title-link { display: inline; padding: 0; }
   .discover-title { padding: 5px 0; }
 }
+/* ---------- QUALITY-21B-2: ページ上部へ戻るボタン(スマートフォン幅720px以下だけ。common.js の initBackToTop が作る) ---------- */
+.back-to-top { display: none; }
+@media (max-width: 720px) {
+  .back-to-top {
+    display: flex; align-items: center; justify-content: center;
+    position: fixed; z-index: 40;
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--btt-lift, 0px));
+    width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
+    color: #fff; background: var(--accent); border: 1px solid var(--accent-dark); border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    opacity: 0; visibility: hidden; transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  }
+  .back-to-top.is-visible { opacity: 0.94; visibility: visible; transform: none; }
+  .back-to-top:active { background: var(--accent-dark); }
+  /* 下側のページ送りは、右端の戻るボタン(右12px+幅44px)と重ならないよう右に余白を取る */
+  .pagination:not(.pagination-top) { padding-right: 60px; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) {
+  .back-to-top { transition: none; transform: none; }
+}

@@ -2886,6 +2886,73 @@ function initMobileMenu() {
 }
 
 /**
+ * スマートフォン表示(幅720px以下)の「ページ上部へ戻る」ボタン(QUALITY-21B-2)。全ページ共通。
+ * 600px を超えてスクロールしたときだけ右下に表示し、押すとページ最上部へ移動する(スムーズスクロール。
+ * prefers-reduced-motion のときは即時)。PC 幅では作らない・出さない(CSS も 720px 以下だけ表示)。
+ * フッターやページ下部に固定表示される広告(アンカー広告)と重ならないよう、それらが見えている間は
+ * ボタンをその分だけ持ち上げる(--btt-lift)。計測(GA4)は送らない。
+ */
+const BACK_TO_TOP_SHOW_AFTER = 600;
+function initBackToTop() {
+  if (typeof window.matchMedia !== "function") return;
+  const narrow = window.matchMedia("(max-width: 720px)");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let btn = null;
+  let queued = false;
+
+  function create() {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "back-to-top";
+    btn.className = "back-to-top";
+    btn.setAttribute("aria-label", "ページ上部へ戻る");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 19V6M5.5 12.5 12 6l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    btn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: reduce.matches ? "auto" : "smooth" });
+      // キーボード・読み上げの位置もページ上部へ(ボタンは最上部で消えるため)
+      const first = document.querySelector(".wiki-banner a");
+      if (first && typeof first.focus === "function") first.focus({ preventScroll: true });
+    });
+    document.body.appendChild(btn);
+  }
+
+  function update() {
+    queued = false;
+    if (!narrow.matches) {
+      if (btn) btn.classList.remove("is-visible");
+      return;
+    }
+    if (!btn) create();
+    const y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    btn.classList.toggle("is-visible", y > BACK_TO_TOP_SHOW_AFTER);
+    // フッター・固定広告が画面の下に見えている高さの分だけ持ち上げる
+    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    let lift = 0;
+    const footer = document.querySelector(".wiki-footer");
+    if (footer) {
+      const top = footer.getBoundingClientRect().top;
+      if (top < vh) lift = Math.max(lift, vh - top);
+    }
+    const anchorAd = document.querySelector('ins[data-anchor-status="displayed"], ins[data-anchor-shown="true"]');
+    if (anchorAd) {
+      const r = anchorAd.getBoundingClientRect();
+      if (r.height > 0 && r.top < vh) lift = Math.max(lift, vh - r.top);
+    }
+    btn.style.setProperty("--btt-lift", Math.round(lift) + "px");
+  }
+
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    window.requestAnimationFrame(update);
+  }
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  if (typeof narrow.addEventListener === "function") narrow.addEventListener("change", schedule);
+  update();
+}
+
+/**
  * サイドバー検索フォームの送信ハンドラ。
  * playlists.html にキーワード付きで遷移する。
  */
@@ -3217,6 +3284,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initSidebarPopular();
   initSidebarRandom();
   initMobileMenu();
+  initBackToTop();
   initSearchSuggest();
 });
 
