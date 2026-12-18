@@ -120,7 +120,7 @@ check('6b. 関連作品の表示枠は最初は隠れている(関連作品の�
 check('6b2. 関連作品を含む見出し(VTuber・最近の再生リスト)に関連シリーズ名を入れる枠があり、どちらも最初は隠れたセクションの中',
   (html.match(/<span data-series-related><\/span>/g) || []).length === 2 &&
   /<section class="section-box" id="series-streamers-section" hidden>[\s\S]*?data-series-related[\s\S]*?<\/section>/.test(html) &&
-  /<section class="section-box" id="series-recent-section" hidden>[\s\S]*?data-series-related[\s\S]*?<\/section>/.test(html));
+  /<section class="section-box api-content" id="series-recent-section" hidden>[\s\S]*?data-series-related[\s\S]*?<\/section>/.test(html));
 const sjs = read('series.js');
 check('6b3. 作品数タイルは関連作品があるときだけ「本編＋関連」(14作品のように合算しない)・ラベルは描画前に入れる',
   /formatNumberJa\(page\.stats\.games\) \+\s*\(page\.stats\.relatedGames \? "＋" \+ formatNumberJa\(page\.stats\.relatedGames\) : ""\) \+ "作品"/.test(sjs) &&

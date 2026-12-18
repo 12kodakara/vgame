@@ -1994,6 +1994,53 @@ body.is-loading .content-box > .section-box:not(:first-child) { visibility: hidd
 /* 情報の出所の注記(フッター。common.js の addSourceNote が挿入する) */
 .footer-source-note{margin:6px auto 10px;max-width:46em;line-height:1.6;color:var(--text-dim)}
 
+/* YouTube の出典表示(QUALITY-23B)。公式の「Developed with YouTube」ロゴ(700x250)を縦横比どおり 280x100 で表示する
+   (「YouTube」の文字が約20px)。画像の透明な余白だけを負の margin で詰め、文字のまわりは 13px 以上空ける。背景は白の単色 */
+.yt-source{display:flex;align-items:center;gap:4px 16px;margin:0 0 14px;padding:0 12px;background:#fff;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.yt-source a{flex:none;display:block;margin:-20px -26px -20px -28px}
+.yt-source img{display:block;width:280px;height:100px}
+.yt-source p{margin:8px 0;font-size:.8rem;line-height:1.6;color:var(--text)}
+.yt-source-note{margin:-2px 0 10px;font-size:.78rem;line-height:1.5;color:var(--text-dim)}
+.search-suggest-source{position:sticky;bottom:-4px;background:var(--content-bg);padding:6px 8px 8px;font-size:.74rem;color:var(--text-dim);border-top:1px solid var(--border)}
+@media (max-width:720px){
+  .yt-source{flex-direction:column;align-items:flex-start;padding-bottom:8px}
+  .yt-source p{margin:0}
+}
+
+/* 規約への同意パネル(QUALITY-23B / consent.js)。画面の下に固定し、本文は動かさない */
+.consent-panel{position:fixed;left:0;right:0;bottom:0;z-index:1500;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 20px;padding:12px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--content-bg);border-top:2px solid var(--accent);box-shadow:0 -4px 16px rgba(0,0,0,.14);font-size:.88rem;line-height:1.6}
+.consent-panel[hidden],.consent-panel [hidden]{display:none}
+.consent-panel p{margin:0}
+.consent-message{flex:1 0 100%;text-align:center;font-weight:700;color:var(--accent-dark)}
+.consent-text{flex:0 1 46em}
+.consent-actions{display:flex;gap:10px}
+.consent-agree,.consent-later,.consent-reopen{min-height:44px;padding:8px 16px;font:inherit;border:1px solid var(--accent);border-radius:var(--radius-sm);background:#fff;color:var(--accent-dark);cursor:pointer}
+.consent-agree{background:var(--accent);color:#fff;font-weight:700}
+.consent-agree:focus-visible,.consent-later:focus-visible,.consent-reopen:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.consent-mini{display:none;align-items:center;gap:6px 14px}
+.consent-panel.is-mini{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+.consent-panel.is-mini .consent-text,.consent-panel.is-mini .consent-actions{display:none}
+.consent-panel.is-mini .consent-mini{display:flex}
+html.consent-open body{padding-bottom:var(--consent-h,0px)}
+html.consent-pending select{pointer-events:none}
+/* 同意するまで、YouTube から取得した情報(.api-content の欄と、サムネイル・アイコン画像)を表示しない */
+html.consent-pending .api-content,
+html.consent-pending main .yt-source-note,
+html.consent-pending main img[src*="ytimg.com"],
+html.consent-pending main img[src*="yt3."]{display:none!important}
+.consent-gate{display:none;margin:0 0 24px;padding:16px;background:var(--row-alt);border:1px solid var(--border-strong);border-radius:var(--radius-sm)}
+.consent-gate p{margin:0 0 10px;font-size:.9rem}
+html.consent-pending .consent-gate{display:block}
+@media (max-width:720px){
+  .consent-panel{font-size:.82rem;line-height:1.5}
+  .consent-text{flex-basis:100%}
+  .consent-actions{width:100%}
+  .consent-actions button{flex:1}
+  .consent-mini{font-size:.78rem}
+  .consent-reopen{flex:none}
+}
+@media print{.consent-panel{display:none}}
+
 /* ゲーム一覧のジャンル絞り込み(QUALITY-13C-2)。PC は常時表示のチップ、幅700px以下は折りたたみ(開くと2列) */
 .genre-filter { margin: 0 0 16px; }
 .genre-filter[hidden], .pagination[hidden], .index-list[hidden] { display: none; }

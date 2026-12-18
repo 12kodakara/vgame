@@ -55,7 +55,7 @@ const html = read('ranking.html'), js = read('ranking.js'), home = read('home.js
 const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
 check('4a. ranking.html は data/picks.js → common.js → ranking.js の順で読み込み、data-playlists.js を初期読み込みしない', scripts.indexOf('data/picks.js') >= 0 && scripts.indexOf('data/picks.js') < scripts.indexOf('common.js') && scripts.indexOf('common.js') < scripts.indexOf('ranking.js') && !scripts.includes('data-playlists.js'), scripts.join(', '));
 check('4b. 未登録でも空白にならない: 静的な入口(#picks-hub)が既定で表示、おすすめの表は hidden、入口にゲーム・VTuber・新着・再生リスト・単発・検索へのリンクがある',
-  /<div id="picks-hub">/.test(html) && /<div id="picks-view" hidden>/.test(html) && ['games.html', 'streamers.html', 'new.html', 'playlists.html', 'singles.html', 'search.html'].every((p) => html.includes('href="' + p + '"')));
+  /<div id="picks-hub">/.test(html) && /<div id="picks-view" class="api-content" hidden>/.test(html) && ['games.html', 'streamers.html', 'new.html', 'playlists.html', 'singles.html', 'search.html'].every((p) => html.includes('href="' + p + '"')));
 check('4c. ranking.js は動画数・人気度・順位を使わない(videoCount / popularity / calculatePopularity / sort / _rank がない)', !/videoCount|popularity|calculatePopularity|\.sort\(|_rank/.test(js.replace(/\/\*[\s\S]*?\*\//g, '')));
 check('4d. 順位列・動画数列・更新日列を出さない(おすすめの表は5列。rank / showCount:false / showDate:false)', !/rank/.test(js.replace(/\/\*[\s\S]*?\*\//g, '')) && /showCount: false, showDate: false/.test(js) && (html.match(/<th>/g) || []).length === 5);
 check('4e. タイトル・見出し・meta・og・twitter・GA の page_title が「おすすめ実況」で、旧「動画数の多い」の文言が残っていない',

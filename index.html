@@ -106,8 +106,9 @@
         <p class="home-genre-link"><a href="games.html#genre-filter">ジャンルから探す →</a></p>
       </section>
 
-      <div class="section-box" id="recent-viewed-section" hidden>
+      <div class="section-box api-content" id="recent-viewed-section" hidden>
         <h2>🕒 最近見た実況</h2>
+        <p class="yt-source-note">出典: YouTube(再生リストのタイトル)</p>
         <ul class="index-list" id="recent-viewed-list"></ul>
       </div>
 
@@ -123,14 +124,16 @@
         <a class="more-link" href="ranking.html">おすすめ実況をもっと見る →</a>
       </div>
 
-      <div class="section-box">
+      <div class="section-box api-content">
         <h2>🔄 最近更新された再生リスト</h2>
+        <div class="yt-source"><a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><img src="developed-with-youtube-sentence-case-dark.png" alt="Developed with YouTube" width="280" height="100"></a><p>再生リスト・動画のタイトル、サムネイル、動画数、日付は <strong>YouTube の情報</strong>です。ゲーム名・ジャンル・シリーズ・登録件数は<strong>ぶいゲー独自の情報で、YouTube のものではありません。</strong></p></div>
         <ol class="discover-list" id="discover-recent-updated"></ol>
         <a class="more-link" href="playlists.html">もっと見る →</a>
       </div>
 
       <div class="section-box">
         <h2>⭐ 今週のおすすめVTuber</h2>
+        <p class="yt-source-note">出典: YouTube(VTuberのアイコン画像)</p>
         <ul class="streamer-grid" id="discover-popular-streamers"></ul>
         <a class="more-link" href="streamers.html">もっと見る →</a>
       </div>
@@ -154,6 +157,7 @@
   <nav class="footer-nav" aria-label="サイト情報">
     <a href="about.html">サイトについて</a>
     <a href="operator.html">運営者情報</a>
+    <a href="terms.html">利用規約</a>
     <a href="privacy.html">プライバシーポリシー</a>
     <a href="contact.html">お問い合わせ</a>
   </nav>
@@ -163,6 +167,7 @@
 <script src="data-counts.js"></script>
 <script src="data-home.js"></script>
 <script src="data/picks.js"></script>
+<script src="consent.js"></script>
 <script src="common.js"></script>
 <script src="home.js"></script>
 </body>

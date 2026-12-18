@@ -84,7 +84,7 @@ $requiredHtml = @(
   "index.html", "games.html", "games-row.html", "game.html",
   "streamers.html", "streamer.html", "playlists.html", "singles.html",
   "ranking.html", "new.html", "search.html", "404.html",
-  "about.html", "operator.html", "privacy.html", "contact.html"
+  "about.html", "operator.html", "terms.html", "privacy.html", "contact.html"
 )
 foreach ($f in $requiredHtml) {
   if (-not (Test-FileExists $f)) { Add-CheckError "主要HTMLが見つかりません: $f" }
@@ -92,7 +92,7 @@ foreach ($f in $requiredHtml) {
 
 # ---- 2. 必須CSS/JSの存在確認 ----
 $requiredAssets = @(
-  "style.css", "common.js", "data-core.js", "data-counts.js",
+  "style.css", "consent.js", "common.js", "data-core.js", "data-counts.js",
   "data-playlists.js", "data-standalone.js"
 )
 foreach ($f in $requiredAssets) {
@@ -312,7 +312,7 @@ if ($gaWrongId.Count -gt 0) {
 # ---- 11. フッターの共通ページリンク確認 ----
 # 全公開ページのフッターから「サイトについて/運営者情報/プライバシーポリシー/
 # お問い合わせ」へリンクされているかを確認する(信頼性向上ページの実効性チェック)。
-$footerRequiredPages = @("about.html", "operator.html", "privacy.html", "contact.html")
+$footerRequiredPages = @("about.html", "operator.html", "terms.html", "privacy.html", "contact.html")
 $missingFooterLinks = @()
 foreach ($f in $requiredHtml) {
   $p = Join-Path $targetDir $f
@@ -334,7 +334,7 @@ if ($missingFooterLinks.Count -gt 0) {
 
 # ---- 12. サイトについて/運営者情報/プライバシーポリシー/お問い合わせのcanonical確認 ----
 $expectedSiteUrl = "https://vgame-navi.jp"
-$staticContentPages = @("about.html", "operator.html", "privacy.html", "contact.html")
+$staticContentPages = @("about.html", "operator.html", "terms.html", "privacy.html", "contact.html")
 $wrongCanonical = @()
 foreach ($f in $staticContentPages) {
   $p = Join-Path $targetDir $f
@@ -376,6 +376,17 @@ if ($adsensePages.Count -gt 0 -and (Test-Path $privacyPath)) {
   }
   if ($ph -match '今後、?Google AdSense' -or $ph -match '広告配信サービスを導入した際は') {
     Add-CheckError "privacy.html の広告の説明が「今後利用する場合がある」等の未導入前提のままです(AdSense のコードは読み込み済み)"
+  }
+}
+
+# ---- YouTube API Services の利用に伴う記載(QUALITY-23B) ----
+#   利用規約・プライバシーポリシーに、API の使用の記載と、YouTube 利用規約・Google プライバシーポリシーへのリンクがあること。
+foreach ($f in @("terms.html", "privacy.html")) {
+  $p = Join-Path $targetDir $f
+  if (-not (Test-Path $p)) { continue }
+  $h = [System.IO.File]::ReadAllText($p, [System.Text.Encoding]::UTF8)
+  foreach ($need in @('YouTube API Services', 'href="https://www.youtube.com/t/terms"', 'href="https://policies.google.com/privacy"')) {
+    if (-not $h.Contains($need)) { Add-CheckError "$f に YouTube API Services の利用に伴う記載がありません: $need" }
   }
 }
 

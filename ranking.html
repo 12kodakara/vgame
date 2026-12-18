@@ -102,7 +102,8 @@
       <p class="page-lead">ぶいゲーの運営者が選んだおすすめ実況と、見たいゲーム実況の探し方の入口です。順位ではありません。</p>
 
       <!-- 運営者おすすめ(data/picks.js に再生リストを登録したときだけ表示。ranking.js が切り替える) -->
-      <div id="picks-view" hidden>
+      <div id="picks-view" class="api-content" hidden>
+        <div class="yt-source"><a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><img src="developed-with-youtube-sentence-case-dark.png" alt="Developed with YouTube" width="280" height="100"></a><p>再生リスト・動画のタイトル、サムネイル、動画数、日付は <strong>YouTube の情報</strong>です。ゲーム名・ジャンル・シリーズ・登録件数は<strong>ぶいゲー独自の情報で、YouTube のものではありません。</strong></p></div>
         <p class="result-count" id="result-count"></p>
         <div class="wiki-table-wrap">
           <table class="wiki-table">
@@ -146,6 +147,7 @@
   <nav class="footer-nav" aria-label="サイト情報">
     <a href="about.html">サイトについて</a>
     <a href="operator.html">運営者情報</a>
+    <a href="terms.html">利用規約</a>
     <a href="privacy.html">プライバシーポリシー</a>
     <a href="contact.html">お問い合わせ</a>
   </nav>
@@ -154,6 +156,7 @@
 <script src="data-core.js"></script>
 <script src="data-counts.js"></script>
 <script src="data/picks.js"></script>
+<script src="consent.js"></script>
 <script src="common.js"></script>
 <script src="ranking.js"></script>
 </body>

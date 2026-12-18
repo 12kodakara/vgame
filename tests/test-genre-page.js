@@ -84,8 +84,8 @@ const dctx = { console }; vm.createContext(dctx); vm.runInContext(read('genre.js
 const desc = dctx.buildGenreDescription('horror', H);
 check('6c. description は事実のみ(先頭3作品・作品数・VTuber数・再生リスト数)', desc === 'VTuberのホラーゲーム実況をまとめたページです。' + H.games.slice(0, 3).map((g) => g[0]).join('、') + 'など' + H.stats.games + '作品を実況したVTuber' + H.stats.streamers + '組の再生リスト' + H.stats.playlists + '件を掲載しています。', desc);
 check('6d. 公開ジャンル以外・指定なしは renderNotFoundPage(noindex)', /if \(!GENRE_PAGE_IDS\.includes\(genreId\)\) \{\s*renderNotFoundPage\(/.test(js));
-check('6e. H1 と 全件データを読み込まない構成(data-genres.js → common.js → genre.js)',
-  /<h1 class="page-title" id="page-title">/.test(html) && !/data-playlists\.js/.test(html) && /<script src="data-genres\.js"><\/script>\s*<script src="common\.js"><\/script>\s*<script src="genre\.js"><\/script>/.test(html));
+check('6e. H1 と 全件データを読み込まない構成(data-genres.js → consent.js → common.js → genre.js)',
+  /<h1 class="page-title" id="page-title">/.test(html) && !/data-playlists\.js/.test(html) && /<script src="data-genres\.js"><\/script>\s*<script src="consent\.js"><\/script>\s*<script src="common\.js"><\/script>\s*<script src="genre\.js"><\/script>/.test(html));
 
 check('6f. レイアウトシフト対策: 説明文は元のHTMLに記載・VTuber欄と最近更新欄は中身が入るまで hidden・ゲーム一覧が空の間は本文の高さを確保',
   /<p class="page-lead" id="page-lead">ホラーゲームを実況しているVTuber/.test(html) && /id="genre-streamers-section" hidden>/.test(html) && /id="genre-recent-section" hidden>/.test(html)

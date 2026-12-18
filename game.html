@@ -133,7 +133,7 @@
           <span class="stat-tile-value" id="stat-videos">-</span>
           <span class="stat-tile-label">動画数</span>
         </div>
-        <div class="stat-tile">
+        <div class="stat-tile api-content">
           <span class="stat-tile-value" id="stat-updated">-</span>
           <span class="stat-tile-label">最終更新日</span>
         </div>
@@ -141,22 +141,23 @@
 
       <p class="page-meta" id="game-agency-breakdown" hidden></p>
 
-      <div class="note-box-wrap" id="game-summary-wrap" hidden>
+      <div class="note-box-wrap api-content" id="game-summary-wrap" hidden>
         <p class="note-box" id="game-summary-note"></p>
       </div>
 
-      <nav class="page-jump-nav" id="page-jump-nav" aria-label="このページの内容" hidden>
+      <nav class="page-jump-nav api-content" id="page-jump-nav" aria-label="このページの内容" hidden>
         <ul id="page-jump-list"></ul>
       </nav>
 
-      <div class="controls-row agency-filter" id="game-agency-filter" hidden>
+      <div class="controls-row agency-filter api-content" id="game-agency-filter" hidden>
         <label for="game-agency-select">絞り込み</label>
         <select id="game-agency-select"></select>
         <button type="button" id="game-agency-clear" hidden>解除</button>
       </div>
 
-      <section class="section-box" id="game-playlist-section">
+      <section class="section-box api-content" id="game-playlist-section">
         <h2>再生リストを探す</h2>
+        <div class="yt-source"><a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><img src="developed-with-youtube-sentence-case-dark.png" alt="Developed with YouTube" width="280" height="100"></a><p>再生リスト・動画のタイトル、サムネイル、動画数、日付は <strong>YouTube の情報</strong>です。ゲーム名・ジャンル・シリーズ・登録件数は<strong>ぶいゲー独自の情報で、YouTube のものではありません。</strong></p></div>
         <div class="controls-row">
           <select id="sort-select">
             <option value="updatedDate" selected>更新が新しい順</option>
@@ -173,7 +174,7 @@
         <p class="result-count" id="result-count"></p>
         <div class="playlist-cards" id="grid"></div>
       </section>
-      <div class="pagination" id="pagination">
+      <div class="pagination api-content" id="pagination">
         <button type="button" id="page-prev">← 前へ</button>
         <span id="page-indicator"></span>
         <button type="button" id="page-next">次へ →</button>
@@ -183,8 +184,9 @@
           <button type="submit">移動</button>
         </form>
       </div>
-      <section id="standalone-section" class="section-box" hidden>
+      <section id="standalone-section" class="section-box api-content" hidden>
         <h2>単発・専用再生リストなし実況</h2>
+        <p class="yt-source-note">出典: YouTube(タイトル・サムネイル・日付)</p>
         <div id="standalone-summary" class="tabs-summary"></div>
         <div class="controls-row" id="standalone-controls">
           <select id="standalone-pagesize-select" aria-label="単発・専用再生リストなし実況の表示件数">
@@ -211,6 +213,7 @@
 
       <section class="section-box" id="game-streamer-section" hidden>
         <h2>このゲームを実況しているVTuber</h2>
+        <p class="yt-source-note">出典: YouTube(VTuberのアイコン画像)</p>
         <ul class="streamer-grid" id="game-streamer-grid"></ul>
         <!-- 11人目以降のVTuber。リンクは最初から DOM にあり(折りたたみはブラウザ標準の details/summary)、
              開かなくても通常の <a href> として辿れる。 -->
@@ -221,8 +224,9 @@
         </details>
       </section>
 
-      <section class="section-box" id="game-featured-section" hidden>
+      <section class="section-box api-content" id="game-featured-section" hidden>
         <h2>最近追加された実況</h2>
+        <p class="yt-source-note">出典: YouTube(タイトル・サムネイル・日付)</p>
         <ol class="discover-list" id="game-popular-list"></ol>
       </section>
 
@@ -277,6 +281,7 @@
   <nav class="footer-nav" aria-label="サイト情報">
     <a href="about.html">サイトについて</a>
     <a href="operator.html">運営者情報</a>
+    <a href="terms.html">利用規約</a>
     <a href="privacy.html">プライバシーポリシー</a>
     <a href="contact.html">お問い合わせ</a>
   </nav>
@@ -291,6 +296,7 @@
 <script src="data-game-editorial.js"></script>
 <script src="data-affiliate.js"></script>
 <script src="data-series.js"></script>
+<script src="consent.js"></script>
 <script src="common.js"></script>
 <script src="game.js"></script>
 </body>

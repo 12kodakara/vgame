@@ -8,7 +8,7 @@ const check = (n, ok, d) => { if (ok) { pass++; console.log('  [PASS] ' + n); } 
 console.log('=== ジャンル検索への導線テスト ===');
 const LINK = '<li><a href="games.html#genre-filter">🏷️ ジャンルから探す</a></li>';
 const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && /menu-box-title">探す</.test(read(f)));
-check('1. サイドバー(「探す」グループ)を持つHTMLは19ファイル', pages.length === 19, pages.length);
+check('1. サイドバー(「探す」グループ)を持つHTMLは20ファイル', pages.length === 20, pages.length);
 const bad = pages.filter((f) => { const t = read(f); return t.split(LINK).length - 1 !== 1 || !/<ul class="menu-list">\s*<li><a href="games\.html"( class="active")?>🎮 ゲームから探す<\/a><\/li>\s*<li><a href="games\.html#genre-filter">/.test(t); });
 check('2. 全ファイルで「ゲームから探す」の直後に1件だけ(重複なし)', bad.length === 0, bad.join());
 const lost = pages.filter((f) => { const t = read(f); return !['streamers.html', 'playlists.html', 'singles.html'].every((h) => t.includes('<a href="' + h + '"')) || !/ranking\.html/.test(t); });
@@ -21,6 +21,6 @@ const gjs = read('games.js');
 check('7. アンカー到達時だけ展開(通常は展開しない)・自動選択なし・導線クリックの計測なし', /location\.hash !== "#genre-filter"\) return;/.test(gjs) && (gjs.match(/trackEvent\(/g) || []).length === 1 && !/home-genre-link|genre-entry/.test(read('common.js')));
 const sm = read('sitemap.xml');
 check('8. sitemap・canonical は変更なし(ジャンル/アンカーURLを含まない)', !/genre-filter/.test(sm) && /<link rel="canonical" href="https:\/\/vgame-navi\.jp\/games\.html">/.test(read('games.html')));
-check('9. 新規ファイル・外部ライブラリなし(games.html のスクリプトは4本のまま)', (read('games.html').match(/<script src="[^"]+"/g) || []).length === 4);
+check('9. 外部ライブラリなし(games.html のスクリプトは同意の consent.js を含む5本)', (read('games.html').match(/<script src="[^"]+"/g) || []).length === 5);
 console.log('\nPASS: ' + pass + '  FAIL: ' + fail);
 process.exit(fail ? 1 : 0);

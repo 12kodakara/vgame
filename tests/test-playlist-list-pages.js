@@ -83,7 +83,7 @@ const pick = (html, re) => ((re.exec(html) || [''])[0]).replace(/\r\n/g, '\n');
 const PAGES = ['playlists.html', 'new.html'];
 const controls = PAGES.map((p) => pick(read(p), /<form class="controls"[\s\S]*?<\/form>/));
 const theads = PAGES.map((p) => pick(read(p), /<thead>[\s\S]*?<\/thead>/));
-const tops = PAGES.map((p) => pick(read(p), /<div class="pagination pagination-top"[\s\S]*?<\/div>/));
+const tops = PAGES.map((p) => pick(read(p), /<div class="pagination pagination-top api-content"[\s\S]*?<\/div>/));
 check('5a. 両ページの検索欄・絞り込み(折りたたみ)・表示件数が同じ', controls[0] && controls[0] === controls[1]
   && ['search-input', 'list-filters', 'genre-select', 'game-select', 'agency-select', 'streamer-select', 'pagesize-select'].every((id) => controls[0].includes('id="' + id + '"')));
 check('5b. 表示件数の初期値は20件', /<option value="20" selected>20件表示<\/option>/.test(controls[0]));

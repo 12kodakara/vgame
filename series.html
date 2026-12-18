@@ -166,16 +166,19 @@
       <section class="section-box" id="series-streamers-section" hidden>
         <!-- data-series-related: 関連作品があるときだけ「・<関連シリーズ名>」が入る(件数・一覧に関連作品を含むため) -->
         <h2><span data-series-name></span><span data-series-related></span>を実況しているVTuber(実況した作品が多い順)</h2>
+        <p class="yt-source-note">出典: YouTube(VTuberのアイコン画像)</p>
         <!-- 上位だけ(上限は series.js)。残りは各作品のページで確認する -->
         <ul class="streamer-grid" id="series-streamers-grid"></ul>
         <p class="page-lead" id="series-streamers-rest"></p>
       </section>
 
-      <section class="section-box" id="series-recent-section" hidden>
+      <section class="section-box api-content" id="series-recent-section" hidden>
         <h2>実況を見る: 最近更新された<span data-series-name></span><span data-series-related></span>の実況再生リスト</h2>
+        <div class="yt-source"><a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><img src="developed-with-youtube-sentence-case-dark.png" alt="Developed with YouTube" width="280" height="100"></a><p>再生リスト・動画のタイトル、サムネイル、動画数、日付は <strong>YouTube の情報</strong>です。ゲーム名・ジャンル・シリーズ・登録件数は<strong>ぶいゲー独自の情報で、YouTube のものではありません。</strong></p></div>
         <ol class="discover-list" id="series-recent-list"></ol>
         <div id="series-standalone-block" hidden>
           <h3>単発・専用再生リストなし実況</h3>
+          <p class="yt-source-note">出典: YouTube(タイトル・サムネイル・日付)</p>
           <div class="play-cards" id="series-standalone-grid"></div>
           <a class="more-link" href="singles.html">単発実況の一覧へ →</a>
         </div>
@@ -191,6 +194,7 @@
   <nav class="footer-nav" aria-label="サイト情報">
     <a href="about.html">サイトについて</a>
     <a href="operator.html">運営者情報</a>
+    <a href="terms.html">利用規約</a>
     <a href="privacy.html">プライバシーポリシー</a>
     <a href="contact.html">お問い合わせ</a>
   </nav>
@@ -201,6 +205,7 @@
 <script src="data-standalone.js"></script>
 <script src="fetch-age.js"></script>
 <script src="data-fetched-s.js"></script>
+<script src="consent.js"></script>
 <script src="common.js"></script>
 <script src="series.js"></script>
 </body>

@@ -122,13 +122,14 @@
       </form>
       <p class="list-hidden-games-note">Minecraft・GTA V・Apex Legends・VALORANT・League of Legends は件数が多いため、通常は表示していません。ゲームで絞り込むか、ゲーム名で検索すると表示されます。</p>
 
-      <p class="result-count" id="result-count"></p>
-      <div class="pagination pagination-top" id="pagination-top" hidden>
+      <div class="yt-source api-content"><a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><img src="developed-with-youtube-sentence-case-dark.png" alt="Developed with YouTube" width="280" height="100"></a><p>再生リスト・動画のタイトル、サムネイル、動画数、日付は <strong>YouTube の情報</strong>です。ゲーム名・ジャンル・シリーズ・登録件数は<strong>ぶいゲー独自の情報で、YouTube のものではありません。</strong></p></div>
+      <p class="result-count api-content" id="result-count"></p>
+      <div class="pagination pagination-top api-content" id="pagination-top" hidden>
         <button type="button" class="page-prev">← 前へ</button>
         <span class="page-indicator"></span>
         <button type="button" class="page-next">次へ →</button>
       </div>
-      <div class="wiki-table-wrap">
+      <div class="wiki-table-wrap api-content">
         <table class="wiki-table">
           <thead>
             <tr>
@@ -144,7 +145,7 @@
           <tbody id="grid"></tbody>
         </table>
       </div>
-      <div class="pagination" id="pagination">
+      <div class="pagination api-content" id="pagination">
         <button type="button" id="page-prev">← 前へ</button>
         <span id="page-indicator"></span>
         <button type="button" id="page-next">次へ →</button>
@@ -164,6 +165,7 @@
   <nav class="footer-nav" aria-label="サイト情報">
     <a href="about.html">サイトについて</a>
     <a href="operator.html">運営者情報</a>
+    <a href="terms.html">利用規約</a>
     <a href="privacy.html">プライバシーポリシー</a>
     <a href="contact.html">お問い合わせ</a>
   </nav>
@@ -172,6 +174,7 @@
 <script src="data-core.js"></script>
 <script src="data-counts.js"></script>
 <script src="data-new.js"></script>
+<script src="consent.js"></script>
 <script src="common.js"></script>
 <script src="new.js"></script>
 </body>

@@ -60,12 +60,12 @@ check('3b. 一覧(#grid / #category-list / ジャンル別ページの #genre-ga
 check('3c. .wiki-body 自体には無条件の min-height を付けない(描画後に空白を残さない)', !/min-height/.test(rule('.wiki-body') || ''));
 check('3d. フッターを常時隠すルールが無い(隠すのは body.is-loading の初回描画前だけ。09D)', !/(^|\n)\.wiki-footer[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden)/.test(noComments));
 check('3e. 見つからないページでは本文の高さの確保を外す(renderNotFoundPage が body に目印を付ける)', /function renderNotFoundPage\(opts\) \{[\s\S]{0,200}document\.body\.classList\.add\("is-not-found-page"\)/.test(common));
-check('3f0. ranking.html(おすすめ実況): 静的な探し方の入口(#picks-hub)が最初から表示され、おすすめの表(#picks-view)は hidden で始まる(未登録でも空白にならない)', /<div id="picks-hub">/.test(read('ranking.html')) && /<div id="picks-view" hidden>/.test(read('ranking.html')));
+check('3f0. ranking.html(おすすめ実況): 静的な探し方の入口(#picks-hub)が最初から表示され、おすすめの表(#picks-view)は hidden で始まる(未登録でも空白にならない)', /<div id="picks-hub">/.test(read('ranking.html')) && /<div id="picks-view" class="api-content" hidden>/.test(read('ranking.html')));
 for (const page of ['new.html', 'playlists.html', 'game.html', 'streamer.html']) {
   const html = read(page);
   const main = (/<main[\s\S]*<\/main>/.exec(html) || [''])[0];
   check('3f. ' + page + ': <main> 内に空の #grid・#pagination・#result-count がある(対策の前提)',
-    /id="grid"><\/(tbody|div)>/.test(main) && main.includes('id="pagination"') && /<p class="result-count" id="result-count"><\/p>/.test(main));
+    /id="grid"><\/(tbody|div)>/.test(main) && main.includes('id="pagination"') && /<p class="result-count(?: api-content)?" id="result-count"><\/p>/.test(main));
 }
 for (const page of ['games.html', 'streamers.html']) check('3g. ' + page + ': <main> 内に空の #category-list がある', /<div id="category-list"><\/div>/.test(read(page)));
 

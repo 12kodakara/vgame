@@ -59,7 +59,7 @@ const index = read('index.html');
 const scripts = [...index.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
 check('3a. index.html は data-home.js を読み込む', scripts.includes('data-home.js'), scripts.join(', '));
 check('3b. index.html は data-playlists.js を初期読み込みしない', !scripts.includes('data-playlists.js'));
-check('3c. 読み込み順が data-core → data-counts → data-home → data/picks.js → common → home', JSON.stringify(scripts) === JSON.stringify(['data-core.js', 'data-counts.js', 'data-home.js', 'data/picks.js', 'common.js', 'home.js']), scripts.join(', '));
+check('3c. 読み込み順が data-core → data-counts → data-home → data/picks.js → consent → common → home', JSON.stringify(scripts) === JSON.stringify(['data-core.js', 'data-counts.js', 'data-home.js', 'data/picks.js', 'consent.js', 'common.js', 'home.js']), scripts.join(', '));
 check('3d. index.html の <body> に data-lazy-playlists がある(検索サジェスト用の遅延読み込み)', /<body (?:class="is-loading" )?data-lazy-playlists>/.test(index));
 check('3e. canonical / og:url / description / og:title は従来どおり', /<link rel="canonical" href="https:\/\/vgame-navi\.jp\/">/.test(index) && /<meta property="og:url" content="https:\/\/vgame-navi\.jp\/">/.test(index) && /<meta name="description" content="VTuberのゲーム実況を探す。/.test(index) && /<meta property="og:title"/.test(index));
 

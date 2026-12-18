@@ -94,7 +94,7 @@ const qs = ['マイクラ', 'ポケモン', 'ゼルダ', 'Minecraft', 'FINAL FAN
 check('24. 既存のキーワード検索(関連度順・件数順)の結果が従来と完全一致', qs.every((q) => old(q, 'relevance') === names(S({ q, sort: 'relevance' })).join('|') && old(q, 'count') === names(S({ q, sort: 'count' })).join('|')));
 const gjs = read('games.js');
 check('25. games.js: searchGames 利用・公開ジャンルのみ受理・genre は pushState・genre_select はチップ操作の1か所だけ・新規通信なし', /searchGames\(\{ q: raw, genre: genre, sort: sortChoice/.test(gjs) && /normalizeGenreParam\(rawGenre, \{ publicOnly: true \}\)/.test(gjs) && /history\.pushState/.test(gjs) && (gjs.match(/trackEvent\("genre_select"/g) || []).length === 1 && /if \(next\) trackEvent\("genre_select", \{ genre: next, source_page: trackPageName\(\) \}\)/.test(gjs) && !/fetch\(|XMLHttpRequest/.test(gjs));
-check('26. データ読み込みは data-core.js・data-counts.js のみ(games.html に新規スクリプトなし)', (read('games.html').match(/<script src="[^"]+"/g) || []).join() === '<script src="data-core.js",<script src="data-counts.js",<script src="common.js",<script src="games.js"');
+check('26. データ読み込みは data-core.js・data-counts.js のみ(ほかは consent.js・common.js・games.js)', (read('games.html').match(/<script src="[^"]+"/g) || []).join() === '<script src="data-core.js",<script src="data-counts.js",<script src="consent.js",<script src="common.js",<script src="games.js"');
 
 // QUALITY-13E-1: ジャンル解除後に前の検索結果が残る不具合(.index-list が display:grid で hidden 属性に勝っていた)の回帰
 const css = read('style.css');

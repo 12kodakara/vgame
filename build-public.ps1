@@ -58,7 +58,7 @@ $htmlFiles = @(
   "index.html", "games.html", "games-row.html", "game.html",
   "streamers.html", "streamer.html", "playlists.html", "singles.html",
   "ranking.html", "new.html", "search.html", "404.html", "genre.html",
-  "about.html", "operator.html", "privacy.html", "contact.html"
+  "about.html", "operator.html", "terms.html", "privacy.html", "contact.html"
 )
 
 # 見た目(CSS)
@@ -72,6 +72,7 @@ $jsFiles = @(
   "data-game-editorial.js",
   "data-affiliate.js",  # ゲーム詳細の関連商品(楽天アフィリエイト・手動登録)
   "data-renames.js",  # ゲーム詳細の旧URL転送の対応表(QUALITY-14A-3)
+  "consent.js",  # 利用規約・プライバシーポリシーへの同意(QUALITY-23B)
   "common.js", "home.js", "games.js", "games-row.js", "game.js",
   "streamers.js", "streamer.js", "playlists.js", "singles.js",
   "ranking.js", "new.js", "search.js", "genre.js"
@@ -79,6 +80,9 @@ $jsFiles = @(
 
 # 検索エンジン向け設定
 $seoFiles = @("robots.txt", "sitemap.xml", "ads.txt")
+
+# YouTube の出典表示に使う公式ロゴ(QUALITY-23B。公式配布のファイルをそのまま使う)
+$brandFiles = @("developed-with-youtube-sentence-case-dark.png")
 
 # 存在する場合だけコピーする任意ファイル(無くてもビルド自体は失敗させない)
 $optionalFiles = @(
@@ -136,6 +140,7 @@ foreach ($f in $htmlFiles) { [void]$allTargets.Add($f) }
 foreach ($f in $cssFiles) { [void]$allTargets.Add($f) }
 foreach ($f in $jsFiles) { [void]$allTargets.Add($f) }
 foreach ($f in $seoFiles) { [void]$allTargets.Add($f) }
+foreach ($f in $brandFiles) { [void]$allTargets.Add($f) }
 
 # ---- 必須ファイルの存在チェック(1つでも無ければ中断) ----
 $missingRequired = @()

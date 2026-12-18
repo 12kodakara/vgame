@@ -132,6 +132,7 @@
 
       <section class="section-box" id="genre-streamers-section" hidden>
         <h2>ホラーゲームを実況しているVTuber(実況した作品が多い順)</h2>
+        <p class="yt-source-note">出典: YouTube(VTuberのアイコン画像)</p>
         <ul class="streamer-grid" id="genre-streamers-grid"></ul>
         <details class="more-details" id="genre-streamers-more" hidden>
           <summary><span class="more-details-open">ほか<span id="genre-streamers-rest-count"></span>組のVTuberを表示</span><span class="more-details-close">閉じる</span></summary>
@@ -139,8 +140,9 @@
         </details>
       </section>
 
-      <section class="section-box" id="genre-recent-section" hidden>
+      <section class="section-box api-content" id="genre-recent-section" hidden>
         <h2>最近更新されたホラーゲームの実況再生リスト</h2>
+        <div class="yt-source"><a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><img src="developed-with-youtube-sentence-case-dark.png" alt="Developed with YouTube" width="280" height="100"></a><p>再生リスト・動画のタイトル、サムネイル、動画数、日付は <strong>YouTube の情報</strong>です。ゲーム名・ジャンル・シリーズ・登録件数は<strong>ぶいゲー独自の情報で、YouTube のものではありません。</strong></p></div>
         <ol class="discover-list" id="genre-recent-list"></ol>
         <a class="more-link" href="playlists.html?genre=horror">ホラーゲームの再生リストをすべて見る →</a>
       </section>
@@ -154,6 +156,7 @@
   <nav class="footer-nav" aria-label="サイト情報">
     <a href="about.html">サイトについて</a>
     <a href="operator.html">運営者情報</a>
+    <a href="terms.html">利用規約</a>
     <a href="privacy.html">プライバシーポリシー</a>
     <a href="contact.html">お問い合わせ</a>
   </nav>
@@ -162,6 +165,7 @@
 <script src="data-core.js"></script>
 <script src="data-counts.js"></script>
 <script src="data-genres.js"></script>
+<script src="consent.js"></script>
 <script src="common.js"></script>
 <script src="genre.js"></script>
 </body>

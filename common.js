@@ -847,7 +847,8 @@ function createStandaloneThumbnail(item, url, eager, sizes) {
   img.height = 270;
   img.alt = (item.title || gameDisplayName(item.game)) + "(YouTube動画のサムネイル)";
   img.decoding = "async";
-  img.loading = eager ? "eager" : "lazy";
+  const consentPending = window.vgConsent && !window.vgConsent.isAgreed(); // 同意前は隠しているので、先読みしない(consent.js)
+  img.loading = eager && !consentPending ? "eager" : "lazy";
   let stage = 0;
   function apply() {
     img.src = "https://i.ytimg.com/vi/" + id + "/" + stages[stage] + ".jpg";
@@ -1768,6 +1769,7 @@ function loadJsonRecord(key, shape) {
  */
 function recordRecentlyViewed(type, entry) {
   if (!entry || !entry.key) return;
+  if (window.vgConsent && !window.vgConsent.isAgreed()) return; // 規約に同意するまで記録しない(consent.js)
   const data = loadJsonRecord(RECENTLY_VIEWED_KEY, { game: [], streamer: [], playlist: [] });
   if (!data[type]) return;
   const filtered = data[type].filter((x) => x.key !== entry.key);
@@ -3131,6 +3133,15 @@ function attachSearchSuggest(input) {
 
       list.appendChild(li);
     });
+
+    // 再生リスト名は YouTube の情報なので、候補の末尾に出典を示す(選べる項目ではない)
+    if (items.some((item) => item.type === "playlist")) {
+      const source = document.createElement("li");
+      source.className = "search-suggest-source";
+      source.setAttribute("role", "presentation");
+      source.textContent = "再生リスト名の出典: YouTube";
+      list.appendChild(source);
+    }
 
     if (!positionList()) {
       closeList();

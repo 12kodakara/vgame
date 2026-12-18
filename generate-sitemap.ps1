@@ -143,7 +143,7 @@ if ($excludedStreamers.Count -gt 0) { $excludedStreamers | ForEach-Object { Writ
 $staticPages = @(
   "games.html", "streamers.html", "playlists.html",
   "singles.html", "ranking.html", "new.html",
-  "about.html", "operator.html", "privacy.html", "contact.html"
+  "about.html", "operator.html", "terms.html", "privacy.html", "contact.html"
 )
 
 $sb = New-Object System.Text.StringBuilder

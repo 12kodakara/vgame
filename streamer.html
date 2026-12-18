@@ -134,7 +134,7 @@
           <span class="stat-tile-value" id="stat-playlists">-</span>
           <span class="stat-tile-label">再生リスト数</span>
         </div>
-        <div class="stat-tile">
+        <div class="stat-tile api-content">
           <span class="stat-tile-value" id="stat-videos">-</span>
           <span class="stat-tile-label">動画数</span>
         </div>
@@ -142,18 +142,19 @@
 
       <p class="page-meta" id="streamer-genre-breakdown" hidden></p>
 
-      <nav class="page-jump-nav" id="page-jump-nav" aria-label="このページの内容" hidden>
+      <nav class="page-jump-nav api-content" id="page-jump-nav" aria-label="このページの内容" hidden>
         <ul id="page-jump-list"></ul>
       </nav>
 
-      <div class="controls-row agency-filter" id="streamer-genre-filter" hidden>
+      <div class="controls-row agency-filter api-content" id="streamer-genre-filter" hidden>
         <label for="streamer-genre-select">絞り込み</label>
         <select id="streamer-genre-select"></select>
         <button type="button" id="streamer-genre-clear" hidden>解除</button>
       </div>
 
-      <section class="section-box" id="streamer-playlist-section">
+      <section class="section-box api-content" id="streamer-playlist-section">
         <h2>すべての再生リスト</h2>
+        <div class="yt-source"><a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer"><img src="developed-with-youtube-sentence-case-dark.png" alt="Developed with YouTube" width="280" height="100"></a><p>再生リスト・動画のタイトル、サムネイル、動画数、日付は <strong>YouTube の情報</strong>です。ゲーム名・ジャンル・シリーズ・登録件数は<strong>ぶいゲー独自の情報で、YouTube のものではありません。</strong></p></div>
         <div class="controls-row">
           <select id="pagesize-select">
             <option value="20" selected>20件表示</option>
@@ -184,8 +185,9 @@
           </form>
         </div>
       </section>
-      <section id="standalone-section" class="section-box" hidden>
+      <section id="standalone-section" class="section-box api-content" hidden>
         <h2>単発・専用再生リストなし実況</h2>
+        <p class="yt-source-note">出典: YouTube(タイトル・サムネイル・日付)</p>
         <div id="standalone-summary" class="tabs-summary"></div>
         <div class="controls-row" id="standalone-controls">
           <select id="standalone-pagesize-select" aria-label="単発・専用再生リストなし実況の表示件数">
@@ -210,8 +212,9 @@
         <a class="more-link" href="singles.html">単発・専用再生リストなし実況の一覧へ →</a>
       </section>
 
-      <section class="section-box" id="streamer-popular-section" hidden>
+      <section class="section-box api-content" id="streamer-popular-section" hidden>
         <h2>動画数の多い実況</h2>
+        <p class="yt-source-note">出典: YouTube(タイトル・サムネイル・動画数)</p>
         <ol class="discover-list" id="streamer-popular-list"></ol>
       </section>
 
@@ -229,11 +232,13 @@
 
       <section class="section-box" id="streamer-agency-section" hidden>
         <h2>同じ事務所・グループのVTuber</h2>
+        <p class="yt-source-note">出典: YouTube(VTuberのアイコン画像)</p>
         <ul class="streamer-grid" id="streamer-agency-grid"></ul>
       </section>
 
       <section class="section-box" id="streamer-related-section" hidden>
         <h2>同じゲームを実況しているVTuber</h2>
+        <p class="yt-source-note">出典: YouTube(VTuberのアイコン画像)</p>
         <ul class="streamer-grid" id="streamer-related-grid"></ul>
       </section>
     </div>
@@ -246,6 +251,7 @@
   <nav class="footer-nav" aria-label="サイト情報">
     <a href="about.html">サイトについて</a>
     <a href="operator.html">運営者情報</a>
+    <a href="terms.html">利用規約</a>
     <a href="privacy.html">プライバシーポリシー</a>
     <a href="contact.html">お問い合わせ</a>
   </nav>
@@ -256,6 +262,7 @@
 <script src="data-standalone.js"></script>
 <script src="fetch-age.js"></script>
 <script src="data-fetched-s.js"></script>
+<script src="consent.js"></script>
 <script src="common.js"></script>
 <script src="streamer.js"></script>
 </body>

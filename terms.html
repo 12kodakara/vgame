@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Google tag (gtag.js) -->
+<script>
+  // 管理者の計測除外(設定ページで、このブラウザにだけ保存する)。GA4の読み込みより前に確認し、除外中は gtag.js も読み込まない
+  var gaOptOut = false;
+  try { gaOptOut = window.localStorage.getItem('vg_analytics_optout') === '1'; } catch (e) {}
+  window.__vgAnalyticsOptOut = gaOptOut;
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ if (!gaOptOut) dataLayer.push(arguments); }
+  gtag('js', new Date());
+
+  // ローカル環境(localhost・127.x・file://)からは送信しない
+  if (/^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|\[::1\]|::1)$/.test(location.hostname) || location.protocol === 'file:') window['ga-disable-G-D3FY26G29X'] = true;
+  // 検索語(?q=)は自由入力なので、ページURL・参照元URLからは外して送る(タイトルも、検索語が入る前の固定の文字列にする)
+  var gaCfg = {};
+  try {
+    var gaU = new URL(location.href);
+    if (gaU.searchParams.has('q')) { gaU.searchParams.delete('q'); gaCfg.page_location = gaU.href; gaCfg.page_title = "利用規約 | ぶいゲー"; }
+    if (document.referrer) { var gaR = new URL(document.referrer); if (gaR.searchParams.has('q')) { gaR.searchParams.delete('q'); gaCfg.page_referrer = gaR.href; } }
+  } catch (e) {}
+  gtag('config', 'G-D3FY26G29X', gaCfg);
+  if (gaOptOut) window['ga-disable-G-D3FY26G29X'] = true;
+  else { var gaS = document.createElement('script'); gaS.async = true; gaS.src = 'https://www.googletagmanager.com/gtag/js?id=G-D3FY26G29X'; document.head.appendChild(gaS); }
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7076920165915227"
+     crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-7076920165915227">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="「ぶいゲー」の利用規約です。YouTube 利用規約への同意、掲載情報の取り扱い、著作権・商標、外部リンク、禁止事項、免責事項について定めています。">
+<title>利用規約 | ぶいゲー</title>
+<link rel="canonical" href="https://vgame-navi.jp/terms.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap"></noscript>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="vgame-controller-touch.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ぶいゲー">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="利用規約 | ぶいゲー">
+<meta property="og:description" content="「ぶいゲー」の利用規約です。YouTube 利用規約への同意、掲載情報の取り扱い、著作権・商標、外部リンク、禁止事項、免責事項について定めています。">
+<meta property="og:url" content="https://vgame-navi.jp/terms.html">
+<meta property="og:image" content="https://vgame-navi.jp/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="利用規約 | ぶいゲー">
+<meta name="twitter:description" content="「ぶいゲー」の利用規約です。YouTube 利用規約への同意、掲載情報の取り扱い、著作権・商標、外部リンク、禁止事項、免責事項について定めています。">
+<meta name="twitter:image" content="https://vgame-navi.jp/og-image.png">
+</head>
+<body>
+
+<header class="wiki-banner">
+  <div class="wiki-banner-inner">
+    <p class="wiki-banner-title"><a href="index.html"><img src="vgame-logo.png" alt="ぶいゲー" width="840" height="173"><span><span>VTuberゲーム実況・</span><span>再生リストまとめ</span></span></a></p>
+    <button type="button" id="mobile-menu-toggle" class="mobile-menu-toggle" aria-expanded="false" aria-controls="wiki-sidebar"><span aria-hidden="true">☰</span> メニュー</button>
+  </div>
+</header>
+
+<div class="wiki-body">
+
+  <aside class="wiki-sidebar" id="wiki-sidebar">
+    <div class="menu-box">
+      <h2 class="menu-box-title">探す</h2>
+      <form class="menu-search" onsubmit="return wikiSearchSubmit(this)">
+        <input type="search" name="q" aria-label="ゲーム名・VTuber を検索">
+        <button type="submit">検索</button>
+      </form>
+      <ul class="menu-list">
+        <li><a href="games.html">🎮 ゲームから探す</a></li>
+        <li><a href="games.html#genre-filter">🏷️ ジャンルから探す</a></li>
+        <li><a href="streamers.html">🎥 VTuberから探す</a></li>
+        <li><a href="playlists.html">📺 再生リスト</a></li>
+        <li><a href="singles.html">🎬 単発実況</a></li>
+      </ul>
+    </div>
+
+    <div class="menu-box">
+      <h2 class="menu-box-title">見つける</h2>
+      <ul class="menu-list">
+        <li><a href="ranking.html">⭐ おすすめ実況</a></li>
+        <li><a href="new.html">🆕 新着／最近更新</a></li>
+        <li><button type="button" class="menu-action" id="sidebar-random-btn">🎲 ランダムで実況を探す</button></li>
+      </ul>
+    </div>
+
+    <div class="menu-box">
+      <h2 class="menu-box-title">再生リストの多いゲーム</h2>
+      <ul class="sidebar-popular-list" id="sidebar-popular-games"></ul>
+      <a class="more-link" href="games.html">もっと見る →</a>
+    </div>
+  </aside>
+
+  <main class="wiki-content">
+    <div class="content-box">
+      <nav class="breadcrumb-wiki"><a href="index.html">トップページ</a> › 利用規約</nav>
+      <h1 class="page-title">利用規約</h1>
+      <p class="page-lead">「ぶいゲー」(以下「当サイト」といいます)を利用するための条件です。</p>
+
+      <div class="text-page">
+        <div class="section-box">
+          <h2>当サイトについて</h2>
+          <p>当サイトは、VTuberのゲーム実況の再生リスト・動画を、ゲーム別・実況者別に探せるようにした、個人が運営する非公式の情報サイトです。動画はリンク先のYouTubeで視聴するもので、当サイトの中では再生しません。</p>
+          <p>本規約は、当サイトを利用するすべての方に適用します。YouTubeから取得した情報の表示や、検索・絞り込み・お気に入り・YouTubeへの移動などの機能は、本規約と<a href="privacy.html">プライバシーポリシー</a>に同意のうえご利用ください。</p>
+        </div>
+
+        <div class="section-box" id="youtube-terms">
+          <h2>YouTube 利用規約への同意</h2>
+          <p>当サイトは YouTube API Services を使用しています。<strong>当サイトを利用することで、利用者は YouTube 利用規約に拘束されることに同意したものとします。</strong></p>
+          <ul>
+            <li><a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube 利用規約(YouTube公式サイト)</a></li>
+            <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google プライバシーポリシー(Google公式サイト)</a></li>
+          </ul>
+        </div>
+
+        <div class="section-box">
+          <h2>掲載している情報について</h2>
+          <p>再生リスト・動画のタイトル、サムネイル、動画数、日付などは、YouTubeから取得した情報です。ゲーム名の表記、ジャンル、シリーズ、登録件数、紹介文、おすすめなどは当サイト独自の情報で、YouTube・Googleによる情報ではありません。</p>
+          <p>情報は定期的に更新していますが、YouTube上の最新の状態と異なる場合があります。</p>
+        </div>
+
+        <div class="section-box">
+          <h2>著作権・商標について</h2>
+          <p>当サイトからリンクしている動画、サムネイル画像、チャンネルのアイコン、ゲームの名称等に関する権利は、それぞれの権利者に帰属します。YouTube は Google LLC の商標です。</p>
+          <p>当サイトは、YouTube、Google、各VTuberの所属事務所、各ゲーム会社等とは公式な提携関係がなく、これらの公式サイトではありません。権利侵害等の問題がございましたら、<a href="contact.html">お問い合わせ</a>ページよりご連絡ください。内容を確認のうえ、対応いたします。</p>
+        </div>
+
+        <div class="section-box">
+          <h2>外部サイトへのリンク</h2>
+          <p>当サイトには、YouTube、楽天市場など、外部サイトへのリンクがあります。リンク先の利用には、リンク先の規約・プライバシーポリシーが適用されます。広告・アフィリエイトについては<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+        </div>
+
+        <div class="section-box">
+          <h2>禁止事項</h2>
+          <p>当サイトの利用にあたり、次の行為を禁止します。</p>
+          <ul>
+            <li>法令、または YouTube 利用規約に違反する行為</li>
+            <li>当サイト、YouTube、配信者その他の第三者の権利を侵害する行為</li>
+            <li>当サイトに過度な負荷をかける行為、不正にアクセスする行為</li>
+            <li>当サイト、YouTube、配信者等の公式サイト・関係者であると誤認させる行為</li>
+            <li>その他、当サイトの運営を妨げる行為</li>
+          </ul>
+        </div>
+
+        <div class="section-box">
+          <h2>免責事項</h2>
+          <p>当サイトに掲載している情報については、可能な限り正確な内容を保つよう努めていますが、その正確性・完全性を保証するものではありません。</p>
+          <p>当サイトに掲載している情報は、予告なく変更・削除される場合があり、リンク切れが発生する可能性があります。</p>
+          <p>当サイトの利用によって生じた損害等について、当サイトは可能な範囲で責任を負わないものとします。また、当サイトから外部サイトへのリンク先で提供される情報・サービス等についても、当サイトは責任を負いません。</p>
+        </div>
+
+        <div class="section-box">
+          <h2>本規約の変更とお問い合わせ</h2>
+          <p>当サイトは、必要に応じて本規約を改定することがあります。改定後の規約は、本ページに掲載した時点から効力を持つものとします。重要な内容を変更した場合は、あらためて同意をお願いします。</p>
+          <p>本規約についてのお問い合わせは、<a href="contact.html">お問い合わせ</a>ページよりお願いいたします。</p>
+        </div>
+
+        <p class="page-date">制定日:<span data-policy-version="2026-12-19">2026年12月19日</span></p>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<footer class="wiki-footer">
+  <p>ぶいゲー｜VTuberのゲーム実況・再生リストをゲーム別・実況者別にまとめています。</p>
+  <nav class="footer-nav" aria-label="サイト情報">
+    <a href="about.html">サイトについて</a>
+    <a href="operator.html">運営者情報</a>
+    <a href="terms.html">利用規約</a>
+    <a href="privacy.html">プライバシーポリシー</a>
+    <a href="contact.html">お問い合わせ</a>
+  </nav>
+</footer>
+
+<script src="data-core.js"></script>
+<script src="data-counts.js"></script>
+<script src="consent.js"></script>
+<script src="common.js"></script>
+</body>
+</html>
