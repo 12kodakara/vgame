@@ -78,13 +78,17 @@ for (const [f, ids] of Object.entries({
   'index.html': ['recent-viewed-section'], 'game.html': ['game-summary-wrap', 'game-playlist-section', 'pagination', 'standalone-section', 'game-featured-section'],
   'genre.html': ['genre-recent-section'], 'series.html': ['series-recent-section'], 'streamer.html': ['streamer-playlist-section', 'standalone-section', 'streamer-popular-section'],
   'playlists.html': ['result-count', 'pagination-top', 'pagination'], 'new.html': ['result-count', 'pagination-top', 'pagination'], 'singles.html': ['result-count', 'pagination-top', 'pagination'],
-  'ranking.html': ['picks-view'], 'search.html': ['search-summary', 'search-empty-section', 'standalone-section'],
+  'ranking.html': ['picks-view'], 'search.html': ['search-summary', 'standalone-section'],
 })) {
   const h = read(f);
   check('5g. ' + f + ' の YouTube 由来の欄に api-content', ids.every((id) => (h.match(/<[a-z]+ [^>]*>/g) || []).some((t) => t.includes('id="' + id + '"') && /class="[^"]*\bapi-content\b/.test(t))), ids);
 }
 for (const f of ['playlists.html', 'new.html', 'singles.html']) check('5h. ' + f + ' の一覧表に api-content', read(f).includes('<div class="wiki-table-wrap api-content">'));
 check('5i. 同意前は api-content と YouTube の画像を隠す', /html\.consent-pending \.api-content,\s*html\.consent-pending main \.yt-source-note,\s*html\.consent-pending main img\[src\*="ytimg\.com"\],\s*html\.consent-pending main img\[src\*="yt3\."\]\{display:none!important\}/.test(read('style.css')));
+// 独自情報だけの欄は隠さない(目次・検索結果のゲーム名とVTuber名)
+for (const f of ['game.html', 'streamer.html']) check('5k. ' + f + ' の目次は同意前も表示', read(f).includes('<nav class="page-jump-nav" id="page-jump-nav"'));
+check('5l. 検索結果のゲーム・VTuber は同意前も表示、再生リスト・単発は隠す', /<section class="search-result-section"><h2>ゲーム<\/h2>/.test(read('search.html')) && /<section class="search-result-section"><h2>VTuber<\/h2>/.test(read('search.html'))
+  && /<section class="search-result-section api-content">\s*<h2>再生リスト<\/h2>/.test(read('search.html')));
 check('5j. 実行できない対応期限・全件の期限内削除を約束しない', !/(\d+|[一二三四五六七八九十]+)\s*(日|営業日|時間)以内に(対応|削除|回答)/.test(terms + privacy) && !/すべて.{0,12}30日以内/.test(terms + privacy) && privacy.includes('取得日が分からない一部の情報'));
 
 console.log('PASS: ' + pass + ' / FAIL: ' + fail);

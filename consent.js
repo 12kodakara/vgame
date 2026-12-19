@@ -167,11 +167,17 @@
       return (/(^|\.)youtube\.com$/.test(u.hostname) && u.pathname !== "/t/terms") || u.hostname === "youtu.be";
     } catch (e) { return false; }
   }
+  /** ページ内の目次のうち、移動先が同意前で隠れている欄のもの */
+  function isHiddenSectionLink(a) {
+    var href = a.getAttribute("href") || "";
+    var to = href.length > 1 && href.charAt(0) === "#" ? document.getElementById(href.slice(1)) : null;
+    return !!to && !!to.closest(".api-content");
+  }
   /** 同意が必要な操作の対象なら、その要素を返す */
   function gatedTarget(target) {
     if (!target || !target.closest || target.closest(FREE)) return null;
     var a = target.closest("a[href]");
-    if (a) return isYouTubeLink(a) ? a : null;
+    if (a) return isYouTubeLink(a) || isHiddenSectionLink(a) ? a : null;
     return target.closest(CONTROL) || target.closest(CARD);
   }
   // 選択欄は、ブラウザの一覧が先に開くのを防ぐため CSS で押せなくしている。押された位置で判断する
@@ -188,7 +194,7 @@
     e.preventDefault();
     e.stopImmediatePropagation();
     returnFocus = el || null;
-    show("full", "この機能を使うには、同意が必要です。");
+    show("full", el && isHiddenSectionLink(el) ? "この内容を見るには、同意が必要です。" : "この機能を使うには、同意が必要です。");
     focusAgree();
   }
   function onClick(e) {
@@ -242,7 +248,7 @@
     var gate = document.createElement("div");
     gate.className = "consent-gate";
     var p = document.createElement("p");
-    p.textContent = page === "search" ? "検索結果は、利用規約とプライバシーポリシーに同意すると表示されます。"
+    p.textContent = page === "search" ? "再生リスト・動画の検索結果は、利用規約とプライバシーポリシーに同意すると表示されます。"
       : "再生リスト・動画など、YouTube から取得した情報は、利用規約とプライバシーポリシーに同意すると表示されます。";
     gate.append(p, button("同意の内容を見る", "consent-reopen", function () { show("full"); focusAgree(); }));
     first.parentNode.insertBefore(gate, first);
