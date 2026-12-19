@@ -30,6 +30,18 @@ function load(js) {
   return JSON.parse(JSON.stringify(ctx.__P));
 }
 
+/** 見た目の違い(全角半角・大文字小文字・記号・絵文字・空白・よくある付け足し)を除いた文字列。手直しだけのタイトルを見つけるために使う。 */
+const loose = (t) => String(t).normalize('NFKC').toLowerCase().replace(/[\[(【](?:完|完結|終|end)[\])】]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+/**
+ * 独自タイトル(own)の誤設定の疑いを数える: YouTube の現在のタイトルと同じ、または手直しだけの違い(QUALITY-23D-2B)。
+ * own は期限の対象外なので、API 由来のタイトルに付けると無期限に残る。自動では直さず、件数だけを警告に出す(1件ずつ運営者が確認する)。
+ */
+function countSuspiciousOwn(text, ownTitles) {
+  const got = new Map(ownTitles);
+  return load(text).filter((p) => p.titleOrigin === 'own' && got.has(p.playlistId))
+    .filter((p) => { const y = got.get(p.playlistId); return typeof y === 'string' && (p.title === y || (loose(y) !== '' && loose(p.title) === loose(y))); }).length;
+}
+
 /** 純粋関数。titles = Map(playlistId → 最新タイトル)。{ text, confirmed: [playlistId], stats } を返す。 */
 function applyTitles(text, titles, maxRenames) {
   const before = load(text);
@@ -98,6 +110,8 @@ function main(argv) {
   if (!/^completed/.test(result.run.status || '')) throw new Error('取得が完了していない実行のため反映しません');
 
   const before = fs.readFileSync(dataPath, 'utf8');
+  const own = Array.isArray(got.ownTitles) ? countSuspiciousOwn(before, got.ownTitles) : 0;
+  if (own) console.log(`::warning title=playlist titles::独自タイトル(titleOrigin: "own")のうち ${own}件が、YouTube のタイトルと同じか手直しだけの違いです。運営者が自分で考えたタイトルでなければ、印を外してください。`);
   const r = applyTitles(before, new Map(got.titles), maxRenames);
   // データ → 取得結果の順に書く(途中で失敗しても、反映していないタイトルの取得日は進まない)
   if (r.text !== before) writeAtomic(dataPath, r.text);
@@ -108,7 +122,7 @@ function main(argv) {
   console.log(`::${s.rejected || s.held || s.unwritable ? 'warning' : 'notice'} title=playlist titles::${line}`);
 }
 
-module.exports = { isUsableTitle, titleLiteral, applyTitles };
+module.exports = { countSuspiciousOwn, isUsableTitle, titleLiteral, applyTitles };
 if (require.main === module) {
   try { main(process.argv.slice(2)); }
   catch (e) {

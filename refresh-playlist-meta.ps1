@@ -69,7 +69,7 @@
 .PARAMETER TitlesPath
   指定すると、概要フェーズの応答のタイトルが登録と異なる再生リストについて、最新のタイトルを JSON で書き出します(省略時は書きません)。
   apply-playlist-titles.js の入力にする一時ファイルで、artifact・キャッシュ・サイトには公開しません。取得が完了したときだけ書きます。
-  titleOrigin: "own"(独自タイトル)の登録は含めません。追加の API 呼び出しはありません。
+  titleOrigin: "own"(独自タイトル)の登録は titles に含めず、誤設定の確認用に ownTitles に分けます(登録の書き換えには使いません)。追加の API 呼び出しはありません。
 .PARAMETER PeriodicPlanPath
   指定すると、plan-periodic-refresh.js の計画に従い、変化が無い再生リストの明細も古い順に取り直します
   (通常実行のみ。省略時・計画を読めないときは従来どおり)。通常の明細対象の後に処理し、
@@ -299,6 +299,9 @@ foreach ($e in $entries) {
 $siteTitleIds = New-IdSet
 foreach ($e in $entries) { if ($e.PlaylistId -and $e.TitleSite) { [void]$siteTitleIds.Add($e.PlaylistId) } }
 $newTitles = New-Object System.Collections.ArrayList
+$ownTitleIds = New-IdSet
+foreach ($e in $entries) { if ($e.PlaylistId -and $e.TitleOwn) { [void]$ownTitleIds.Add($e.PlaylistId) } }
+$ownTitles = New-Object System.Collections.ArrayList
 
 # 収録動画がすべて非公開・削除済みなどで、サムネイルをどうやっても取得できない
 # 再生リストがある。毎回取りにいくと無駄なので、一度空振りしたら30日は再試行しない。
@@ -560,6 +563,7 @@ if (-not $ApplyOnly) {
           if ($known.Count -eq 1 -and $known.Contains($it.snippet.title) -and -not $siteTitleIds.Contains($id)) { [void]$report.titleOk.Add($id) }
           else { [void]$newTitles.Add(@($id, $it.snippet.title)) }
         }
+        if (-not $ThumbOnly -and $ownTitleIds.Contains($id) -and $it.snippet -and $it.snippet.title -is [string]) { [void]$ownTitles.Add(@($id, $it.snippet.title)) }
         if ($count -eq 0 -and -not $ThumbOnly) { Add-Issue $id "overview" "zero_count" $null $r.attempts 0 }
       }
     }
@@ -837,7 +841,7 @@ Save-Report $status
 if ($TitlesPath -and -not $ApplyOnly -and -not $ThumbOnly) {
   try {
     $path_ = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($TitlesPath)
-    $obj = [ordered]@{ schemaVersion = 1; startedAt = $report.startedAt; titles = @($newTitles.ToArray()) }
+    $obj = [ordered]@{ schemaVersion = 1; startedAt = $report.startedAt; titles = @($newTitles.ToArray()); ownTitles = @($ownTitles.ToArray()) }
     [System.IO.File]::WriteAllText($path_, ($obj | ConvertTo-Json -Depth 4 -Compress), $utf8NoBom)
     Write-Output "登録と異なるタイトル: $($newTitles.Count) 件"
   } catch { Write-Warning "取得したタイトルを書き出せませんでした($($_.Exception.GetType().Name))。更新処理は続けます。" }

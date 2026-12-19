@@ -14,6 +14,11 @@ on:
         type: string
         required: false
         default: "1.1"
+      max_unknown:
+        description: "取得日時が不明な項目を1回に削除・置き換えする上限件数(既定200)。上限で止まり、取得日時の記録に異常がないと確認できたときだけ上げる"
+        type: string
+        required: false
+        default: "200"
 
 permissions:
   contents: write
@@ -148,23 +153,28 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: node refresh-standalone-meta.js --data data-standalone.js --record data-fetched-s.js --max-units 100 --period-days 21
 
-      # 取得日時の記録(data-fetched.js)の更新と、取得から29日以上たった API 由来の項目の削除(DISCOVER-187F-T)。
+      # 取得日時の記録(data-fetched.js)の更新と、期限の過ぎた API 由来の項目の削除(DISCOVER-187F-T)。
+      # 対象は、取得から29日以上たった項目と、取得日時が不明のまま移行の猶予が終わった項目(QUALITY-23D-2B)。不明が上限を超えたら何も消さずに失敗し、次の検査で止まる。
       # 記録に入るのは「取得に成功した日」だけ(失敗・試行・単なる実行では延びない)。失敗してもデータ更新の commit は止めない(表示側の期限ガードが残る)。
       - name: 取得日時の記録を更新し、29日以上の API 由来の項目を削除
         if: steps.secret.outputs.has_key == 'true' && steps.refresh.outcome == 'success'
         id: record
         continue-on-error: true
+        env:
+          MAX_UNKNOWN_INPUT: ${{ inputs.max_unknown }}
         run: |
           set -euo pipefail
+          max_unknown="${MAX_UNKNOWN_INPUT:-200}"
+          if ! [[ "${max_unknown}" =~ ^[0-9]{1,5}$ ]]; then max_unknown=200; fi
           # 登録と異なるタイトルを最新に合わせる(追加の API なし。独自タイトルは対象外。QUALITY-23D-2A)。失敗しても取得日が進まないだけなので、後の記録・削除は続ける
           node apply-playlist-titles.js --titles "${RUNNER_TEMP}/playlist-titles.json" --result "${RUNNER_TEMP}/playlist-refresh-result.json" --data data-playlists.js || echo "::warning title=playlist titles::タイトルは更新していません(登録データと取得日はそのままです)。"
           # 今回の取得結果を状態に反映してから記録を作る(同じ結果の再処理は無視される。あとの「取得状態を更新」はそのまま)
           node update-playlist-state.js --result "${RUNNER_TEMP}/playlist-refresh-result.json" --state playlist-state-cache.json
           node export-fetch-record.js --state playlist-state-cache.json --data data-playlists.js --prev data-fetched.js --out data-fetched.js
-          node purge-expired-api-data.js --data data-playlists.js --record data-fetched.js --standalone data-standalone.js --standalone-record data-fetched-s.js --apply
+          node purge-expired-api-data.js --data data-playlists.js --record data-fetched.js --standalone data-standalone.js --standalone-record data-fetched-s.js --apply --max-unknown "${max_unknown}"
           if git diff --quiet -- data-fetched.js data-playlists.js data-fetched-s.js data-standalone.js; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
 
-      # 29日以上たった API 由来の項目が公開用データに残っていないことを確認する(DISCOVER-187F-T-1)。残っている(削除処理の失敗など)ときはここで止まり、
+      # 期限の過ぎた API 由来の項目(取得から29日以上・猶予が終わった不明)が公開用データに残っていないことを確認する(DISCOVER-187F-T-1・QUALITY-23D-2B)。残っている(削除処理の失敗など)ときはここで止まり、
       # 派生データの再生成・commit・push・取得状態の保存を行わない(期限切れのデータを含む公開用データを公開しない・成功日時を進めない)。
       - name: 期限切れの API 由来データが残っていないことを確認
         if: steps.secret.outputs.has_key == 'true' && steps.refresh.outcome == 'success'
