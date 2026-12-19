@@ -260,7 +260,7 @@ const withNow = (ctx, ms, expr) => { ctx.__t = ms; return JSON.parse(JSON.string
   check('5b. 取得日時の記録と29日以上の削除は、取得が成功した実行で・派生データの再生成と commit の前に行う', wf.indexOf('取得日時の記録を更新し、29日以上') > wf.indexOf('差分を検査') && wf.indexOf('取得日時の記録を更新し、29日以上') < wf.indexOf('派生データ(トップ・詳細・ランキング・新着)を再生成') && /steps\.refresh\.outcome == 'success'/.test(wf));
   check('5c. 記録・削除の失敗ではデータ更新の commit を止めない(continue-on-error)が、結果表示に出る', /id: record\n\s+continue-on-error: true/.test(wf) && /取得日時の記録=\$\{RECORD\}/.test(wf));
   check('5d. commit に data-fetched.js を含め、記録だけが変わった日も再生成・commit・Pages 要求を行う', /git add data-playlists\.js data-fetched\.js /.test(wf) && (wf.match(/steps\.record\.outputs\.changed == 'true'/g) || []).length >= 3);
-  check('5e. 実行結果の記録(Artifact)は7日(90日→7日。API 由来のデータを30日を超えて残さない)', /retention-days: 7\b/.test(wf) && !/retention-days: 90/.test(wf));
+  check('5e. 実行結果の記録を Artifact に保存しない(API 由来のデータを公開の Actions に残さない。QUALITY-24)', !/upload-artifact|retention-days/.test(wf));
   check('5f. 毎日の取得対象・API 上限・schedule は変えていない', /cron: "0 19 \* \* \*"/.test(wf) && /-MaxUnits 2000/.test(wf));
   check('5j. commit・push に失敗した実行では取得状態のキャッシュを保存しない(公開されていない更新を「取得成功」として残し、期限を延ばさない)', /name: 取得状態のキャッシュを保存\n\s+if: always\(\) && steps\.state\.outcome == 'success' && steps\.commit\.outcome != 'failure'/.test(wf));
   const pr2 = read('plan-periodic-refresh.js');

@@ -660,7 +660,8 @@ if (-not $ApplyOnly) {
         Add-Issue $t.PlaylistId "detail" $r.category $r.status $r.attempts $t.ItemCount
         if ($isPeriodic) { $report.periodic.failedIds++; $report.periodic.notReachedIds-- }
         if ($r.quota) { $quotaStop = $true; $stopReason = "carried_over_quota" }
-        Write-Warning "$($t.PlaylistId) の明細取得に失敗 (HTTP $($r.status))"
+        # 公開の実行ログに残るため、再生リストIDは出さない(件数は最後の「明細フェーズ」「定期詳細再取得」の行)
+        Write-Warning "明細の取得に失敗した再生リストがあります ($($r.category) / HTTP $($r.status))"
         break
       }
       foreach ($item in $r.resp.items) {
@@ -756,7 +757,7 @@ foreach ($m in $objectMatches) {
         }
       } else {
         $am = [regex]::Match($block, 'addedDate:\s*"[^"]*",')
-        if (-not $am.Success) { throw "addedDate が見つかりません: $pid_" }
+        if (-not $am.Success) { throw "addedDate が見つからない登録項目があります。" }
         $at = $am.Index + $am.Length
         $block = $block.Substring(0, $at) + "$nl    updatedDate: `"$($c["date"])`"," + $block.Substring($at)
         $stat.dateAdded++
@@ -811,7 +812,7 @@ if ($newFull -ne $full) {
 $report.countUp = $stat.countUp; $report.countDown = $stat.countDown
 Write-Output ("反映: updatedDate 更新 {0} / 追加 {1}、thumbnailUrl 置換 {2} / 追加 {3}(うち代表動画 {4} / 最新動画への更新 {5})" -f $stat.dateChanged, $stat.dateAdded, $stat.thumbReplaced, $stat.thumbAdded, $stat.thumbFromVideo, $stat.thumbLatest)
 Write-Output ("反映: videoCount 増加 {0} / 減少 {1} / 0本のため保留 {2}" -f $stat.countUp, $stat.countDown, $zeroIds.Count)
-if ($zeroIds.Count -gt 0) { Write-Warning "0本と取得された再生リスト(videoCount は変更していません。要確認): $($zeroIds -join ', ')" }
+if ($zeroIds.Count -gt 0) { Write-Warning "0本と取得された再生リスト(videoCount は変更していません。要確認): $($zeroIds.Count) 件" }
 $report.phase = "done"
 $status = if ($report.records.Count -gt 0) { "completed_with_issues" } else { "completed" }
 Save-Report $status

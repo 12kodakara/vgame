@@ -100,7 +100,7 @@ try {
   check('WF: 復元→取得→commit→状態更新→状態保存の順', stepAt('取得状態のキャッシュを復元') >= 0 && stepAt('取得状態のキャッシュを復元') < stepAt('再生リスト情報を更新') && stepAt('差分があれば commit して push') < stepAt('取得状態を更新') && stepAt('差分取得キャッシュを保存') < stepAt('取得状態を更新') && stepAt('取得状態を更新') < stepAt('取得状態のキャッシュを保存'));
   check('WF: 状態キャッシュは実行ごとの専用キーで、差分取得キャッシュと別', has(restore, 'key: playlist-state-${{ github.run_id }}-${{ github.run_attempt }}') && /restore-keys: playlist-state-$/m.test(restore) && has(restore, 'path: playlist-state-cache.json') && has(save, 'path: playlist-state-cache.json') && has(save, 'steps.state_cache.outputs.cache-primary-key') && !has(restore + save, 'playlist-meta'));
   check('WF: 保存は状態更新が成功したときだけ', has(save, "if: always() && steps.state.outcome == 'success'") && /id: state$/m.test(upd));
-  check('WF: 状態ファイルを commit・artifact の対象にしない', !/playlist-state|playlist-refresh-result/.test(body('差分があれば commit して push') + body('取得結果の記録を保存')));
+  check('WF: 状態ファイルを commit・artifact の対象にしない', !/playlist-state|playlist-refresh-result/.test(body('差分があれば commit して push') + body('取得結果を要約')) && !/upload-artifact/.test(wf));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

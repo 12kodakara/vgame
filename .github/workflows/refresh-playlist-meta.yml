@@ -115,8 +115,8 @@ jobs:
           fi
           unexpected=$(git diff -U0 -- data-playlists.js | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | grep -vE '^[+-][[:space:]]*(updatedDate|thumbnailUrl): "' | grep -vE '^[+-][[:space:]]*videoCount: [0-9]+,?[[:space:]]*$' || true)
           if [ -n "${unexpected}" ]; then
-            echo "::error::videoCount / updatedDate / thumbnailUrl 以外の差分が出たため commit せず元に戻します。"
-            printf '%s\n' "${unexpected}" | head -20
+            # 差分の本文は公開の実行ログに残るため、行数だけを出す
+            echo "::error::videoCount / updatedDate / thumbnailUrl 以外の差分が $(printf '%s\n' "${unexpected}" | wc -l) 行出たため commit せず元に戻します。"
             git checkout -- data-playlists.js
             exit 1
           fi
@@ -236,18 +236,9 @@ jobs:
           path: playlist-state-cache.json
           key: ${{ steps.state_cache.outputs.cache-primary-key }}
 
-      # 取得結果の記録: 件数はジョブサマリーと注釈に、再生リストIDごとの内容は artifact に残す(サイトには公開しない)。
+      # 取得結果は件数だけをジョブサマリーと注釈に出す。再生リストIDごとの内容を含む記録(RUNNER_TEMP)は集計の入力にだけ使い、
+      # artifact には保存しない(公開リポジトリに API 由来の個別データを残さない。QUALITY-24)。
       # commit・キャッシュ保存・Pages のビルドの後に置くため、ここで失敗しても反映済みの更新とキャッシュは変わらない。
-      - name: 取得結果の記録を保存
-        if: always() && steps.secret.outputs.has_key == 'true'
-        id: upload
-        uses: actions/upload-artifact@v7
-        with:
-          name: playlist-refresh-report-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/playlist-refresh-report.json
-          if-no-files-found: warn
-          retention-days: 7
-
       - name: 取得結果を要約
         if: always() && steps.secret.outputs.has_key == 'true'
         id: summary
@@ -277,7 +268,6 @@ jobs:
           $md = @("### 再生リスト取得結果", "", $line, "")
           if ($cats.Count) {
             $md += @("| 段階/分類 | 件数 |", "| --- | ---: |") + @($cats | ForEach-Object { "| $($_.Name) | $($_.Count) |" })
-            $md += @("", "再生リストIDごとの内容は、この実行の Artifacts にある記録(7日保存・ダウンロードには GitHub へのログインが必要)を参照してください。")
           }
           Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $md -Encoding utf8
           $detail = if ($cats.Count) { " | " + (($cats | ForEach-Object { "$($_.Name)=$($_.Count)" }) -join " ") } else { "" }
@@ -294,7 +284,6 @@ jobs:
           CHANGED: ${{ steps.diff.outputs.changed }}
           COMMIT: ${{ steps.commit.outcome }}
           CACHE: ${{ steps.cache_save.outcome }}
-          UPLOAD: ${{ steps.upload.outcome }}
           SUMMARY: ${{ steps.summary.outcome }}
           STATE: ${{ steps.state.outcome }}
           STATE_SAVE: ${{ steps.state_save.outcome }}
@@ -310,8 +299,8 @@ jobs:
             data="未反映"
           fi
           level="notice"
-          if [ "${data}" = "未反映" ] || [ "${UPLOAD}" != "success" ] || [ "${SUMMARY}" != "success" ]; then level="error"; fi
-          line="データ更新=${data} | 取得日時の記録=${RECORD} | 単発実況の取り直し=${STANDALONE} | 期限切れの検査=${EXPIRY} | キャッシュ保存ステップ=${CACHE} | 記録のアップロード=${UPLOAD} | 記録の確認=${SUMMARY} | 取得状態の更新=${STATE} | 取得状態の保存=${STATE_SAVE}"
+          if [ "${data}" = "未反映" ] || [ "${SUMMARY}" != "success" ]; then level="error"; fi
+          line="データ更新=${data} | 取得日時の記録=${RECORD} | 単発実況の取り直し=${STANDALONE} | 期限切れの検査=${EXPIRY} | キャッシュ保存ステップ=${CACHE} | 取得結果の要約=${SUMMARY} | 取得状態の更新=${STATE} | 取得状態の保存=${STATE_SAVE}"
           if [ "${level}" = "notice" ] && { [ "${STATE}" != "success" ] || [ "${STATE_SAVE}" != "success" ] || [ "${RECORD}" = "failure" ] || [ "${STANDALONE}" = "failure" ]; }; then level="warning"; fi
           if [ "${EXPIRY}" = "failure" ]; then level="error"; fi
           echo "::${level} title=playlist refresh result::${line}"

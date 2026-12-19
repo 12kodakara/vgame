@@ -131,7 +131,7 @@ try {
   Write-Output "2. 0本と本数フィールドの異常"
   $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 0) }
   $r = Invoke-Refresh $c "zero"
-  Check "2a. 正常取得の0本は既存値を保持し、IDを警告に出す" (((Counts $r.text) -eq "5") -and $r.out -match "0本と取得された再生リスト.*PLa" -and $r.out -match "0本のため保留 1") $r.out
+  Check "2a. 正常取得の0本は既存値を保持し、警告は件数だけ(IDを出さない)" (((Counts $r.text) -eq "5") -and ($r.out -match "0本と取得された再生リスト.*: 1 件" -and $r.out -cnotmatch "PLa") -and $r.out -match "0本のため保留 1") $r.out
   $bad = [ordered]@{ "itemCount欠落" = ',"contentDetails":{}'; "contentDetails欠落" = ''; "null" = (New-Detail 'null'); "負数" = (New-Detail -3); "文字列" = (New-Detail '"22"'); "小数" = (New-Detail 2.5); "真偽値" = (New-Detail 'true') }
   foreach ($k in $bad.Keys) {
     $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = $bad[$k] }
@@ -254,6 +254,7 @@ try {
   $c = New-Case @((Entry "a" "PLa" 5), (Entry "a2" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 0) }
   $r = Invoke-Reported $c "rep-zero"; $x = Rec $r "PLa"
   Check "6f. 0本: held_zero・取得0・既存5を保持・同一IDは1件に整理" (($r.text -ceq $c.before -or (Counts $r.text) -eq "5,5") -and $x.Count -eq 1 -and $x[0].finalResult -eq "held_zero" -and $x[0].fetchedVideoCount -eq 0 -and $x[0].existingVideoCount -eq 5 -and $x[0].existingValueKept -and $r.report.summary.zeroCountIds -eq 1 -and $r.report.summary.registeredEntries -eq 2 -and $r.report.summary.uniquePlaylistIds -eq 1 -and $r.report.summary.overview.succeededIds -eq 1) $r.raw
+  Check "6f2. 0本: 出力は件数だけ(再生リストIDを出さない)" ($r.out -match "要確認\): 1 件" -and $r.out -cnotmatch "PLa") $r.out
 
   foreach ($s_ in @(@{ n = "network"; q = @("network", "network", "network"); cat = "network_error"; http = $null; att = 3; why = "overview_failed" }, @{ n = "timeout"; q = @("timeout", "timeout", "timeout"); cat = "timeout"; http = $null; att = 3; why = "overview_failed" }, @{ n = "api404"; q = @(404); cat = "api_error"; http = 404; att = 1; why = "overview_failed" }, @{ n = "api503"; q = @(503, 503, 503); cat = "api_error"; http = 503; att = 3; why = "overview_failed" }, @{ n = "quota"; q = @("quota"); cat = "quota_exceeded"; http = 403; att = 1; why = "overview_quota" })) {
     $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
@@ -279,6 +280,7 @@ try {
   $global:RM.errors["PLb"] = [System.Collections.ArrayList]@(500, 500, 500)
   $r = Invoke-Reported $c "rep-detail-fail"; $x = Rec $r "PLb"
   Check "6j. 明細失敗: failed・次回再試行・取得9は未反映。成功分は更新" ((Counts $r.text) -eq "22,5" -and (Cats $x[0]) -eq "detail/api_error" -and $x[0].finalResult -eq "failed" -and $x[0].retryNextRun -and $x[0].fetchedVideoCount -eq 9 -and $x[0].existingValueKept -and $r.report.summary.detail.succeededIds -eq 1 -and $r.report.summary.detail.failedIds -eq 1 -and $r.report.summary.detail.deferredIds -eq 0 -and (Rec $r "PLa").Count -eq 0) $r.raw
+  Check "6j2. 明細失敗: 出力に再生リストIDを出さず、分類と件数が分かる" ($r.out -match "明細の取得に失敗した再生リストがあります \(api_error / HTTP 500\)" -and $r.out -match "失敗 1 件" -and $r.out -cnotmatch "PLa|PLb") $r.out
 
   $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 5)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 9) }
   $global:RM.errors["PLa"] = [System.Collections.ArrayList]@("quota"); $global:RM.errors["PLb"] = [System.Collections.ArrayList]@("quota")
@@ -316,6 +318,7 @@ try {
   $c = New-Case @($broken); Reset-Mock @{ PLa = (New-Detail 22) }
   $r = Invoke-Reported $c "rep-crash-apply"; $s = $r.report.summary
   Check "6r. 反映中の異常終了: aborted(apply)・データ不変" ($r.err -and ($r.text -ceq $c.before) -and $r.report.run.status -eq "aborted" -and $r.report.run.phase -eq "apply" -and -not $r.report.run.dataWritten -and $s.overview.succeededIds -eq 1) "$($r.err) $($r.raw)"
+  Check "6r2. 反映中の異常終了: 例外に再生リストIDを出さない" ("$($r.err)" -match "addedDate が見つからない" -and "$($r.err) $($r.out)" -cnotmatch "PLa") "$($r.err)"
   $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{}
   $r = Invoke-Reported $c "rep-nokey" @{ ApiKey = "" }
   Check "6s. APIキーなし: aborted(missing_api_key)・API 0回" ($r.err -and $r.report.run.abortReason -eq "missing_api_key" -and $r.calls.Count -eq 0) "$($r.err) $($r.raw)"
@@ -363,12 +366,14 @@ try {
   $steps = @{}; $order = @()
   foreach ($part in ($wf -split "(?m)^      - name: " | Select-Object -Skip 1)) { $name = ($part -split "`n")[0].Trim(); $steps[$name] = ($part -replace "(?m)^\s*#.*$", ""); $order += $name }
   function At([string]$name) { return [array]::IndexOf($order, $name) }
-  $save = $steps["差分取得キャッシュを保存"]; $restore = $steps["差分取得キャッシュを復元"]; $up = $steps["取得結果の記録を保存"]; $res = $steps["データ更新と記録保存の結果を表示"]
-  Check "7d. キャッシュ保存は commit の後・記録の保存と要約より前" ((At "差分があれば commit して push") -ge 0 -and (At "差分取得キャッシュを保存") -gt (At "差分があれば commit して push") -and (At "取得結果の記録を保存") -gt (At "差分取得キャッシュを保存") -and (At "取得結果を要約") -gt (At "取得結果の記録を保存")) ($order -join " / ")
+  $save = $steps["差分取得キャッシュを保存"]; $restore = $steps["差分取得キャッシュを復元"]; $sum = $steps["取得結果を要約"]; $res = $steps["データ更新と記録保存の結果を表示"]
+  Check "7d. キャッシュ保存は commit の後・取得結果の要約より前" ((At "差分があれば commit して push") -ge 0 -and (At "差分取得キャッシュを保存") -gt (At "差分があれば commit して push") -and (At "取得結果を要約") -gt (At "差分取得キャッシュを保存")) ($order -join " / ")
   Check "7e. キャッシュは前の手順がすべて成功したときだけ保存(always を使わない)" ($save -match "if: success\(\) && steps\.secret\.outputs\.has_key == 'true'" -and $save -notmatch "always\(\)|failure\(\)" -and $save -match "actions/cache/save@v5" -and $save -match "steps\.cache\.outputs\.cache-primary-key" -and $wf -notmatch "uses: actions/cache@")
   Check "7f. 復元キーは実行ID+再実行番号、同じ接頭辞で過去分を復元" ($restore -match "actions/cache/restore@v5" -and $restore -match 'key: playlist-meta-cache-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}' -and $restore -match "restore-keys: playlist-meta-cache-")
-  Check "7g. 記録は7日(30日を超えて API 由来のデータを残さない。DISCOVER-187F-T)・実行ID+再実行番号の名前・失敗時も保存" ($up -match "if: always\(\)" -and $up -match "retention-days: 7\b" -and $up -notmatch "retention-days: 90" -and $up -match 'name: playlist-refresh-report-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}' -and $up -match 'path: \$\{\{ runner\.temp \}\}/playlist-refresh-report\.json')
-  Check "7h. 失敗を隠す設定は「取得日時の記録」「単発実況の取り直し」の2か所だけ(失敗は結果の表示に出す。期限切れの検査は失敗を隠さない)で、結果の区別を表示する" (([regex]::Matches($wf, "continue-on-error")).Count -eq 2 -and $steps["取得日時の記録を更新し、29日以上の API 由来の項目を削除"] -match "continue-on-error: true" -and $steps["単発実況の動画を取り直す"] -match "continue-on-error: true" -and $steps["期限切れの API 由来データが残っていないことを確認"] -notmatch "continue-on-error" -and $res -match "steps\.record\.outcome" -and $res -match "steps\.expiry_check\.outcome" -and (At "データ更新と記録保存の結果を表示") -eq ($order.Count - 1) -and $res -match "steps\.upload\.outcome" -and $res -match "steps\.commit\.outcome")
+  Check "7g. 記録を artifact に保存しない・要約は件数だけ(公開リポジトリに API 由来の個別データを残さない。QUALITY-24)・失敗時も要約する" ($wf -notmatch "upload-artifact|playlist-refresh-report-" -and $sum -match "if: always\(\)" -and $sum -match 'playlist-refresh-report\.json' -and $sum -notmatch "playlistId|VideoCount\b|Artifacts")
+  Check "7j. 想定外の差分は行数だけを出す(差分の本文をログに出さない)" ($steps["差分を検査"] -match 'wc -l' -and $steps["差分を検査"] -notmatch 'unexpected\}" \| head')
+  Check "7k. API 使用量の表記「API N unit」・workflow 名を維持(DISCOVER の集計が使う)" ($wf -match "(?m)^name: playlist metadata refresh$" -and $sum -match 'API \$\(\$s\.apiUnits\)unit')
+  Check "7h. 失敗を隠す設定は「取得日時の記録」「単発実況の取り直し」の2か所だけ(失敗は結果の表示に出す。期限切れの検査は失敗を隠さない)で、結果の区別を表示する" (([regex]::Matches($wf, "continue-on-error")).Count -eq 2 -and $steps["取得日時の記録を更新し、29日以上の API 由来の項目を削除"] -match "continue-on-error: true" -and $steps["単発実況の動画を取り直す"] -match "continue-on-error: true" -and $steps["期限切れの API 由来データが残っていないことを確認"] -notmatch "continue-on-error" -and $res -match "steps\.record\.outcome" -and $res -match "steps\.expiry_check\.outcome" -and (At "データ更新と記録保存の結果を表示") -eq ($order.Count - 1) -and $res -match "steps\.summary\.outcome" -and $wf -notmatch "steps\.upload\." -and $res -match "steps\.commit\.outcome")
   Check "7i. 実行時刻・権限は従来のまま、commit と再生成は差分があるときだけ" ($wf -match 'cron: "0 19 \* \* \*"' -and $wf -match "permissions:\n  contents: write\n  pages: write\n\n" -and $steps["差分があれば commit して push"] -match "if: steps\.expiry_check\.outcome != 'failure' && \(steps\.diff\.outputs\.changed == 'true' \|\| steps\.record\.outputs\.changed == 'true'\)" -and $steps["GitHub Pages のビルドを要求"] -match "if: steps\.diff\.outputs\.changed == 'true' \|\| steps\.record\.outputs\.changed == 'true'" -and $steps["差分があれば commit して push"] -notmatch "report")
 
   Write-Output "8. 取得状態の入力(-ResultPath)"
