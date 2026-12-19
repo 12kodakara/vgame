@@ -92,7 +92,7 @@ const mkResult = (startedAt, titleOk, extra) => Object.assign({ schemaVersion: 1
   } else check('5. common.js を読み込めた', false, 'stripExpiredApiFields なし');
 }
 
-// ---- 6. 配線: refresh は状態更新→記録→削除→検査の順(既存)で、タイトルは書き換えない ----
+// ---- 6. 配線: refresh 自身はタイトルを書き換えない(反映は apply-playlist-titles.js。test-apply-playlist-titles.js で確認) ----
 {
   const ps = fs.readFileSync(path.join(root, 'refresh-playlist-meta.ps1'), 'utf8');
   check('6a. refresh は titleOk を結果に書き、タイトルを書き換える処理を持たない', /titleOk = \[string\[\]\]@\(\$report\.titleOk\)/.test(ps) && !/title:\s*`"|-replace[^\n]*title:/.test(ps.replace(/#[^\n]*/g, '')));

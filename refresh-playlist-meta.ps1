@@ -66,6 +66,10 @@
 .PARAMETER ResultPath
   指定すると、再生リストIDごとの今回の取得結果(取得状態の更新用・成功分を含む)を JSON で書き出します(省略時は書きません)。
   update-playlist-state.js の入力にする一時ファイルで、artifact やサイトには公開しません。追加の API 呼び出しはありません。
+.PARAMETER TitlesPath
+  指定すると、概要フェーズの応答のタイトルが登録と異なる再生リストについて、最新のタイトルを JSON で書き出します(省略時は書きません)。
+  apply-playlist-titles.js の入力にする一時ファイルで、artifact・キャッシュ・サイトには公開しません。取得が完了したときだけ書きます。
+  titleOrigin: "own"(独自タイトル)の登録は含めません。追加の API 呼び出しはありません。
 .PARAMETER PeriodicPlanPath
   指定すると、plan-periodic-refresh.js の計画に従い、変化が無い再生リストの明細も古い順に取り直します
   (通常実行のみ。省略時・計画を読めないときは従来どおり)。通常の明細対象の後に処理し、
@@ -101,6 +105,7 @@ param(
   [switch]$ThumbOnly,
   [string]$ReportPath,
   [string]$ResultPath,
+  [string]$TitlesPath,
   [string]$PeriodicPlanPath,
   [int]$PeriodicMaxUnits = 900,
   [int]$PeriodicReserveUnits = 300,
@@ -255,8 +260,12 @@ Write-Output "検出したプレイリスト件数: $($objectMatches.Count)"
 $report.entries = $objectMatches.Count
 
 function Get-Field([string]$block, [string]$name) {
-  $m = [regex]::Match($block, "(?m)^\s*$($name):\s*`"([^`"]*)`"")
-  if ($m.Success) { return $m.Groups[1].Value } else { return $null }
+  $m = [regex]::Match($block, "(?m)^\s*$($name):\s*`"((?:[^`"\\]|\\.)*)`"")
+  if (-not $m.Success) { return $null }
+  $v = $m.Groups[1].Value
+  # \" や \u007b などのエスケープを元の文字に戻す(戻さないと、引用符を含むタイトルが API の値と一致しない)
+  if ($v.Contains('\')) { try { return [string](ConvertFrom-Json ('{"v":"' + $v + '"}')).v } catch { return $v } }
+  return $v
 }
 
 $entries = foreach ($m in $objectMatches) {
@@ -267,6 +276,7 @@ $entries = foreach ($m in $objectMatches) {
     ThumbnailUrl = Get-Field $m.Value "thumbnailUrl"
     Title        = Get-Field $m.Value "title"
     TitleOwn     = ((Get-Field $m.Value "titleOrigin") -eq "own")
+    TitleSite    = ((Get-Field $m.Value "titleOrigin") -eq "site")
     VideoCount   = if ($vc.Success) { [int]$vc.Groups[1].Value } else { -1 }
   }
 }
@@ -277,14 +287,18 @@ foreach ($e in $entries) {
 }
 
 # 再生リストタイトルの取得確認(DISCOVER-187F-U): 概要フェーズの応答(snippet.title)が登録タイトルと一致したときだけ、
-# そのタイトルを「YouTube から取得して確認できた」と記録する。登録データのタイトルは書き換えない(独自タイトルを上書きしない)。
-# titleOrigin: "own" の登録(運営者が明示した独自タイトル)は対象外。API の値そのものは保存・出力しない。
+# そのタイトルを「YouTube から取得して確認できた」と記録する。このスクリプトは登録データのタイトルを書き換えない。
+# 一致しないものは $newTitles に集めて -TitlesPath に書き、apply-playlist-titles.js が反映してから取得日を進める(QUALITY-23D-2A)。
+# titleOrigin: "own" の登録(運営者が明示した独自タイトル)は対象外。API の値そのものは記録・ログに出さない。
 $registeredTitles = New-Object 'System.Collections.Generic.Dictionary[string,object]' ([System.StringComparer]::Ordinal)
 foreach ($e in $entries) {
   if (-not $e.PlaylistId -or $e.TitleOwn -or -not $e.Title) { continue }
   if (-not $registeredTitles.ContainsKey($e.PlaylistId)) { $registeredTitles[$e.PlaylistId] = (New-IdSet) }
   [void]$registeredTitles[$e.PlaylistId].Add([string]$e.Title)
 }
+$siteTitleIds = New-IdSet
+foreach ($e in $entries) { if ($e.PlaylistId -and $e.TitleSite) { [void]$siteTitleIds.Add($e.PlaylistId) } }
+$newTitles = New-Object System.Collections.ArrayList
 
 # 収録動画がすべて非公開・削除済みなどで、サムネイルをどうやっても取得できない
 # 再生リストがある。毎回取りにいくと無駄なので、一度空振りしたら30日は再試行しない。
@@ -541,7 +555,11 @@ if (-not $ApplyOnly) {
         [void]$report.overviewOk.Add($id)
         $report.okCounts[$id] = $count
         $known = $null
-        if (-not $ThumbOnly -and $registeredTitles.TryGetValue($id, [ref]$known) -and $it.snippet -and $known.Contains([string]$it.snippet.title)) { [void]$report.titleOk.Add($id) }
+        if (-not $ThumbOnly -and $registeredTitles.TryGetValue($id, [ref]$known) -and $it.snippet -and $it.snippet.title -is [string]) {
+          # 同じ再生リストの登録がすべて応答と同じタイトルで、サイトの表記("site")でもないときだけ確認済みにする
+          if ($known.Count -eq 1 -and $known.Contains($it.snippet.title) -and -not $siteTitleIds.Contains($id)) { [void]$report.titleOk.Add($id) }
+          else { [void]$newTitles.Add(@($id, $it.snippet.title)) }
+        }
         if ($count -eq 0 -and -not $ThumbOnly) { Add-Issue $id "overview" "zero_count" $null $r.attempts 0 }
       }
     }
@@ -816,6 +834,14 @@ if ($zeroIds.Count -gt 0) { Write-Warning "0本と取得された再生リスト
 $report.phase = "done"
 $status = if ($report.records.Count -gt 0) { "completed_with_issues" } else { "completed" }
 Save-Report $status
+if ($TitlesPath -and -not $ApplyOnly -and -not $ThumbOnly) {
+  try {
+    $path_ = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($TitlesPath)
+    $obj = [ordered]@{ schemaVersion = 1; startedAt = $report.startedAt; titles = @($newTitles.ToArray()) }
+    [System.IO.File]::WriteAllText($path_, ($obj | ConvertTo-Json -Depth 4 -Compress), $utf8NoBom)
+    Write-Output "登録と異なるタイトル: $($newTitles.Count) 件"
+  } catch { Write-Warning "取得したタイトルを書き出せませんでした($($_.Exception.GetType().Name))。更新処理は続けます。" }
+}
 if ($ReportPath) {
   if ($report.writeFailed) { Write-Warning "取得結果の記録に失敗しました。" }
   else { Write-Output "取得結果の記録: $status / 記録した再生リスト $($report.records.Count) 件" }

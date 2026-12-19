@@ -408,6 +408,24 @@ try {
   $o = Get-Content -Raw -Encoding UTF8 $res | ConvertFrom-Json
   Check "8g. 応答にタイトルが無ければ確認しない(titleOk は空)" (@($o.titleOk).Count -eq 0)
 
+  Write-Output "8k. 登録と異なるタイトルの受け渡し(-TitlesPath。QUALITY-23D-2A)"
+  $q = (Entry "q" "PLq" 3).Replace('title: "title q"', 'title: "\"夜\"シリーズ \u007bA\u007d"')
+  $site = (Entry "s" "PLs" 3).Replace("    streamer:", "    titleOrigin: `"site`",`r`n    streamer:")
+  $c = New-Case @((Entry "a" "PLa" 3), (Entry "b" "PLb" 3), $own, $q, $site, (Entry "n" "PLn" 3), (Entry "m" "PLm" 3))
+  Reset-Mock @{ PLa = (New-Detail 3); PLb = (New-Detail 3); PLz = (New-Detail 3); PLq = (New-Detail 3); PLs = (New-Detail 3); PLn = (New-Detail 3) }
+  $global:RM.titles = @{ PLa = "title a"; PLb = "新しい題名"; PLz = "API の題名"; PLq = '\"夜\"シリーズ {A}'; PLs = "元の題名" }
+  $res = Join-Path (Split-Path $c.data -Parent) "result.json"; $tp = Join-Path (Split-Path $c.data -Parent) "titles.json"
+  $r = Invoke-Refresh $c "titles" @{ ResultPath = $res; TitlesPath = $tp }
+  $raw = [IO.File]::ReadAllText($res); $o = $raw | ConvertFrom-Json; $t = [IO.File]::ReadAllText($tp) | ConvertFrom-Json
+  $map = @{}; foreach ($p in $t.titles) { $map[$p[0]] = $p[1] }
+  Check "8k. 引用符・波かっこを含むタイトルも一致と判定する" ((@($o.titleOk | Sort-Object) -join ",") -eq "PLa,PLq") ($o.titleOk -join ",")
+  Check "8l. 受け渡すのは不一致とサイト表記だけ(一致・独自・タイトルなし・応答なしは含めない)" ($map.Count -eq 2 -and $map["PLb"] -ceq "新しい題名" -and $map["PLs"] -ceq "元の題名" -and $t.startedAt -eq $o.run.startedAt) (($map.Keys | Sort-Object) -join ",")
+  Check "8m. 登録データは変えず、ログ・取得結果にタイトルとIDを出さない" ($r.text -ceq $c.before -and $r.out -notmatch "題名|シリーズ|PL[abqs]" -and $raw -notmatch "題名|シリーズ" -and $r.out -match "登録と異なるタイトル: 2 件") $r.out
+  Check "8n. 追加の API 呼び出しはない(概要の1回だけ)" ($r.calls.Count -eq 1) ($r.calls -join "|")
+  Remove-Item $tp; $global:RM.errors["playlists"] = [System.Collections.ArrayList]@("quota")
+  $r = Invoke-Refresh $c "titles-quota" @{ ResultPath = $res; TitlesPath = $tp }
+  Check "8o. 取得に失敗した実行ではタイトルを書き出さない" ($r.err -and -not (Test-Path $tp))
+
   Write-Output "8h. 差分取得キャッシュの期限管理(DISCOVER-187F-U)"
   $c = New-Case @((Entry "a" "PLa" 22), (Entry "b" "PLb" 22), (Entry "c" "PLc" 22)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 22); PLc = (New-Detail 22) }
   $yest = (Get-Date).AddDays(-1).ToString("yyyy-MM-dd")

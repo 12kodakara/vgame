@@ -96,7 +96,7 @@ jobs:
         shell: pwsh
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: ./refresh-playlist-meta.ps1 -MaxUnits 2000 -ReportPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-report.json") -CommitSha (git rev-parse HEAD) -ResultPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-result.json") -PeriodicPlanPath (Join-Path $env:RUNNER_TEMP "periodic-plan.json") -PeriodicMaxUnits 900 -PeriodicReserveUnits 300
+        run: ./refresh-playlist-meta.ps1 -MaxUnits 2000 -ReportPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-report.json") -CommitSha (git rev-parse HEAD) -ResultPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-result.json") -TitlesPath (Join-Path $env:RUNNER_TEMP "playlist-titles.json") -PeriodicPlanPath (Join-Path $env:RUNNER_TEMP "periodic-plan.json") -PeriodicMaxUnits 900 -PeriodicReserveUnits 300
 
       - name: 差分を検査
         if: steps.secret.outputs.has_key == 'true'
@@ -156,6 +156,8 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
+          # 登録と異なるタイトルを最新に合わせる(追加の API なし。独自タイトルは対象外。QUALITY-23D-2A)。失敗しても取得日が進まないだけなので、後の記録・削除は続ける
+          node apply-playlist-titles.js --titles "${RUNNER_TEMP}/playlist-titles.json" --result "${RUNNER_TEMP}/playlist-refresh-result.json" --data data-playlists.js || echo "::warning title=playlist titles::タイトルは更新していません(登録データと取得日はそのままです)。"
           # 今回の取得結果を状態に反映してから記録を作る(同じ結果の再処理は無視される。あとの「取得状態を更新」はそのまま)
           node update-playlist-state.js --result "${RUNNER_TEMP}/playlist-refresh-result.json" --state playlist-state-cache.json
           node export-fetch-record.js --state playlist-state-cache.json --data data-playlists.js --prev data-fetched.js --out data-fetched.js
@@ -193,7 +195,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data-playlists.js data-fetched.js data-standalone.js data-fetched-s.js data-home.js data-new.js data-genres.js data
           git commit -m "data: refresh playlist metadata" \
-            -m "GitHub Actions (${{ github.workflow }} #${{ github.run_number }}) による自動更新。videoCount ${{ steps.diff.outputs.counts }} 行 / updatedDate ${{ steps.diff.outputs.dates }} 行 / thumbnailUrl ${{ steps.diff.outputs.thumbs }} 行。変更したのはこの3項目と、それに伴う派生データ(data-home.js / data-new.js / data/)のみ。"
+            -m "GitHub Actions (${{ github.workflow }} #${{ github.run_number }}) による自動更新。videoCount ${{ steps.diff.outputs.counts }} 行 / updatedDate ${{ steps.diff.outputs.dates }} 行 / thumbnailUrl ${{ steps.diff.outputs.thumbs }} 行。変更したのはこの3項目と再生リストのタイトル・期限切れの項目・取得日の記録、それに伴う派生データ(data-home.js / data-new.js / data/)のみ。"
           git push origin HEAD:main
 
       # ここまでのステップがすべて成功したときだけ保存する(取得の中断・差分検査や push の失敗では保存しない)。
