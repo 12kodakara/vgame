@@ -90,8 +90,23 @@ function getAllStandalone() {
   if (typeof STANDALONE_PLAYS === "undefined") return [];
   if (_stSrc === STANDALONE_PLAYS && _stOut) return _stOut;
   _stSrc = STANDALONE_PLAYS;
-  _stOut = guardStandaloneEntries(STANDALONE_PLAYS, Date.now());
+  _stOut = resolveStandaloneTitles(guardStandaloneEntries(STANDALONE_PLAYS, Date.now()));
   return _stOut;
+}
+/**
+ * 登録名がサイトの表記(「ゲーム名 実況」)の単発実況(single)は、動画のタイトルを見出しに使う(QUALITY-23D-5B)。
+ * 期限の判定(guardStandaloneEntries)の後に当てるので、期限切れの動画タイトルは使われず、見出しもサイトの表記に戻る。
+ * 動画タイトルは登録名として保存しない(保存すると期限の管理から外れる)。ほかの登録名は変えない。
+ */
+function resolveStandaloneTitles(list) {
+  let changed = false;
+  const out = list.map((e) => {
+    const video = e.format === "single" && e.title === e.game + " 実況" ? (e.videos || [])[0] : null;
+    if (!video || !video.title || video.title === e.title) return e;
+    changed = true;
+    return Object.assign({}, e, { title: video.title });
+  });
+  return changed ? out : list;
 }
 function standaloneVideoId(url) {
   const m = /[?&]v=([\w-]{11})(?:[&#]|$)/.exec(String(url || ""));
@@ -880,6 +895,11 @@ function normalizeNameCached(str) {
   return v;
 }
 
+/** 単発実況の収録動画のタイトルをつないだ文字列(検索用。期限切れのものはサイトの表記に置き換わっている)。 */
+function standaloneVideoTitles(item) {
+  return (item.videos || []).map((v) => (v && v.title) || "").join(" ");
+}
+
 function searchScore(item, rawQuery) {
   const q = normalizeSearchText(rawQuery);
   if (!q) return 0;
@@ -898,6 +918,12 @@ function searchScore(item, rawQuery) {
     const s = streamerByName[item.streamer];
     const hay = [game, title, streamer, normalizeSearchText(s && s.group)].join(" ");
     if (matchesAllTokens(hay, tokens)) return 50;
+  }
+  // 単発実況は、収録動画のタイトル(期限内のものだけが残っている)も対象にする。登録名などでの一致より下に置く
+  if (item.sourceType === "standalone" && (item.videos || []).length) {
+    const s = streamerByName[item.streamer];
+    const hay = [game, title, streamer, normalizeSearchText(s && s.group), normalizeSearchText(standaloneVideoTitles(item))].join(" ");
+    if (matchesAllTokens(hay, tokens)) return 40;
   }
   return 0;
 }

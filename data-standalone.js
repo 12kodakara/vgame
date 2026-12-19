@@ -9,6 +9,9 @@
  *   mixed-playlist : 「その他」等の雑多な再生リストに混在
  *
  * 必須: id, title, streamer, game, genre, format
+ * title(登録名)はサイトの表記で書く: single は「ゲーム名 実況」、multi は「ゲーム名 配信まとめ」。
+ * 動画のタイトルは videos の title だけに書き、登録名に写さない(登録名は期限の管理の対象外のため。validate-data.ps1 がエラーにする)。
+ * single の登録名が「ゲーム名 実況」のときは、画面の見出しに期限内の動画タイトルを自動で使う。
  * single/multi は videos に動画URLを登録します。
  * mixed-playlist は mixedPlaylistUrl と videos の両方を持てます。
  * 実在確認できたURLだけを登録してください。
@@ -26,7 +29,7 @@ const STANDALONE_PLAYS = [
   // 登録例(URLは例なのでコメントのまま使用してください)
   // {
   //   id: "single-001",
-  //   title: "ゲーム名 単発実況",
+  //   title: "ゲーム名 実況",
   //   streamer: "実況者名",
   //   game: "ゲーム名",
   //   genre: "other",
@@ -156,7 +159,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-010",
-    title: "【夜勤清掃】ホラゲやる。",
+    title: "夜勤清掃 実況",
     streamer: "戌神ころね",
     game: "夜勤清掃",
     genre: "horror",
@@ -195,7 +198,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-013",
-    title: "【心霊物件】大丈夫なので大丈夫です",
+    title: "心霊物件 実況",
     streamer: "月ノ美兎",
     game: "心霊物件",
     genre: "horror",
@@ -261,7 +264,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-018",
-    title: "【Forza Horizon 6】ころねとドライブしよ～～～🚙=3",
+    title: "Forza Horizon 6 実況",
     streamer: "戌神ころね",
     game: "Forza Horizon 6",
     genre: "racing",
@@ -274,7 +277,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-019",
-    title: "【リズム天国ミラクルスターズ】遊ぶ【新作/発売したばかり/新しいゲーム】",
+    title: "リズム天国 ミラクルスターズ 実況",
     streamer: "戌神ころね",
     game: "リズム天国 ミラクルスターズ",
     genre: "other",
@@ -398,7 +401,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-028",
-    title: "#1【バイオハザード HDリマスター】やるです。",
+    title: "バイオハザード HDリマスター 配信まとめ",
     streamer: "戌神ころね",
     game: "バイオハザード HDリマスター",
     genre: "horror",
@@ -412,7 +415,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-029",
-    title: "【利用規約に同意したい】ころねの復帰に同意して♡",
+    title: "利用規約に同意したい 配信まとめ",
     streamer: "戌神ころね",
     game: "利用規約に同意したい",
     genre: "action",
@@ -1751,7 +1754,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-127",
-    title: "Finding my way with Uki!【WE WERE HERE FOREVER】",
+    title: "We Were Here Forever 実況",
     streamer: "Vantacrow Bringer",
     game: "We Were Here Forever",
     genre: "puzzle",
@@ -1764,7 +1767,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-128",
-    title: "【WE WERE HERE FOREVER】psycrow is back, but we're trapped 🐦‍⬛💜",
+    title: "We Were Here Forever 実況",
     streamer: "Uki Violeta",
     game: "We Were Here Forever",
     genre: "puzzle",
@@ -1777,7 +1780,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-129",
-    title: "【DETROIT: BECOME HUMAN】67 STAB WOUNDS WITH @holoen_ceciliaimmergreen",
+    title: "Detroit: Become Human 実況",
     streamer: "Koseki Bijou",
     game: "Detroit: Become Human",
     genre: "other",
@@ -1790,7 +1793,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-130",
-    title: "Chopcon takes on PUBG. WINNER WINNER CHICKEN DINNER TIME |  [PUBG: BATTLEGROUNDS]",
+    title: "PUBG: BATTLEGROUNDS 実況",
     streamer: "Ryoma Barrenwort",
     game: "PUBG: BATTLEGROUNDS",
     genre: "fps",
@@ -1829,7 +1832,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-133",
-    title: "【LEAGUE OF LEGENDS】WITH MORI CALLIOPE!! (REAL)(NOTCLICKBAIT) + ANNOUNCEMENT",
+    title: "League of Legends 実況",
     streamer: "Gigi Murin",
     game: "League of Legends",
     genre: "other",
@@ -1842,7 +1845,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-134",
-    title: "Camping with KRISISIS!【SONS OF THE FOREST】",
+    title: "Sons of the Forest 実況",
     streamer: "Vantacrow Bringer",
     game: "Sons of the Forest",
     genre: "sandbox",
@@ -1894,7 +1897,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-138",
-    title: "【FINAL FANTASY XIV】LEEEEEEEEETS GO FISHINGGGGGG #ad",
+    title: "FINAL FANTASY XIV 実況",
     streamer: "Gigi Murin",
     game: "FINAL FANTASY XIV",
     genre: "rpg",
@@ -1907,7 +1910,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-139",
-    title: "【VAMPIRE SURVIVORS】6 LIVES SHOULD BE ENOUGH, RIGHT?",
+    title: "Vampire Survivors 実況",
     streamer: "Raora Panthera",
     game: "Vampire Survivors",
     genre: "action",
@@ -1920,7 +1923,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-140",
-    title: "【AMONG US】TAG COLLAB YEY",
+    title: "Among Us 実況",
     streamer: "Millie Parfait",
     game: "Among Us",
     genre: "other",
@@ -1933,7 +1936,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-141",
-    title: "【UNO】dos, tres",
+    title: "UNO 実況",
     streamer: "Vestia Zeta",
     game: "UNO",
     genre: "other",
@@ -1959,7 +1962,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-143",
-    title: "【MINECRAFT】I'M NOT SCARED! TEST OF COURAGE 2026! #マイクラ肝試し2026",
+    title: "Minecraft 実況",
     streamer: "Gigi Murin",
     game: "Minecraft",
     genre: "sandbox",
@@ -1985,7 +1988,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-145",
-    title: "【REPO】 Experiencing the new game updates! [Collab] Ft. Elira, Millie, Uki, Wilson & Zeal",
+    title: "R.E.P.O. 実況",
     streamer: "Finana Ryugu",
     game: "R.E.P.O.",
     genre: "horror",
@@ -1998,7 +2001,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-146",
-    title: "【R.E.P.O.】no ramen for us 😔",
+    title: "R.E.P.O. 実況",
     streamer: "Uki Violeta",
     game: "R.E.P.O.",
     genre: "horror",
@@ -2024,7 +2027,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-148",
-    title: "【R.E.P.O.】NO RAMEN SO WE JUST STEAL STUFF",
+    title: "R.E.P.O. 実況",
     streamer: "Millie Parfait",
     game: "R.E.P.O.",
     genre: "horror",
@@ -2076,7 +2079,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-152",
-    title: "【HITMAN】i protec and i also reck 🐾🩵 【FUWAWA SOLO】",
+    title: "HITMAN 実況",
     streamer: "FUWAMOCO",
     game: "HITMAN",
     genre: "action",
@@ -3840,7 +3843,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-269",
-    title: "【悲報】友達が別売りだったから一人でやるｗｗｗｗ【1-2-Switch】",
+    title: "1-2-Switch 実況",
     streamer: "紫咲シオン",
     game: "1-2-Switch",
     genre: "other",
@@ -3903,7 +3906,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-273",
-    title: "【おえかきの森】３人は絵を描けるのか…！？【#ねむい組】",
+    title: "おえかきの森 実況",
     streamer: "紫咲シオン",
     game: "おえかきの森",
     genre: "other",
@@ -4384,7 +4387,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-300",
-    title: "【1-2-Switch】負けたら服従！？てぇてぇ3Dコラボ！【#シオたま3D】",
+    title: "1-2-Switch 実況",
     streamer: "紫咲シオン",
     game: "1-2-Switch",
     genre: "other",
@@ -4397,7 +4400,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-301",
-    title: "【60seconds!】60秒で生死が決まる！家族を救いたい。【ホロライブ/紫咲シオン】",
+    title: "60 Seconds! 実況",
     streamer: "紫咲シオン",
     game: "60 Seconds!",
     genre: "sim",
@@ -4410,7 +4413,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-302",
-    title: "【7Days to Die】夜を乗り越えて生き残る！！ホロ鯖暮し！【ホロライブ/紫咲シオン】",
+    title: "7 Days to Die 実況",
     streamer: "紫咲シオン",
     game: "7 Days to Die",
     genre: "sandbox",
@@ -4423,7 +4426,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-303",
-    title: "【home sweet home】超ビビりが限界まで頑張るホラーゲーム。【ホロライブ/紫咲シオン】",
+    title: "HOME SWEET HOME 実況",
     streamer: "紫咲シオン",
     game: "HOME SWEET HOME",
     genre: "horror",
@@ -4436,7 +4439,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-304",
-    title: "【KIDS】キッズの人生。ガキが・・・！！【ホロライブ/紫咲シオン】",
+    title: "KIDS 実況",
     streamer: "紫咲シオン",
     game: "KIDS",
     genre: "other",
@@ -4449,7 +4452,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-305",
-    title: "【Maneater】話題のサメのゲーム！？最強のサメになるぞぉ！【ホロライブ/紫咲シオン】",
+    title: "Maneater 実況",
     streamer: "紫咲シオン",
     game: "Maneater",
     genre: "action",
@@ -4462,7 +4465,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-306",
-    title: "【PIEN】ぴえんに追いかけられるホラゲー🥺【ホロライブ/紫咲シオン】",
+    title: "PIEN 実況",
     streamer: "紫咲シオン",
     game: "PIEN",
     genre: "horror",
@@ -4475,7 +4478,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-307",
-    title: "【Plug & Play】謎すぎるプラグの人生・・・。【ホロライブ/紫咲シオン】",
+    title: "Plug & Play 実況",
     streamer: "紫咲シオン",
     game: "Plug & Play",
     genre: "other",
@@ -4488,7 +4491,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-308",
-    title: "【Project Winter】ホロライブプロジェクトウィンター！雪山人狼！？【ホロライブ/紫咲シオン視点】",
+    title: "Project Winter 実況",
     streamer: "紫咲シオン",
     game: "Project Winter",
     genre: "other",
@@ -4501,7 +4504,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-309",
-    title: "【UNO】3人でUNO真剣対決！！【ホロライブ/紫咲シオン/猫又おかゆ/戌神ころね】",
+    title: "UNO 実況",
     streamer: "紫咲シオン",
     game: "UNO",
     genre: "other",
@@ -4514,7 +4517,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-310",
-    title: "【VALORANT】好きなことやラント～！！【ホロライブ/紫咲シオン】",
+    title: "VALORANT 実況",
     streamer: "紫咲シオン",
     game: "VALORANT",
     genre: "fps",
@@ -4527,7 +4530,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-311",
-    title: "【#アズールレーン】幸運を見せつける！ホロ艦絶対コンプする！！【ホロライブ/紫咲シオン】",
+    title: "アズールレーン 実況",
     streamer: "紫咲シオン",
     game: "アズールレーン",
     genre: "other",
@@ -4540,7 +4543,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-312",
-    title: "【お絵かきの森】神絵師と画伯のお絵かき！？視聴者参加型！！【ホロライブ/紫咲シオン】",
+    title: "おえかきの森 実況",
     streamer: "紫咲シオン",
     game: "おえかきの森",
     genre: "other",
@@ -4553,7 +4556,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-313",
-    title: "【スーパードンキーコング】はじめてお猿さん達と遊ぶ！ウキッw【ホロライブ/紫咲シオン】",
+    title: "スーパードンキーコング 実況",
     streamer: "紫咲シオン",
     game: "スーパードンキーコング",
     genre: "action",
@@ -4566,7 +4569,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-314",
-    title: "【スーパーマリオ64】 Let's Goマリオ！！ガチ初見で楽しむぞ！！【ホロライブ/紫咲シオン】",
+    title: "スーパーマリオ64 実況",
     streamer: "紫咲シオン",
     game: "スーパーマリオ64",
     genre: "action",
@@ -4579,7 +4582,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-315",
-    title: "【マリオ35】バトロワのマリオ！？目指すは1位！！【ホロライブ/紫咲シオン】",
+    title: "スーパーマリオブラザーズ35 実況",
     streamer: "紫咲シオン",
     game: "スーパーマリオブラザーズ35",
     genre: "action",
@@ -4592,7 +4595,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-316",
-    title: "【#るしおん】仲良しいちゃラブどうぶつタワーバトル！！【ホロライブ/紫咲シオン/潤羽るしあ】",
+    title: "どうぶつタワーバトル 実況",
     streamer: "紫咲シオン",
     game: "どうぶつタワーバトル",
     genre: "other",
@@ -4605,7 +4608,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-317",
-    title: "【どうぶつの森＋】村長になりたかった。【ホロライブ/紫咲シオン】",
+    title: "どうぶつの森+ 実況",
     streamer: "紫咲シオン",
     game: "どうぶつの森+",
     genre: "sim",
@@ -4618,7 +4621,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-318",
-    title: "【パスパルトゥー】画伯絵を売ります！！新たな才能で儲けちゃうっ【ホロライブ/紫咲シオン】",
+    title: "Passpartout: The Starving Artist 実況",
     streamer: "紫咲シオン",
     game: "Passpartout: The Starving Artist",
     genre: "other",
@@ -4631,7 +4634,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-319",
-    title: "【マリオスポーツミックス】勝たなきゃ食べられない・・！？闇 の タ コ パ 🔥【ホロライブ/紫咲シオン】",
+    title: "マリオスポーツミックス 実況",
     streamer: "紫咲シオン",
     game: "マリオスポーツミックス",
     genre: "sports",
@@ -4644,7 +4647,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-320",
-    title: "【リングフィットアドベンチャー】本気ダイエット！！引きこもりには鬼畜すぎる...【ホロライブ/紫咲シオン】",
+    title: "リングフィットアドベンチャー 実況",
     streamer: "紫咲シオン",
     game: "リングフィットアドベンチャー",
     genre: "sports",
@@ -4657,7 +4660,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-321",
-    title: "【ルイージマンション3】おばけを怖がらせたい。初見プレイ！！【ホロライブ】",
+    title: "ルイージマンション3 実況",
     streamer: "紫咲シオン",
     game: "ルイージマンション3",
     genre: "action",
@@ -4670,7 +4673,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-322",
-    title: "【空気読み２】空気読むのだけは得意です！！任せろ！【ホロライブ/紫咲シオン】",
+    title: "空気読み。2 実況",
     streamer: "紫咲シオン",
     game: "空気読み。2",
     genre: "other",
@@ -4683,7 +4686,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-323",
-    title: "【青鬼】初見プレイだけど流石に怖くないやろｗｗｗ20万人まで…あれ？？【ホロライブ/紫咲シオン】",
+    title: "青鬼 実況",
     streamer: "紫咲シオン",
     game: "青鬼",
     genre: "horror",
@@ -4696,7 +4699,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-324",
-    title: "【天穂のサクナヒメ】初めての米作り【ホロライブ/紫咲シオン】",
+    title: "天穂のサクナヒメ 実況",
     streamer: "紫咲シオン",
     game: "天穂のサクナヒメ",
     genre: "rpg",
@@ -4709,7 +4712,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-325",
-    title: "【夜勤事件】人生初夜勤なんで優しくお願いします！！※ホラゲー閲覧注意※【ホロライブ/紫咲シオン】",
+    title: "夜勤事件 実況",
     streamer: "紫咲シオン",
     game: "夜勤事件",
     genre: "horror",
@@ -4722,7 +4725,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-326",
-    title: "【#hololiveERROR】ホラーじゃないですよね先輩…？【沙花叉クロヱ/ホロライブ】",
+    title: "hololive ERROR 実況",
     streamer: "沙花叉クロヱ",
     game: "hololive ERROR",
     genre: "horror",
@@ -4764,7 +4767,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-329",
-    title: "【Inscryption】神ゲーと話題のホラー！ローグライク×デッキ構築カードゲーム【沙花叉クロヱ/ホロライブ】",
+    title: "Inscryption 実況",
     streamer: "沙花叉クロヱ",
     game: "Inscryption",
     genre: "horror",
@@ -4829,7 +4832,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-333",
-    title: "【Dark Deception】1時間でどこまでいけるか…！ルイクロ並走！【沙花叉クロヱ/ホロライブ】",
+    title: "Dark Deception 実況",
     streamer: "沙花叉クロヱ",
     game: "Dark Deception",
     genre: "horror",
@@ -4856,7 +4859,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-335",
-    title: "【Slither.io】初めてのミミズは静かにまったりしたいよね【沙花叉クロヱ/ホロライブ】",
+    title: "slither.io 実況",
     streamer: "沙花叉クロヱ",
     game: "slither.io",
     genre: "other",
@@ -4869,7 +4872,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-336",
-    title: "【閉店事件】べ、べべべ別にびびびびってないもん！！！！【沙花叉クロヱ/ホロライブ】",
+    title: "閉店事件 実況",
     streamer: "沙花叉クロヱ",
     game: "閉店事件",
     genre: "horror",
@@ -4897,7 +4900,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-338",
-    title: "【PotionCraft】時間泥棒ゲー！オクスリを錬成するアトリエ系シミュレーション！【沙花叉クロヱ/ホロライブ】",
+    title: "Potion Craft 実況",
     streamer: "沙花叉クロヱ",
     game: "Potion Craft",
     genre: "sim",
@@ -4925,7 +4928,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-340",
-    title: "【We Were Here Too】魅せちゃいますか…こよクロ協力謎解き！【沙花叉クロヱ/ホロライブ】",
+    title: "We Were Here Too 実況",
     streamer: "沙花叉クロヱ",
     game: "We Were Here Too",
     genre: "puzzle",
@@ -4938,7 +4941,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-341",
-    title: "【例外配達】こ、こんばんわ～…宅配です～～…【沙花叉クロヱ/ホロライブ】",
+    title: "例外配達 実況",
     streamer: "沙花叉クロヱ",
     game: "例外配達",
     genre: "horror",
@@ -4951,7 +4954,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-342",
-    title: "【#ホロGGW】巷で流行りの太鼓の達人やっちゃうぞ～～！！！！【沙花叉クロヱ/ホロライブ】",
+    title: "太鼓の達人 実況",
     streamer: "沙花叉クロヱ",
     game: "太鼓の達人",
     genre: "other",
@@ -4964,7 +4967,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-343",
-    title: "【Portal】穴に入れたり出したり…健全です！【沙花叉クロヱ/ホロライブ】",
+    title: "Portal 実況",
     streamer: "沙花叉クロヱ",
     game: "Portal",
     genre: "puzzle",
@@ -4977,7 +4980,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-344",
-    title: "【Unpacking】リアルで汚部屋のシャチがお片付けする！【沙花叉クロヱ/ホロライブ】",
+    title: "Unpacking 実況",
     streamer: "沙花叉クロヱ",
     game: "Unpacking",
     genre: "puzzle",
@@ -5018,7 +5021,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-347",
-    title: "【Is Simon There?】ビビりでも最恐ホラーゲームクリアできる！！はず……【沙花叉クロヱ/ホロライブ】",
+    title: "Is Simon There 実況",
     streamer: "沙花叉クロヱ",
     game: "Is Simon There",
     genre: "horror",
@@ -5031,7 +5034,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-348",
-    title: "【空気読み。オンライン】みんなって空気読めるんですか～？？ｗｗｗｗ【沙花叉クロヱ/ホロライブ】",
+    title: "みんなで空気読み。オンライン 実況",
     streamer: "沙花叉クロヱ",
     game: "みんなで空気読み。オンライン",
     genre: "other",
@@ -5074,7 +5077,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-351",
-    title: "【Slay the Spire】時間がめちゃめちゃ溶ける伝説の神ゲーで遊ぶ！【沙花叉クロヱ/ホロライブ】",
+    title: "Slay the Spire 実況",
     streamer: "沙花叉クロヱ",
     game: "Slay the Spire",
     genre: "other",
@@ -5101,7 +5104,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-353",
-    title: "【Cult of the Lamb】90万人記念に宗教作る！沙花叉の信者になって？【沙花叉クロヱ/ホロライブ】",
+    title: "Cult of the Lamb 実況",
     streamer: "沙花叉クロヱ",
     game: "Cult of the Lamb",
     genre: "action",
@@ -5162,7 +5165,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-357",
-    title: "【ホラゲー】実家に帰らせて頂きます。/ 里帰り【沙花叉クロヱ/ホロライブ】",
+    title: "里帰り 実況",
     streamer: "沙花叉クロヱ",
     game: "里帰り",
     genre: "horror",
@@ -5175,7 +5178,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-358",
-    title: "【検証】スマブラでくそ雑魚同士対決したら決着ってつくの？/初心者限定参加型！【沙花叉クロヱ/ホロライブ】",
+    title: "大乱闘スマッシュブラザーズ SPECIAL 実況",
     streamer: "沙花叉クロヱ",
     game: "大乱闘スマッシュブラザーズ SPECIAL",
     genre: "action",
@@ -5188,7 +5191,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-359",
-    title: "【鬼畜ゲー】絶対クリアできるもん！ほんとだもん！/しょぼんのるきみん！【沙花叉クロヱ/ホロライブ】",
+    title: "しょぼんのるきみん 実況",
     streamer: "沙花叉クロヱ",
     game: "しょぼんのるきみん",
     genre: "action",
@@ -5218,7 +5221,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-361",
-    title: "【ホラゲー】シャチのお風呂嫌いが加速する地獄銭湯【沙花叉クロヱ/ホロライブ】",
+    title: "地獄銭湯 実況",
     streamer: "沙花叉クロヱ",
     game: "地獄銭湯",
     genre: "horror",
@@ -5231,7 +5234,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-362",
-    title: "【Plants vs. Zombies】時間泥棒ゲーやるぞ！襲い掛かるゾンビから畑を守る終末タワーディフェンス【沙花叉クロヱ/ホロライブ】",
+    title: "Plants vs. Zombies 実況",
     streamer: "沙花叉クロヱ",
     game: "Plants vs. Zombies",
     genre: "other",
@@ -5306,7 +5309,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-367",
-    title: "【FallGuys】沙花叉に勝てるやつおる～～？？参加型！【沙花叉クロヱ/ホロライブ】",
+    title: "Fall Guys 実況",
     streamer: "沙花叉クロヱ",
     game: "Fall Guys",
     genre: "other",
@@ -5319,7 +5322,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-368",
-    title: "【あくありうむ。】白組の絆であくあ先輩オトすぞ♡【沙花叉クロヱ/ホロライブ】",
+    title: "あくありうむ。 実況",
     streamer: "沙花叉クロヱ",
     game: "あくありうむ。",
     genre: "other",
@@ -5369,7 +5372,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-371",
-    title: "【FROSTPUNK】ロードなし1回勝負で氷河期を生き残る！【沙花叉クロヱ/ホロライブ】",
+    title: "Frostpunk 実況",
     streamer: "沙花叉クロヱ",
     game: "Frostpunk",
     genre: "sim",
@@ -5382,7 +5385,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-372",
-    title: "【チーム黄】配信中！これが噂のマイクラバーサスですか…！沙花叉クロヱ視点【沙花叉クロヱ/ホロライブ】",
+    title: "Minecraft 実況",
     streamer: "沙花叉クロヱ",
     game: "Minecraft",
     genre: "sandbox",
@@ -5395,7 +5398,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-373",
-    title: "【ぷよテト2】大会不参加シャチかなしみの凸待ち＆参加型！【沙花叉クロヱ/ホロライブ】",
+    title: "ぷよぷよテトリス2 実況",
     streamer: "沙花叉クロヱ",
     game: "ぷよぷよテトリス2",
     genre: "puzzle",
@@ -5422,7 +5425,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-375",
-    title: "【Minecraft】逃がさないよ♡透明化で囚人をお掃除します！#ホロドロケイ【沙花叉クロヱ/ホロライブ】",
+    title: "Minecraft 実況",
     streamer: "沙花叉クロヱ",
     game: "Minecraft",
     genre: "sandbox",
@@ -5435,7 +5438,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-376",
-    title: "【#ホロコネ】沙花叉がヴァルコネに参戦！一体何が起こるっていうんだ…！【沙花叉クロヱ/ホロライブ】",
+    title: "ヴァルキリーコネクト 実況",
     streamer: "沙花叉クロヱ",
     game: "ヴァルキリーコネクト",
     genre: "rpg",
@@ -5476,7 +5479,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-379",
-    title: "【OW2】初心者だけど掃除屋の実力見せちゃおっかな～～！！オーバーウォッチ２【ホロライブ/沙花叉クロヱ】",
+    title: "Overwatch 実況",
     streamer: "沙花叉クロヱ",
     game: "Overwatch",
     genre: "fps",
@@ -5489,7 +5492,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-380",
-    title: "【#ホロ鯖夏祭り2023】闘技場で決闘したりかなけんで夏祭り回るよ！【ホロライブ/沙花叉クロヱ】",
+    title: "Minecraft 実況",
     streamer: "沙花叉クロヱ",
     game: "Minecraft",
     genre: "sandbox",
@@ -5502,7 +5505,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-381",
-    title: "【Overwatch 2】Holizontal JAM Overwatch 2  powered by Holizontal featuring Xbox【沙花叉クロヱ視点】＃HLZNTL",
+    title: "Overwatch 実況",
     streamer: "沙花叉クロヱ",
     game: "Overwatch",
     genre: "fps",
@@ -5515,7 +5518,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-382",
-    title: "【アスタタ】8/28リリースの本格SRPGを布教したい！【ホロライブ/沙花叉クロヱ】",
+    title: "アスタータタリクス 実況",
     streamer: "沙花叉クロヱ",
     game: "アスタータタリクス",
     genre: "rpg",
@@ -5528,7 +5531,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-383",
-    title: "【 ホロのスイカ 】スイカゲームがホロメンに！？沙花叉も登場で目指せ1万点！【ホロライブ/沙花叉クロヱ】",
+    title: "ホロのスイカ 実況",
     streamer: "沙花叉クロヱ",
     game: "ホロのスイカ",
     genre: "puzzle",
@@ -5541,7 +5544,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-384",
-    title: "【Minecraft】塩シャチ ♡愛の♡ 1ブロック生活2日目！#塩シャチ１ブロック【ホロライブ/沙花叉クロヱ】",
+    title: "Minecraft 実況",
     streamer: "沙花叉クロヱ",
     game: "Minecraft",
     genre: "sandbox",
@@ -5554,7 +5557,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-385",
-    title: "【 #金銀コラボ 】勝ち上がるのは誰だ！人生ゲーム for Nintendo Switch！【ホロライブ/沙花叉クロヱ】",
+    title: "人生ゲーム for Nintendo Switch 実況",
     streamer: "沙花叉クロヱ",
     game: "人生ゲーム for Nintendo Switch",
     genre: "other",
@@ -5582,7 +5585,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-387",
-    title: "【 ホロパレード 】初見プレイでどんちゃん騒ぎしちゃうぞ～～～！！！ 【沙花叉クロヱ/ホロライブ】",
+    title: "ホロパレード 実況",
     streamer: "沙花叉クロヱ",
     game: "ホロパレード",
     genre: "other",
@@ -5595,7 +5598,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-388",
-    title: "【 ガルパ 】バンドリに沙花叉参戦！MV見たり視聴者参加型も！#ガルパコラボ記念沙花叉クロヱ配信中 【沙花叉クロヱ/ホロライブ】",
+    title: "バンドリ！ ガールズバンドパーティ！ 実況",
     streamer: "沙花叉クロヱ",
     game: "バンドリ！ ガールズバンドパーティ！",
     genre: "other",
@@ -5608,7 +5611,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-389",
-    title: "【 トロッコ問題 】究極の選択！みんなはどっちを助けたい？【ホロライブ/沙花叉クロヱ】",
+    title: "トロッコ問題 of アルマゲドン 実況",
     streamer: "沙花叉クロヱ",
     game: "トロッコ問題 of アルマゲドン",
     genre: "other",
@@ -5621,7 +5624,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-390",
-    title: "【 貢がせろ！女苑ちゃん！！ 】本日の大喜利会場はこちらとなっております【ホロライブ/沙花叉クロヱ】",
+    title: "貢がせろ！女苑ちゃん！！ 実況",
     streamer: "沙花叉クロヱ",
     game: "貢がせろ！女苑ちゃん！！",
     genre: "sim",
@@ -5634,7 +5637,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-391",
-    title: "【 チームA 】初心者でも勝ちたい！麻雀大会に向けて練習だ！セガNET麻雀 MJ【ホロライブ/沙花叉クロヱ】",
+    title: "セガNET麻雀 MJ 実況",
     streamer: "沙花叉クロヱ",
     game: "セガNET麻雀 MJ",
     genre: "other",
@@ -5647,7 +5650,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-392",
-    title: "【 俺だけレベルアップな件：ARISE 】俺レベを一足先に先行プレイしちゃうぞ～～！【ホロライブ/沙花叉クロヱ】",
+    title: "俺だけレベルアップな件：ARISE 実況",
     streamer: "沙花叉クロヱ",
     game: "俺だけレベルアップな件：ARISE",
     genre: "action",
@@ -5675,7 +5678,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-394",
-    title: "【 8番のりば 】また閉じ込められちゃった！？異変で引き返さないと出られない電車！ 【ホロライブ/沙花叉クロヱ】",
+    title: "8番のりば 実況",
     streamer: "沙花叉クロヱ",
     game: "8番のりば",
     genre: "horror",
@@ -5688,7 +5691,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-395",
-    title: "【 いりす症候群！ 】ニコニコ時代に流行った古のホラーパズルゲームやるぞ！【ホロライブ/沙花叉クロヱ】",
+    title: "いりす症候群！ 実況",
     streamer: "沙花叉クロヱ",
     game: "いりす症候群！",
     genre: "puzzle",
@@ -5715,7 +5718,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-397",
-    title: "【 デュエホロ 】デッキ構築型ローグライクゲームのデュエホロ遊んでみる！【ホロライブ/沙花叉クロヱ】",
+    title: "デュエホロ 実況",
     streamer: "沙花叉クロヱ",
     game: "デュエホロ",
     genre: "other",
@@ -5728,7 +5731,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-398",
-    title: "【 Minecraft 】マイクラ人狼でもお掃除しちゃうぞ♡ ホロマイクラ人狼RPG 【ホロライブ/沙花叉クロヱ】",
+    title: "Minecraft 実況",
     streamer: "沙花叉クロヱ",
     game: "Minecraft",
     genre: "sandbox",
@@ -5741,7 +5744,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-399",
-    title: "【 孵道 】ホラーゲームクリアしたら重大告知…！させてくださいぃいいいいぃぃぃいいい！！！【ホロライブ/沙花叉クロヱ】",
+    title: "孵道 実況",
     streamer: "沙花叉クロヱ",
     game: "孵道",
     genre: "horror",
@@ -5754,7 +5757,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-400",
-    title: "【 Frostpunk2 】都市を運営して氷河期を乗り越えろ！【ホロライブ/沙花叉クロヱ】",
+    title: "Frostpunk 2 実況",
     streamer: "沙花叉クロヱ",
     game: "Frostpunk 2",
     genre: "sim",
@@ -5767,7 +5770,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-401",
-    title: "【 ゴーストトリック 】自らの死の謎を追う謎解きミステリー！初見プレイ！ネタバレあり！ 【ホロライブ/沙花叉クロヱ】",
+    title: "ゴースト トリック 実況",
     streamer: "沙花叉クロヱ",
     game: "ゴースト トリック",
     genre: "puzzle",
@@ -5794,7 +5797,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-403",
-    title: "【#桐生ココ】ガチ恋！伏見稲荷で初詣デート！【#ココここ】",
+    title: "Explore Fushimi Inari 実況",
     streamer: "桐生ココ",
     game: "Explore Fushimi Inari",
     genre: "other",
@@ -5823,7 +5826,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-405",
-    title: "【#桐生ココ】事故物件訪問…！ホラーゲーム初実況！【#ココここ】",
+    title: "事故物件 実況",
     streamer: "桐生ココ",
     game: "事故物件",
     genre: "horror",
@@ -5906,7 +5909,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-410",
-    title: "【#桐生ココ】Project Winter in HOLOLIVE！みんなで騙し合い！？できるかな・・・【初プレイ】",
+    title: "Project Winter 実況",
     streamer: "桐生ココ",
     game: "Project Winter",
     genre: "other",
@@ -5919,7 +5922,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-411",
-    title: "【#桐生ココ】雑談できるほど余裕面でプレイするホラゲ：Palmyra Orphanage【地獄の孤児院】",
+    title: "Palmyra Orphanage 実況",
     streamer: "桐生ココ",
     game: "Palmyra Orphanage",
     genre: "horror",
@@ -5969,7 +5972,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-414",
-    title: "MY FIRST \"PORTAL\" PLAYING 初見ポータル！ドラゴンにもできるかな？#桐生ココ",
+    title: "Portal 実況",
     streamer: "桐生ココ",
     game: "Portal",
     genre: "puzzle",
@@ -5982,7 +5985,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-415",
-    title: "My first time playing H A L F - L I F E 初見ハーフライフやるぞぉぉぉ#桐生ココ",
+    title: "Half-Life 実況",
     streamer: "桐生ココ",
     game: "Half-Life",
     genre: "fps",
@@ -6009,7 +6012,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-417",
-    title: "脱出系ホラーゲーム\"We Went Back\"余裕でやったる",
+    title: "We Went Back 実況",
     streamer: "桐生ココ",
     game: "We Went Back",
     genre: "horror",
@@ -6070,7 +6073,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-421",
-    title: "【ガチ恋】桐生ココと田舎町デート。【#NOSTALGIC TRAIN】",
+    title: "NOSTALGIC TRAIN 実況",
     streamer: "桐生ココ",
     game: "NOSTALGIC TRAIN",
     genre: "other",
@@ -6115,7 +6118,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-424",
-    title: "【#桐生ココ】謎ホラゲ・・・ぴえん・・・【#PIEN】",
+    title: "PIEN 実況",
     streamer: "桐生ココ",
     game: "PIEN",
     genre: "horror",
@@ -6189,7 +6192,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-429",
-    title: "【#桐生ココ】びっくりポイントはもうわかってるぜ夜勤事件【かかってこいや】",
+    title: "夜勤事件 実況",
     streamer: "桐生ココ",
     game: "夜勤事件",
     genre: "horror",
@@ -6202,7 +6205,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-430",
-    title: "【#はあココPORTAL2】名作ポータル2！！協力頭脳プレイじゃい！！",
+    title: "Portal 2 実況",
     streamer: "桐生ココ",
     game: "Portal 2",
     genre: "puzzle",
@@ -6263,7 +6266,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-434",
-    title: "【#マイエクササイズ】腹筋【#桐生ココ】",
+    title: "マイエクササイズ 実況",
     streamer: "桐生ココ",
     game: "マイエクササイズ",
     genre: "other",
@@ -6369,7 +6372,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-440",
-    title: "🔴Phasmophobia　初プレイ！#はあココ#Hololive",
+    title: "Phasmophobia 実況",
     streamer: "桐生ココ",
     game: "Phasmophobia",
     genre: "horror",
@@ -6382,7 +6385,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-441",
-    title: "[VISAGE]👻Friday 13th、ホラゲをやらないなんて　#Hololive",
+    title: "Visage 実況",
     streamer: "桐生ココ",
     game: "Visage",
     genre: "horror",
@@ -6395,7 +6398,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-442",
-    title: "【ホラーゲーム】DAT HOUSE ON THE HILL 【#桐生ココ】",
+    title: "MISTS OF AIDEN 実況",
     streamer: "桐生ココ",
     game: "MISTS OF AIDEN",
     genre: "horror",
@@ -6408,7 +6411,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-443",
-    title: "[7days to die] かかってこい超難関クエスト！ [桐生ココ]",
+    title: "7 Days to Die 実況",
     streamer: "桐生ココ",
     game: "7 Days to Die",
     genre: "sandbox",
@@ -6453,7 +6456,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-446",
-    title: "🔴SUPERLIMINAL♙ 桐生ココ/ホロライブ",
+    title: "Superliminal 実況",
     streamer: "桐生ココ",
     game: "Superliminal",
     genre: "puzzle",
@@ -6499,7 +6502,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-449",
-    title: "【龍が如く7インターナショナル】本日発売！早速プレイしてみる！【桐生ココ/ホロライブ】",
+    title: "龍が如く7 光と闇の行方 実況",
     streamer: "桐生ココ",
     game: "龍が如く7 光と闇の行方",
     genre: "rpg",
@@ -6545,7 +6548,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-452",
-    title: "【空気読み。３】あ～読めますね、手に取るように読めます【桐生ココ】",
+    title: "みんなで空気読み。3 実況",
     streamer: "桐生ココ",
     game: "みんなで空気読み。3",
     genre: "other",
@@ -6632,7 +6635,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-457",
-    title: "【犬鳴トンネル】げぼこわホラゲ【桐生ココ/ホロライブ】",
+    title: "犬鳴トンネル 実況",
     streamer: "桐生ココ",
     game: "犬鳴トンネル",
     genre: "horror",
@@ -6645,7 +6648,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-458",
-    title: "【君・・・】マッチングアプリで出会い厨してみた【写真と違わない？】桐生ココ",
+    title: "マッチングアプリで出会い厨してみた 実況",
     streamer: "桐生ココ",
     game: "マッチングアプリで出会い厨してみた",
     genre: "other",
@@ -6703,7 +6706,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-462",
-    title: "【Quest Rooms】死のゲームのはじまりだぜ💩【#バカタレドラゴンズ】",
+    title: "Quest Rooms 実況",
     streamer: "桐生ココ",
     game: "Quest Rooms",
     genre: "action",
@@ -6716,7 +6719,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-463",
-    title: "【スーパーボンバーマンRオンライン】戦じゃぁ！オラオラオラ～💣【#バカタレドラゴンズ】",
+    title: "ボンバーマン R Online 実況",
     streamer: "桐生ココ",
     game: "ボンバーマン R Online",
     genre: "action",
@@ -6729,7 +6732,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-464",
-    title: "【マイクラ】最後の4期コラボ🐉楽しもう！【＃ほろふぉーす】",
+    title: "Minecraft 実況",
     streamer: "桐生ココ",
     game: "Minecraft",
     genre: "sandbox",
@@ -6763,7 +6766,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-466",
-    title: "【 #ムングラ 】帰ってきた幻の四人組！今度はオフコラボで暴れまくる！【マリオパーティー】",
+    title: "スーパー マリオパーティ 実況",
     streamer: "湊あくあ",
     game: "スーパー マリオパーティ",
     genre: "other",
@@ -6776,7 +6779,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-467",
-    title: "【夜勤事件】クリア耐久！流行りに乗り遅れたメイド、それでも見てくれますか・・？【湊あくあ/ホロライブ】",
+    title: "夜勤事件 実況",
     streamer: "湊あくあ",
     game: "夜勤事件",
     genre: "horror",
@@ -6836,7 +6839,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-471",
-    title: "【放送事故】ぴえん【湊あくあ/ホロライブ】",
+    title: "PIEN 実況",
     streamer: "湊あくあ",
     game: "PIEN",
     genre: "horror",
@@ -6849,7 +6852,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-472",
-    title: "【 #あくあマリンの絆 】負けるたびに体が消えていく・・！？『真・闇のゲーム』開戦！【どうぶつタワーバトル】",
+    title: "どうぶつタワーバトル 実況",
     streamer: "湊あくあ",
     game: "どうぶつタワーバトル",
     genre: "other",
@@ -6862,7 +6865,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-473",
-    title: "【負けない】今話題の！ロリダークソウルをクリアまで！！【Little Witch Nobeta/湊あくあ】",
+    title: "Little Witch Nobeta 実況",
     streamer: "湊あくあ",
     game: "Little Witch Nobeta",
     genre: "action",
@@ -6875,7 +6878,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-474",
-    title: "【 #ホロARK探検隊 】 復 活 の A R K 【湊あくあ/ホロライブ】",
+    title: "ARK: Survival Evolved 実況",
     streamer: "湊あくあ",
     game: "ARK: Survival Evolved",
     genre: "sandbox",
@@ -6919,7 +6922,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-477",
-    title: "【雀魂】『人生初役満』or『+15万点』するまで終われない麻雀部",
+    title: "雀魂 実況",
     streamer: "湊あくあ",
     game: "雀魂",
     genre: "other",
@@ -6932,7 +6935,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-478",
-    title: "【報告】隠しごとを叫びきったら即終了【休むな！８分音符ちゃん】",
+    title: "休むな！8分音符ちゃん 実況",
     streamer: "湊あくあ",
     game: "休むな！8分音符ちゃん",
     genre: "action",
@@ -6960,7 +6963,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-480",
-    title: "【幽霊列車】う゛あ゛あ゛あ゛あ゛あ゛【in本社スタジオ】",
+    title: "幽霊列車 実況",
     streamer: "湊あくあ",
     game: "幽霊列車",
     genre: "horror",
@@ -6973,7 +6976,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-481",
-    title: "【The Elder Scrolls V: Skyrim】完全初見！メイド、冒険の旅に出る！",
+    title: "The Elder Scrolls V: Skyrim 実況",
     streamer: "湊あくあ",
     game: "The Elder Scrolls V: Skyrim",
     genre: "rpg",
@@ -7002,7 +7005,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-483",
-    title: "【空気読み】Japanese 空気めっちゃ読める陰キャ 【湊あくあ】",
+    title: "空気読み。 実況",
     streamer: "湊あくあ",
     game: "空気読み。",
     genre: "other",
@@ -7064,7 +7067,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-487",
-    title: "【夏の終わり】新居とうちゃーーく！……え？ここ…事故物件…？【恐怖の始まり】",
+    title: "事故物件 実況",
     streamer: "湊あくあ",
     game: "事故物件",
     genre: "horror",
@@ -7092,7 +7095,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-489",
-    title: "【オフコラボ】笑ったら即終了するMr.President!【湊あくあ/紫咲シオン】",
+    title: "Mr.President! 実況",
     streamer: "湊あくあ",
     game: "Mr.President!",
     genre: "action",
@@ -7105,7 +7108,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-490",
-    title: "【Dark Deception】ゲリラっ！逃げきれっ！！追いかけてくる恐怖からっ・・！！【湊あくあ】",
+    title: "Dark Deception 実況",
     streamer: "湊あくあ",
     game: "Dark Deception",
     genre: "horror",
@@ -7149,7 +7152,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-493",
-    title: "【ママにゲーム隠された】おかあさーーん！？ママ～～！？！ママ～～～！！【湊あくあ/ホロライブ】",
+    title: "ママにゲーム隠された 実況",
     streamer: "湊あくあ",
     game: "ママにゲーム隠された",
     genre: "puzzle",
@@ -7192,7 +7195,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-496",
-    title: "【Ib】ねえ！この美術館なんかおかしいよ！？【湊あくあ/ホロライブ】",
+    title: "Ib 実況",
     streamer: "湊あくあ",
     game: "Ib",
     genre: "horror",
@@ -7205,7 +7208,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-497",
-    title: "【PLUG&PLAY】なんだこれ…なんなんだこれ…！？【湊あくあ/ホロライブ】",
+    title: "Plug & Play 実況",
     streamer: "湊あくあ",
     game: "Plug & Play",
     genre: "other",
@@ -7218,7 +7221,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-498",
-    title: "【CoD:MW】わっくわく！初めてのCampaignでうひょひょい！！【湊あくあ/ホロライブ】",
+    title: "Call of Duty: Modern Warfare 実況",
     streamer: "湊あくあ",
     game: "Call of Duty: Modern Warfare",
     genre: "fps",
@@ -7231,7 +7234,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-499",
-    title: "【VISAGE】この屋敷…なんかおかしいよ…！？【湊あくあ/ホロライブ】",
+    title: "Visage 実況",
     streamer: "湊あくあ",
     game: "Visage",
     genre: "horror",
@@ -7244,7 +7247,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-500",
-    title: "【Papers, Please】あてぃし、入国審査官になる！【湊あくあ/ホロライブ】",
+    title: "Papers, Please 実況",
     streamer: "湊あくあ",
     game: "Papers, Please",
     genre: "sim",
@@ -7257,7 +7260,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-501",
-    title: "【Cooking Simulator】あなたの胃袋つかんじゃうぞ☆【湊あくあ/ホロライブ】",
+    title: "Cooking Simulator 実況",
     streamer: "湊あくあ",
     game: "Cooking Simulator",
     genre: "sim",
@@ -7284,7 +7287,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-503",
-    title: "【マリオ64】完全初見！懐かしのマリオを一気にクリアする！！【湊あくあ/ホロライブ】",
+    title: "スーパーマリオ64 実況",
     streamer: "湊あくあ",
     game: "スーパーマリオ64",
     genre: "action",
@@ -7331,7 +7334,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-506",
-    title: "【Penguin/獄門ペンギン】なんかこのペンギン...ヤバくない！？！！【湊あくあ/ホロライブ】",
+    title: "獄門ペンギン 実況",
     streamer: "湊あくあ",
     game: "獄門ペンギン",
     genre: "horror",
@@ -7359,7 +7362,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-508",
-    title: "はじめてのグランブルーファンタジー【湊あくあ/ホロライブ】",
+    title: "グランブルーファンタジー 実況",
     streamer: "湊あくあ",
     game: "グランブルーファンタジー",
     genre: "rpg",
@@ -7372,7 +7375,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-509",
-    title: "【空気読み。３】なるほど！あはは！それな～！わかる！【湊あくあ/ホロライブ】",
+    title: "みんなで空気読み。3 実況",
     streamer: "湊あくあ",
     game: "みんなで空気読み。3",
     genre: "other",
@@ -7402,7 +7405,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-511",
-    title: "【例外配達/Night Delivery】あくたんイーツはじめました。【湊あくあ/ホロライブ】",
+    title: "例外配達 実況",
     streamer: "湊あくあ",
     game: "例外配達",
     genre: "horror",
@@ -7488,7 +7491,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-517",
-    title: "【Gartic Phone】マウスでいきます【湊あくあ/ホロライブ】",
+    title: "Gartic Phone 実況",
     streamer: "湊あくあ",
     game: "Gartic Phone",
     genre: "other",
@@ -7516,7 +7519,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-519",
-    title: "【邪神ころね】ｽｩｰｰｰｰｰ・・・・ゆびゆび・・・・【湊あくあ/ホロライブ】",
+    title: "邪神ころね 実況",
     streamer: "湊あくあ",
     game: "邪神ころね",
     genre: "horror",
@@ -7529,7 +7532,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-520",
-    title: "【おじさんと遊ぼう】変な人からリプライがきて困っています。【湊あくあ/ホロライブ】",
+    title: "おじさんと遊ぼう 実況",
     streamer: "湊あくあ",
     game: "おじさんと遊ぼう",
     genre: "other",
@@ -7556,7 +7559,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-522",
-    title: "【あくありうむ。】本人が本人を攻略するゲームやるってまじ？【湊あくあ/ホロライブ】",
+    title: "あくありうむ。 実況",
     streamer: "湊あくあ",
     game: "あくありうむ。",
     genre: "other",
@@ -7569,7 +7572,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-523",
-    title: "【地獄銭湯】ひとりでおふろはいれるもん・・・・【湊あくあ/ホロライブ】",
+    title: "地獄銭湯 実況",
     streamer: "湊あくあ",
     game: "地獄銭湯",
     genre: "horror",
@@ -7614,7 +7617,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-526",
-    title: "【HoloCure】は　じ　め　て　の　ほ　ろ　き　ゅ　あ【湊あくあ/ホロライブ】",
+    title: "HoloCure 実況",
     streamer: "湊あくあ",
     game: "HoloCure",
     genre: "action",
@@ -7627,7 +7630,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-527",
-    title: "【Q REMASTERED】超難問？？？IQ５０００だしよ、、、余裕だよね？【湊あくあ/ホロライブ】",
+    title: "Q REMASTERED 実況",
     streamer: "湊あくあ",
     game: "Q REMASTERED",
     genre: "puzzle",
@@ -7640,7 +7643,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-528",
-    title: "【Golf It!】打ち上げゴルフじゃ！！！！！！！#STAWIN 【湊あくあ/星街すいせい/常闇トワ】",
+    title: "Golf It! 実況",
     streamer: "湊あくあ",
     game: "Golf It!",
     genre: "sports",
@@ -7653,7 +7656,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-529",
-    title: "【夜間警備】あの・・・・はやく・・・・・帰らせて・・・・【湊あくあ/ホロライブ】",
+    title: "夜間警備 実況",
     streamer: "湊あくあ",
     game: "夜間警備",
     genre: "horror",
@@ -7681,7 +7684,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-531",
-    title: "【漢字でGO】ネ○リーグ風漢字クイズ！クリアするまでやる！？【湊あくあ/ホロライブ】",
+    title: "漢字でGO! 実況",
     streamer: "湊あくあ",
     game: "漢字でGO!",
     genre: "other",
@@ -7723,7 +7726,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-534",
-    title: "【８番出口】無　限　地　下【湊あくあ/ホロライブ】",
+    title: "8番出口 実況",
     streamer: "湊あくあ",
     game: "8番出口",
     genre: "horror",
@@ -7750,7 +7753,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-536",
-    title: "【Lethal Company】#ホロカンパニー 初出勤・・・・！！【ホロライブ / 湊あくあ / AZKi / 白上フブキ / 兎田ぺこら】",
+    title: "Lethal Company 実況",
     streamer: "湊あくあ",
     game: "Lethal Company",
     genre: "horror",
@@ -7763,7 +7766,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-537",
-    title: "【学園アイドルマスター】新作アイマスでアイドルをプロデュースする！※ネタバレあり【湊あくあ/ホロライブ】",
+    title: "学園アイドルマスター 実況",
     streamer: "湊あくあ",
     game: "学園アイドルマスター",
     genre: "sim",
@@ -7776,7 +7779,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-538",
-    title: "#1【FCマリオ】残機０で即終了スーパーマリオブラザーズ【湊あくあ/ホロライブ】",
+    title: "スーパーマリオブラザーズ 実況",
     streamer: "湊あくあ",
     game: "スーパーマリオブラザーズ",
     genre: "action",
@@ -7789,7 +7792,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-539",
-    title: "【DON'T SCREAM】叫んだら終了するホラゲークリアするまでやる！【湊あくあ/ホロライブ】",
+    title: "DON'T SCREAM 実況",
     streamer: "湊あくあ",
     game: "DON'T SCREAM",
     genre: "horror",
@@ -7817,7 +7820,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-541",
-    title: "【 新幹線０号】この新幹線・・・なにかがおかしい・・・【湊あくあ/ホロライブ】",
+    title: "新幹線 0号 実況",
     streamer: "湊あくあ",
     game: "新幹線 0号",
     genre: "horror",
@@ -7852,7 +7855,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-543",
-    title: "【８番のりば】はじめてのおつかい～電車編～【湊あくあ/ホロライブ】",
+    title: "8番のりば 実況",
     streamer: "湊あくあ",
     game: "8番のりば",
     genre: "horror",
@@ -7880,7 +7883,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-545",
-    title: "【トロッコ問題】究極の選択！！平和な選択はどこですか？【湊あくあ/ホロライブ】",
+    title: "トロッコ問題 of アルマゲドン 実況",
     streamer: "湊あくあ",
     game: "トロッコ問題 of アルマゲドン",
     genre: "other",
@@ -7893,7 +7896,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-546",
-    title: "【FNAF】Five Nights at Freddy'sビビりながらやってみる・・・・・・・【湊あくあ/ホロライブ】",
+    title: "Five Nights at Freddy's 実況",
     streamer: "湊あくあ",
     game: "Five Nights at Freddy's",
     genre: "horror",
@@ -7906,7 +7909,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-547",
-    title: "【僕、アルバイトォォ！！】バイト未経験でもがんばるんだ！！！！！【湊あくあ/ホロライブ】",
+    title: "僕、アルバイトォォ！！ 実況",
     streamer: "湊あくあ",
     game: "僕、アルバイトォォ！！",
     genre: "sim",
@@ -7919,7 +7922,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-548",
-    title: "【ウツロマユ】怖すぎる和風ホラーゲームをクリアまでやる！！！！！！【湊あくあ/ホロライブ】",
+    title: "ウツロマユ 実況",
     streamer: "湊あくあ",
     game: "ウツロマユ",
     genre: "horror",
@@ -7957,7 +7960,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-550",
-    title: "【ファミコン世界大会】世界のアクキン、RTAいきます！！！！！！！！【湊あくあ/ホロライブ】",
+    title: "Nintendo World Championships ファミコン世界大会 実況",
     streamer: "湊あくあ",
     game: "Nintendo World Championships ファミコン世界大会",
     genre: "action",
@@ -7970,7 +7973,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-551",
-    title: "【Euro Truck Simulator 2】無　免　許　運　転【湊あくあ/ホロライブ】",
+    title: "Euro Truck Simulator 2 実況",
     streamer: "湊あくあ",
     game: "Euro Truck Simulator 2",
     genre: "sim",
@@ -8002,7 +8005,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-553",
-    title: "【RE：地獄銭湯】発売中止になった怖すぎるホラーゲームやる【湊あくあ/ホロライブ】",
+    title: "地獄銭湯 RE: 実況",
     streamer: "湊あくあ",
     game: "地獄銭湯 RE:",
     genre: "horror",
@@ -8029,7 +8032,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-555",
-    title: "【お宝マウンテン】巷で噂のホロライブお宝マウンテンやってみる！【湊あくあ/ホロライブ】",
+    title: "お宝マウンテン 実況",
     streamer: "湊あくあ",
     game: "お宝マウンテン",
     genre: "other",
@@ -8042,7 +8045,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-556",
-    title: "【#湊あくあ3D】運動音痴でもちゃんと踊れるもん！【リズム天国で9万人記念枠】",
+    title: "みんなのリズム天国 実況",
     streamer: "湊あくあ",
     game: "みんなのリズム天国",
     genre: "other",
@@ -8055,7 +8058,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-557",
-    title: "【女王のイキリ】上位安定の最強戦術『打開』の力に溺れた結果…【マリオカート8DX】",
+    title: "マリオカート8 デラックス 実況",
     streamer: "湊あくあ",
     game: "マリオカート8 デラックス",
     genre: "racing",
@@ -8068,7 +8071,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-558",
-    title: "【#湊あくあVRホラー】恐怖度Max!?あのVRホラーに初挑戦……！【湊あくあ/ホロライブ】",
+    title: "Emily Wants To Play 実況",
     streamer: "湊あくあ",
     game: "Emily Wants To Play",
     genre: "horror",
@@ -8081,7 +8084,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-559",
-    title: "【不審者情報】緊急ゲリラ！！！！！不審者がいる！！！【湊あくあ/ホロライブ】",
+    title: "不審者情報 実況",
     streamer: "湊あくあ",
     game: "不審者情報",
     genre: "horror",
@@ -8109,7 +8112,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-561",
-    title: "【#あくあず】湊県あてぃ市【湊あくあ/AZKi/ホロライブ】",
+    title: "GeoGuessr 実況",
     streamer: "湊あくあ",
     game: "GeoGuessr",
     genre: "other",
@@ -8122,7 +8125,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-562",
-    title: "【#あくしおマリオ並走】絶対に負けられない戦い【湊あくあ/紫咲シオン/ホロライブ】",
+    title: "スーパーマリオブラザーズ 実況",
     streamer: "湊あくあ",
     game: "スーパーマリオブラザーズ",
     genre: "action",
@@ -8363,7 +8366,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-570",
-    title: "ホロライブ秋の大運動会！白Aチーム視点【#ホロライブ運動会 / Minecraft】",
+    title: "Minecraft 実況",
     streamer: "湊あくあ",
     game: "Minecraft",
     genre: "sandbox",
@@ -8443,7 +8446,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-574",
-    title: "【本番】白組しか勝たん！！！！！！！！【#ホロライブ大運動会2021 】",
+    title: "Minecraft 実況",
     streamer: "湊あくあ",
     game: "Minecraft",
     genre: "sandbox",
@@ -8459,7 +8462,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-575",
-    title: "【運動会練習】白組！優勝！しか勝たん！【湊あくあ/ホロライブ】",
+    title: "Minecraft 実況",
     streamer: "湊あくあ",
     game: "Minecraft",
     genre: "sandbox",
@@ -8475,7 +8478,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-576",
-    title: "【APEX】全レジェンドチャンピオン取るまで終われないStartend！【湊あくあ/星街すいせい/常闇トワ】",
+    title: "Apex Legends 実況",
     streamer: "湊あくあ",
     game: "Apex Legends",
     genre: "fps",
@@ -8491,7 +8494,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-577",
-    title: "【#あくトワ１ブロック】あくトワてぇてぇするまで出られない部屋withすいせい【湊あくあ/ホロライブ】",
+    title: "Minecraft 実況",
     streamer: "湊あくあ",
     game: "Minecraft",
     genre: "sandbox",
@@ -8507,7 +8510,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-578",
-    title: "【ELDEN RING】打倒裏ボス！？エルデンリングやるよおおおおおお！！！！【湊あくあ/ホロライブ】",
+    title: "ELDEN RING 実況",
     streamer: "湊あくあ",
     game: "ELDEN RING",
     genre: "action",
@@ -8542,7 +8545,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-580",
-    title: "【 #ホロマイクラ人狼RPG 】マイクラで人狼ゲームやる！！！！！！！！！！【湊あくあ/ホロライブ】",
+    title: "Minecraft 実況",
     streamer: "湊あくあ",
     game: "Minecraft",
     genre: "sandbox",
@@ -8577,7 +8580,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-582",
-    title: "【魔女の家MV | #1】立ち入ってはいけない場所に、迷い込んでしまった。【セラフ・ダズルガーデン/にじさんじ】",
+    title: "魔女の家 実況",
     streamer: "セラフ・ダズルガーデン",
     game: "魔女の家",
     genre: "horror",
@@ -8678,7 +8681,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-588",
-    title: "【 マイクラ 】 イブラヒムと1マスしかない世界でエンドラ討伐！？【 にじさんじ/エビオ 】",
+    title: "Minecraft 実況",
     streamer: "エクス・アルビオ",
     game: "Minecraft",
     genre: "sandbox",
@@ -8714,7 +8717,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-590",
-    title: "【VALORANT】#にじヴァロ紅白戦　頭判定でかい僕は不利なのでは！？【アルス・アルマル/にじさんじ】",
+    title: "VALORANT 実況",
     streamer: "アルス・アルマル",
     game: "VALORANT",
     genre: "fps",
@@ -8743,7 +8746,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-592",
-    title: "【VALORANT】にじ女子フルパ！妖精さんがんばるぞ！ 【アルス・アルマル/にじさんじ】",
+    title: "VALORANT 実況",
     streamer: "アルス・アルマル",
     game: "VALORANT",
     genre: "fps",
@@ -8756,7 +8759,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-593",
-    title: "【VALORANT】フルパに誘ってもらいました 【アルス・アルマル/にじさんじ】",
+    title: "VALORANT 実況",
     streamer: "アルス・アルマル",
     game: "VALORANT",
     genre: "fps",
@@ -8769,7 +8772,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-594",
-    title: "【VALORANT】 にじVALO忘年会【アルス・アルマル/にじさんじ】",
+    title: "VALORANT 実況",
     streamer: "アルス・アルマル",
     game: "VALORANT",
     genre: "fps",
@@ -8814,7 +8817,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-596",
-    title: "【VALORANT】みんなでカスタムだあ【アルス・アルマル/にじさんじ】",
+    title: "VALORANT 実況",
     streamer: "アルス・アルマル",
     game: "VALORANT",
     genre: "fps",
@@ -8827,7 +8830,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-597",
-    title: "【VALORANT】まおちゃんとあそぶ【アルス・アルマル/にじさんじ】",
+    title: "VALORANT 実況",
     streamer: "アルス・アルマル",
     game: "VALORANT",
     genre: "fps",
@@ -8959,7 +8962,7 @@ const STANDALONE_PLAYS = [
   },
   {
     id: "single-605",
-    title: "【魔法少女ノ魔女裁判】IKZ 圧倒的高評価の神ゲー味見させてください【NIJISANJI EN￤Meloco Kyoran】",
+    title: "魔法少女ノ魔女裁判 実況",
     streamer: "Meloco Kyoran",
     game: "魔法少女ノ魔女裁判",
     genre: "horror",

@@ -467,6 +467,8 @@ foreach ($obj in $playlistObjs) {
 }
 
 $standaloneFormats = @("single", "multi", "mixed-playlist")
+# 登録名と動画タイトルを比べるための形(全角半角をそろえ、記号・空白・絵文字を除いて小文字にする)
+function Get-TitleCopyKey([string]$s) { return ($s.Normalize([Text.NormalizationForm]::FormKC) -replace '[\p{P}\p{S}\p{M}\p{Z}\p{C}]', '').ToLowerInvariant() }
 $standaloneRequired = @("id", "title", "streamer", "game", "genre", "format")
 $seenStandaloneIds = @{}
 $seenStandaloneVideoIds = @{}
@@ -539,6 +541,20 @@ foreach ($obj in $standaloneObjs) {
     $publishedDate = Field $v "publishedDate"
     if ($publishedDate -and $publishedDate -notmatch '^\d{4}-\d{2}-\d{2}$') {
       Add-Issue $errors "単発:不正な日付形式" $errorDetails "[$label] publishedDate の形式が不正です(YYYY-MM-DD形式で指定): $publishedDate"
+    }
+  }
+
+  # 登録名に動画タイトルを写さない(QUALITY-23D-5B)。動画タイトルは YouTube 由来で取得日から期限を管理するが、登録名はその対象外のため、
+  # 写すと期限後も残る。記号・空白・絵文字・全角半角だけの違いも同じとみなす。サイトの表記(下の2つ)は、期限切れの動画タイトルと同じでもよい
+  $entryTitle = Field $obj "title"
+  if ($entryTitle -and @("$game 実況", "$game 配信まとめ") -cnotcontains $entryTitle) {
+    $entryKey = Get-TitleCopyKey $entryTitle
+    foreach ($v in $videoObjs) {
+      $videoTitle = Field $v "title"
+      if ($videoTitle -and ($videoTitle -ceq $entryTitle -or ($entryKey -and (Get-TitleCopyKey $videoTitle) -ceq $entryKey))) {
+        Add-Issue $errors "単発:登録名が動画タイトルの写し" $errorDetails "[$label] title が videos のタイトルと同じです。サイトの表記(single は「ゲーム名 実況」、multi は「ゲーム名 配信まとめ」)にしてください"
+        break
+      }
     }
   }
 

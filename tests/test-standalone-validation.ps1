@@ -42,8 +42,9 @@ function Entry([hashtable]$o) {
   $d = [ordered]@{ id = "single-t"; title = "夜勤事件 単発実況"; streamer = "宙科そぴあ"; game = "夜勤事件"; genre = "horror"; format = "single" }
   foreach ($k in $o.Keys) { $d[$k] = $o[$k] }
   $videos = if ($o.ContainsKey("videos")) { $o["videos"] } else { @("https://www.youtube.com/watch?v=Ac-DypNuXyc") }
-  $parts = foreach ($k in $d.Keys) { if ($k -ne "videos" -and $null -ne $d[$k]) { "$k`: `"$($d[$k])`"" } }
-  $vparts = foreach ($u in $videos) { "{ title: `"配信タイトル`", url: `"$u`", publishedDate: `"2026-09-28`" }" }
+  $parts = foreach ($k in $d.Keys) { if ($k -notin @("videos", "videoTitles") -and $null -ne $d[$k]) { "$k`: `"$($d[$k])`"" } }
+  $vi = 0
+  $vparts = foreach ($u in $videos) { $vt = if ($o["videoTitles"]) { @($o["videoTitles"])[$vi] } else { "配信タイトル" }; $vi++; "{ title: `"$vt`", url: `"$u`", publishedDate: `"2026-09-28`" }" }
   return "  { " + ($parts -join ", ") + ", videos: [ " + ($vparts -join ", ") + " ] }"
 }
 
@@ -61,6 +62,12 @@ $cases = @(
   @{ name = "登録0件(コメントの登録例だけ)"; entries = @(); expectCount = 0; expect = @(); forbid = @("*") }
   @{ name = "正常: 宙科そぴあ × 夜勤事件 single"; entries = @((Entry @{})); expectCount = 1; expect = @(); forbid = @("*") }
   @{ name = "正常: youtu.be / live URL の multi"; entries = @((Entry @{ format = "multi"; videos = @("https://youtu.be/Ac-DypNuXyc", "https://www.youtube.com/live/NBPgxu6pLgk") })); expectCount = 1; expect = @(); forbid = @("*") }
+  @{ name = "登録名が動画タイトルと同じ"; entries = @((Entry @{ title = "配信タイトル" })); expect = @("単発:登録名が動画タイトルの写し") }
+  @{ name = "登録名が動画タイトルと記号・空白だけ違う"; entries = @((Entry @{ title = "【配信】 タイトル!" })); expect = @("単発:登録名が動画タイトルの写し") }
+  @{ name = "multi の2本目の動画タイトルと同じ"; entries = @((Entry @{ title = "2本目"; format = "multi"; videos = @("https://www.youtube.com/watch?v=Ac-DypNuXyc", "https://www.youtube.com/watch?v=NBPgxu6pLgk"); videoTitles = @("1本目", "2本目") })); expect = @("単発:登録名が動画タイトルの写し") }
+  @{ name = "own を付けても写しは許可しない"; entries = @((Entry @{ title = "配信タイトル"; titleOrigin = "own" })); expect = @("単発:登録名が動画タイトルの写し") }
+  @{ name = "正常: サイトの表記(動画タイトルが期限切れで同じ表記になった場合も)"; entries = @((Entry @{ title = "夜勤事件 実況"; videoTitles = @("夜勤事件 実況") })); expectCount = 1; expect = @(); forbid = @("*") }
+  @{ name = "正常: サイトの表記(multi)"; entries = @((Entry @{ title = "夜勤事件 配信まとめ"; format = "multi" })); expectCount = 1; expect = @(); forbid = @("*") }
   @{ name = "必須項目欠落(genre)"; entries = @((Entry @{ genre = $null })); expect = @("単発:必須項目欠落(genre)") }
   @{ name = "format不正"; entries = @((Entry @{ format = "series" })); expect = @("単発:format不正") }
   @{ name = "ID重複"; entries = @((Entry @{}), (Entry @{ videos = @("https://www.youtube.com/watch?v=NBPgxu6pLgk") })); expect = @("単発:ID重複"); forbid = @("単発:video ID重複") }

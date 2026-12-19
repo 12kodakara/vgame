@@ -121,6 +121,7 @@ const BASE = PLAYS.map((p, i) => ({ p, i }))
   .map((x) => x.p);
 const ordered = (value, dir) => BASE.map((p, i) => ({ p, i, v: value(p) }))
   .sort((a, b) => (a.v === b.v ? a.i - b.i : (a.v < b.v ? -1 : 1) * dir)).map((x) => x.p);
+const shownTitle = (p) => (p.format === 'single' && p.title === p.game + ' 実況' ? p.videos[0].title : p.title);   // 登録名がサイトの表記の単発は、動画タイトルを見出しにする(QUALITY-23D-5B)
 const SHOWN = ordered(last, -1);
 const FORMAT_BADGE = { single: '単発', multi: '複数回・PLなし', 'mixed-playlist': '雑多PL内' };
 const idFromData = (url) => { const m = /^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})$/.exec(url); return m ? m[1] : null; };
@@ -145,11 +146,11 @@ const rows = r.rows();
     const thumb = td[1].byClass('row-thumb')[0], img = thumb && thumb.byTag('img')[0];
     if (!img) { problems.push(item.id + ': サムネイルが無い'); return; }
     if (img.src !== 'https://i.ytimg.com/vi/' + id + '/mqdefault.jpg') problems.push(item.id + ': src ' + img.src);
-    if (!img.alt.includes(item.title) || img.loading !== (i < 3 ? 'eager' : 'lazy')) problems.push(item.id + ': alt・読み込み設定');
+    if (!img.alt.includes(shownTitle(item)) || img.loading !== (i < 3 ? 'eager' : 'lazy')) problems.push(item.id + ': alt・読み込み設定');
     const title = td[1].byClass('title-link')[0];
-    if (title.textContent !== item.title || title.href !== url || thumb.href !== url) problems.push(item.id + ': タイトル・リンク先');
+    if (title.textContent !== shownTitle(item) || title.href !== url || thumb.href !== url) problems.push(item.id + ': タイトル・リンク先');
     if (title.target !== '_blank' || !/\bnoopener\b/.test(title.rel) || thumb.target !== '_blank' || !/\bnoopener\b/.test(thumb.rel)) problems.push(item.id + ': 外部リンクの属性');
-    if (title.title !== item.title) problems.push(item.id + ': タイトル全文(title属性)');
+    if (title.title !== shownTitle(item)) problems.push(item.id + ': タイトル全文(title属性)');
     if (td[1].byClass('format-badge')[0].textContent !== FORMAT_BADGE[item.format] || title.byClass('format-badge').length) problems.push(item.id + ': 形式');
     { // ジャンルはゲームマスター基準。公開中ジャンルは名前入りのバッジ、未分類と公開前(pending)の新ジャンルは hidden の空バッジ
       const gb = td[0].byClass('badge')[0], gd = vm.runInContext('displayGenreOf', r.ctx)(item);
@@ -231,7 +232,7 @@ const rows = r.rows();
   one.genre = pubG(one); // ジャンルの絞り込みはゲームマスターのジャンル(公開中のものだけ選べる)で行う
   const agencyOf = vm.runInContext('agencyOf', s.ctx);
   const cases = [
-    [{ 'search-input': '夜勤清掃' }, (p) => [p.title, p.game, p.note].join(' ').includes('夜勤清掃')],
+    [{ 'search-input': '夜勤清掃' }, (p) => [p.title, p.game, p.note, ...p.videos.map((v) => v.title)].join(' ').includes('夜勤清掃')],
     [{ 'genre-select': one.genre }, (p) => masterG(p) === one.genre],
     [{ 'game-select': one.game }, (p) => p.game === one.game],
     [{ 'agency-select': agencyOf(one.streamer) }, (p) => agencyOf(p.streamer) === agencyOf(one.streamer)],

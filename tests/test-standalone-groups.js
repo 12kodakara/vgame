@@ -139,6 +139,7 @@ const realGroups = group(PLAYS);
 }
 
 // ---------- 湊あくあ × Apex Legends(元の5実況を1カードに) ----------
+const shownTitle = (p) => (p.format === 'single' && p.title === p.game + ' 実況' ? p.videos[0].title : p.title);   // 登録名がサイトの表記の単発は、動画タイトルを見出しにする(QUALITY-23D-5B)
 const aquaApex = PLAYS.filter((p) => p.game === 'Apex Legends' && p.streamer === '湊あくあ');
 const aquaApexVideos = aquaApex.flatMap((p) => p.videos);
 {
@@ -156,7 +157,7 @@ const aquaApexVideos = aquaApex.flatMap((p) => p.videos);
   const urls = links.map((a) => a.getAttribute('href'));
   const heads = details.all().filter((e) => e.className === 'standalone-section-head').map((e) => e.textContent);
   check('3d. 展開部分: 全 ' + aquaApexVideos.length + ' 本のリンクが重複なく並び、元の企画名(' + aquaApex.length + ' 区分)が見出しとして残る。初期は閉じている', urls.length === aquaApexVideos.length && new Set(urls).size === urls.length && aquaApexVideos.every((v) => urls.includes(v.url)) &&
-    heads.length === aquaApex.length && aquaApex.every((p) => heads.some((h) => h.startsWith(p.title))) && details.open === false, heads.join(' | '));
+    heads.length === aquaApex.length && aquaApex.every((p) => heads.some((h) => h.startsWith(shownTitle(p)))) && details.open === false, heads.join(' | '));
   const latest = aquaApexVideos.filter((v) => v.publishedDate === maxDate(aquaApexVideos)).pop();
   const thumb = find(card, 'a', 'playlist-card-thumb'), titleLink = find(card, 'a', 'title-link');
   check('3e. サムネイルとタイトルのリンクは最新の動画(YouTube・別タブ)。サムネイルの画像も最新の動画のもの', thumb.getAttribute('href') === latest.url && titleLink.getAttribute('href') === latest.url && thumb.target === '_blank' && /noopener/.test(thumb.rel) && /noopener/.test(titleLink.rel) &&

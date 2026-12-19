@@ -27,7 +27,7 @@ const a1 = keys('apex える'), a2 = keys('える apex'), a3 = keys('ＡＰＥ�
 check('1a. 「apex える」は結果がある', a1.length > 0, a1.length);
 check('1b. 「apex える」と「える apex」は同じ結果集合', JSON.stringify([...a1].sort()) === JSON.stringify([...a2].sort()), a1.length + ' vs ' + a2.length);
 check('1c. 全角英数・全角スペースでも同じ結果集合', JSON.stringify([...a1].sort()) === JSON.stringify([...a3].sort()));
-const hayOf = (p) => norm([p.game, ev('gameSearchText(__q)', p.game), p.title, p.streamer, groupOf(p.streamer)].join(' '));
+const hayOf = (p) => norm([p.game, ev('gameSearchText(__q)', p.game), p.title, p.streamer, groupOf(p.streamer)].concat((p.videos || []).map((v) => v.title)).join(' ')); // 単発実況は収録動画のタイトルも対象
 check('1d. 結果はすべて両方の語を含む(ゲーム・タイトル・実況者・事務所のいずれか)', search('apex える').every((p) => hayOf(p).includes('apex') && hayOf(p).includes('える')));
 const apexAll = new Set(keys('apex')), eruAll = new Set(keys('える'));
 check('1e. 結果は「apex」の結果かつ「える」の結果の部分集合(語を足すと増えない)', a1.every((k) => apexAll.has(k) && eruAll.has(k)));
@@ -41,7 +41,7 @@ check('2b. ゲーム名+事務所名(VALORANT ホロライブ): 結果があり�
 const m3 = search('Apex Legends える');
 check('2c. 正式名の途中で空白がある「Apex Legends える」も照合できる', m3.length > 0 && m3.every((p) => p.game === 'Apex Legends' && p.streamer === 'える'), m3.length);
 const m4 = search('湊あくあ apex');
-check('2d. 実況者名+ゲーム(湊あくあ apex): 登録がある場合のみ表示(すべて湊あくあ×Apex)', m4.every((p) => p.streamer === '湊あくあ' && p.game === 'Apex Legends'), m4.length);
+check('2d. 実況者名+ゲーム(湊あくあ apex): 湊あくあ×Apex の登録か、動画タイトルに湊あくあの名前がある Apex の単発実況だけを表示', m4.length > 0 && m4.every((p) => (p.streamer === '湊あくあ' && p.game === 'Apex Legends') || (p.sourceType === 'standalone' && p.videos.some((v) => /湊あくあ/.test(v.title)) && hayOf(p).includes('apex'))), m4.length);
 check('2e. 再生リストと単発・専用再生リストなし実況の両方が対象', new Set(search('apex える').map((p) => p.sourceType)).size >= 1
   && entries.some((p) => p.sourceType === 'standalone') && search('エルデンリング 兎田ぺこら').concat(search('apex える'), search('VALORANT ホロライブ')).some((p) => p.sourceType === 'standalone'));
 
@@ -68,8 +68,8 @@ const oldScore = (item, raw) => {
 };
 const singles = ['Apex', 'エーペックス', 'VALORANT', 'スプラ', 'マイクラ', 'Minecraft', '崩壊：スターレイル', 'ペルソナ5', '湊あくあ', 'あくあ', 'える', 'ポケモン', 'ELDEN RING', 'apex legends', 'ＡＰＥＸ'];
 let same = true, bad = '';
-singles.forEach((q) => { entries.forEach((p) => { ctx.__p = p; ctx.__q = q; const now = vm.runInContext('searchScore(__p, __q)', ctx); if (now !== oldScore(p, q)) { same = false; bad = q + ' ' + p.title; } }); });
-check('4a. 単一語・語順どおりのフレーズ(15語×全実況)の点数が従来と完全に一致', same, bad);
+singles.forEach((q) => { entries.forEach((p) => { ctx.__p = p; ctx.__q = q; const now = vm.runInContext('searchScore(__p, __q)', ctx); const old = oldScore(p, q); if (now !== old && !(old === 0 && now === 40 && p.sourceType === 'standalone' && hayOf(p).includes(ev('normalizeSearchText(__q)', q)))) { same = false; bad = q + ' ' + p.title; } }); });
+check('4a. 単一語・語順どおりのフレーズ(15語×全実況)の点数が従来と一致(動画タイトルだけに一致した単発実況は、従来の結果より下の40点で加わる)', same, bad);
 check('4b. 空白のみ・空文字は0点で、語に分解されない', entries.slice(0, 50).every((p) => { ctx.__p = p; ctx.__q = '   　 '; return vm.runInContext('searchScore(__p, __q)', ctx) === 0; }) && ev('searchTokens(normalizeSearchText(__q)).length', '  　 ') === 0);
 check('4c. 複数語は従来のフレーズ一致(100/80/70/60点)を下回らず、語の組み合わせ一致は50点で下位', (() => { ctx.__p = entries.find((p) => p.game === 'Apex Legends' && p.streamer === 'える'); return vm.runInContext('searchScore(__p, "apex legends")', ctx) >= 60 && vm.runInContext('searchScore(__p, "える apex")', ctx) === 50; })());
 
