@@ -359,7 +359,7 @@ class TestWorkflow(unittest.TestCase):
     def test_schedule_and_artifacts(self):
         self.assertIn('cron: "0 0 * * 1"', self.y)                                       # 月曜 00:00 UTC = 日本時間 9:00
         self.assertIn("workflow_dispatch:", self.y)
-        self.assertIn("retention-days: 30", self.y)
+        self.assertIn("retention-days: 28", self.y)
         self.assertIn("--auth-mode adc", self.y)
         self.assertIn("if: github.repository == '12kodakara/vgame'", self.y)            # フォーク先では動かさない
         self.assertNotRegex(self.y, r"git (commit|push)|gh-pages|actions/deploy-pages")  # リポジトリ・公開サイトに保存しない

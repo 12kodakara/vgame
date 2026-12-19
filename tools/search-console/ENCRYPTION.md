@@ -1,7 +1,7 @@
 # Search Console 週次レポートの暗号化と復号(age)
 
 `.github/workflows/search-console-weekly.yml` は、毎週月曜 9:00(日本時間)ごろに Search Console のデータを取得し、
-**age の公開鍵で暗号化したファイルだけ**を GitHub Actions の Artifacts に30日間保存します。
+**age の公開鍵で暗号化したファイルだけ**を GitHub Actions の Artifacts に28日間保存します。
 リポジトリは公開されているため、Artifacts は GitHub にログインした誰でもダウンロードできますが、
 復号できるのは自宅PCの秘密鍵を持っている人だけです。
 
@@ -59,7 +59,7 @@ Remove-Item report.tar.gz
 
 1. 新しい鍵ペアを作る(手順1。ファイル名を変えて作り、古い鍵は復号用にしばらく残す)。
 2. `GSC_AGE_RECIPIENT` を新しい公開鍵に変える。以後のレポートは新しい鍵でしか復号できない。
-3. 古い秘密鍵が漏れた場合は、30日以内の Artifacts を Actions の画面から削除する(保存期間が過ぎれば自動で消える)。
+3. 古い秘密鍵が漏れた場合は、28日以内の Artifacts を Actions の画面から削除する(保存期間が過ぎれば自動で消える)。
 
 ## 4. 守ること
 

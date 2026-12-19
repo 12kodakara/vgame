@@ -1,7 +1,7 @@
 # Search Console の検索実績(直近7日・28日・90日と前期間)を毎週取得し、age で暗号化して Artifacts に保存する(読み取り専用)。
 # - 認証: Workload Identity 連携(google-github-actions/auth)。JSON の秘密鍵は使わない
 # - 暗号化: Actions Variables の GSC_AGE_RECIPIENT(age の公開鍵)で暗号化する。復号用の秘密鍵は自宅PCだけにあり、GitHub には置かない
-# - Artifacts に置くのは暗号化済みのファイル(.age)だけ。保存期間は30日。平文のレポートはジョブの中で削除する
+# - Artifacts に置くのは暗号化済みのファイル(.age)だけ。保存期間は28日。平文のレポートはジョブの中で削除する
 # - 取得結果はリポジトリ・公開サイトに保存しない(commit・push しない)。ログには件数だけを出す(検索語句・URL・数値は出さない)
 # - 既存のワークフロー(home-data / refresh-playlist-meta)とは独立。サイトのファイルは変更しない
 # 復号の手順: tools/search-console/ENCRYPTION.md
@@ -143,11 +143,11 @@ jobs:
             head -c 21 "$f" | grep -q '^age-encryption.org/v1' || { echo "age の暗号文ではないためアップロードしない"; exit 1; }
           done
 
-      - name: Artifacts に保存(暗号化済みファイルだけ・30日)
+      - name: Artifacts に保存(暗号化済みファイルだけ・28日)
         if: always() && steps.verify.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
           name: search-console-report-${{ github.run_number }}
           path: ${{ runner.temp }}/gsc-upload
-          retention-days: 30
+          retention-days: 28
           if-no-files-found: error
