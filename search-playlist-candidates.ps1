@@ -64,6 +64,10 @@ if (-not $apiKey) {
   exit 1
 }
 
+. (Join-Path $PSScriptRoot "local-retention.ps1")
+if (-not (Invoke-RetentionGate $PSScriptRoot)) { Write-Error "保存期限の確認が必要なため開始しません(API は使っていません)。"; exit 1 }
+$fetchStartedAt = Format-RetentionUtc ([datetime]::UtcNow)   # 最初の取得より前の日時(保存期限の起点)
+
 function Get-RedactedMessage([string]$msg) {
   if ($apiKey -and $msg) { return $msg -replace [regex]::Escape($apiKey), "***REDACTED***" }
   return $msg
@@ -300,6 +304,7 @@ $jsonDir = Split-Path -Parent $Json
 if ($jsonDir -and -not (Test-Path $jsonDir)) { New-Item -ItemType Directory -Path $jsonDir -Force | Out-Null }
 $report = [ordered]@{
   generatedAt  = (Get-Date).ToString("yyyy-MM-ddTHH:mm:sszzz")
+  apiFetchedAt = @($fetchStartedAt)
   targetGames  = $targetGames
   gamesSearched = $gamesSearched
   gamesFailed  = $gamesFailed
@@ -311,5 +316,6 @@ $report = [ordered]@{
 }
 ($report | ConvertTo-Json -Depth 8) | Set-Content -Path $Json -Encoding UTF8
 Write-Output "候補一覧をJSONで出力しました: $Json"
+Write-RetentionPathWarning $PSScriptRoot (Resolve-Path -LiteralPath $Json).ProviderPath
 
 exit 0

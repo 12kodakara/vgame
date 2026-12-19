@@ -27,7 +27,7 @@
     (generate-counts.ps1・node generate-home-data.js / generate-detail-data.js / generate-list-data.js / generate-genre-data.js と各 --check)。
     新しい再生リストの addedDate(新着・NEW の基準)は単発実況の addedDate を引き継ぐ(移行した日を新着日にしない)。
   その後にすること(このスクリプトは行わない):
-    fetch-thumbnails.ps1・update-dates.ps1(新しい再生リストのサムネイル・更新日)、validate-data.ps1・check-site.ps1 → git diff を確認して commit
+    refresh-playlist-meta.ps1 -OnlyMissing(新しい再生リストのサムネイル・更新日)、validate-data.ps1・check-site.ps1 → git diff を確認して commit
   取り消し: git checkout -- data-playlists.js data-standalone.js(commit 前)、または reports\standalone-migration\backups\<日時-ID>\ から戻す
 
   書き込む場所: reports\standalone-migration\(状態・ログ・一時ファイル・バックアップ。git 管理外・公開対象外)。
@@ -58,6 +58,7 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $scriptDir 'standalone-matching.ps1')
 . (Join-Path $scriptDir 'standalone-followups.ps1')
 . (Join-Path $scriptDir 'standalone-migration-approval.ps1')
+. (Join-Path $scriptDir 'local-retention.ps1')
 
 # ---- 書き込み先の確認(リポジトリ内なら reports\ の下だけ) ----
 $rootFull = [IO.Path]::GetFullPath($scriptDir).TrimEnd('\')
@@ -122,6 +123,8 @@ switch ($Action) {
   'init' {
     $reportFull = Resolve-RepoPath $Report
     if (-not (Test-Path -LiteralPath $reportFull)) { Write-Error "レポートがありません。先に report-standalone-followups.ps1 を実行してください: $Report"; exit 1 }
+    $fresh = Get-RetentionInput $reportFull $scriptDir ([datetime]::UtcNow)
+    if (-not $fresh.usable) { Write-Error $fresh.message; exit 1 }
     $rep = [IO.File]::ReadAllText($reportFull, [Text.Encoding]::UTF8) | ConvertFrom-Json
     $site = Read-MigrationSiteData $scriptDir
     $cands = New-MigrationCandidates $rep $site
@@ -212,7 +215,7 @@ switch ($Action) {
     foreach ($l in $run.lines) { Write-Output $l }
     if ($client) { Write-Output "API ユニット: $($client.units)(上限 $MaxUnits)" }
     if ($run.derived -and -not $run.derived.ok) { Write-Warning '派生データの作り直しに失敗した項目があります(移行したデータはそのまま)。上の NG のコマンドを手で実行し、check-site.ps1 で確認してください' }
-    if ($run.appliedNow) { Write-Output '次に: fetch-thumbnails.ps1・update-dates.ps1(新しい再生リストのサムネイル・更新日)→ validate-data.ps1・check-site.ps1 → git diff を確認して commit' }
+    if ($run.appliedNow) { Write-Output '次に: refresh-playlist-meta.ps1 -OnlyMissing(新しい再生リストのサムネイル・更新日。取得日時も記録される)→ validate-data.ps1・check-site.ps1 → git diff を確認して commit' }
   }
 }
 exit 0

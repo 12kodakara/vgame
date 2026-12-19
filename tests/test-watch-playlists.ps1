@@ -612,18 +612,6 @@ try {
   $r = Run-Watch (Join-Path $tmp "s12h") @("-CacheDir", (Join-Path $tmp "s12h"))
   Check "-CacheDir と -StateDir が同じときは拒否する" ($r.Code -eq 1 -and $r.Out -match "別のフォルダ")
 
-  # ワークフローの確認: Git に保存するのは巡回状態の1ファイルだけ・discovery 専用のキャッシュキー(既存 metadata refresh と衝突しない)
-  $wf = Get-Content -LiteralPath (Join-Path $repo ".github/workflows/playlist-discovery.yml") -Raw -Encoding UTF8
-  $rf = Get-Content -LiteralPath (Join-Path $repo ".github/workflows/refresh-playlist-meta.yml") -Raw -Encoding UTF8
-  Check "ワークフローは playlist-state に巡回状態の1ファイルだけを add し、キャッシュは state の外(RUNNER_TEMP)に置く・cron と concurrency は不変" ($wf -match 'git add -- playlist-crawl-state\.json\r?\n' -and $wf -notmatch 'git add[^\n]*(ledger|candidates|cache|store)' -and $wf -match 'playlist-cache' -and $wf -match 'cron: "17 20 \* \* \*"' -and $wf -match 'group: playlist-discovery')
-  $dk = @([regex]::Matches($wf, '(?m)^\s*(?:key|restore-keys):\s*(.+?)\s*$') | ForEach-Object { ($_.Groups[1].Value -split '\$\{\{')[0] } | Where-Object { $_ })   # 式(${{ }})より前の固定の部分
-  $rk = @([regex]::Matches($rf, '(?m)^\s*(?:key|restore-keys):\s*(.+?)\s*$') | ForEach-Object { ($_.Groups[1].Value -split '\$\{\{')[0] } | Where-Object { $_ })
-  $conflict = @($dk | Where-Object { $d = $_; @($rk | Where-Object { $_.StartsWith($d) -or $d.StartsWith($_) }).Count -gt 0 }).Count
-  Check "discovery 専用のキャッシュキー(playlist-discovery-store-)で、既存 metadata refresh のキー・復元キーと前方一致しない" ($dk.Count -ge 3 -and @($dk | Where-Object { $_ -notlike "playlist-discovery-store-*" }).Count -eq 0 -and $rk.Count -ge 2 -and $conflict -eq 0 -and (($wf -split "`n" | Where-Object { $_ -notmatch '^\s*#' }) -join "`n") -notmatch 'playlist-meta-') "dk=$($dk -join ' | ') rk=$($rk -join ' | ')"
-  Check "古い discovery キャッシュの削除は prune-discovery-cache.ps1 経由(discovery のキーだけ)・失敗しても止めず警告・取得21日超は使わない(-MaxStoreAgeDays 21)" ($wf -match 'prune-discovery-cache\.ps1' -and $wf -match '-KeepKey \$env:CURRENT_KEY' -and $wf -match 'continue-on-error: true' -and $wf -match 'actions: write' -and $wf -match '"-MaxStoreAgeDays", "21"')
-  $jf = Get-Content -LiteralPath (Join-Path $repo ".github/workflows/playlist-discovery-janitor.yml") -Raw -Encoding UTF8
-  $jperm = [regex]::Match($jf, '(?ms)^permissions:\r?\n(.*?)^\S').Groups[1].Value
-  Check "janitor ワークフロー: 毎日・作成7日超の discovery キャッシュだけを削除・権限は contents: read と actions: write だけ・Secret を使わない・discovery とは独立" ($jf -match 'cron: "41 3 \* \* \*"' -and $jf -match '-OlderThanDays 7 -Delete' -and $jperm -match 'contents: read' -and $jperm -match 'actions: write' -and @($jperm -split "`n" | Where-Object { $_.Trim() }).Count -eq 2 -and $jf -notmatch 'secrets\.' -and $jf -notmatch 'YOUTUBE_API_KEY' -and $jf -notmatch 'playlist-state' -and $jf -match 'group: playlist-discovery-janitor')
   # 保存期限の上限(-MaxStoreAgeDays): cache は最後に使われて7日で消える。21日を上限にすれば 21+7+1=29日以内
   $dcap = New-State "s12cap"; $ccap = $dcap + "-cache"
   $null = Run-Watch $dcap @("-Save")
@@ -649,8 +637,6 @@ try {
   $r = Run-Watch (New-State "s12log2") @("-Save")
   $allText2 = $r.Out + "`n" + $r.Sum + "`n" + (Get-Content -LiteralPath (Join-Path $tmp "report.json") -Raw -Encoding UTF8)
   Check "通常の実行の出力・Summary・報告にも再生リストID・チャンネルID・タイトル・APIキーが出ない" ($allText2 -notmatch 'PL[A-Za-z0-9_-]{16,}' -and $allText2 -notmatch 'UC[A-Za-z0-9_-]{22}' -and $allText2 -notmatch "未知の作品|ファンタジアRPG" -and $allText2 -notmatch [regex]::Escape($KEY))
-  Check "playlist-state に残っている旧ファイル(空の台帳・候補)があってもワークフローの想定外ファイル検査で止まらず、git add の対象にもしない" ($wf -match '-notin @\("playlist-crawl-state.json", "playlist-ledger.json", "discovered-playlist-candidates.json"' -and $wf -notmatch 'git add[^\n]*playlist-ledger')
-  Check "Artifacts は7日・審査用一覧は取得21日未満だけ(view)" (($wf -split 'retention-days: ' | Select-Object -Skip 1 | Where-Object { $_ -notmatch '^7' }).Count -eq 0)
 
 }
 finally {

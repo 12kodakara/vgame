@@ -12,7 +12,6 @@
 /reports/
 
 # ---- キャッシュ(YouTube Data API の取得結果。再取得できる・サイズが大きい) ----
-# thumbnails-cache.json / update-dates-cache.json / video-titles-cache.json /
 # playlist-meta-cache.json(GitHub Actions のキャッシュ)など
 *-cache.json
 # discover-playlists.ps1 の出力(公式チャンネルの再生リスト一覧。数MB)。
@@ -20,6 +19,11 @@
 /discovered-playlists.json
 /discovered-*.json
 !/discovered-playlists.sample.json
+# discover-standalone.ps1 の出力・一時的に取り出した収集データ(YouTube 由来)
+/standalone-candidates*.json
+/video-titles-sample.json
+/rss-feeds/
+/discover-53-*.json
 
 # ---- 秘密情報(絶対に commit しない) ----
 # YouTube Data API キーはユーザー環境変数 YOUTUBE_API_KEY(ローカル)と

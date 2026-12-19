@@ -12,7 +12,7 @@
   大きく削減します。
 
   data-playlists.js の PLAYLISTS を追加・削除したら、このスクリプトを
-  再実行して data-counts.js を再生成してください(update-dates.ps1 実行後や、
+  再実行して data-counts.js を再生成してください(refresh-playlist-meta.ps1 実行後や、
   手動でのデータ追加後など)。data-counts.js は自動生成物なので手編集しないこと。
 
 .EXAMPLE

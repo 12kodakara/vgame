@@ -112,7 +112,7 @@ function New-MigrationCandidates($report, $site) {
     $targets = @()
     # in = $false(既存の動画が入っていない = 別の実況)は移行先にしない。$true / 未確認($null)は候補にして可否を判定する
     foreach ($p in @($r.playlistCandidates)) { if ($p -and $p.videoInPlaylist -ne $false) { $targets += [pscustomobject]@{ type = 'new-playlist'; playlistId = [string]$p.playlistId; title = [string]$p.title; count = $p.count; channel = [string]$p.channel; channelId = [string]$p.channelId; registeredId = $null; videoInPlaylist = $p.videoInPlaylist; event = $p.event } } }
-    foreach ($d in @($r.duplicateCandidates)) { if ($d -and $d.sameGame -eq $true -and $d.videoInPlaylist -ne $false) { $targets += [pscustomobject]@{ type = 'existing-playlist'; playlistId = [string]$d.playlistId; title = [string]$d.title; count = $null; channel = ''; channelId = $null; registeredId = [string]$d.id; videoInPlaylist = $d.videoInPlaylist; event = $d.event } } }
+    foreach ($d in @($r.duplicateCandidates)) { if ($d -and $d.sameGame -eq $true -and $d.videoInPlaylist -ne $false) { $targets += [pscustomobject]@{ type = 'existing-playlist'; playlistId = [string]$d.playlistId; title = $(if ($d.title) { [string]$d.title } else { [string]@($site.playlists | Where-Object { $_.id -eq $d.id } | ForEach-Object { $_.title })[0] }); count = $null; channel = ''; channelId = $null; registeredId = [string]$d.id; videoInPlaylist = $d.videoInPlaylist; event = $d.event } } }
     foreach ($t in $targets) {
       $source = $(if ($play) { [string]$play.source } else { '' })
       $cands.Add([pscustomobject]@{
@@ -428,7 +428,7 @@ function Write-MigrationText([string]$path, [string]$text) {
 
 # 新しい再生リストの addedDate(サイトに追加した日)。新着ページの並び順と「NEW」(追加から14日以内)はこの日付で決まる。
 # 中身は単発実況としてすでに載っていた実況なので、移行した日ではなく、単発実況の addedDate(最初に載せた日)を引き継ぐ。
-# 単発実況に addedDate が無い・形式が違うときだけ移行した日にする。動画が増えたことは updatedDate(update-dates.ps1・日次の自動更新)が表す
+# 単発実況に addedDate が無い・形式が違うときだけ移行した日にする。動画が増えたことは updatedDate(refresh-playlist-meta.ps1・日次の自動更新)が表す
 function Get-MigrationAddedDate($play, [datetime]$now) {
   $d = $(if ($play -and $play.PSObject.Properties['addedDate']) { [string]$play.addedDate } else { '' })
   $parsed = [datetime]::MinValue

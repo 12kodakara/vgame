@@ -394,15 +394,26 @@ Check 'k3. 未承認・登録済みの再生リストIDなどの問題は NG と
 
 # ---- CLI(migrate-standalone.ps1)を一時フォルダのコピーで通しで動かす(API なし)----
 $R3 = New-FixtureRoot 'r3'
-foreach ($f in 'standalone-matching.ps1', 'standalone-followups.ps1', 'standalone-migration-approval.ps1', 'migrate-standalone.ps1') { Copy-Item -LiteralPath (Join-Path $scriptDir $f) -Destination $R3 }
+foreach ($f in 'standalone-matching.ps1', 'standalone-followups.ps1', 'standalone-migration-approval.ps1', 'migrate-standalone.ps1', 'local-retention.ps1') { Copy-Item -LiteralPath (Join-Path $scriptDir $f) -Destination $R3 }
 New-Item -ItemType Directory -Path (Join-Path $R3 'reports') | Out-Null
-[IO.File]::WriteAllText((Join-Path $R3 'reports\standalone-followups.json'), ($report | ConvertTo-Json -Depth 8), $utf8)
+$r3Report = Join-Path $R3 'reports\standalone-followups.json'
+[IO.File]::WriteAllText($r3Report, ($report | ConvertTo-Json -Depth 8), $utf8)
 $cli = Join-Path $R3 'migrate-standalone.ps1'
 $h3 = & $hashOf $R3
 # 子プロセスには APIキーを渡さない(環境変数を空にして実行し、終わったら戻す)
 $runCli = { param([string[]]$a) $saved = $env:YOUTUBE_API_KEY; $env:YOUTUBE_API_KEY = $null; $ErrorActionPreference = 'Continue'; try { $o = & powershell -NoProfile -ExecutionPolicy Bypass -File $cli @a 2>&1 | Out-String; return @{ out = $o; code = $LASTEXITCODE } } finally { $env:YOUTUBE_API_KEY = $saved } }
 $k0 = & $runCli @('-Action', 'check')
 Check '12-0. CLI check: 状態ファイルが無い(承認済み0件)なら「適用対象なし」で正常終了' ($k0.code -eq 0 -and $k0.out -match '適用対象なし' -and (& $sameHash $h3 (& $hashOf $R3))) $k0.out
+# 取得日時(apiFetchedAt)が無い・28日以上前のレポートは取り込まない。作成日(generatedAt)では代用しない
+$r3State = Join-Path $R3 'reports\standalone-migration\approvals.json'
+$oU = & $runCli @('-Action', 'init')
+Check '12-a. CLI init: 取得日時の記録が無いレポートは取り込まずに止まる' ($oU.code -ne 0 -and $oU.out -match '取得日時' -and -not (Test-Path $r3State)) $oU.out
+$report | Add-Member -NotePropertyName apiFetchedAt -NotePropertyValue @([datetime]::UtcNow.AddDays(-28).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")) -Force
+[IO.File]::WriteAllText($r3Report, ($report | ConvertTo-Json -Depth 8), $utf8)
+$oE = & $runCli @('-Action', 'init')
+Check '12-b. CLI init: 取得から28日以上のレポートは取り込まずに止まる' ($oE.code -ne 0 -and $oE.out -match '28日以上' -and -not (Test-Path $r3State)) $oE.out
+$report.apiFetchedAt = @([datetime]::UtcNow.AddDays(-1).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"))
+[IO.File]::WriteAllText($r3Report, ($report | ConvertTo-Json -Depth 8), $utf8)
 $o1 = & $runCli @('-Action', 'init')
 $stFile = Join-Path $R3 'reports\standalone-migration\approvals.json'
 Check '12a. CLI init: 候補を状態ファイルに取り込み、一覧(candidates.md)を書く。データは不変' ($o1.code -eq 0 -and (Test-Path $stFile) -and (Test-Path (Join-Path $R3 'reports\standalone-migration\candidates.md')) -and (& $sameHash $h3 (& $hashOf $R3))) $o1.out

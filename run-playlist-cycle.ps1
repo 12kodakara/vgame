@@ -50,6 +50,7 @@
 .PARAMETER TestDiscoveredJson
   指定すると、YouTube APIを一切呼び出さず、指定したJSON(discover-playlists.ps1
   と同じ形式)を探索結果として使う動作確認用モード(quota消費ゼロ)。
+  取得日時の記録(retention.json)が無いもの・取得から28日以上のものは読み込まない。
 
 .PARAMETER Strategy
   探索対象VTuberの「選び方」を切り替える。探索範囲(登録済みVTuberの公式チャンネル)と
@@ -72,9 +73,15 @@
   quota消費ゼロ。APIを使っていないため探索履歴(search-history.json)は更新せず、
   30日再探索抑制も適用しない(抑制はAPI消費を抑えるための仕組みのため)。
 
+.NOTES
+  保存期限(local-retention.ps1): 開始時に、PCに残った調査データのうち取得から28日以上のものを削除する。
+  取得日時が不明なデータが残っているときは開始しない。出力フォルダには取得日時の記録 retention.json を書き、
+  次回以降の開始時に期限が来ていれば自動で削除する。
+
 .PARAMETER CachePath
   ローカルキャッシュ(discover-playlists.ps1と同じ形式)のパス。既定は
-  discovered-playlists.json。-Strategy Game と -CacheOnly で使用する。
+  discovered-playlists.json(update-site.ps1 が取得日時の記録つきで作る)。-Strategy Game と -CacheOnly で使用する。
+  取得日時の記録が無いもの・取得から28日以上のものは読み込まない。
 
 .PARAMETER InsufficientMax
   「不足ゲーム」とみなす再生リスト件数の上限(既定2 = 0件/1件/2件)。この範囲で
@@ -82,15 +89,15 @@
   (既定5 = 3〜5件)まで対象を広げる。
 
 .PARAMETER RssCandidatesJson
-  RSS巡回の候補JSON(rss-state ブランチの discovered-standalone-rss.json。例:
-  git show origin/rss-state:discovered-standalone-rss.json > discovered-standalone-rss.json)のパス。
+  単発実況の候補ファイル(discovered-standalone-rss.json と同じ形式のJSON。収集側の出力)のパス。
+  候補ごとの取得日時(fetchedAt。無ければ lastSeenAt・firstSeenAt の古い方)が不明・28日以上のものは使わない。
   指定すると、-Strategy Vtuber の選定(再生リスト件数順)の代わりに、RSS で「同じゲームの続き物が
   $script:RssMinSeriesCount 本以上あり、サイトに同じVTuber×ゲームの再生リストが無い」VTuberを選ぶ
   (続き物の本数が多い順)。チャンネルIDが streamer-channel-ids.json と一致しない候補は使わない。
   探索・照合・重複除外・30日再探索抑制は従来の処理をそのまま使う。入力ファイルは読むだけで変更しない。
   省略時は従来どおり。-Strategy Game / -TestDiscoveredJson とは併用できない。
   -CacheOnly と併用すると、選んだVTuberをAPIで探索せず、ローカルキャッシュ($CachePath)の結果だけを使う
-  (キャッシュに無いVTuberは補わずに「キャッシュ無し」と表示する。キャッシュの日時はファイルの更新日時で表示する)。
+  (キャッシュに無いVTuberは補わずに「キャッシュ無し」と表示する。キャッシュの取得日時も表示する)。
 
 .PARAMETER MaxRssVtubers
   -RssCandidatesJson 指定時に1回で探索するVTuber数の上限(既定 $script:DefaultMaxRssVtubers)。
@@ -118,7 +125,7 @@
 .EXAMPLE
   .\run-playlist-cycle.ps1 -Force
 .EXAMPLE
-  .\run-playlist-cycle.ps1 -TestDiscoveredJson reports/discovered-merged-cycle2b.json
+  .\run-playlist-cycle.ps1 -TestDiscoveredJson reports/playlist-operations/cycle-yyyyMMdd-HHmm/discovered-filtered.json
 .EXAMPLE
   # ゲーム不足起点・APIを一切使わない確認(第1段階のみ)
   .\run-playlist-cycle.ps1 -Strategy Game -CacheOnly
@@ -152,6 +159,7 @@ $matchScript = Join-Path $scriptDir "match-playlist-candidates.ps1"
 $filterScript = Join-Path $scriptDir "filter-rejected-playlists.ps1"
 $auditScript = Join-Path $scriptDir "data-audit.ps1"
 $validateScript = Join-Path $scriptDir "validate-data.ps1"
+. (Join-Path $scriptDir "local-retention.ps1")
 
 # ---- 名前付き定数(マジックナンバー回避) ----
 $script:DefaultMaxVtubers = 6
@@ -166,7 +174,6 @@ $opsDir = Join-Path $scriptDir "reports\playlist-operations"
 $historyPath = Join-Path $opsDir "search-history.json"
 $cycleId = "cycle-" + (Get-Date).ToString("yyyyMMdd-HHmm")
 $cycleDir = Join-Path $opsDir $cycleId
-New-Item -ItemType Directory -Path $cycleDir -Force | Out-Null
 
 if ($TestDiscoveredJson -and $CacheOnly) {
   Write-Error "-TestDiscoveredJson と -CacheOnly は同時に指定できません(探索結果の入力元が二重になるため)。どちらか一方を指定してください。"
@@ -192,6 +199,7 @@ if ($RssCandidatesJson -and $MaxRssVtubers -lt 1) {
 # キャッシュのパスはスクリプトディレクトリ基準で解決する(相対指定を許す)
 $cacheFullPath = $CachePath
 if (-not [System.IO.Path]::IsPathRooted($cacheFullPath)) { $cacheFullPath = Join-Path $scriptDir $CachePath }
+$testFullPath = $(if ($TestDiscoveredJson) { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($TestDiscoveredJson) } else { "" })
 
 $apiKey = $env:YOUTUBE_API_KEY
 # APIを呼び出さないモードは3つ: -TestDiscoveredJson(任意のJSONを入力) と -CacheOnly(ローカルキャッシュを入力)、
@@ -205,6 +213,28 @@ function Get-RedactedMessage([string]$msg) {
   if ($apiKey -and $msg) { return $msg -replace [regex]::Escape($apiKey), "***REDACTED***" }
   return $msg
 }
+
+# ---- 保存期限: 期限切れの削除・取得日時が不明なデータの確認(APIを使う前。止めたときは何も作らない) ----
+if (-not (Invoke-RetentionGate $scriptDir)) {
+  Write-Error "保存期限の確認が必要なため開始しません(APIは使っていません)。"
+  exit 1
+}
+# 出力フォルダの取得日時の記録。APIで取得する実行は開始日時(最初の取得より前)、入力ファイルを使う実行はその取得日時を足す。
+# 複数あるときは最も古いものが期限の起点になる。何も取得しない実行は空(API由来なし)
+$cycleFetchedAt = New-Object System.Collections.Generic.List[object]
+function Add-CycleFetchedAt($at) {
+  if ($null -ne $at) { $cycleFetchedAt.Add($at) }
+  Write-RetentionRecord $cycleDir "" $cycleFetchedAt.ToArray()
+}
+# 入力ファイル(キャッシュ・テスト用JSON)は、取得日時が分かり28日未満のときだけ読む
+function Confirm-CycleInput([string]$path) {
+  $in = Get-RetentionInput $path $scriptDir ([datetime]::UtcNow)
+  if (-not $in.usable) { Write-Error $in.message; exit 1 }
+  Add-CycleFetchedAt $in.oldest
+  return $in
+}
+New-Item -ItemType Directory -Path $cycleDir -Force | Out-Null
+Add-CycleFetchedAt $(if ($usingLiveApi) { [datetime]::UtcNow } else { $null })
 
 Write-Output "=============================="
 Write-Output "ぶいゲー 定常データ拡充 (run-playlist-cycle.ps1)"
@@ -220,6 +250,7 @@ Write-Output "[STEP1] 現在状態を確認しています(data-audit.ps1)..."
 $auditJsonPath = Join-Path $cycleDir "pre-audit.json"
 & powershell.exe -NoProfile -File $auditScript -Json $auditJsonPath | Out-Null
 $preAudit = Get-Content $auditJsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
+Remove-Item -LiteralPath $auditJsonPath -Force   # 使うのは件数だけ(summary.json に残る)
 Write-Output ("  ゲーム: {0}  VTuber: {1}  再生リスト: {2}  ERROR合計: {3}" -f $preAudit.totals.games, $preAudit.totals.streamers, $preAudit.totals.playlists, $preAudit.errorTotal)
 if ($preAudit.errorTotal -gt 0) {
   Write-Error "現在のproductionデータに既にERRORが存在します。安全のためここで停止します(自動修正はしません)。"
@@ -355,6 +386,8 @@ if ($Strategy -eq "Game") {
     exit 1
   }
 
+  [void](Confirm-CycleInput $cacheFullPath)
+
   # ゲーム別playlist数(既存PLAYLISTSの単純集計。判定ロジックではない)
   $gamePlaylistCount = @{}
   foreach ($o in $playlistObjs) {
@@ -376,6 +409,7 @@ if ($Strategy -eq "Game") {
   & powershell.exe -NoProfile -File $matchScript -DiscoveredJson $cacheFullPath -Json $cacheMatchPath | Out-Null
   $cacheReport = Get-Content $cacheMatchPath -Raw -Encoding UTF8 | ConvertFrom-Json
   $cacheCandidates = @($cacheReport.candidates)
+  Remove-Item -LiteralPath $cacheMatchPath -Force   # 選定に使うだけ(件数と根拠のゲーム名は summary.json に残る)
   $cacheMatchCount = $cacheCandidates.Count
   Write-Output ("    キャッシュ再照合: 未登録playlist由来の候補 {0}件 (HIGH {1} / MEDIUM {2} / LOW {3})" -f `
     $cacheMatchCount,
@@ -515,7 +549,7 @@ if ($Strategy -eq "Game") {
 } elseif ($RssCandidatesJson) {
   # ============================================================
   # STEP2-R: RSS候補起点の選定(YouTube APIは呼び出さない)
-  #   RSS巡回(watch-standalone-rss.ps1)が判定済みの候補をそのまま使い、判定ロジックは書かない。
+  #   収集側(watch-standalone-rss.ps1)が判定済みの候補をそのまま使い、判定ロジックは書かない。
   #   対象: 確認待ち(pending)・続き物(reviewCategory=series)で、同じVTuber×ゲームの確認待ちが
   #   $script:RssMinSeriesCount 本以上あり、サイトに同じVTuber×ゲームの再生リストが無いもの。
   #   VTuber名が STREAMERS に無いもの・チャンネルIDが streamer-channel-ids.json と一致しないものは使わない。
@@ -525,7 +559,7 @@ if ($Strategy -eq "Game") {
   if (-not [System.IO.Path]::IsPathRooted($rssPath)) { $rssPath = Join-Path $scriptDir $RssCandidatesJson }
   Write-Output "  [STEP2-R] RSS候補起点: $rssPath"
   if (-not (Test-Path -LiteralPath $rssPath)) {
-    Write-Error "RSS候補JSONが見つかりません: $rssPath  (rss-state ブランチの discovered-standalone-rss.json を取り出して指定してください)"
+    Write-Error "RSS候補JSONが見つかりません: $rssPath  (収集側の候補ファイルを指定してください)"
     exit 1
   }
   try {
@@ -554,17 +588,27 @@ if ($Strategy -eq "Game") {
 
   # VTuber×ゲームごとに確認待ちの続き物を数える(同じ動画IDは1回だけ)
   $rssPairVideos = @{}
-  $rssSkipped = @{ channel = @{}; sitePlaylist = 0 }
+  $rssSkipped = @{ channel = @{}; sitePlaylist = 0; expired = 0; undated = 0 }
+  $rssNow = [datetime]::UtcNow
+  $rssOldest = $null
   foreach ($c in @($rssData.candidates)) {
     if ([string]$c.status -ne "pending" -or [string]$c.reviewCategory -ne "series" -or $c.likelyNonGame -eq $true) { continue }
     $sn = [string]$c.streamer; $gn = [string]$c.game
     if (-not $sn -or -not $gn -or -not $c.videoId) { continue }
+    $rssDates = $(if ($c.fetchedAt) { $c.fetchedAt } else { @($c.lastSeenAt, $c.firstSeenAt | Where-Object { $_ }) })
+    if (-not @($rssDates).Count) { $rssSkipped.undated++; continue }
+    $rssAge = Get-RetentionState $rssDates $rssNow
+    if ($rssAge.state -eq "expired") { $rssSkipped.expired++; continue }
+    if ($rssAge.state -ne "ok") { $rssSkipped.undated++; continue }
+    if ($null -eq $rssOldest -or $rssAge.oldest -lt $rssOldest) { $rssOldest = $rssAge.oldest }
     if (-not $channelIdByStreamer.ContainsKey($sn) -or $channelIdByStreamer[$sn] -ne [string]$c.channelId) { $rssSkipped.channel[$sn] = $true; continue }
     $pk = $sn + "`t" + $gn
     if ($sitePairs.ContainsKey($pk)) { $rssSkipped.sitePlaylist++; continue }
     if (-not $rssPairVideos.ContainsKey($pk)) { $rssPairVideos[$pk] = @{} }
     $rssPairVideos[$pk][[string]$c.videoId] = $true
   }
+  Add-CycleFetchedAt $rssOldest
+  if ($rssSkipped.expired -or $rssSkipped.undated) { Write-Warning ("取得日時のため使わなかった候補: 28日以上 {0}本 / 不明 {1}本" -f $rssSkipped.expired, $rssSkipped.undated) }
   # VTuber単位にまとめる(重複排除)。根拠は続き物の組と本数
   $rssByStreamer = @{}
   foreach ($pk in $rssPairVideos.Keys) {
@@ -671,9 +715,8 @@ if ($CacheOnly) {
     Write-Error "ローカルキャッシュが見つかりません: $cacheFullPath  (-CachePath で指定してください)"
     exit 1
   }
-  # キャッシュの各エントリは取得日時を持たないため、鮮度はファイルの更新日時で示す
-  $cacheTime = (Get-Item -LiteralPath $cacheFullPath).LastWriteTime
-  Write-Output ("  キャッシュの更新日時: {0}({1:N0}日前)" -f $cacheTime.ToString("yyyy-MM-dd HH:mm"), ((Get-Date) - $cacheTime).TotalDays)
+  $cacheInput = Confirm-CycleInput $cacheFullPath
+  if ($cacheInput.oldest) { Write-Output ("  キャッシュの取得日時: {0}({1:N0}日前)" -f (Format-RetentionUtc $cacheInput.oldest), ([datetime]::UtcNow - $cacheInput.oldest).TotalDays) }
   $cacheAll = Get-Content $cacheFullPath -Raw -Encoding UTF8 | ConvertFrom-Json
   $selectedNameSet = @{}
   foreach ($s in $selected) { $selectedNameSet[$s.name] = $true }
@@ -686,7 +729,8 @@ if ($CacheOnly) {
   }
 } elseif (-not $usingLiveApi) {
   Write-Output "[STEP3] テストモード(-TestDiscoveredJson指定): APIを呼び出さず既存JSONを使用します。"
-  $allDiscovered = Get-Content $TestDiscoveredJson -Raw -Encoding UTF8 | ConvertFrom-Json
+  [void](Confirm-CycleInput $testFullPath)
+  $allDiscovered = Get-Content $testFullPath -Raw -Encoding UTF8 | ConvertFrom-Json
   foreach ($e in $allDiscovered) { $searchedNames.Add($e.streamer) }
   # テストモードではSTEP2の選定結果ではなく、実際にテストJSONに含まれる
   # streamerで表示・履歴を揃える(選定リストとテストデータの不一致を防ぐため)。
@@ -1033,6 +1077,11 @@ if ($manualReview.Count -eq 0) {
 }
 $md -join "`n" | Set-Content -Path (Join-Path $cycleDir "manual-review.md") -Encoding UTF8
 
+# 途中の取得結果のうち、ほかのファイルと重複するものは残さない(残すのは照合に使った1つだけ)
+foreach ($f in @(Get-ChildItem -LiteralPath $rawDir -File -Filter "discover-*.json")) { Remove-Item -LiteralPath $f.FullName -Force }
+if (-not @(Get-ChildItem -LiteralPath $rawDir -Force).Count) { Remove-Item -LiteralPath $rawDir -Force }
+if ($filteredPath -ne $mergedPath) { Remove-Item -LiteralPath $mergedPath -Force }
+
 # ============================================================
 # STEP3(探索履歴)の更新
 #   テストモード(-TestDiscoveredJson)では実際の探索を行っていないため、
@@ -1061,6 +1110,9 @@ foreach ($h in $historyArr) {
     foreach ($inner in $h.value) { $historyList.Add($inner) }
     continue
   }
+  # 再探索の抑制に使わなくなった古い行(30日と -SuppressDays の長い方を過ぎたもの)は残さない
+  $searchedAt = ConvertTo-RetentionUtc $h.lastSearchedAt
+  if ($null -ne $searchedAt -and ([datetime]::UtcNow - $searchedAt).TotalDays -gt [Math]::Max(30, $SuppressDays)) { continue }
   $historyList.Add($h)
 }
 
@@ -1152,6 +1204,8 @@ Write-Output "  ERROR $($preAudit.errorTotal)(実行前。本番は今回変更�
 Write-Output ""
 Write-Output "レポート："
 Write-Output "  $cycleDir"
+$cycleAge = Get-RetentionState $cycleFetchedAt.ToArray() ([datetime]::UtcNow)
+if ($cycleAge.oldest) { Write-Output "  使用期限: $(Format-RetentionUtc $cycleAge.oldest.AddDays($script:RetentionDays))(取得から28日。過ぎたら使わず、次の開始時か prune-local-reports.ps1 -Apply で削除)" }
 Write-Output ""
 Write-Output "=============================="
 Write-Output "本番データは変更していません"

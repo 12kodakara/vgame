@@ -54,6 +54,7 @@ param(
 $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $scriptDir "standalone-matching.ps1")
+. (Join-Path $scriptDir "local-retention.ps1")
 
 # 出力先がデータ・生成物にならないようにする(読み取り専用を保証)
 if ($Json) {
@@ -131,6 +132,9 @@ function Get-ChannelPlaylists([string]$youtubeUrl) {
 
 $playlistVideos = @{}
 $warnings = @()
+# 取得日時の記録(最初の取得より前の日時)。API を使わないときは空 = API 由来なし
+$apiFetchedAt = [object[]]@()
+if ($useApi) { $apiFetchedAt = [object[]]@(Format-RetentionUtc ([datetime]::UtcNow)) }
 if ($useApi) {
   # 動画の有無を確認するのは、STRONG/MEDIUM の判定に使う「同じVTuber × game」の再生リストだけ
   $targets = @($sitePlaylists | Where-Object { $pl = $_; @($plays | Where-Object { $_.streamer -eq $pl.streamer -and $_.game -eq $pl.game }).Count -gt 0 })
@@ -191,13 +195,18 @@ if ($counts['STRONG'] + $counts['MEDIUM'] + $counts['WEAK'] -gt 0) {
 foreach ($w in $warnings) { Write-Warning $w }
 
 if ($Json) {
+  # サイト登録済みの再生リスト名は保存しない(id で分かる。名前の期限はサイト側のデータで管理している)
+  foreach ($r in $results) {
+    foreach ($p in @($r.playlists | Where-Object { $_ -and $_.source -eq "site" -and $_.title })) { $r.reasons = @($r.reasons | ForEach-Object { ([string]$_).Replace("「$($p.title)」", "") }); $p.title = "" }
+  }
   $dir = Split-Path -Parent $jsonFull
   if ($dir -and -not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
   [pscustomobject]@{
-    generatedAt = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss"); mode = $mode; apiUnits = $script:units
+    generatedAt = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss"); apiFetchedAt = $apiFetchedAt; mode = $mode; apiUnits = $script:units
     total = $results.Count; counts = $counts; warnings = @($warnings); results = @($results)
   } | ConvertTo-Json -Depth 6 | Set-Content -Path $jsonFull -Encoding UTF8
   Write-Output ""
   Write-Output "JSON: $jsonFull"
+  if ($useApi) { Write-RetentionPathWarning $scriptDir $jsonFull }
 }
 exit 0

@@ -135,18 +135,30 @@ try {
   Check '4c. 再生リストの中身は7日を過ぎたら動画数が同じでも取り直す' ($r4c.client.stats.reusedByCount -eq 0 -and @($script:fake.calls.Keys | Where-Object { $_ -match 'playlistId=PLB1' }).Count -eq 1 -and $r4c.key -eq $base.key)
 
   # ---- 5. キャッシュ破損 ----
-  [IO.File]::WriteAllText($cachePath, '{ "version": 1, "entries": { broken')
+  [IO.File]::WriteAllText($cachePath, '{ "version": 2, "entries": { broken')
   $cb = Read-FollowupCache $cachePath
   $cbEntries = $cb.entries.Count; $cbWarnings = $cb.warnings.Count
   $script:fake = New-Fake
   $r5 = Invoke-Run $cb $t0
   Check '5. 壊れたキャッシュは使わず(理由を記録)、初回と同じく全部取り直して結果は同じ' ($cbWarnings -eq 1 -and $cbEntries -eq 0 -and $r5.client.units -eq $u0 -and $r5.key -eq $base.key) ("units=$($r5.client.units) entries=$($cb.entries.Count) warnings=$($cb.warnings.Count) sameKey=$($r5.key -eq $base.key) / " + ($cb.warnings -join ' / '))
-  [IO.File]::WriteAllText($cachePath, '{ "version": 1, "entries": { "handle|@vb_handle": { "data": "UCx" }, "uploadsId|' + $cidA + '": { "fetchedAt": "2026-10-09T00:00:00.0000000Z", "data": "UU' + ('a' * 22) + '" } } }')
+  [IO.File]::WriteAllText($cachePath, '{ "version": 2, "entries": { "handle|@vb_handle": { "data": "UCx" }, "uploadsId|' + $cidA + '": { "fetchedAt": "2026-10-09T00:00:00.0000000Z", "data": "UU' + ('a' * 22) + '" } } }')
   $cp = Read-FollowupCache $cachePath
   Check '5b. 一部の項目だけ壊れていたら、その項目だけ使わない' ($cp.entries.Count -eq 1 -and $cp.warnings.Count -eq 1 -and $cp.entries.ContainsKey("uploadsId|$cidA"))
   [IO.File]::WriteAllText($cachePath, '{ "version": 99, "entries": {} }')
   Check '5c. 形式(version)が違うキャッシュは使わない' ((Read-FollowupCache $cachePath).warnings.Count -eq 1)
   Write-FollowupCache $r1.client.cache $cachePath $secret
+
+  # ---- 6. 保存期限(28日)。差分で合わせた一覧は、以前の取得日時を引き継ぐ ----
+  $upKey = "uploads|$cidA"
+  Check '6a. 差分取得で合わせた項目は、以前の取得日時を oldestAt に残し、使ったデータの最も古い取得日時も以前のもの' `
+    ($r4.client.cache.entries[$upKey].oldestAt -eq $t0 -and $r4.client.cache.entries[$upKey].fetchedAt -eq $t0.AddHours(13) -and $r4.client.oldestUsed -eq $t0)
+  $tmp28 = Join-Path $tmp 'age.json'
+  Write-FollowupCache $r4.client.cache $tmp28 $secret
+  $at27 = New-FollowupApiClient $httpGet 10 (Read-FollowupCache $tmp28) $t0.AddDays(28).AddSeconds(-1) $secret
+  $at28 = New-FollowupApiClient $httpGet 10 (Read-FollowupCache $tmp28) $t0.AddDays(28) $secret
+  Check '6c. 28日未満なら残り、28日に達した項目は捨てる(取り直した日時ではなく oldestAt で数える)' ($at27.cache.entries.ContainsKey($upKey) -and -not $at28.cache.entries.ContainsKey($upKey))
+  $fut = New-FollowupApiClient $httpGet 10 (Read-FollowupCache $tmp28) $t0.AddDays(-1) $secret
+  Check '6d. 未来の日時の項目は使わない' ($fut.cache.entries.Count -eq 0)
 
   # ---- 7. API エラー(再試行しない・失敗はキャッシュしない) ----
   $script:fake = New-Fake

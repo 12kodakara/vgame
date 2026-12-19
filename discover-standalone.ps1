@@ -47,6 +47,9 @@ $scriptDir = $PSScriptRoot
 $corePath = Join-Path $scriptDir "data-core.js"
 $playlistsPath = Join-Path $scriptDir "data-playlists.js"
 $outPath = Join-Path $scriptDir $OutFile
+. (Join-Path $scriptDir "local-retention.ps1")
+if (-not (Invoke-RetentionGate $scriptDir)) { throw "保存期限の確認が必要なため開始しません(API は使っていません)" }
+$fetchStartedAt = Format-RetentionUtc ([datetime]::UtcNow)   # 最初の取得より前の日時(保存期限の起点)
 # STREAMERS/GAMES は data-core.js、PLAYLISTS は data-playlists.js にあるため両方読み込んで結合する
 $full = ([IO.File]::ReadAllText($corePath, [Text.Encoding]::UTF8)) + "`n" + ([IO.File]::ReadAllText($playlistsPath, [Text.Encoding]::UTF8))
 # 候補判定ロジック(信頼度 HIGH / MEDIUM / LOW)
@@ -239,11 +242,13 @@ foreach ($s in $streamers) {
 
 $result=[pscustomobject]@{
   generatedAt=(Get-Date).ToString('s')
+  apiFetchedAt=@($fetchStartedAt)
   maxVideosPerChannel=$MaxVideos
   publishedAfter=$PublishedAfter
   note='自動判定結果です。公開前に必ず動画内容と再生リスト状況を人が確認してください。'
   candidates=@($allGroups | Sort-Object streamer,game)
 }
 $result | ConvertTo-Json -Depth 9 | Set-Content -Path $outPath -Encoding UTF8
+Write-RetentionPathWarning $scriptDir $outPath
 Write-Output ("完了: $outPath  候補グループ数=$($allGroups.Count)(HIGH " + @($allGroups | Where-Object confidence -eq 'HIGH').Count + " / MEDIUM " + @($allGroups | Where-Object confidence -eq 'MEDIUM').Count + " / LOW " + @($allGroups | Where-Object confidence -eq 'LOW').Count + ")")
 Write-Output "次に admin-standalone.html を開き、このJSONを読み込んで確認してください。"

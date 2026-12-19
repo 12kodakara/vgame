@@ -59,15 +59,17 @@ $script:FollowupRankOrder = @('STRONG', 'MEDIUM', 'WEAK')
 #   1回の要求 = 1ユニット(このツールが使う channels / playlists / playlistItems はすべて 1ユニット)。再試行はしない
 #   キャッシュには API の応答から取り出した値だけを保存する(キー・認証情報は保存しない)
 #   有効期限(時間):
-#     handle(@ハンドル → チャンネルID)・uploadsId(チャンネル → アップロード再生リスト): 720(30日。変わらない対応)
+#     handle(@ハンドル → チャンネルID)・uploadsId(チャンネル → アップロード再生リスト): 504(21日)
 #     uploads(最近の動画)・channelPlaylists(チャンネルの再生リスト一覧): 12
 #       期限切れの uploads は新しい順に取り直し、キャッシュ済みの動画に届いたら止めて合わせる(差分取得)
 #     playlistVideos(再生リストの動画ID): 168(7日)。ただし「その実行で新しく取った再生リスト一覧の動画数」と
 #       キャッシュ時の動画数が同じときだけ使う(動画数が分からない・違うときは取り直す)。動画数0は取得しない
+#   保存期限: 取得から28日以上・未来の日時の項目は、読み込んだ時点で捨てる(差分の土台にも使わない)。
+#     差分取得で以前の一覧と合わせた項目は、以前の取得日時を oldestAt に残す(新しい日時に置き換えて期限を延ばさない)
 #   期限切れ・破損したキャッシュの値は判定に使わない(取り直せなければ「確認できない」= UNKNOWN になる)
 # ============================================================
-$script:FollowupCacheVersion = 1
-$script:FollowupTtlHours = @{ handle = 720; uploadsId = 720; uploads = 12; channelPlaylists = 12; playlistVideos = 168 }
+$script:FollowupCacheVersion = 2   # 2: oldestAt を追加。1 は合わせた一覧の古い取得日時が分からないため使わない
+$script:FollowupTtlHours = @{ handle = 504; uploadsId = 504; uploads = 12; channelPlaylists = 12; playlistVideos = 168 }
 
 # キャッシュファイルを読む。無い・壊れている・形式が違うときは空のキャッシュ(warnings に理由)
 function Read-FollowupCache([string]$path) {
@@ -80,7 +82,9 @@ function Read-FollowupCache([string]$path) {
       $e = $p.Value
       $at = [datetime]::MinValue
       if (-not $e -or -not $e.fetchedAt -or -not [datetime]::TryParse([string]$e.fetchedAt, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind, [ref]$at)) { $c.warnings.Add("キャッシュの項目 $($p.Name) が壊れているため使わない"); continue }
-      $c.entries[$p.Name] = @{ fetchedAt = $at.ToUniversalTime(); data = $e.data; meta = $e.meta }
+      $old = $at
+      if ($e.PSObject.Properties['oldestAt'] -and -not [datetime]::TryParse([string]$e.oldestAt, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::RoundtripKind, [ref]$old)) { $c.warnings.Add("キャッシュの項目 $($p.Name) の取得日時が壊れているため使わない"); continue }
+      $c.entries[$p.Name] = @{ fetchedAt = $at.ToUniversalTime(); oldestAt = $old.ToUniversalTime(); data = $e.data; meta = $e.meta }
       $c.loaded++
     }
   } catch { $c.entries = @{}; $c.loaded = 0; $c.warnings.Add("キャッシュを読めないため使わない(作り直す): $($_.Exception.Message)") }
@@ -91,7 +95,7 @@ function Read-FollowupCache([string]$path) {
 function Write-FollowupCache($cache, [string]$path, [string]$secret) {
   if (-not $path) { return }
   $entries = [ordered]@{}
-  foreach ($k in @($cache.entries.Keys | Sort-Object)) { $e = $cache.entries[$k]; $entries[$k] = [ordered]@{ fetchedAt = $e.fetchedAt.ToString('o'); data = $e.data; meta = $e.meta } }
+  foreach ($k in @($cache.entries.Keys | Sort-Object)) { $e = $cache.entries[$k]; $entries[$k] = [ordered]@{ fetchedAt = $e.fetchedAt.ToString('o'); oldestAt = $(if ($e.oldestAt) { $e.oldestAt } else { $e.fetchedAt }).ToString('o'); data = $e.data; meta = $e.meta } }
   $text = [ordered]@{ version = $script:FollowupCacheVersion; note = 'YouTube API の応答のキャッシュ(report-standalone-followups.ps1 用)。キー・認証情報は含まない'; entries = $entries } | ConvertTo-Json -Depth 10 -Compress
   if ($secret -and $text.Contains($secret)) { throw "キャッシュに秘密の値が含まれていたため保存しない" }
   $dir = Split-Path -Parent $path
@@ -103,7 +107,13 @@ function Write-FollowupCache($cache, [string]$path, [string]$secret) {
 
 function New-FollowupApiClient([scriptblock]$httpGet, [int]$maxUnits, $cache, [datetime]$now, [string]$secret = '') {
   if (-not $cache) { $cache = @{ entries = @{}; warnings = New-Object System.Collections.Generic.List[string]; loaded = 0 } }
-  return @{ httpGet = $httpGet; maxUnits = $maxUnits; units = 0; byEndpoint = [ordered]@{}; budgetReached = $false; warnedNearLimit = $false
+  # 取得から28日以上・未来(10分超)の項目は捨てる(保存もされなくなる)
+  $utc = $now.ToUniversalTime()
+  foreach ($k in @($cache.entries.Keys)) {
+    $e = $cache.entries[$k]; $o = $(if ($e.oldestAt -and $e.oldestAt -lt $e.fetchedAt) { $e.oldestAt } else { $e.fetchedAt })
+    if (($utc - $o).TotalDays -ge 28 -or ($e.fetchedAt - $utc).TotalMinutes -gt 10) { $cache.entries.Remove($k) }
+  }
+  return @{ oldestUsed = $null; httpGet = $httpGet; maxUnits = $maxUnits; units = 0; byEndpoint = [ordered]@{}; budgetReached = $false; warnedNearLimit = $false
     cache = $cache; now = $now.ToUniversalTime(); secret = $secret; stats = [ordered]@{ hit = 0; miss = 0; expired = 0; reusedByCount = 0; incremental = 0; skippedEmpty = 0 }
     notices = New-Object System.Collections.Generic.List[string] }
 }
@@ -129,9 +139,16 @@ function Get-FollowupCached($client, [string]$key, [string]$kind) {
   if (-not $client.cache.entries.ContainsKey($key)) { return $null }
   $e = $client.cache.entries[$key]
   if (($client.now - $e.fetchedAt).TotalHours -gt $script:FollowupTtlHours[$kind]) { $client.stats.expired++; return $null }
+  Set-FollowupOldest $client $(if ($e.oldestAt) { $e.oldestAt } else { $e.fetchedAt })
   return $e
 }
-function Set-FollowupCached($client, [string]$key, $data, $meta = $null) { $client.cache.entries[$key] = @{ fetchedAt = $client.now; data = $data; meta = $meta } }
+# この実行で使ったデータのうち、最も古い取得日時(レポートの保存期限の起点)
+function Set-FollowupOldest($client, [datetime]$at) { if ($null -eq $client.oldestUsed -or $at -lt $client.oldestUsed) { $client.oldestUsed = $at } }
+function Set-FollowupCached($client, [string]$key, $data, $meta = $null, $oldestAt = $null) {
+  if ($null -eq $oldestAt) { $oldestAt = $client.now }
+  Set-FollowupOldest $client $oldestAt
+  $client.cache.entries[$key] = @{ fetchedAt = $client.now; oldestAt = $oldestAt; data = $data; meta = $meta }
+}
 
 # 再生リストの全項目(50件ずつ。$max 件で打ち切り。$stopAt に入っている動画IDに届いたらそこで止める)
 function Get-FollowupPlaylistItems($client, [string]$playlistId, [string]$part, [int]$max, $stopAt = $null) {
@@ -183,7 +200,7 @@ function New-FollowupCachedApi($client) {
       # 期限切れでも以前の一覧があれば、新しい動画だけ取り直して合わせる(以前の一覧は同じ max で取ったものに限る)
       $old = $null
       if ($c.cache.entries.ContainsKey($lkey)) { $o = $c.cache.entries[$lkey]; if ($o.meta -and [int]$o.meta.max -eq $max -and $o.data) { $old = @($o.data) } }
-      $stopAt = $null
+      $stopAt = $null; $oldestAt = $null
       if ($old) { $stopAt = New-Object System.Collections.Generic.HashSet[string]; foreach ($v in $old) { [void]$stopAt.Add([string]$v.videoId) } }
       $c.stats.miss++
       $res = Get-FollowupPlaylistItems $c $uploadsId 'snippet,contentDetails' $max $stopAt
@@ -193,11 +210,12 @@ function New-FollowupCachedApi($client) {
       $list = $fresh
       if ($res.reachedCached) {
         $c.stats.incremental++
+        $oldestAt = $(if ($o.oldestAt) { $o.oldestAt } else { $o.fetchedAt })
         $seen = @{}; $list = @()
         foreach ($v in @($fresh) + @($old)) { if (-not $seen.ContainsKey($v.videoId)) { $seen[$v.videoId] = $true; $list += $v } }
         $list = @($list | Select-Object -First $max)
       }
-      Set-FollowupCached $c $lkey $list @{ max = $max }
+      Set-FollowupCached $c $lkey $list @{ max = $max } $oldestAt
       return $list
     }
     if ($kind -eq 'channelPlaylists') {
@@ -378,7 +396,7 @@ function Invoke-StandaloneFollowupCollect($plays, $streamers, $sitePlaylists, $g
     catch { $info.channelPlaylists = $null; & $fail ("チャンネルの再生リスト一覧 " + $name) $_.Exception.Message }
     $counts = @{}; foreach ($cp in @($info.channelPlaylists)) { if ($cp -and $null -ne $cp.count) { $counts[[string]$cp.id] = $cp.count } }
     # C: サイト登録済みの同じVTuberの再生リスト(既存の動画IDが入っていないか)
-    foreach ($p in @($sitePlaylists | Where-Object { $_.streamer -eq $name })) { & $getPlaylist $p.playlistId ($p.id + "「" + $p.title + "」") $counts[$p.playlistId] }
+    foreach ($p in @($sitePlaylists | Where-Object { $_.streamer -eq $name })) { & $getPlaylist $p.playlistId $p.id $counts[$p.playlistId] }
     # B: サイト未登録のゲーム名入り再生リスト
     if ($null -ne $info.channelPlaylists) {
       $unregistered = @($info.channelPlaylists | Where-Object { -not $registeredIds.ContainsKey($_.id) })

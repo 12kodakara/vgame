@@ -83,7 +83,7 @@ try {
   Check "要確認の記録に失敗しても巡回は止めず、対象のゲーム名を警告に出す(黙って消さない)" ($r.Pass -and $r.Log -match "保存できませんでした" -and $r.Log -match "未分類ゲーム") $r.Log
   Write-Output "-- 単発実況の候補抽出(discover-standalone.ps1 を偽の API で実行)"
   $sb = Join-Path $tmp "standalone"; New-Item -ItemType Directory -Path $sb | Out-Null
-  foreach ($f in "discover-standalone.ps1", "standalone-matching.ps1", "game-genre.ps1") { Copy-Item -LiteralPath (Join-Path $repo $f) -Destination $sb }
+  foreach ($f in "discover-standalone.ps1", "standalone-matching.ps1", "game-genre.ps1", "local-retention.ps1") { Copy-Item -LiteralPath (Join-Path $repo $f) -Destination $sb }
   Copy-Item -LiteralPath $core -Destination $sb
   Copy-Item -LiteralPath $playlists -Destination $sb
   $mockApiCalls = New-Object System.Collections.Generic.List[string]
@@ -98,6 +98,7 @@ try {
     }
     return [pscustomobject]@{ items = @(); nextPageToken = $null }
   }
+  & git init -q $sb   # 保存期限の確認は Git 管理のファイルを確かめられるときだけ進む
   $null = & (Join-Path $sb "discover-standalone.ps1") -ApiKey "TEST-NOT-A-KEY" -OutFile "cand.json" 3>&1
   $cand = @((Read-J (Join-Path $sb "cand.json")).candidates)
   $by = @{}; foreach ($c in $cand) { $by[$c.game] = $c }

@@ -65,6 +65,7 @@ $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $scriptDir "standalone-matching.ps1")
 . (Join-Path $scriptDir "standalone-followups.ps1")
+. (Join-Path $scriptDir "local-retention.ps1")
 
 # ---- 保存先の確認(公開データ・生成物の場所には書かない) ----
 $outFull = [IO.Path]::GetFullPath($(if ([IO.Path]::IsPathRooted($OutDir)) { $OutDir } else { Join-Path (Get-Location) $OutDir }))
@@ -92,6 +93,9 @@ if ($existingReports.Count -and -not $Overwrite) {
 
 $useApi = (-not $Offline) -and [bool]$ApiKey
 $mode = $(if ($useApi) { "API" } elseif ($Offline) { "オフライン(-Offline)" } else { "オフライン(APIキー未設定)" })
+
+# ---- 保存期限(API を使う前に、PC に残った調査データの期限切れを確認・削除する) ----
+if ($useApi -and $MaxUnits -gt 0 -and -not (Invoke-RetentionGate $scriptDir)) { Write-Error "保存期限の確認が必要なため中止しました(API は使っていません)"; exit 1 }
 
 # ---- データ読み込み(audit-standalone-migration.ps1 と同じく node の vm で実行して取り出す。ASCII にエスケープ) ----
 $loader = @'
@@ -151,7 +155,15 @@ $ctx = [pscustomobject]@{ games = $games; index = $index; sitePlaylists = $siteP
   standaloneVideoIds = $standaloneVideoIds; collected = $collected; collabIndex = (New-FollowupCollabIndex $streamers) }
 $results = Get-StandaloneFollowupReport $plays $ctx
 
+# サイト登録済みの再生リスト名はレポートに写さない(id で分かる。名前の期限はサイト側のデータで管理している)
+foreach ($r in $results) {
+  foreach ($d in @($r.duplicateCandidates)) { if ($d -and $d.title) { $r.reasons = @($r.reasons | ForEach-Object { ([string]$_).Replace("「$($d.title)」", "") }); $d.title = "" } }
+}
+
 # ---- 出力 ----
+# API から取得した日時(キャッシュを使った分を含めて最も古いもの)。API を使わなかったときは空 = API 由来なし
+$apiFetchedAt = [object[]]@()
+if ($client.oldestUsed) { $apiFetchedAt = [object[]]@(Format-RetentionUtc $client.oldestUsed) }
 $order = @('STRONG', 'MEDIUM', 'WEAK', 'UNKNOWN', 'NONE')
 $counts = [ordered]@{}; foreach ($l in $order) { $counts[$l] = @($results | Where-Object rank -eq $l).Count }
 # 0件でも JSON で [] になるよう配列で持つ($() で包むと空配列が消えて {} になるため)
@@ -163,7 +175,7 @@ $cacheInfo = [ordered]@{ file = $(if ($cacheFull -and $useApi) { $cacheFull } el
   hit = $client.stats.hit; miss = $client.stats.miss; expired = $client.stats.expired; reusedByCount = $client.stats.reusedByCount; incremental = $client.stats.incremental
   skippedEmpty = $client.stats.skippedEmpty; warnings = [object[]]@($cacheWarnings) }
 $notices = [object[]]@($client.notices.ToArray())
-$report = [pscustomobject]@{ generatedAt = $generatedAt; mode = $mode; apiUnits = $client.units; apiUnitsByEndpoint = $unitsByEndpoint; budgetReached = $client.budgetReached
+$report = [pscustomobject]@{ generatedAt = $generatedAt; apiFetchedAt = $apiFetchedAt; mode = $mode; apiUnits = $client.units; apiUnitsByEndpoint = $unitsByEndpoint; budgetReached = $client.budgetReached
   notices = $notices; cache = $cacheInfo; maxUnits = $MaxUnits; maxVideos = $MaxVideos
   note = "読み取り専用のレポート。データは変更していない。どのランクでも自動移行はしない"; total = $results.Count; counts = $counts
   failures = $failures; results = @($results) }
@@ -173,6 +185,7 @@ $md = New-Object System.Text.StringBuilder
 [void]$md.AppendLine("# 単発実況 シリーズ化・専用再生リスト移行候補レポート")
 [void]$md.AppendLine("")
 [void]$md.AppendLine("- 作成: $generatedAt / 確認方法: $mode / API ユニット: $($client.units)(上限 $MaxUnits$(if ($client.budgetReached) { '。上限に達したため一部を取得していない' })) / 最近の動画: VTuberごとに最大 $MaxVideos 本")
+if ($client.oldestUsed) { [void]$md.AppendLine("- 取得日時(最も古いもの): $($apiFetchedAt[0]) / 使用期限: $(Format-RetentionUtc $client.oldestUsed.AddDays($script:RetentionDays))(過ぎたら使わず削除)") }
 [void]$md.AppendLine("- ユニットの内訳: " + $(if ($unitsByEndpoint.Count) { ($unitsByEndpoint.Keys | ForEach-Object { "$_ $($unitsByEndpoint[$_])" }) -join " / " } else { 'なし' }))
 [void]$md.AppendLine("- キャッシュ: " + $(if ($cacheInfo.file) { "読み込み $($cacheInfo.loadedEntries) 件 / 再利用 $($cacheInfo.hit) / 動画数一致で再利用 $($cacheInfo.reusedByCount) / 差分取得 $($cacheInfo.incremental) / 取得 $($cacheInfo.miss) / 期限切れ $($cacheInfo.expired) / 動画数0で省略 $($cacheInfo.skippedEmpty)" } else { '使っていない' }))
 foreach ($w in @($cacheWarnings) + @($notices)) { [void]$md.AppendLine("- 注意: $w") }
@@ -193,7 +206,7 @@ foreach ($r in $results) {
   if (@($r.reasons).Count) { [void]$md.AppendLine("- 判定理由:"); foreach ($x in $r.reasons) { [void]$md.AppendLine("  - $(& $cell $x)") } } else { [void]$md.AppendLine("- 判定理由: 該当なし") }
   foreach ($v in $r.newVideoCandidates) { [void]$md.AppendLine("- 新規動画候補: $($v.videoId)「$(& $cell $v.title)」 公開 $($v.publishedAt) / 一致 $($v.matchType)・$($v.confidence)") }
   foreach ($p in $r.playlistCandidates) { [void]$md.AppendLine("- 専用再生リスト候補: $($p.playlistId)「$(& $cell $p.title)」 所有 $(& $cell $p.channel) / $($p.count) 本 / 既存の動画: $(if ($p.videoInPlaylist -eq $true) { 'あり' } elseif ($p.videoInPlaylist -eq $false) { 'なし' } else { '未確認' })$(if ($p.event) { " / 企画名: $($p.event)" })") }
-  foreach ($d in $r.duplicateCandidates) { [void]$md.AppendLine("- 重複候補(登録済み): $($d.id)「$(& $cell $d.title)」 game=$(& $cell $d.game) / 既存の動画: $(if ($d.videoInPlaylist -eq $true) { 'あり' } elseif ($d.videoInPlaylist -eq $false) { 'なし' } else { '未確認' })$(if ($d.event) { " / 企画: $($d.event)" })") }
+  foreach ($d in $r.duplicateCandidates) { [void]$md.AppendLine("- 重複候補(登録済み): $($d.id) game=$(& $cell $d.game) / 既存の動画: $(if ($d.videoInPlaylist -eq $true) { 'あり' } elseif ($d.videoInPlaylist -eq $false) { 'なし' } else { '未確認' })$(if ($d.event) { " / 企画: $($d.event)" })") }
   foreach ($f in @($r.reviewFlags)) { [void]$md.AppendLine("- 要確認(共演・他事務所・企画の疑い): $(& $cell $f)") }
   foreach ($u in $r.unverified) { [void]$md.AppendLine("- 未確認: $(& $cell $u)") }
 }
@@ -216,5 +229,6 @@ Write-Output "キャッシュ: $(if ($cacheInfo.file) { "再利用 $($cacheInfo.
 foreach ($w in @($cacheWarnings) + @($notices)) { Write-Warning $w }
 Write-Output ("全 {0} 件 / STRONG {1} / MEDIUM {2} / WEAK {3} / UNKNOWN {4} / NONE {5} / 取得できなかった対象 {6}" -f $results.Count, $counts['STRONG'], $counts['MEDIUM'], $counts['WEAK'], $counts['UNKNOWN'], $counts['NONE'], $failures.Count)
 foreach ($r in $results) { Write-Output ("  [{0}] {1} {2} × {3}{4}" -f $r.rank, $r.id, $r.streamer, $r.game, $(if (@($r.reviewFlags).Count) { " / 要確認: " + (@($r.reviewFlags) -join " / ") } else { "" })) }
+if ($client.oldestUsed) { Write-RetentionPathWarning $scriptDir (Join-Path $outFull "standalone-followups.json") }
 Write-Output "レポート: $(Join-Path $outFull 'standalone-followups.md') / .json"
 exit 0

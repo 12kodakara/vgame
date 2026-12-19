@@ -87,7 +87,7 @@ Check "I. STRONG はチャンネル側の結果に左右されない" ($r.level 
 $work = Join-Path ([IO.Path]::GetTempPath()) ("vgame-migration-test-" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $work -Force | Out-Null
 try {
-  foreach ($f in @("audit-standalone-migration.ps1", "standalone-matching.ps1", "data-core.js", "data-playlists.js", "data-standalone.js")) { Copy-Item (Join-Path $scriptDir $f) (Join-Path $work $f) }
+  foreach ($f in @("audit-standalone-migration.ps1", "standalone-matching.ps1", "local-retention.ps1", "data-core.js", "data-playlists.js", "data-standalone.js")) { Copy-Item (Join-Path $scriptDir $f) (Join-Path $work $f) }
   # 本番の STANDALONE_PLAYS の1件目について、同じVTuber × game の再生リストが後日登録された状態を作る
   $sa = [IO.File]::ReadAllText((Join-Path $work "data-standalone.js"), [Text.Encoding]::UTF8)
   $firstStreamer = [regex]::Match(($sa -split "`n" | Where-Object { $_ -notmatch '^\s*//' }) -join "`n", 'streamer:\s*"([^"]+)"').Groups[1].Value

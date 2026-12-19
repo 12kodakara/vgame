@@ -5,7 +5,7 @@
 
 .DESCRIPTION
   入力(すべて読み取り専用):
-    -RssCandidatesPath  rss-state の discovered-standalone-rss.json(status = pending の候補だけを対象にする。held / rejected / registered は対象外)
+    -RssCandidatesPath  単発実況の候補ファイル(rss-state の discovered-standalone-rss.json と同じ形式の JSON。status = pending の候補だけを対象にする。held / rejected / registered は対象外)
     -DataDir            data-standalone.js / data-playlists.js / streamer-channel-ids.json のあるフォルダ(既定はこのスクリプトのフォルダ)
     -PlaylistStateDir   playlist-state(巡回状態 playlist-crawl-state.json だけ。Git。任意。無い・不正なときは「再生リストの確認が未完了」として扱う)
     -PlaylistCacheDir   期限付きの保存先(playlist-discovery-store.json。DISCOVER-187F-E)。再生リストの候補・未登録ゲーム候補・タイトルと、チャンネルごとの取得完了日時を、ここからだけ読む。
