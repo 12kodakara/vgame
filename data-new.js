@@ -209,7 +209,7 @@ const NEW_LIST = {
    "game": "Detroit: Become Human",
    "genre": "other",
    "playlistId": "PLNvxSJodVoAu9MLxx5qG17P8nfDzheEgE",
-   "thumbnailUrl": "https://i.ytimg.com/vi/iHkMGglTsRk/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/3X7VkknjTZQ/maxresdefault.jpg",
    "videoCount": 3,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-11-15"
@@ -473,7 +473,7 @@ const NEW_LIST = {
    "game": "Rust",
    "genre": "sandbox",
    "playlistId": "PL1oImi9d0AXoC6z5QKyfDXa3n7k3dFqqu",
-   "thumbnailUrl": "https://i.ytimg.com/vi/toq00iVSKPk/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/_nlVzRoAql4/maxresdefault.jpg",
    "videoCount": 8,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-01-02"

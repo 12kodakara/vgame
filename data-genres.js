@@ -1452,6 +1452,18 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "niji-sophiav214-03",
+     "title": "バイオハザードRE:2, RE:3, RE:4 / BIOHAZARD RE:2, RE:3, RE:4",
+     "streamer": "ソフィア・ヴァレンタイン",
+     "game": "バイオハザード RE:2",
+     "genre": "horror",
+     "playlistId": "PLk80X4cmwUS-1qkZ5Imrg7CeyxQdfjmdl",
+     "thumbnailUrl": "https://i.ytimg.com/vi/QoIdff4CRzU/maxresdefault.jpg?v=6b2679cb",
+     "videoCount": 8,
+     "addedDate": "2026-09-08",
+     "updatedDate": "2026-12-19"
+    },
+    {
      "id": "vspo-totokogara-21",
      "title": "DBD",
      "streamer": "小雀とと",
@@ -1537,7 +1549,7 @@ const GENRE_PAGES = {
     },
     {
      "id": "nijien-sonnybrisko-05",
-     "title": "SILENT HILL 2",
+     "title": "SILENT HILL",
      "streamer": "Sonny Brisko",
      "game": "SILENT HILL 2",
      "genre": "horror",
@@ -1557,18 +1569,6 @@ const GENRE_PAGES = {
      "thumbnailUrl": "https://i.ytimg.com/vi/C5eoKaenEa0/maxresdefault.jpg",
      "videoCount": 7,
      "addedDate": "2026-09-07",
-     "updatedDate": "2026-11-22"
-    },
-    {
-     "id": "holo-063",
-     "title": "BIOHAZARDシリーズ",
-     "streamer": "不知火フレア",
-     "game": "バイオハザード6",
-     "genre": "horror",
-     "playlistId": "PLBoFNGFmekcPNiGwcgEFFVaf0FoLeVpa2",
-     "thumbnailUrl": "https://i.ytimg.com/vi/QKWeYynwbkE/mqdefault_live.jpg",
-     "videoCount": 49,
-     "addedDate": "2026-09-06",
      "updatedDate": "2026-11-22"
     }
    ]
