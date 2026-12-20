@@ -38,6 +38,7 @@ class El {
   appendChild(c) { if (c && c.parent) c.remove(); if (c) { c.parent = this; this.children.push(c); } return c; }
   append(...cs) { cs.forEach((c) => this.appendChild(typeof c === 'string' ? Object.assign(new El('#text', this.doc), { _text: c }) : c)); }
   prepend(c) { c.parent = this; this.children.unshift(c); }
+  replaceWith(c) { if (this.parent) { this.parent.insertBefore(c, this); this.remove(); } }
   insertBefore(c, ref) { const i = this.children.indexOf(ref); c.parent = this; if (i < 0) this.children.push(c); else this.children.splice(i, 0, c); return c; }
   replaceChildren(...cs) { this.children = []; this.append(...cs); }
   remove() { if (this.parent) this.parent.children = this.parent.children.filter((x) => x !== this); this.parent = null; }

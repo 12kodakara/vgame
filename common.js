@@ -18,6 +18,23 @@ function agencyOf(streamerName) {
 const streamerByName = Object.fromEntries(STREAMERS.map((s) => [s.name, s]));
 
 /**
+ * VTuber のアイコン画像の URL。使えるものが無ければ null(呼び出し側は名前の頭文字を表示する)。QUALITY-23D-4A。
+ * YouTube API 由来のため、取得日のある data-icons.js の CHANNEL_ICONS だけを使い、取得から28日たったら使わない。
+ * 取得日の無い・読めないもの、data-core.js に icon が書かれているだけのもの(取得日不明)は使わない。
+ * 期限は fetch-age.js の hideDays と同じ(全ページで読み込まずに済むよう、ここに持つ。tests/test-channel-icons.js で一致を確認)。
+ */
+const ICON_MAX_AGE_DAYS = 28;
+function streamerIconUrl(name, nowMs) {
+  if (typeof CHANNEL_ICONS === "undefined" || !CHANNEL_ICONS || CHANNEL_ICONS.version !== 1 || !CHANNEL_ICONS.items) return null;
+  const e = Object.prototype.hasOwnProperty.call(CHANNEL_ICONS.items, name) ? CHANNEL_ICONS.items[name] : null;
+  if (!e || typeof e.url !== "string" || !/^https:\/\/yt3\./.test(e.url) || !/^\d{4}-\d{2}-\d{2}$/.test(e.fetchedAt)) return null;
+  const t = Date.parse(e.fetchedAt + "T00:00:00Z");
+  if (isNaN(t) || new Date(t).toISOString().slice(0, 10) !== e.fetchedAt) return null;
+  const age = ((nowMs === undefined ? Date.now() : nowMs) - t) / 86400000;
+  return age >= -1 && age < ICON_MAX_AGE_DAYS ? e.url : null;   // 1日を超える未来は、時計のずれか不正な値
+}
+
+/**
  * ============================================================
  * 再生リストへのデータアクセス
  * ============================================================
@@ -1562,11 +1579,11 @@ function initStandaloneGroupList(standalone, opts) {
  * ============================================================
  * VTuberアイコンの表示サイズに合わせた取得
  * ============================================================
- * data-core.js の icon は YouTube チャンネルアイコンの 800〜900px 版(1枚100KB前後)だが、
+ * data-icons.js の url は YouTube チャンネルアイコンの 800〜900px 版(1枚100KB前後)だが、
  * 画面上の表示は 36〜120px。yt3 の画像URLは末尾の「=s数字」で配信サイズを指定できるため、
  * 表示サイズの 1x/2x/3x 版を srcset で渡し、端末の画素密度に合う1枚だけを取得させる
  * (高DPI端末でもぼやけない)。元のURLより大きくはしない。形式が違うURLは元のまま使う。
- * data-core.js の値そのもの(og:image 等で使う元URL)は変えない。
+ * data-icons.js の値そのもの(og:image 等で使う元URL)は変えない。
  */
 const YT3_ICON_URL = /^(https:\/\/yt3\.(?:ggpht|googleusercontent)\.com\/[^=?#]+)=s(\d+)((?:-[a-z0-9]+)*)$/i;
 
@@ -1593,7 +1610,7 @@ function setIconImageSource(img, url, cssPx) {
  * 必要なため共通化している。アイコンは一覧内で多数作られるため遅延読み込みにする。
  */
 function createStreamerCard(name, count) {
-  const s = streamerByName[name];
+  const iconUrl = streamerIconUrl(name);
   const li = document.createElement("li");
   li.className = "streamer-card";
 
@@ -1607,10 +1624,10 @@ function createStreamerCard(name, count) {
     a.prepend(placeholder);
   }
 
-  if (s && s.icon) {
+  if (iconUrl) {
     const img = document.createElement("img");
     img.className = "streamer-card-icon";
-    setIconImageSource(img, s.icon, 64); // .streamer-card-icon は 64px 四方
+    setIconImageSource(img, iconUrl, 64); // .streamer-card-icon は 64px 四方
     img.alt = "";
     img.loading = "lazy";
     img.addEventListener("error", () => { img.remove(); showPlaceholder(); }, { once: true });
@@ -1972,7 +1989,7 @@ function createThumbnailPlaceholder(streamerName, placeholderClass) {
 /**
  * 再生リスト1件分のサムネイルを安全に生成する。
  * 優先順位: ① item.thumbnailUrl(YouTube再生リストのサムネイル)
- *          ② VTuberアイコン(streamerByName から取得)
+ *          ② VTuberアイコン(streamerIconUrl。取得から28日未満のものだけ)
  *          ③ 実況者名の頭文字
  * どちらの画像も読み込みに失敗した場合は自動的に次の候補へ1段階だけ切り替える
  * (失敗イベントは { once: true } で1回しか登録しないため、無限に読み込みを
@@ -2003,8 +2020,7 @@ function createPlaylistThumbnail(item, options) {
   const wrap = document.createElement(containerTag);
   if (containerClass) wrap.className = containerClass;
 
-  const streamer = streamerByName[item.streamer];
-  const iconUrl = (streamer && streamer.icon) || null;
+  const iconUrl = streamerIconUrl(item.streamer);
   const thumbnailUrl = getPlaylistThumbnailUrl(item);
 
   function showPlaceholder() {

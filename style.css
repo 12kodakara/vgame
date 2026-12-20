@@ -475,6 +475,15 @@ main:has(#grid:empty) #pagination {
   display: none;
 }
 
+.streamer-icon--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
 .page-meta {
   font-size: 0.74rem;
   color: var(--text-dim);

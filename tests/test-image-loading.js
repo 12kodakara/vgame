@@ -48,7 +48,10 @@ for (const f of ['data-core.js', 'data-playlists.js', 'common.js']) vm.runInCont
 ctx.document.createElement = (tag) => new FakeElement(tag);
 const run = (expr) => vm.runInContext(expr, ctx);
 
-const STREAMERS = run('STREAMERS');
+// アイコンは取得日のある data-icons.js(CHANNEL_ICONS)だけを使う(QUALITY-23D-4A)。ここでは架空の URL を全員に付けて確かめる
+ctx.__today = new Date().toISOString().slice(0, 10);
+run('var CHANNEL_ICONS = { version: 1, items: Object.fromEntries(STREAMERS.map((s, i) => [s.name, { url: "https://yt3." + (i % 2 ? "ggpht" : "googleusercontent") + ".com/test" + i + "=s" + (i % 2 ? 800 : 900) + "-c-k-c0x00ffffff-no-rj", fetchedAt: __today }])) }');
+const STREAMERS = JSON.parse(JSON.stringify(run('STREAMERS.map((s) => Object.assign({}, s, { icon: streamerIconUrl(s.name) }))')));
 const withIcon = STREAMERS.filter((s) => s.icon);
 
 // ---- 1. URL 変換 ----
@@ -109,9 +112,9 @@ check('2i. サムネイル無しの再生リストは最初からVTuberアイコ
 const css = read('style.css');
 const cssPx = (sel, prop) => { const m = new RegExp('\\n' + sel.replace(/\./g, '\\.') + '\\s*\\{([^}]*)\\}').exec(css); const v = m && new RegExp('(?:^|[;\\s])' + prop + ':\\s*(\\d+)px').exec(m[1]); return v ? Number(v[1]) : null; };
 const common = read('common.js'), search = read('search.js'), streamer = read('streamer.js');
-check('3a. .streamer-card-icon は 64px 四方 = createStreamerCard の指定', cssPx('.streamer-card-icon', 'width') === 64 && cssPx('.streamer-card-icon', 'height') === 64 && /setIconImageSource\(img, s\.icon, 64\)/.test(common));
-check('3b. .streamer-icon(VTuber詳細の見出し)は 72px 四方 = streamer.js の指定', cssPx('.streamer-icon', 'width') === 72 && cssPx('.streamer-icon', 'height') === 72 && /setIconImageSource\(iconEl, roster\.icon, 72\)/.test(streamer));
-check('3c. .search-result-icon は 36px 四方 = search.js の指定', cssPx('.search-result-icon', 'width') === 36 && /setIconImageSource\(img, s\.icon, 36\)/.test(search));
+check('3a. .streamer-card-icon は 64px 四方 = createStreamerCard の指定', cssPx('.streamer-card-icon', 'width') === 64 && cssPx('.streamer-card-icon', 'height') === 64 && /setIconImageSource\(img, iconUrl, 64\)/.test(common));
+check('3b. .streamer-icon(VTuber詳細の見出し)は 72px 四方 = streamer.js の指定', cssPx('.streamer-icon', 'width') === 72 && cssPx('.streamer-icon', 'height') === 72 && /setIconImageSource\(iconEl, iconUrl, 72\)/.test(streamer));
+check('3c. .search-result-icon は 36px 四方 = search.js の指定', cssPx('.search-result-icon', 'width') === 36 && /setIconImageSource\(img, iconUrl, 36\)/.test(search));
 // .playlist-card-thumb はカード幅に応じて 120〜180px(clamp)。アイコン代替は最大幅(180px)向けの画像を 共通の createPlaylistCard が指定する
 check('3d. サムネイル枠 .row-thumb は幅 120px、.playlist-card-thumb は 120〜180px(アイコン代替は最大幅の180pxを指定)', cssPx('.row-thumb', 'width') === 120 && /\n\.playlist-card-thumb\{[^}]*width:clamp\(120px,45%,180px\)/.test(css) && /width: 180,\s*height: 101,\s*containerTag: "div",\s*containerClass: "playlist-card-thumb"/.test(read('common.js')) && /setIconImageSource\(img, iconUrl, width\)/.test(common));
 check('3e. アイコンを直接 src に入れる箇所が残っていない(表示サイズ版を経由する)',
@@ -120,10 +123,8 @@ check('3f. VTuber詳細の見出しアイコン(ファーストビュー)は laz
 check('3g. VTuber詳細の見出しアイコンの alt は従来どおり「名前 のアイコン」', /iconEl\.alt = streamer \+ " のアイコン"/.test(streamer));
 
 // ---- 4. 変えていないもの ----
-check('4a. og:image はVTuberアイコンの元URL(またはサムネイル)のまま', /representativeThumb \? getPlaylistThumbnailUrl\(representativeThumb\) : \(roster && roster\.icon\) \|\| null/.test(streamer));
-const rawIcons = [...read('data-core.js').matchAll(/icon: "([^"]*)"/g)].map((m) => m[1]);
-check('4b. 描画後もデータ側のアイコンURL(STREAMERS)は data-core.js の元URLのまま',
-  JSON.stringify(run('STREAMERS.filter((s) => s.icon).map((s) => s.icon)')) === JSON.stringify(rawIcons));
+check('4a. og:image はVTuberアイコンの元URL(またはサムネイル)のまま', /representativeThumb \? getPlaylistThumbnailUrl\(representativeThumb\) : iconUrl\r?\n/.test(streamer));
+check('4b. 描画後もデータ側のアイコンURL(CHANNEL_ICONS)は元URLのまま', STREAMERS.every((s) => run('CHANNEL_ICONS.items[' + JSON.stringify(s.name) + '].url') === s.icon));
 check('4c. 再生リストのサムネイルは全件 i.ytimg.com の元URLのまま', playlists.every((p) => !p.thumbnailUrl || /^https:\/\/i\.ytimg\.com\//.test(p.thumbnailUrl)));
 
 console.log('');

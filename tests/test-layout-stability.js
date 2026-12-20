@@ -76,12 +76,12 @@ check('4a. VTuber詳細: アイコン・所属・SNSリンク欄・YouTubeリン
   && /<div class="social-links" id="social-links">/.test(streamerHtml) && /<a id="social-youtube"(?![^>]*hidden)[^>]*>/.test(streamerHtml));
 check('4b. VTuber詳細: X のリンクは従来どおり hidden(持っていないVTuberがいるため)', /<a id="social-x"[^>]* hidden /.test(streamerHtml));
 check('4c. VTuber詳細: 情報が無いときはアイコン・所属・YouTube・X・SNS欄を隠す(見つからないページの判定より前)',
-  /iconEl\.hidden = !\(roster && roster\.icon\);[\s\S]*metaEl\.hidden = !\(roster && roster\.group\);[\s\S]*youtubeLinkEl\.hidden = !\(roster && roster\.youtube\);[\s\S]*xLinkEl\.hidden = !\(roster && roster\.x\);[\s\S]*socialLinksEl\.hidden = !\(roster && \(roster\.youtube \|\| roster\.x\)\);[\s\S]*if \(!roster && !hasAnyPlay\) \{\s*renderNotFoundPage/.test(streamerJs));
-check('4d. VTuber詳細: アイコン読み込み失敗時は従来どおり隠す・alt は「名前 のアイコン」',
-  /iconEl\.addEventListener\("error", \(\) => \{ iconEl\.hidden = true; \}, \{ once: true \}\)/.test(streamerJs) && /iconEl\.alt = streamer \+ " のアイコン"/.test(streamerJs));
+  /iconEl\.hidden = !roster;[\s\S]*metaEl\.hidden = !\(roster && roster\.group\);[\s\S]*youtubeLinkEl\.hidden = !\(roster && roster\.youtube\);[\s\S]*xLinkEl\.hidden = !\(roster && roster\.x\);[\s\S]*socialLinksEl\.hidden = !\(roster && \(roster\.youtube \|\| roster\.x\)\);[\s\S]*if \(!roster && !hasAnyPlay\) \{\s*renderNotFoundPage/.test(streamerJs));
+check('4d. VTuber詳細: アイコンが無い・読み込み失敗時は同じ大きさの頭文字(見出しの高さは変わらない)・alt は「名前 のアイコン」',
+  /iconEl\.replaceWith\(createThumbnailPlaceholder\(streamer, "streamer-icon streamer-icon--placeholder"\)\)/.test(streamerJs) && /iconEl\.addEventListener\("error", showIconInitial, \{ once: true \}\)/.test(streamerJs) && /iconEl\.alt = streamer \+ " のアイコン"/.test(streamerJs));
 const coreCtx = {}; vm.createContext(coreCtx); vm.runInContext(read('data-core.js'), coreCtx);
 const S = vm.runInContext('STREAMERS', coreCtx);
-check('4e. 全VTuberがアイコン・所属・YouTube を持つ(最初から表示にする前提)', S.every((s) => s.icon && s.group && s.youtube), S.filter((s) => !(s.icon && s.group && s.youtube)).map((s) => s.name).join(', '));
+check('4e. 全VTuberが所属・YouTube を持つ(最初から表示にする前提)', S.every((s) => s.group && s.youtube), S.filter((s) => !(s.group && s.youtube)).map((s) => s.name).join(', '));
 const homeHtml = read('index.html');
 check('4f. トップ: 検索欄はコンパクトなセクションとして表示する',
   /<section class="section-box" aria-labelledby="home-search-title">\s*<h1 id="home-search-title" class="home-search-title">[^<]+<\/h1>\s*<form class="hero-search"/.test(homeHtml)

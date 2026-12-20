@@ -40,6 +40,7 @@ class El {
   prepend(c) { c.parent = this; this.children.unshift(c); }
   insertBefore(c, ref) { const i = this.children.indexOf(ref); c.parent = this; if (i < 0) this.children.push(c); else this.children.splice(i, 0, c); return c; }
   replaceChildren(...cs) { this.children = []; this.append(...cs); }
+  replaceWith(c) { if (this.parent) { this.parent.insertBefore(c, this); this.remove(); } }
   remove() { if (this.parent) this.parent.children = this.parent.children.filter((x) => x !== this); this.parent = null; }
   setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; } removeAttribute(k) { delete this.attrs[k]; } hasAttribute(k) { return k in this.attrs; }
   addEventListener(t, f) { (this.listeners[t] = this.listeners[t] || []).push(f); } removeEventListener() {}

@@ -169,10 +169,11 @@
       div.prepend(placeholder);
     }
 
-    if (s.icon) {
+    const iconUrl = streamerIconUrl(s.name);
+    if (iconUrl) {
       const img = document.createElement("img");
       img.className = "search-result-icon";
-      setIconImageSource(img, s.icon, 36); // .search-result-icon は 36px 四方
+      setIconImageSource(img, iconUrl, 36); // .search-result-icon は 36px 四方
       img.alt = "";
       img.loading = "lazy";
       img.addEventListener("error", () => { img.remove(); showPlaceholder(); }, { once: true });

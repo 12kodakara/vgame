@@ -123,7 +123,8 @@ function genreWorkCountsOf(gameGenres, labelFn) {
     const socialLinksEl = document.getElementById("social-links");
     const youtubeLinkEl = document.getElementById("social-youtube");
     const xLinkEl = document.getElementById("social-x");
-    if (iconEl) iconEl.hidden = !(roster && roster.icon);
+    const iconUrl = roster ? streamerIconUrl(streamer) : null;
+    if (iconEl) iconEl.hidden = !roster;
     if (metaEl) metaEl.hidden = !(roster && roster.group);
     if (youtubeLinkEl) youtubeLinkEl.hidden = !(roster && roster.youtube);
     if (xLinkEl) xLinkEl.hidden = !(roster && roster.x);
@@ -156,9 +157,12 @@ function genreWorkCountsOf(gameGenres, labelFn) {
       metaEl.textContent = "所属: " + roster.group;
     }
 
-    if (iconEl && roster && roster.icon) {
-      iconEl.addEventListener("error", () => { iconEl.hidden = true; }, { once: true });
-      setIconImageSource(iconEl, roster.icon, 72); // .streamer-icon は 72px 四方(og:image は元URLのまま)
+    // 使えるアイコンが無い・読み込めないときは、同じ大きさの丸に名前の頭文字を出す(見出しの高さは変わらない)
+    const showIconInitial = () => { iconEl.replaceWith(createThumbnailPlaceholder(streamer, "streamer-icon streamer-icon--placeholder")); };
+    if (iconEl && roster && !iconUrl) showIconInitial();
+    if (iconEl && iconUrl) {
+      iconEl.addEventListener("error", showIconInitial, { once: true });
+      setIconImageSource(iconEl, iconUrl, 72); // .streamer-icon は 72px 四方(og:image は元URLのまま)
       iconEl.alt = streamer + " のアイコン";
     }
 
@@ -211,7 +215,7 @@ function genreWorkCountsOf(gameGenres, labelFn) {
         pageRole ? pageRole.title : streamer + "のゲーム実況・再生リスト一覧 | " + SITE_NAME,
         pageRole ? pageRole.description : buildStreamerDescription(streamer, items, standalone),
         "/streamer.html?streamer=" + encodeURIComponent(streamer),
-        representativeThumb ? getPlaylistThumbnailUrl(representativeThumb) : (roster && roster.icon) || null
+        representativeThumb ? getPlaylistThumbnailUrl(representativeThumb) : iconUrl
       );
       recordRecentlyViewed("streamer", { key: streamer, label: streamer, url: streamerUrl(streamer) });
       initFavoriteButton(document.getElementById("favorite-btn"), "streamer", { key: streamer, label: streamer, url: streamerUrl(streamer) });

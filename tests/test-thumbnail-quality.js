@@ -24,7 +24,7 @@ const fail404 = (img) => { img.naturalWidth = 0; img.naturalHeight = 0; img.fire
 function setup(url, dpr, opts) {
   opts = opts || {};
   const raf = [];
-  const ctx = { document: { createElement: (t) => new El(t) }, window: { devicePixelRatio: dpr }, streamerByName: { S: { icon: 'https://example.invalid/icon.png' } },
+  const ctx = { document: { createElement: (t) => new El(t) }, window: { devicePixelRatio: dpr }, streamerIconUrl: (n) => (n === 'S' ? 'https://example.invalid/icon.png' : null),
     createThumbnailPlaceholder: () => new El('ph'), setIconImageSource: (img, u) => { img.src = u; } };
   if (!opts.noRaf) ctx.requestAnimationFrame = (f) => raf.push(f);
   vm.createContext(ctx); vm.runInContext(code + '\nthis.pick=pickPlaylistThumbSources; this.make=createPlaylistThumbnail; this.isPh=isYoutubePlaceholderImage;', ctx);
