@@ -10,52 +10,28 @@ const HOME_SUMMARY = {
   "streamerCount": 281,
   "recentUpdated": [
     {
-      "id": "holo-101",
-      "title": "🍑Minecraft🍑",
-      "streamer": "桃鈴ねね",
-      "game": "Minecraft",
-      "genre": "sandbox",
-      "playlistId": "PLet0wKVboCzGEnq9NQJNzxkxMlcH-e26j",
-      "thumbnailUrl": "https://i.ytimg.com/vi/LWOM6SrxCdQ/maxresdefault.jpg",
-      "videoCount": 157,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-19"
-    },
-    {
-      "id": "niji-404",
-      "title": "Lobotomy Corporation",
-      "streamer": "ましろ爻",
-      "game": "Lobotomy Corporation",
-      "genre": "sim",
-      "playlistId": "PLi3tGGFl-0rWGTno2VRcW9Adr6VdhgeLG",
-      "thumbnailUrl": "https://i.ytimg.com/vi/z0EHNhFID8A/maxresdefault.jpg",
-      "videoCount": 31,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-19"
-    },
-    {
-      "id": "niji-434",
-      "title": "Path of Exile 2┊︎パスオブエグザイル 2",
-      "streamer": "葉山舞鈴",
-      "game": "Path of Exile 2",
-      "genre": "action",
-      "playlistId": "PLfeoyQHLFPySvPt5Vs8k4fSjj8yBUVckC",
-      "thumbnailUrl": "https://i.ytimg.com/vi/mhoO1EOyP7Y/maxresdefault.jpg?v=6b265fff",
-      "videoCount": 48,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-19"
-    },
-    {
       "id": "niji-594",
       "title": "凛LIVE --- PathOfExile2 0.4&0.5",
       "streamer": "静凛",
       "game": "Path of Exile 2",
       "genre": "action",
       "playlistId": "PLPfPkJxD7xx4",
-      "thumbnailUrl": "https://i.ytimg.com/vi/-TWDmMc_zwU/maxresdefault.jpg",
-      "videoCount": 48,
+      "thumbnailUrl": "https://i.ytimg.com/vi/cHkj4_VV8cU/maxresdefault.jpg",
+      "videoCount": 49,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-19"
+      "updatedDate": "2026-12-20"
+    },
+    {
+      "id": "hd-0695",
+      "title": "めっちゃカメレオン",
+      "streamer": "姫森ルーナ",
+      "game": "めっちゃカメレオン",
+      "genre": "other",
+      "playlistId": "PLD6WrEzFOLOI",
+      "thumbnailUrl": "https://i.ytimg.com/vi/a_lVEpYiKvE/maxresdefault.jpg",
+      "videoCount": 2,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-20"
     },
     {
       "id": "vspo-totokogara-16",
@@ -64,10 +40,34 @@ const HOME_SUMMARY = {
       "game": "Apex Legends",
       "genre": "fps",
       "playlistId": "PLuXZStCIRGE1i-TXbmNjAwJ3F-Co-hV09",
-      "thumbnailUrl": "https://i.ytimg.com/vi/R2bnZqdki6s/maxresdefault.jpg",
-      "videoCount": 97,
+      "thumbnailUrl": "https://i.ytimg.com/vi/LwCVHl8w5PI/maxresdefault.jpg",
+      "videoCount": 98,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-19"
+      "updatedDate": "2026-12-20"
+    },
+    {
+      "id": "vspo-hinanotachib-42",
+      "title": "APEX",
+      "streamer": "橘ひなの",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
+      "thumbnailUrl": "https://i.ytimg.com/vi/TgK3KkTykhw/maxresdefault.jpg",
+      "videoCount": 218,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-20"
+    },
+    {
+      "id": "vspo-lisahanabusa-11",
+      "title": "APEX",
+      "streamer": "英リサ",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
+      "thumbnailUrl": "https://i.ytimg.com/vi/50amGkRxBuw/maxresdefault.jpg",
+      "videoCount": 397,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-20"
     }
   ],
   "streamerPicks": [

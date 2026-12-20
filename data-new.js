@@ -11,6 +11,18 @@ const NEW_LIST = {
  },
  "items": [
   {
+   "id": "gap1011",
+   "title": "魔法少女ノ魔女裁判",
+   "streamer": "花畑チャイカ",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLNX4T_pPPqFU",
+   "thumbnailUrl": "https://i.ytimg.com/vi/LsbZadUXeBk/maxresdefault.jpg",
+   "videoCount": 10,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-20"
+  },
+  {
    "id": "gap1009",
    "title": "🌟魔法少女ノ魔女裁判",
    "streamer": "星川サラ",
@@ -33,18 +45,6 @@ const NEW_LIST = {
    "videoCount": 12,
    "addedDate": "2026-12-10",
    "updatedDate": "2026-12-18"
-  },
-  {
-   "id": "gap1011",
-   "title": "魔法少女ノ魔女裁判",
-   "streamer": "花畑チャイカ",
-   "game": "魔法少女ノ魔女裁判",
-   "genre": "horror",
-   "playlistId": "PLNX4T_pPPqFU",
-   "thumbnailUrl": "https://i.ytimg.com/vi/PgMEdn3_mkQ/maxresdefault.jpg?v=6b2242c8",
-   "videoCount": 9,
-   "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-16"
   },
   {
    "id": "gap1008",
@@ -185,7 +185,7 @@ const NEW_LIST = {
    "game": "Pokémon LEGENDS Z-A",
    "genre": "rpg",
    "playlistId": "PLgmRzcZ_Este5urNq2rjLwO1wYZcfJf9j",
-   "thumbnailUrl": "https://i.ytimg.com/vi/2kX798lVho8/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/3qDjfgETUJw/maxresdefault.jpg",
    "videoCount": 5,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-12-08"
@@ -221,7 +221,7 @@ const NEW_LIST = {
    "game": "スーパーマリオギャラクシー2",
    "genre": "action",
    "playlistId": "PLgmRzcZ_EstcvlLQOkN0-_kLIBcpJnJM2",
-   "thumbnailUrl": "https://i.ytimg.com/vi/Ho-YZg7asDI/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/3NNBy5La8YQ/maxresdefault.jpg",
    "videoCount": 4,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-10-11"
@@ -305,7 +305,7 @@ const NEW_LIST = {
    "game": "ドラゴンボールZ カカロット",
    "genre": "rpg",
    "playlistId": "PLNvxSJodVoAuhBcffDji5nnlBBULtXhE7",
-   "thumbnailUrl": "https://i.ytimg.com/vi/SjWyEKeLCGQ/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/K307EPq4MBE/maxresdefault.jpg",
    "videoCount": 10,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-08-09"
@@ -557,7 +557,7 @@ const NEW_LIST = {
    "game": "Life is Strange: Double Exposure",
    "genre": "other",
    "playlistId": "PLgmRzcZ_EsteotSiuYrPjyDlua2Ibe6sq",
-   "thumbnailUrl": "https://i.ytimg.com/vi/c2fULo5WSUA/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/c2fULo5WSUA/maxresdefault.jpg",
    "videoCount": 1,
    "addedDate": "2026-11-21",
    "updatedDate": "2024-10-26"
