@@ -467,6 +467,12 @@ foreach ($obj in $playlistObjs) {
 }
 
 $standaloneFormats = @("single", "multi", "mixed-playlist")
+# 動画タイトルを取得した日(data-fetched-s.js。動画ID → YYYY-MM-DD)。titleOrigin: "own" の確認だけに使う。無ければ空
+$standaloneFetched = @{}
+$fetchedSPath = Join-Path $scriptDir "data-fetched-s.js"
+if (Test-Path -LiteralPath $fetchedSPath) {
+  foreach ($m in [regex]::Matches([IO.File]::ReadAllText($fetchedSPath, [Text.Encoding]::UTF8), '"?([\w-]{11})"?\s*:\s*"(\d{4}-\d{2}-\d{2})"')) { $standaloneFetched[$m.Groups[1].Value] = $m.Groups[2].Value }
+}
 # 登録名と動画タイトルを比べるための形(全角半角をそろえ、記号・空白・絵文字を除いて小文字にする)
 function Get-TitleCopyKey([string]$s) { return ($s.Normalize([Text.NormalizationForm]::FormKC) -replace '[\p{P}\p{S}\p{M}\p{Z}\p{C}]', '').ToLowerInvariant() }
 $standaloneRequired = @("id", "title", "streamer", "game", "genre", "format")
@@ -544,17 +550,38 @@ foreach ($obj in $standaloneObjs) {
     }
   }
 
-  # 登録名に動画タイトルを写さない(QUALITY-23D-5B)。動画タイトルは YouTube 由来で取得日から期限を管理するが、登録名はその対象外のため、
-  # 写すと期限後も残る。記号・空白・絵文字・全角半角だけの違いも同じとみなす。サイトの表記(下の2つ)は、期限切れの動画タイトルと同じでもよい
-  $entryTitle = Field $obj "title"
-  if ($entryTitle -and @("$game 実況", "$game 配信まとめ") -cnotcontains $entryTitle) {
-    $entryKey = Get-TitleCopyKey $entryTitle
-    foreach ($v in $videoObjs) {
-      $videoTitle = Field $v "title"
-      if ($videoTitle -and ($videoTitle -ceq $entryTitle -or ($entryKey -and (Get-TitleCopyKey $videoTitle) -ceq $entryKey))) {
-        Add-Issue $errors "単発:登録名が動画タイトルの写し" $errorDetails "[$label] title が videos のタイトルと同じです。サイトの表記(single は「ゲーム名 実況」、multi は「ゲーム名 配信まとめ」)にしてください"
+  # 登録名(title)はサイトの表記で書く(QUALITY-23D-5D)。動画タイトルは YouTube 由来で取得日から期限を管理するが、登録名はその対象外のため、写すと期限後も残る。
+  #   single: 「ゲーム名 実況」(「ゲーム名 配信まとめ」も可。DISCOVER の登録案と同じ表記) / multi・mixed-playlist: 「… 配信まとめ」(末尾に括弧の補足を付けてよい)
+  # 動画タイトルとは比べないので、YouTube 側で改名されても結果は変わらない。この規則は書き方だけを見る(規則に合うことは、独自に作った証明ではない)。
+  # 例外は titleOrigin: "own"(運営者が自分で考え、1件ずつ確認した登録名だけ。YouTube のタイトルの写し・手直しは不可)と、確認した日 titleCheckedAt(YYYY-MM-DD)の両方があるもの。
+  $entryTitle = Field $obj "title"; $titleOrigin = Field $obj "titleOrigin"; $titleChecked = Field $obj "titleCheckedAt"
+  if ($titleOrigin -and $titleOrigin -cne "own") {
+    Add-Issue $errors "単発:titleOrigin不正" $errorDetails "[$label] 単発実況の titleOrigin に書けるのは own だけです(サイトの表記なら書かない): $titleOrigin"
+  }
+  if ($entryTitle -and $game) {
+    $siteForm = if ($format -eq "single") { @("$game 実況", "$game 配信まとめ") -ccontains $entryTitle } else { $entryTitle -cmatch '^\S.* 配信まとめ(\s*[(（][^()（）]+[)）])?$' }
+    if (-not $siteForm -and $titleOrigin -cne "own") {
+      Add-Issue $errors "単発:登録名がサイトの表記でない" $errorDetails "[$label] title は、single なら「$game 実況」、multi なら「$game 配信まとめ」にしてください(動画のタイトルは videos の title だけに書く)"
+    } elseif (-not $siteForm) {
+      $checked = [datetime]::MinValue
+      if (-not [datetime]::TryParseExact($titleChecked, "yyyy-MM-dd", [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$checked) -or $checked.Date -gt (Get-Date).Date) {
+        Add-Issue $errors "単発:独自の登録名の確認日" $errorDetails "[$label] titleOrigin: own には、1件ずつ確認した日 titleCheckedAt(YYYY-MM-DD。未来は不可)が必要です"
+      }
+      # own でも写しは許可しない。ただし、確認した後の日に取得した動画タイトルと同じなら、YouTube 側が後から同じ名前になったものとして警告だけにする
+      $entryKey = Get-TitleCopyKey $entryTitle
+      foreach ($v in $videoObjs) {
+        $videoTitle = Field $v "title"
+        if (-not $videoTitle -or -not ($videoTitle -ceq $entryTitle -or ($entryKey -and (Get-TitleCopyKey $videoTitle) -ceq $entryKey))) { continue }
+        $fetchedOn = [string]$standaloneFetched[[string](Get-YouTubeVideoId (Field $v "url"))]
+        if ($fetchedOn -and $titleChecked -and [string]::CompareOrdinal($fetchedOn, $titleChecked) -gt 0) {
+          Add-Issue $warnings "単発:独自の登録名が動画タイトルと同じ" $warningDetails "[$label] 確認日($titleChecked)より後に取得した動画タイトルと同じです。YouTube 側の改名か確認してください"
+        } else {
+          Add-Issue $errors "単発:登録名が動画タイトルの写し" $errorDetails "[$label] titleOrigin: own ですが、title が videos のタイトルと同じです。写しに own は付けられません"
+        }
         break
       }
+    } elseif ($format -ne "single" -and -not $entryTitle.StartsWith($game, [StringComparison]::Ordinal)) {
+      Add-Issue $warnings "単発:登録名がゲーム名で始まらない(要確認)" $warningDetails "[$label] $entryTitle(ゲーム: $game)。動画タイトルの写しでないことを確認してください"
     }
   }
 

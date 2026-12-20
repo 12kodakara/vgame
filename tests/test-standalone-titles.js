@@ -57,13 +57,13 @@ check('2c. 見出しになっていない動画タイトルだけの一致は、
 console.log('3. 登録データ');
 const d = {}; vm.createContext(d); vm.runInContext(read('data-standalone.js'), d);
 const REAL = vm.runInContext('STANDALONE_PLAYS', d);
-const key = (s) => s.normalize('NFKC').replace(/[\p{P}\p{S}\p{M}\p{Z}\p{C}]/gu, '').toLowerCase();
-const site = (e) => e.title === e.game + ' 実況' || e.title === e.game + ' 配信まとめ';
-check('3a. 登録名に動画タイトルの写し(記号・空白だけの違いを含む)が無い', REAL.every((e) => site(e) || !e.videos.some((v) => v.title && key(v.title) === key(e.title))));
+// 動画タイトルとは比べない(YouTube 側の改名で失敗しないように)。詳しい検査は validate-data.ps1
+const site = (e) => (e.format === 'single' ? [e.game + ' 実況', e.game + ' 配信まとめ'].includes(e.title) : / 配信まとめ(\s*[(（][^()（）]+[)）])?$/.test(e.title));
+const off = REAL.filter((e) => !site(e) && e.titleOrigin !== 'own').map((e) => e.id);
+check('3a. 登録名はすべてサイトの表記(例外は titleOrigin: "own" だけ)', off.length === 0, off.join());
 check('3b. 「ゲーム名 実況」は動画が1本の single だけに使う', REAL.filter((e) => e.title === e.game + ' 実況').every((e) => e.format === 'single' && e.videos.length === 1));
 const derived = ['data-home.js', 'data-new.js', 'data-counts.js', 'data-genres.js', 'search-index.js'].filter((f) => fs.existsSync(path.join(ROOT, f)));
-const titles = REAL.filter((e) => e.title === e.game + ' 実況').map((e) => e.videos[0].title).filter((t) => t.length >= 12);
-check('3c. 一覧用の生成データ(' + derived.length + ' 本)に、単発実況の動画タイトルが入っていない', derived.every((f) => { const t = read(f); return !titles.some((x) => t.includes(x)); }));
+check('3c. 一覧用の生成データ(' + derived.length + ' 本)に、単発実況の登録(動画タイトルを含む)が入っていない', derived.length > 0 && derived.every((f) => !/"single-\d/.test(read(f))));
 
 console.log('\nPASS: ' + pass + '  FAIL: ' + fail);
 process.exit(fail ? 1 : 0);

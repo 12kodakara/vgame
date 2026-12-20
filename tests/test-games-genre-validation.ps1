@@ -81,7 +81,7 @@ try {
     } else {
       $vids = if ($kind -eq "multi") { "videos: [ { title: `"1`", url: `"https://www.youtube.com/watch?v=Ac-DypNuXyc`", publishedDate: `"2026-09-01`" }, { title: `"2`", url: `"https://www.youtube.com/watch?v=dQw4w9WgXcQ`", publishedDate: `"2026-09-02`" } ]" } else { V "" }
       $note = if ($kind -eq "multi") { "note: `"専用再生リストなし`", " } else { "" }
-      $sa = "const STANDALONE_PLAYS = [`n  { id: `"single-t`", title: `"T`", streamer: `"宙科そぴあ`", game: `"$game`", $gen format: `"$(if ($kind -eq 'multi') {'multi'} else {'single'})`", $note$vids },`n];"
+      $sa = "const STANDALONE_PLAYS = [`n  { id: `"single-t`", title: `"$game $(if ($kind -eq 'multi') { '配信まとめ' } else { '実況' })`", streamer: `"宙科そぴあ`", game: `"$game`", $gen format: `"$(if ($kind -eq 'multi') {'multi'} else {'single'})`", $note$vids },`n];"
     }
     [IO.File]::WriteAllText((Join-Path $work "data-playlists.js"), $pl, $utf8)
     [IO.File]::WriteAllText((Join-Path $work "data-standalone.js"), $sa, $utf8)

@@ -28,7 +28,7 @@ try {
   function E($id, $streamer, $game, $titles, $format = "multi", $extra = "", $videoIds = $null) {
     $i = 0
     $v = @($titles | ForEach-Object { $script:n++; $vid = if ($videoIds) { $videoIds[$i] } else { "dup" + $script:n.ToString("00000000") }; $i++; "      { title: `"$_`", url: `"https://www.youtube.com/watch?v=$vid`", publishedDate: `"2026-10-01`" }," }) -join "`n"
-    return "  {`n    id: `"$id`",`n    title: `"$game 配信まとめ`",`n    streamer: `"$streamer`",`n    game: `"$game`",`n    genre: `"action`",`n    format: `"$format`",`n    videos: [`n$v`n    ],`n$extra    note: `"専用再生リストなし`",`n    addedDate: `"2026-10-02`"`n  },"
+    return "  {`n    id: `"$id`",`n    title: `"$game $(if ($format -eq 'single') { '実況' } else { '配信まとめ' })`",`n    streamer: `"$streamer`",`n    game: `"$game`",`n    genre: `"action`",`n    format: `"$format`",`n    videos: [`n$v`n    ],`n$extra    note: `"専用再生リストなし`",`n    addedDate: `"2026-10-02`"`n  },"
   }
   function Run($entries) {
     [IO.File]::WriteAllText((Join-Path $work "data-standalone.js"), "const STANDALONE_PLAYS = [`n$($entries -join "`n")`n];`n", $utf8)

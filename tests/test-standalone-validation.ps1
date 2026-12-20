@@ -39,8 +39,9 @@ const PLAYLISTS = [
 
 # 1件分の単発実況オブジェクトを作る(上書きしたい項目だけ指定する)
 function Entry([hashtable]$o) {
-  $d = [ordered]@{ id = "single-t"; title = "夜勤事件 単発実況"; streamer = "宙科そぴあ"; game = "夜勤事件"; genre = "horror"; format = "single" }
+  $d = [ordered]@{ id = "single-t"; title = ""; streamer = "宙科そぴあ"; game = "夜勤事件"; genre = "horror"; format = "single" }
   foreach ($k in $o.Keys) { $d[$k] = $o[$k] }
+  if (-not $o.ContainsKey("title")) { $d["title"] = "$($d["game"]) " + $(if ($d["format"] -eq "single") { "実況" } else { "配信まとめ" }) }   # 既定はサイトの表記
   $videos = if ($o.ContainsKey("videos")) { $o["videos"] } else { @("https://www.youtube.com/watch?v=Ac-DypNuXyc") }
   $parts = foreach ($k in $d.Keys) { if ($k -notin @("videos", "videoTitles") -and $null -ne $d[$k]) { "$k`: `"$($d[$k])`"" } }
   $vi = 0
@@ -62,12 +63,20 @@ $cases = @(
   @{ name = "登録0件(コメントの登録例だけ)"; entries = @(); expectCount = 0; expect = @(); forbid = @("*") }
   @{ name = "正常: 宙科そぴあ × 夜勤事件 single"; entries = @((Entry @{})); expectCount = 1; expect = @(); forbid = @("*") }
   @{ name = "正常: youtu.be / live URL の multi"; entries = @((Entry @{ format = "multi"; videos = @("https://youtu.be/Ac-DypNuXyc", "https://www.youtube.com/live/NBPgxu6pLgk") })); expectCount = 1; expect = @(); forbid = @("*") }
-  @{ name = "登録名が動画タイトルと同じ"; entries = @((Entry @{ title = "配信タイトル" })); expect = @("単発:登録名が動画タイトルの写し") }
-  @{ name = "登録名が動画タイトルと記号・空白だけ違う"; entries = @((Entry @{ title = "【配信】 タイトル!" })); expect = @("単発:登録名が動画タイトルの写し") }
-  @{ name = "multi の2本目の動画タイトルと同じ"; entries = @((Entry @{ title = "2本目"; format = "multi"; videos = @("https://www.youtube.com/watch?v=Ac-DypNuXyc", "https://www.youtube.com/watch?v=NBPgxu6pLgk"); videoTitles = @("1本目", "2本目") })); expect = @("単発:登録名が動画タイトルの写し") }
-  @{ name = "own を付けても写しは許可しない"; entries = @((Entry @{ title = "配信タイトル"; titleOrigin = "own" })); expect = @("単発:登録名が動画タイトルの写し") }
-  @{ name = "正常: サイトの表記(動画タイトルが期限切れで同じ表記になった場合も)"; entries = @((Entry @{ title = "夜勤事件 実況"; videoTitles = @("夜勤事件 実況") })); expectCount = 1; expect = @(); forbid = @("*") }
-  @{ name = "正常: サイトの表記(multi)"; entries = @((Entry @{ title = "夜勤事件 配信まとめ"; format = "multi" })); expectCount = 1; expect = @(); forbid = @("*") }
+  @{ name = "登録名が動画タイトルの写し"; entries = @((Entry @{ title = "配信タイトル" })); expect = @("単発:登録名がサイトの表記でない") }
+  @{ name = "登録名が動画タイトルを縮めた形"; entries = @((Entry @{ title = "【夜勤事件】こわい夜"; videoTitles = @("【夜勤事件】こわい夜【架空の名前】") })); expect = @("単発:登録名がサイトの表記でない") }
+  @{ name = "正常: single の「ゲーム名 配信まとめ」(DISCOVER の登録案と同じ表記)"; entries = @((Entry @{ title = "夜勤事件 配信まとめ" })); expectCount = 1; expect = @(); forbid = @("*") }
+  @{ name = "single に補足つきの配信まとめ・multi に実況"; entries = @((Entry @{ title = "夜勤事件 配信まとめ(補足)" }), (Entry @{ id = "single-t2"; title = "夜勤事件 実況"; format = "multi"; videos = @("https://www.youtube.com/watch?v=NBPgxu6pLgk") })); expect = @("単発:登録名がサイトの表記でない") }
+  @{ name = "正常: 改名後の動画タイトルが登録名と同じ・含む(YouTube 側の改名では失敗しない)"; entries = @((Entry @{ videoTitles = @("夜勤事件 実況") }), (Entry @{ id = "single-t2"; title = "夜勤事件 配信まとめ"; format = "multi"; videos = @("https://www.youtube.com/watch?v=NBPgxu6pLgk"); videoTitles = @("夜勤事件 配信まとめ") })); expectCount = 2; expect = @(); forbid = @("*") }
+  @{ name = "正常: 配信まとめ(補足つき)"; entries = @((Entry @{ title = "夜勤事件 配信まとめ(2022年)"; format = "multi" })); expectCount = 1; expect = @(); forbid = @("*") }
+  @{ name = "ゲーム名で始まらない配信まとめは警告だけ"; entries = @((Entry @{ title = "夜勤 配信まとめ"; format = "multi" })); expectCount = 1; expect = @(); forbid = @("*"); expectWarn = @("単発:登録名がゲーム名で始まらない(要確認)") }
+  @{ name = "正常: own+確認日のある独自の登録名"; entries = @((Entry @{ title = "わたしの企画"; titleOrigin = "own"; titleCheckedAt = "2026-12-01" })); expectCount = 1; expect = @(); forbid = @("*") }
+  @{ name = "own に確認日が無い"; entries = @((Entry @{ title = "わたしの企画"; titleOrigin = "own" })); expect = @("単発:独自の登録名の確認日") }
+  @{ name = "own の確認日が未来"; entries = @((Entry @{ title = "わたしの企画"; titleOrigin = "own"; titleCheckedAt = "2999-01-01" })); expect = @("単発:独自の登録名の確認日") }
+  @{ name = "own でも動画タイトルの写しは不可(取得日の記録なし)"; entries = @((Entry @{ title = "【配信】 タイトル!"; titleOrigin = "own"; titleCheckedAt = "2026-12-01" })); expect = @("単発:登録名が動画タイトルの写し") }
+  @{ name = "own でも動画タイトルの写しは不可(確認日以前に取得)"; entries = @((Entry @{ title = "配信タイトル"; titleOrigin = "own"; titleCheckedAt = "2026-12-01" })); fetched = "2026-12-01"; expect = @("単発:登録名が動画タイトルの写し") }
+  @{ name = "own: 確認後の改名で同じになったものは警告だけ"; entries = @((Entry @{ title = "配信タイトル"; titleOrigin = "own"; titleCheckedAt = "2026-12-01" })); fetched = "2026-12-05"; expectCount = 1; expect = @(); forbid = @("*"); expectWarn = @("単発:独自の登録名が動画タイトルと同じ") }
+  @{ name = "titleOrigin は own だけ"; entries = @((Entry @{ titleOrigin = "site" })); expect = @("単発:titleOrigin不正") }
   @{ name = "必須項目欠落(genre)"; entries = @((Entry @{ genre = $null })); expect = @("単発:必須項目欠落(genre)") }
   @{ name = "format不正"; entries = @((Entry @{ format = "series" })); expect = @("単発:format不正") }
   @{ name = "ID重複"; entries = @((Entry @{}), (Entry @{ videos = @("https://www.youtube.com/watch?v=NBPgxu6pLgk") })); expect = @("単発:ID重複"); forbid = @("単発:video ID重複") }
@@ -97,6 +106,9 @@ try {
   foreach ($c in $cases) {
     $js = $commentHeader + "`n" + (@($c.entries) -join ",`n") + "`n];`n"
     [IO.File]::WriteAllText((Join-Path $work "data-standalone.js"), $js, $utf8)
+    $fetchedPath = Join-Path $work "data-fetched-s.js"
+    if (Test-Path $fetchedPath) { Remove-Item $fetchedPath }
+    if ($c.fetched) { [IO.File]::WriteAllText($fetchedPath, "const FETCHED_S = { items: { `"Ac-DypNuXyc`": `"$($c.fetched)`" } };`n", $utf8) }
     $jsonPath = Join-Path $work "report.json"
     if (Test-Path $jsonPath) { Remove-Item $jsonPath }
     $null = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $work "validate-data.ps1") -Json $jsonPath
@@ -108,6 +120,8 @@ try {
       if ($f -eq "*") { if ($keys.Count -gt 0) { $problems += "エラーが出てはいけない: " + ($keys -join ", ") } }
       elseif ($keys -contains $f) { $problems += "出てはいけないエラー: $f" }
     }
+    $warnKeys = @($report.warnings.PSObject.Properties | ForEach-Object { $_.Name })
+    foreach ($w in @($c.expectWarn)) { if ($w -and $warnKeys -notcontains $w) { $problems += "期待した警告が出ない: $w" } }
     if ($c.ContainsKey("expectCount") -and $report.standaloneCount -ne $c.expectCount) { $problems += "単発実況件数 $($report.standaloneCount) (期待 $($c.expectCount))" }
     if ($problems.Count -eq 0) { $pass++; Write-Output "  OK   $($c.name)" }
     else { $fail++; Write-Output "  FAIL $($c.name)"; $problems | ForEach-Object { Write-Output "         $_" }; Write-Output ("         検出: " + ($keys -join ", ")) }
