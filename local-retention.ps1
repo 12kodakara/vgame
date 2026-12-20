@@ -16,7 +16,7 @@
     - JSON 自身の apiFetchedAt: [日時, ...]  空の配列 = API 由来のデータを含まない(自サイトの情報だけ。対象外)
     - 単発実況の確認キャッシュ・再生リスト更新のキャッシュは、項目ごとの取得日時
   ■ 削除してよいのは Get-RetentionUnits に書いた場所・名前・形式だけ。Git 管理のファイル、discovered-playlists.sample.json、
-    承認の記録(reports\standalone-migration)、除外の記録(rejected-playlists.json)、探索履歴(search-history.json。自サイトの記録と件数だけ)、
+    移行の承認記録(reports\standalone-migration の approvals.json・log.jsonl・candidates.md。API 由来のデータを含まない形式のものだけ)、除外の記録(rejected-playlists.json)、探索履歴(search-history.json。自サイトの記録と件数だけ)、
     catalog-dup-review-* は対象にしない。1回の上限($script:RetentionMaxUnits / $script:RetentionMaxFiles)を超えるときは1件も削除しない
 #>
 
@@ -128,6 +128,42 @@ function Get-RetentionInput([string]$path, [string]$root, [datetime]$now) {
 
 function Test-RetentionReparse($item) { return [bool]($item.Attributes -band [IO.FileAttributes]::ReparsePoint) }
 
+# ---- 単発実況の移行の承認記録(reports\standalone-migration。migrate-standalone.ps1)----
+# 承認の判断(サイト独自)は approvals.json・log.jsonl・candidates.md、API 由来の詳細は candidate-details.json(apiFetchedAt つき。28日で削除)に分ける。
+# 承認記録に下の名前の項目があれば API 由来データの混在とみなす(取得日時が分からないので「不明」。使わない・自動削除しない)
+$script:MigrationRecordVersion = 2
+$script:MigrationRecordDir = 'reports/standalone-migration'
+$script:MigrationCandidateKeys = @('key', 'standaloneId', 'type', 'playlistId', 'streamer', 'game', 'newPlaylistId', 'fingerprint', 'approvedFingerprint', 'status', 'inLatestReport', 'history', 'error', 'appliedAt', 'backupDir', 'appliedRecord')
+$script:MigrationApiKeys = @('title', 'videoTitles', 'count', 'videoCount', 'itemCount', 'publishedDate', 'publishedAt', 'channel', 'channelId', 'target', 'reportFlags', 'sharedWith', 'blockers', 'warnings')
+function Test-MigrationOwnValue($v) {
+  if ($v -is [Management.Automation.PSCustomObject]) {
+    foreach ($p in $v.PSObject.Properties) { if ($script:MigrationApiKeys -contains $p.Name -or -not (Test-MigrationOwnValue $p.Value)) { return $false } }
+  } elseif ($v -is [array]) { foreach ($x in $v) { if (-not (Test-MigrationOwnValue $x)) { return $false } } }
+  return $true
+}
+# 承認の状態(読み込んだ JSON)が、API 由来のデータを含まない今の形式か
+function Test-MigrationOwnState($j) {
+  if ($null -eq $j -or $j -is [array] -or $j.version -ne $script:MigrationRecordVersion -or -not $j.PSObject.Properties['candidates']) { return $false }
+  foreach ($c in @($j.candidates)) {
+    if ($c -isnot [Management.Automation.PSCustomObject]) { return $false }
+    foreach ($p in $c.PSObject.Properties) { if ($script:MigrationCandidateKeys -notcontains $p.Name) { return $false } }
+  }
+  return (Test-MigrationOwnValue $j)
+}
+function Test-MigrationOwnFile([string]$path) {
+  try {
+    switch ([IO.Path]::GetFileName($path)) {
+      'approvals.json' { return (Test-MigrationOwnState (Read-RetentionJson $path)) }
+      'candidates.md' { return ([IO.File]::ReadAllText($path, [Text.Encoding]::UTF8).StartsWith("<!-- migration-record v$($script:MigrationRecordVersion) -->")) }
+      'log.jsonl' {
+        foreach ($l in [IO.File]::ReadAllLines($path, [Text.Encoding]::UTF8)) { if ($l.Trim()) { $j = ConvertFrom-Json $l; if ($j.v -ne $script:MigrationRecordVersion -or -not (Test-MigrationOwnValue $j)) { return $false } } }
+        return $true
+      }
+    }
+  } catch { return $false }
+  return $false
+}
+
 # 対象の一覧。ここに書いた場所・名前・形式だけを扱う(1単位 = フォルダ1つ、またはファイルとその付属ファイル)
 function Get-RetentionUnits([string]$root, [datetime]$now) {
   $units = New-Object System.Collections.Generic.List[object]
@@ -176,6 +212,15 @@ function Get-RetentionUnits([string]$root, [datetime]$now) {
     if ($x.PSIsContainer) { if ($x.Name -match '^(cycle-\d{8}-\d{4}|(selection|pending-summary)-[\w-]+)$') { & $addDir $x @('.json', '.md') $script:RetentionRecordName }; continue }
     if ($x.Name -match '^(selection|pending-summary)-.+\.(json|md)$' -and $x.Name -notmatch $sideRe) { & $addFile $x }
   }
+  # 移行の承認記録: 詳細(API 由来)は取得日時で判断する。判断の記録は、API 由来データが混じっているときだけ「不明」。
+  # 途中で止まった処理の一時ファイル・バックアップ(公開データの写し)は取得日時が1つに決まらないため「不明」にして人が確認する
+  foreach ($x in @(& $children $script:MigrationRecordDir)) {
+    if ($x.PSIsContainer) {
+      if (@('backups', 'staging') -contains $x.Name) { foreach ($d in @(& $children "$($script:MigrationRecordDir)/$($x.Name)")) { if ($d.PSIsContainer) { & $addDir $d @('.js', '.json') $script:RetentionRecordName } } }
+    }
+    elseif ($x.Name -eq 'candidate-details.json') { & $addFile $x }
+    elseif ($x.Name -eq 'candidate-details.json.tmp' -or (@('approvals.json', 'log.jsonl', 'candidates.md') -contains $x.Name -and -not (Test-MigrationOwnFile $x.FullName))) { & $addUnit $x.Name $null @($x) 'unknown' $null }
+  }
   return , $units.ToArray()
 }
 
@@ -195,7 +240,7 @@ function Invoke-RetentionCleanup([string]$root, [datetime]$now, [switch]$Apply, 
   $units = Get-RetentionUnits $rootFull $now
   $rel = { param($p) $p.Substring($rootFull.Length + 1).Replace('\', '/').ToLowerInvariant() }
   $r = [pscustomobject]@{ active = 0; own = 0; expired = 0; expiredFiles = 0; unknown = 0; unexpected = 0; tracked = 0; deleted = 0; deletedFiles = 0; failed = 0; blocked = $false
-    protected = $(if (Test-Path -LiteralPath (Join-Path $rootFull 'reports/standalone-migration/approvals.json')) { 1 } else { 0 }) }
+    protected = $(if (Test-MigrationOwnFile (Join-Path $rootFull "$($script:MigrationRecordDir)/approvals.json")) { 1 } else { 0 }) }
   $targets = New-Object System.Collections.Generic.List[object]
   foreach ($u in $units) {
     $hit = $false
@@ -235,7 +280,7 @@ function Invoke-RetentionCleanup([string]$root, [datetime]$now, [switch]$Apply, 
 
 function Format-RetentionResult($r) {
   $s = "期限内 $($r.active)件 / 期限切れ(取得から$($script:RetentionDays)日以上) $($r.expired)件・$($r.expiredFiles)ファイル / 取得日時が不明 $($r.unknown)件 / 想定外の形式 $($r.unexpected)件 / Git管理のため対象外 $($r.tracked)件 / API由来なし $($r.own)件"
-  if ($r.protected) { $s += " / 承認の記録(自動削除しない。28日を過ぎたら人が整理) $($r.protected)件" }
+  if ($r.protected) { $s += " / 承認の記録(API由来なし。自動削除しない) $($r.protected)件" }
   return $s
 }
 

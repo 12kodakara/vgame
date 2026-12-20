@@ -2,7 +2,7 @@
 .SYNOPSIS
   単発実況(STANDALONE_PLAYS)→ 通常の再生リスト(PLAYLISTS)の「承認付き移行」の判定・状態管理・適用ロジック
   (migrate-standalone.ps1 / test-standalone-migration-approval.ps1 から dot-source して使う)。
-  standalone-matching.ps1 と standalone-followups.ps1 を先に dot-source しておくこと。
+  standalone-matching.ps1 と standalone-followups.ps1 を先に dot-source しておくこと(保存期限の判定 local-retention.ps1 はここで読み込む)。
 
 .DESCRIPTION
   流れ: 候補検出(report-standalone-followups.ps1 のレポート)→ 内容確認 → 人の承認 → 安全性の再検証 → 移行の適用
@@ -18,6 +18,12 @@
     existing-playlist : サイト登録済みの同じVTuber × ゲームの再生リストに、単発実況の動画がすでに入っている
                         (重複の整理。STANDALONE_PLAYS から1件削除するだけ。PLAYLISTS は変えない)
 
+  保存するもの(QUALITY-24B-7):
+    approvals.json         : 承認の判断(候補のキー・状態・履歴・fingerprint・移行の記録)。YouTube から取得した名前・動画数・所有チャンネルは入れない
+    candidate-details.json : 判断に使う API 由来の詳細。取得日時(レポートの apiFetchedAt)つき。取得から28日で使わず、削除する
+    画面の理由・注意・単発実況の名前は保存せず、読み込むたびに現在のデータから判定し直す
+    詳細が無い・期限切れの候補は承認も適用もできない。その承認は引き継がず、新しいレポートを取り込むと pending に戻る
+
   適用できない(要確認にする)もの:
     企画の再生リスト(PLAYLIST_EVENTS・企画名を含む)/ 企画の疑いがある語を含む / 企画に使われるゲーム /
     単発実況の動画が移行先に全部は入っていない / 中身を確認できない / 移行先が複数ある・他の単発実況と候補を共有 /
@@ -30,7 +36,10 @@
   1件以上を正常に適用したときだけ、派生データ(件数バッジ・トップ・新着・ランキング・ジャンル・詳細ページ用)を既存の生成コマンドで作り直す。
 #>
 
-$script:MigrationStateVersion = 1
+. (Join-Path $PSScriptRoot 'local-retention.ps1')
+$script:MigrationStateVersion = $script:MigrationRecordVersion
+$script:MigrationDetailsName = 'candidate-details.json'
+$script:MigrationDetailKeys = @('rank', 'target', 'sharedWith', 'reportFlags', 'targetsForSameStandalone', 'fetchedAt')   # candidate-details.json に分けて保存する項目
 $script:MigrationStatuses = @('pending', 'approved', 'rejected', 'applied', 'error')
 # 企画の疑いがある語・共演(本人以外のVTuber名・事務所名)の判定は standalone-followups.ps1 の
 # Find-FollowupEventWords / Find-FollowupCollab(レポートと同じ判定)。当てはまる候補は自動で適用せず「要確認」にする
@@ -102,10 +111,18 @@ function Get-MigrationFingerprint([string]$standaloneSource, [string]$type, [str
 # 企画名・企画の疑いがある語を探す(standalone-followups.ps1 の Find-FollowupEventWords と同じ判定)
 function Find-MigrationEventWords([string[]]$texts, $eventNames) { return @(Find-FollowupEventWords $texts $eventNames) }
 
+# 単発実況の表示用の内容(保存しない。いつも現在のデータから作る)
+function Get-MigrationStandaloneView($play) {
+  if (-not $play) { return $null }
+  return [pscustomobject]@{ title = $play.title; format = $play.format; genre = $play.genre; videoIds = @(Get-MigrationVideoIds $play); videoTitles = @($play.videos | ForEach-Object { $_.title }); mixedPlaylistUrl = $play.mixedPlaylistUrl }
+}
+
 # ---------------------------------------------------------------
 # 候補の作成(report-standalone-followups.ps1 のレポート JSON から)
 # ---------------------------------------------------------------
 function New-MigrationCandidates($report, $site) {
+  # 詳細の取得日時はレポートの apiFetchedAt だけを使う(作成日 generatedAt では代用しない)。無ければ $null = 不明(保存するときに止まる)
+  $fetchedAt = $(if ($report.PSObject.Properties['apiFetchedAt'] -and $null -ne $report.apiFetchedAt) { , [object[]]@($report.apiFetchedAt) } else { $null })
   $cands = New-Object System.Collections.Generic.List[object]
   foreach ($r in @($report.results)) {
     $play = @($site.standalone | Where-Object { $_.id -eq $r.id })[0]
@@ -118,7 +135,7 @@ function New-MigrationCandidates($report, $site) {
       $cands.Add([pscustomobject]@{
           key = "$($r.id)|$($t.type)|$($t.playlistId)"; standaloneId = [string]$r.id; type = $t.type; playlistId = $t.playlistId
           streamer = [string]$r.streamer; game = [string]$r.game; rank = [string]$r.rank
-          standalone = $(if ($play) { [pscustomobject]@{ title = $play.title; format = $play.format; genre = $play.genre; videoIds = @(Get-MigrationVideoIds $play); videoTitles = @($play.videos | ForEach-Object { $_.title }); mixedPlaylistUrl = $play.mixedPlaylistUrl } } else { $null })
+          standalone = (Get-MigrationStandaloneView $play); fetchedAt = $fetchedAt
           target = [pscustomobject]@{ title = $t.title; count = $t.count; channel = $t.channel; channelId = $t.channelId; registeredId = $t.registeredId; videoInPlaylist = $t.videoInPlaylist; event = $t.event }
           sharedWith = @($r.sharedWith | ForEach-Object { [string]$_.candidate + ' → ' + (@($_.with) -join ',') })
           reportFlags = @($r.reviewFlags | Where-Object { $_ })   # レポートでの要確認の印(参考表示。可否は Test-MigrationCandidate で判定し直す)
@@ -141,6 +158,7 @@ function Test-MigrationCandidate($cand, $site, $live = $null) {
   $dups = New-Object System.Collections.Generic.List[string]
   $play = @($site.standalone | Where-Object { $_.id -eq $cand.standaloneId })
   if ($play.Count -ne 1) { $blockers.Add("単発実況 $($cand.standaloneId) が現在のデータに$(if ($play.Count) { '複数' } else { '無い(適用済み・削除済みの可能性)' })"); return [pscustomobject]@{ eligible = $false; blockers = $blockers.ToArray(); warnings = $warnings.ToArray(); duplicates = $dups.ToArray() } }
+  if (-not $cand.PSObject.Properties['target'] -or -not $cand.target) { $blockers.Add("候補の詳細(YouTube から取得した情報)が無い・取得から$($script:RetentionDays)日以上たった。レポートを作り直して取り込み、もう一度確認する"); return [pscustomobject]@{ eligible = $false; blockers = $blockers.ToArray(); warnings = $warnings.ToArray(); duplicates = $dups.ToArray() } }
   $play = $play[0]
   $videoIds = @(Get-MigrationVideoIds $play)
   if ($play.streamer -ne $cand.streamer -or $play.game -ne $cand.game) { $blockers.Add("単発実況の VTuber・ゲームが候補と違う(現在: $($play.streamer) × $($play.game))") }
@@ -227,22 +245,69 @@ function Get-MigrationLiveTarget($client, [string]$playlistId) {
 
 # ---------------------------------------------------------------
 # 状態ファイル(承認の記録)。git 管理外の reports\ に置く。一時ファイルに書いてから置き換える
+#   API 由来の詳細は同じフォルダの candidate-details.json に分ける。返り値の details = none / ok / own / expired / unknown
 # ---------------------------------------------------------------
-function Read-MigrationState([string]$path) {
-  if (-not (Test-Path -LiteralPath $path)) { return [pscustomobject]@{ version = $script:MigrationStateVersion; updatedAt = $null; reportGeneratedAt = $null; candidates = @() } }
+function Get-MigrationDetailsPath([string]$statePath) { return (Join-Path (Split-Path -Parent $statePath) $script:MigrationDetailsName) }
+function Read-MigrationState([string]$path, [datetime]$now = [datetime]::UtcNow) {
+  if (-not (Test-Path -LiteralPath $path)) { return [pscustomobject]@{ version = $script:MigrationStateVersion; updatedAt = $null; reportGeneratedAt = $null; candidates = @(); details = 'none' } }
   $j = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) | ConvertFrom-Json
-  if ($j.version -ne $script:MigrationStateVersion) { throw "状態ファイルの形式が違う(version $($j.version)): $path" }
+  if (-not (Test-MigrationOwnState $j)) { throw "承認の記録に、取得日時の分からない YouTube 由来のデータが含まれている(または古い・違う形式)ため使いません(候補 $(@($j.candidates).Count) 件。自動では削除しません)。人が確認してください: $path" }
   foreach ($c in @($j.candidates)) { if ($script:MigrationStatuses -notcontains $c.status) { throw "状態ファイルに不明な状態がある: $($c.key) = $($c.status)" } }
-  return [pscustomobject]@{ version = $j.version; updatedAt = $j.updatedAt; reportGeneratedAt = $j.reportGeneratedAt; candidates = @($j.candidates | ForEach-Object { $_ }) }
+  $cands = @($j.candidates | ForEach-Object { $_ })
+  # 詳細は、ファイル全体の取得日時が28日未満のときだけ候補に戻す
+  $details = 'none'; $file = Get-MigrationDetailsPath $path
+  if (Test-Path -LiteralPath $file) {
+    $details = (Get-RetentionState (Get-RetentionFileDates $file) $now).state
+    if (@('ok', 'own') -contains $details) {
+      $byKey = @{}; foreach ($e in @((Read-RetentionJson $file).entries)) { if ($e) { $byKey[[string]$e.key] = $e } }
+      foreach ($c in $cands) {
+        $e = $byKey[[string]$c.key]
+        if (-not $e -or $c.status -eq 'applied') { continue }
+        if (@('ok', 'own') -notcontains (Get-RetentionState $e.fetchedAt $now).state) { $details = 'unknown'; break }   # 全体の取得日時と合わない記録
+        foreach ($k in $script:MigrationDetailKeys) { Set-MigrationProp $c $k $e.$k }
+      }
+      if ($details -eq 'unknown') { foreach ($c in $cands) { foreach ($k in $script:MigrationDetailKeys) { $c.PSObject.Properties.Remove($k) } } }
+    }
+  }
+  return [pscustomobject]@{ version = $j.version; updatedAt = $j.updatedAt; reportGeneratedAt = $j.reportGeneratedAt; candidates = $cands; details = $details }
+}
+# 保存していない項目(単発実況の内容・可否・理由)を、現在のデータから作り直す。適用済みの候補は変えない
+function Update-MigrationChecks($state, $site) {
+  foreach ($c in @($state.candidates | Where-Object { $_.status -ne 'applied' })) {
+    Set-MigrationProp $c 'standalone' (Get-MigrationStandaloneView (@($site.standalone | Where-Object { $_.id -eq $c.standaloneId })[0]))
+    if ($c.PSObject.Properties['target'] -and $c.target -and $c.type -eq 'existing-playlist') { $c.target.title = [string]@($site.playlists | Where-Object { $_.id -eq $c.target.registeredId } | ForEach-Object { $_.title })[0] }
+    $check = Test-MigrationCandidate $c $site $null
+    foreach ($p in 'eligible', 'blockers', 'warnings', 'duplicates') { Set-MigrationProp $c $p $check.$p }
+  }
 }
 function Write-MigrationState($state, [string]$path, [datetime]$now) {
   $state.updatedAt = $now.ToString('s')
-  $text = [ordered]@{ version = $script:MigrationStateVersion; note = '単発実況 → 再生リストの移行候補と承認状態(migrate-standalone.ps1)。git 管理外'; updatedAt = $state.updatedAt; reportGeneratedAt = $state.reportGeneratedAt; candidates = [object[]]@($state.candidates) } | ConvertTo-Json -Depth 10
+  # 承認の記録(サイト独自の項目だけ)と、API 由来の詳細に分ける
+  $own = [object[]]@($state.candidates | ForEach-Object { $c = $_; $o = [ordered]@{}; foreach ($k in $script:MigrationCandidateKeys) { if ($c.PSObject.Properties[$k]) { $o[$k] = $c.$k } }; [pscustomobject]$o })
+  if (-not (Test-MigrationOwnValue $own)) { throw '承認の記録に YouTube 由来の項目が混じっているため保存しません' }
+  $entries = New-Object System.Collections.Generic.List[object]; $dates = New-Object System.Collections.Generic.List[string]
+  foreach ($c in @($state.candidates | Where-Object { $_.status -ne 'applied' -and $_.PSObject.Properties['target'] -and $_.target })) {
+    $s = Get-RetentionState $c.fetchedAt $now
+    if ($s.state -eq 'unknown') { throw "候補の詳細の取得日時が分からないため保存しません($($s.reason)): $($c.key)" }
+    if ($s.state -eq 'expired') { continue }
+    $d = [ordered]@{ key = $c.key }; foreach ($k in $script:MigrationDetailKeys) { $d[$k] = $c.$k }
+    $d.fetchedAt = [object[]]@($c.fetchedAt | ForEach-Object { Format-RetentionUtc (ConvertTo-RetentionUtc $_) })
+    if ($c.type -eq 'existing-playlist') { $d.target = $c.target | Select-Object * ; $d.target.title = '' }   # 登録済みの再生リスト名はサイトのデータから読む(写さない)
+    $entries.Add([pscustomobject]$d); foreach ($x in $d.fetchedAt) { if (-not $dates.Contains($x)) { $dates.Add($x) } }
+  }
+  $text = [ordered]@{ version = $script:MigrationStateVersion; note = '単発実況 → 再生リストの移行候補と承認状態(migrate-standalone.ps1)。git 管理外'; updatedAt = $state.updatedAt; reportGeneratedAt = $state.reportGeneratedAt; candidates = $own } | ConvertTo-Json -Depth 10
   $dir = Split-Path -Parent $path
   if ($dir -and -not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
   $tmp = $path + '.tmp'
   [IO.File]::WriteAllText($tmp, $text, (New-Object System.Text.UTF8Encoding($false)))
   Move-Item -LiteralPath $tmp -Destination $path -Force
+  # 使える詳細が1件も無ければ、詳細のファイルは残さない
+  $file = Get-MigrationDetailsPath $path
+  if (-not $entries.Count) { if (Test-Path -LiteralPath $file) { [IO.File]::Delete([IO.Path]::GetFullPath($file)) }; return }
+  $text = [ordered]@{ version = 1; note = '移行候補の詳細(YouTube 由来)。取得から28日で使用停止・削除(local-retention.ps1)'; apiFetchedAt = [object[]]$dates.ToArray(); entries = [object[]]$entries.ToArray() } | ConvertTo-Json -Depth 8
+  $tmp = $file + '.tmp'
+  [IO.File]::WriteAllText($tmp, $text, (New-Object System.Text.UTF8Encoding($false)))
+  Move-Item -LiteralPath $tmp -Destination $file -Force
 }
 function Add-MigrationHistory($cand, [datetime]$now, [string]$action, [string]$detail) {
   $h = @($cand.history) + @([pscustomobject]@{ at = $now.ToString('s'); action = $action; by = "$env:USERNAME@$env:COMPUTERNAME"; detail = $detail })
@@ -253,12 +318,13 @@ function Write-MigrationLog([string]$path, [datetime]$now, [string]$action, $dat
   if (-not $path) { return }
   $dir = Split-Path -Parent $path
   if ($dir -and -not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-  $line = ([ordered]@{ at = $now.ToString('s'); action = $action; by = "$env:USERNAME@$env:COMPUTERNAME"; data = $data } | ConvertTo-Json -Depth 8 -Compress)
+  if (-not (Test-MigrationOwnValue ([pscustomobject]$data))) { throw '操作の記録に YouTube 由来の項目が混じっているため保存しません' }
+  $line = ([ordered]@{ v = $script:MigrationRecordVersion; at = $now.ToString('s'); action = $action; by = "$env:USERNAME@$env:COMPUTERNAME"; data = $data } | ConvertTo-Json -Depth 8 -Compress)
   [IO.File]::AppendAllText($path, $line + "`n", (New-Object System.Text.UTF8Encoding($false)))
 }
 
 # 新しいレポートの候補を状態に取り込む。判断済み(approved / rejected / applied / error)は fingerprint が同じなら残す。
-# 内容が変わった候補は pending に戻す(承認を取り消す)。レポートから消えた候補は inLatestReport = false にする(状態は変えない)
+# 内容が変わった候補・判断に使った詳細が期限切れになった承認は pending に戻す(承認を取り消す)。レポートから消えた候補は inLatestReport = false にする(状態は変えない)
 function Merge-MigrationCandidates($state, $cands, $site, [datetime]$now, [string]$reportGeneratedAt) {
   $byKey = @{}; foreach ($c in @($state.candidates)) { $byKey[$c.key] = $c }
   $seen = @{}
@@ -279,6 +345,9 @@ function Merge-MigrationCandidates($state, $cands, $site, [datetime]$now, [strin
       if ($old.fingerprint -ne $n.fingerprint) {
         Set-MigrationProp $n 'status' 'pending'; Set-MigrationProp $n 'approvedFingerprint' $null
         Add-MigrationHistory $n $now 'invalidated' "内容が変わったため $($old.status) を取り消して pending に戻した"
+      } elseif ($old.status -eq 'approved' -and -not ($old.PSObject.Properties['target'] -and $old.target)) {
+        Set-MigrationProp $n 'status' 'pending'; Set-MigrationProp $n 'approvedFingerprint' $null
+        Add-MigrationHistory $n $now 'expired' "承認の判断に使った詳細が取得から$($script:RetentionDays)日以上たった(または無い)ため、承認を取り消して pending に戻した"
       } else { Set-MigrationProp $n 'status' $old.status; if ($old.error) { Set-MigrationProp $n 'error' $old.error } }
     }
     $merged.Add($n)
@@ -538,7 +607,23 @@ function Test-MigrationPlan($cand, $site, [string]$root, [string]$tempRoot, [dat
 #   返り値: ok / applied / message / blockers / backupDir / newPlaylist / record(適用したときの移行前後の記録)
 # ---------------------------------------------------------------
 function Invoke-MigrationApply($cand, $site, $opts) {
-  $res = [ordered]@{ key = $cand.key; ok = $false; applied = $false; dryRun = [bool]$opts.dryRun; message = ''; blockers = @(); warnings = @(); backupDir = $null; newPlaylist = $null; record = $null }
+  # 一時ファイル(公開データの写し)は、成功・失敗・例外のどれでも残さない
+  $o = @{}; foreach ($k in $opts.Keys) { $o[$k] = $opts[$k] }
+  $o.staging = Join-Path $opts.workDir ('staging\' + $opts.now.ToString('yyyyMMdd-HHmmss') + '-' + [string]$cand.standaloneId)
+  try { return (Invoke-MigrationApplyCore $cand $site $o) } finally { Remove-MigrationCopy $opts.workDir 'staging' $o.staging @('data-playlists.js', 'data-standalone.js', 'expected.json') }
+}
+# 一時ファイル・バックアップのフォルダを1つ消す。<workDir>\<種類>\ の直下のフォルダで、決まった名前のファイルだけを消す(ほかのファイルがあればフォルダごと残す)
+function Remove-MigrationCopy([string]$workDir, [string]$kind, [string]$dir, [string[]]$names) {
+  if (-not $dir -or -not (Test-Path -LiteralPath $dir -PathType Container)) { return }
+  $base = [IO.Path]::GetFullPath((Join-Path $workDir $kind)); $full = [IO.Path]::GetFullPath($dir).TrimEnd('\', '/')
+  if ((Split-Path -Parent $full) -ine $base -or (Test-RetentionReparse (Get-Item -LiteralPath $full -Force)) -or (Test-RetentionReparse (Get-Item -LiteralPath $base -Force))) { return }
+  if (@(Get-ChildItem -LiteralPath $full -Force | Where-Object { $_.PSIsContainer -or $names -notcontains $_.Name }).Count) { return }
+  foreach ($n in $names) { $p = Join-Path $full $n; if (Test-Path -LiteralPath $p) { [IO.File]::Delete($p) } }
+  [IO.Directory]::Delete($full, $false)
+  if (-not @(Get-ChildItem -LiteralPath $base -Force).Count) { [IO.Directory]::Delete($base, $false) }
+}
+function Invoke-MigrationApplyCore($cand, $site, $opts) {
+  $res = [ordered]@{ key = $cand.key; ok = $false; applied = $false; dryRun = [bool]$opts.dryRun; message = ''; blockers = @(); warnings = @(); backupDir = $null; restored = $null; newPlaylist = $null; record = $null }
   if ($cand.status -ne 'approved') { $res.message = "status が $($cand.status)(approved 以外は適用しない)"; $res.blockers = @($res.message); return [pscustomobject]$res }
   if (-not $cand.approvedFingerprint -or $cand.approvedFingerprint -ne $cand.fingerprint) { $res.message = '承認時の内容と候補の内容が一致しない(再承認が必要)'; $res.blockers = @($res.message); return [pscustomobject]$res }
   if ($null -eq $opts.live) { $res.message = '移行先の現在の状態を確認していない(YouTube API が必要)'; $res.blockers = @($res.message); return [pscustomobject]$res }
@@ -548,7 +633,7 @@ function Invoke-MigrationApply($cand, $site, $opts) {
 
   # 一時フォルダで新しいデータを作り、変更が想定どおり(1件削除・1件追加だけ)か確かめる
   $stamp = $opts.now.ToString('yyyyMMdd-HHmmss') + '-' + $cand.standaloneId
-  $chg = New-MigrationStagedChange $cand $site $opts.root (Join-Path $opts.workDir ("staging\" + $stamp)) ([string]$opts.live.title) ([int]@($opts.live.videoIds).Count) $opts.now
+  $chg = New-MigrationStagedChange $cand $site $opts.root $opts.staging ([string]$opts.live.title) ([int]@($opts.live.videoIds).Count) $opts.now
   if ($chg.entry) { $res.newPlaylist = [pscustomobject]$chg.entry }
   if (-not $chg.ok) { $res.message = $chg.message; $res.blockers = @($chg.errors); return [pscustomobject]$res }
   $plPath = $chg.plPath; $saPath = $chg.saPath; $plHash = $chg.plHash; $saHash = $chg.saHash
@@ -575,18 +660,20 @@ function Invoke-MigrationApply($cand, $site, $opts) {
     Copy-Item -LiteralPath (Join-Path $backup 'data-playlists.js') -Destination $plPath -Force
     Copy-Item -LiteralPath (Join-Path $backup 'data-standalone.js') -Destination $saPath -Force
     $restored = ((Get-MigrationFileHash $plPath) -eq $plHash -and (Get-MigrationFileHash $saPath) -eq $saHash)
+    $res.restored = $restored
     $res.message = "適用に失敗したため元に戻した($(if ($restored) { '復元を確認済み' } else { '復元を確認できない。バックアップ ' + $backup + ' から手で戻すこと' })): $err"
     $res.blockers = @($err)
     return [pscustomobject]$res
   }
   $res.ok = $true; $res.applied = $true
   $res.message = "適用した(単発実況 $($cand.standaloneId) を削除$(if ($entry) { '・再生リスト ' + $entry.id + ' を追加' } else { '。登録済みの再生リスト ' + $cand.target.registeredId + ' に整理' }))"
-  # 移行の記録(移行前の単発実況の内容・移行先・件数・ファイルのハッシュ)。状態ファイルとログに残し、移行前後を追えるようにする
+  # 移行の記録(移行前の単発実況のID・動画のURL・移行先・件数・ファイルのハッシュ)。状態ファイルとログに残し、移行前後を追えるようにする。
+  # 名前・動画数・公開日は YouTube 由来なので入れない(git の履歴で確かめられる)
   $play = @($site.standalone | Where-Object { $_.id -eq $cand.standaloneId })[0]
   $res.record = [pscustomobject]([ordered]@{
       key = $cand.key; type = $cand.type; appliedAt = $opts.now.ToString('s')
-      before = [pscustomobject]@{ standalone = $(if ($play) { $play.source | ConvertFrom-Json } else { $null }) }
-      after = [pscustomobject]@{ playlistId = $cand.playlistId; addedPlaylist = $(if ($entry) { [pscustomobject]$entry } else { $null }); registeredPlaylist = $(if ($entry) { $null } else { $cand.target.registeredId })
+      before = [pscustomobject]@{ standalone = $(if ($play) { [pscustomobject]@{ id = $play.id; streamer = $play.streamer; game = $play.game; genre = $play.genre; format = $play.format; addedDate = $play.addedDate; videos = @($play.videos | ForEach-Object { [pscustomobject]@{ url = $_.url } }) } } else { $null }) }
+      after = [pscustomobject]@{ playlistId = $cand.playlistId; addedPlaylist = $(if ($entry) { [pscustomobject]$entry | Select-Object * -ExcludeProperty title, videoCount } else { $null }); registeredPlaylist = $(if ($entry) { $null } else { $cand.target.registeredId })
         addedDateFrom = $(if (-not $entry) { $null } elseif ($play -and $entry.addedDate -eq [string]$play.addedDate) { 'standalone' } else { 'migration' }) }
       counts = [pscustomobject]@{ standalone = @($v2.counts.standalone); playlists = @($v2.counts.playlists) }
       sha256 = [pscustomobject]@{ before = [pscustomobject]@{ playlists = $plHash; standalone = $saHash }; after = [pscustomobject]@{ playlists = (Get-MigrationFileHash $plPath); standalone = (Get-MigrationFileHash $saPath) } }
@@ -612,7 +699,7 @@ function Invoke-MigrationApplyRun($state, $targets, $opts) {
     if (-not $live) {
       $chk = Test-MigrationCandidate $c $site $null
       $lines.Add("- $($c.key): API なしのため移行先は再確認していない。データだけの確認: $(if ($chk.eligible) { '問題なし' } else { @($chk.blockers) -join ' / ' })")
-      Write-MigrationLog $opts.logFile $opts.now 'apply-check-offline' ([ordered]@{ key = $c.key; eligible = $chk.eligible; blockers = @($chk.blockers) })
+      Write-MigrationLog $opts.logFile $opts.now 'apply-check-offline' ([ordered]@{ key = $c.key; eligible = $chk.eligible; reasons = @($chk.blockers).Count })
       continue
     }
     $res = Invoke-MigrationApply $c $site @{ root = $opts.root; workDir = $opts.workDir; now = $opts.now; dryRun = (-not $opts.apply); live = $live; failAfterFirstWrite = $opts.failAfterFirstWrite }
@@ -620,7 +707,14 @@ function Invoke-MigrationApplyRun($state, $targets, $opts) {
     $lines.Add("- $($c.key): $($res.message)")
     foreach ($b in @($res.blockers)) { $lines.Add("    理由: $b") }
     foreach ($w in @($res.warnings)) { $lines.Add("    注意: $w") }
-    Write-MigrationLog $opts.logFile $opts.now $(if ($opts.apply) { 'apply' } else { 'apply-dry-run' }) ([ordered]@{ key = $c.key; ok = $res.ok; applied = $res.applied; message = $res.message; blockers = @($res.blockers); backupDir = $res.backupDir; newPlaylist = $res.newPlaylist; record = $res.record })
+    # バックアップ(公開データの写し)は、適用と検証が済んだとき・元に戻せたときは残さない。取り消しは git で行う(-Apply は未コミットの変更が無いときだけ動く)。
+    # 元に戻せたか確かめられないときだけ残す
+    if ($res.backupDir -and ($res.applied -or $res.restored -ne $false)) {
+      Remove-MigrationCopy $opts.workDir 'backups' $res.backupDir @('data-playlists.js', 'data-standalone.js', 'manifest.json')
+      if (-not (Test-Path -LiteralPath $res.backupDir)) { $res.backupDir = $null; if ($res.record) { $res.record.backupDir = $null } }
+    }
+    # 理由の文には YouTube 由来の名前が入ることがあるので、記録には件数だけを残す(理由は画面に出す)
+    Write-MigrationLog $opts.logFile $opts.now $(if ($opts.apply) { 'apply' } else { 'apply-dry-run' }) ([ordered]@{ key = $c.key; ok = $res.ok; applied = $res.applied; message = $res.message; reasons = @($res.blockers).Count; backupDir = $res.backupDir; record = $res.record })
     if ($opts.apply) {
       if ($res.applied) {
         $appliedNow++
@@ -629,7 +723,7 @@ function Invoke-MigrationApplyRun($state, $targets, $opts) {
         Add-MigrationHistory $c $opts.now 'applied' $res.message
         if ($opts.stateFile) { Write-MigrationState $state $opts.stateFile $opts.now }
       } else {
-        Set-MigrationProp $c 'status' 'error'; Set-MigrationProp $c 'error' ($res.message + ': ' + (@($res.blockers) -join ' / '))
+        Set-MigrationProp $c 'status' 'error'; Set-MigrationProp $c 'error' ($res.message + "(理由 $(@($res.blockers).Count) 件。-Action check で確認)")
         Add-MigrationHistory $c $opts.now 'error' $c.error
         if ($opts.stateFile) { Write-MigrationState $state $opts.stateFile $opts.now }
         $lines.Add('適用できない候補があったため、ここで止めました(以降の候補は処理していません)')

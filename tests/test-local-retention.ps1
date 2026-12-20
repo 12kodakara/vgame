@@ -54,7 +54,7 @@ try {
   Add-Cycle $r1 'cycle-20261101-0900' @((& $iso 50)); Put $r1 "$ops/cycle-20261101-0900/tool.exe" 'x'        # 想定外の形式
   Add-Cycle $r1 'catalog-dup-review-20261011' @((& $iso 60))             # 対象外の名前
   Put $r1 "$ops/rejected-playlists.json" '{"rejected":[]}'; Put $r1 "$ops/search-history.json" '[]'
-  Put $r1 'reports/standalone-migration/approvals.json' '{}'; Put $r1 'reports/notes.json' '{}'
+  Put $r1 'reports/standalone-migration/approvals.json' '{"version":2,"candidates":[]}'; Put $r1 'reports/notes.json' '{}'
   Put $r1 'discovered-playlists.sample.json' '[]'; Put $r1 'discovered-playlists.json' '[]'
   Write-RetentionRecord '' (Join-Path $r1 'discovered-playlists.json') @((& $iso 29))
   Put $r1 'discovered-old.json' '[]'; Write-RetentionRecord '' (Join-Path $r1 'discovered-old.json') @((& $iso 29)); Put $r1 'discovered-old.json' '[1]'   # 記録のあとで中身が変わった
@@ -77,6 +77,23 @@ try {
   $log = @([IO.File]::ReadAllLines((Join-Path $r1 'reports/retention-log.jsonl')))
   Check '2f. 削除の記録は日時と件数だけ(名前・中身を含まない)' ($log.Count -eq 1 -and ((($log[0] | ConvertFrom-Json).PSObject.Properties.Name) -join ',') -eq 'at,deleted,files,failed,unknown' -and $log[0] -notmatch 'cycle|discovered')
   Check '2g. もう一度実行しても削除は0件で、記録も増えない' ((Invoke-RetentionCleanup $r1 $now -Apply).deleted -eq 0 -and @([IO.File]::ReadAllLines((Join-Path $r1 'reports/retention-log.jsonl'))).Count -eq 1)
+
+  Write-Output '-- 単発実況の移行の承認記録'
+  $rm = New-Root 'rm'; $md = 'reports/standalone-migration'
+  $own = '{"version":2,"candidates":[{"key":"a|new-playlist|PLx","status":"approved","history":[]}]}'
+  Put $rm "$md/approvals.json" $own; Put $rm "$md/log.jsonl" ('{"v":2,"at":"x","action":"init","data":{"candidates":1}}' + "`n"); Put $rm "$md/candidates.md" "<!-- migration-record v2 -->`n# x"; Put $rm "$md/memo.txt" 'x'
+  $det = { param($at) '{"version":1,"apiFetchedAt":["' + $at + '"],"entries":[]}' }
+  Put $rm "$md/candidate-details.json" (& $det (& $iso 27.9))
+  $k = Invoke-RetentionCleanup $rm $now -Apply
+  Check '2h. 承認の記録は対象にせず、期限内の詳細は残す' ($k.active -eq 1 -and $k.protected -eq 1 -and ($k.expired + $k.unknown + $k.unexpected + $k.deleted) -eq 0) ($k | ConvertTo-Json -Compress)
+  Put $rm "$md/candidate-details.json" (& $det (& $iso 28))
+  $k = Invoke-RetentionCleanup $rm $now -Apply
+  Check '2i. 28日に達した詳細だけを削除する(承認の記録・ログ・一覧・ほかのファイルは残す)' ($k.deleted -eq 1 -and $k.deletedFiles -eq 1 -and -not (Has $rm "$md/candidate-details.json") -and (Has $rm "$md/approvals.json") -and (Has $rm "$md/log.jsonl") -and (Has $rm "$md/candidates.md") -and (Has $rm "$md/memo.txt")) ($k | ConvertTo-Json -Compress)
+  Put $rm "$md/candidate-details.json" '{"version":1,"updatedAt":"2026-01-01T00:00:00Z","entries":[]}'
+  Put $rm "$md/approvals.json" '{"version":1,"candidates":[{"key":"a","status":"approved","target":{"title":"FIXTURE"}}]}'; Put $rm "$md/log.jsonl" '{"at":"x","action":"apply","data":{"newPlaylist":{"title":"FIXTURE"}}}'; Put $rm "$md/candidates.md" '# FIXTURE'
+  Put $rm "$md/backups/20261001-120000-s1/data-playlists.js" 'x'; Put $rm "$md/staging/20261001-120000-s1/expected.json" '{}'
+  $k = Invoke-RetentionCleanup $rm $now -Apply
+  Check '2j. 取得日時の無い詳細・YouTube 由来が混じった古い記録・残ったバックアップと一時ファイルは「不明」。自動では削除しない' ($k.unknown -eq 6 -and $k.protected -eq 0 -and $k.deleted -eq 0 -and (Has $rm "$md/approvals.json") -and (Has $rm "$md/backups/20261001-120000-s1/data-playlists.js")) ($k | ConvertTo-Json -Compress)
 
   Write-Output '-- 大量削除の防止・確認できないときの停止'
   $r2 = New-Root 'r2'

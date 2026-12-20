@@ -86,7 +86,7 @@ $play = @($site.standalone | Where-Object { $_.id -eq 'single-001' })[0]
 $st = @($site.streamers | Where-Object { $_.name -eq $play.streamer })[0]
 $chId = [regex]::Match($st.youtube, '/channel/(UC[A-Za-z0-9_-]{22})').Groups[1].Value
 $vid = Get-FollowupVideoId $play.videos[0].url
-$report = [pscustomobject]@{ generatedAt = 'test'; results = @([pscustomobject]@{ id = 'single-001'; streamer = $play.streamer; game = $play.game; rank = 'STRONG'
+$report = [pscustomobject]@{ generatedAt = 'test'; apiFetchedAt = @('2026-10-19T00:00:00Z'); results = @([pscustomobject]@{ id = 'single-001'; streamer = $play.streamer; game = $play.game; rank = 'STRONG'
       playlistCandidates = @([pscustomobject]@{ playlistId = 'PLmigtest00000001'; title = "$($play.game) まとめ"; channel = $play.streamer; channelId = $chId; count = 3; videoInPlaylist = $true; event = $null })
       duplicateCandidates = @(); sharedWith = @(); reviewFlags = @() }) }
 $state = Merge-MigrationCandidates (Read-MigrationState (Join-Path $tmp 'none.json')) (New-MigrationCandidates $report $site) $site $migrationDay 'test'
@@ -148,7 +148,7 @@ $regEntry = [ordered]@{ id = 'reg-test-002'; title = "$($play2.game) 実況"; st
 [void](Invoke-MigrationDerivedUpdate $R)   # 登録済みの状態を基準にする
 $pB = & $probe '2026-10-20'; $hB = & $derivedHash
 $vid2 = Get-FollowupVideoId $play2.videos[0].url
-$report2 = [pscustomobject]@{ generatedAt = 'test2'; results = @([pscustomobject]@{ id = 'single-002'; streamer = $play2.streamer; game = $play2.game; rank = 'STRONG'; playlistCandidates = @()
+$report2 = [pscustomobject]@{ generatedAt = 'test2'; apiFetchedAt = @('2026-10-19T00:00:00Z'); results = @([pscustomobject]@{ id = 'single-002'; streamer = $play2.streamer; game = $play2.game; rank = 'STRONG'; playlistCandidates = @()
       duplicateCandidates = @([pscustomobject]@{ id = 'reg-test-002'; playlistId = 'PLregtest00000002'; title = $regEntry.title; game = $play2.game; sameGame = $true; event = $null; videoInPlaylist = $true }); sharedWith = @(); reviewFlags = @() }) }
 $site2 = Read-MigrationSiteData $R
 $state2 = Merge-MigrationCandidates (Read-MigrationState (Join-Path $tmp 'none2.json')) (New-MigrationCandidates $report2 $site2) $site2 $migrationDay 'test2'

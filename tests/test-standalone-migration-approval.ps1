@@ -444,6 +444,91 @@ Check '12-4. CLI list: 適用済みの候補に移行記録(移行前の単発�
 $log = Join-Path $R3 'reports\standalone-migration\log.jsonl'
 Check '12f. 操作はログ(log.jsonl)に残り、APIキーを含まない' ((Test-Path $log) -and @(Get-Content -LiteralPath $log).Count -ge 3 -and -not ([IO.File]::ReadAllText($log)).Contains($secret))
 
+# ---- 承認記録の保存期限(QUALITY-24B-7)----
+$R8 = New-FixtureRoot 'r8x'
+foreach ($f in 'standalone-matching.ps1', 'standalone-followups.ps1', 'standalone-migration-approval.ps1', 'migrate-standalone.ps1', 'local-retention.ps1', 'prune-local-reports.ps1') { Copy-Item -LiteralPath (Join-Path $scriptDir $f) -Destination $R8 }
+& git init -q $R8
+$cli = Join-Path $R8 'migrate-standalone.ps1'
+$w8 = Join-Path $R8 'reports\standalone-migration'; New-Item -ItemType Directory -Path $w8 -Force | Out-Null
+$st8 = Join-Path $w8 'approvals.json'; $dt8 = Join-Path $w8 'candidate-details.json'; $log8 = Join-Path $w8 'log.jsonl'; $md8 = Join-Path $w8 'candidates.md'
+$day = { param([double]$d) [datetime]::UtcNow.AddDays(-$d).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'") }
+$txt = { param($p) [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8) }
+$putReport = { param($at) $report.apiFetchedAt = @($at); [IO.File]::WriteAllText((Join-Path $R8 'reports\standalone-followups.json'), ($report | ConvertTo-Json -Depth 8), $utf8) }
+$age = { param($at) $j = (& $txt $dt8) | ConvertFrom-Json; $j.apiFetchedAt = [object[]]@($at); foreach ($e in @($j.entries)) { $e.fetchedAt = [object[]]@($at) }; [IO.File]::WriteAllText($dt8, ($j | ConvertTo-Json -Depth 8), $utf8) }
+$statusOf = { param($sid) @(((& $txt $st8) | ConvertFrom-Json).candidates | Where-Object { $_.standaloneId -eq $sid })[0] }
+$apiWords = '完全版|まとめ|別の実況|Unpacking 大会|"title"|"videoCount"|"count"|"channelId"|"publishedDate"'
+$h8 = & $hashOf $R8
+$at1 = & $day 1; & $putReport $at1
+$a = & $runCli @('-Action', 'init')
+Check 'r1. 承認の記録・操作ログ・一覧に YouTube 由来の名前・動画数・チャンネルを入れない(画面には出す)' ($a.code -eq 0 -and $a.out -match '完全版' -and -not (@($st8, $log8, $md8 | Where-Object { (& $txt $_) -match $apiWords }).Count) -and (Test-MigrationOwnFile $st8) -and (Test-MigrationOwnFile $log8) -and (Test-MigrationOwnFile $md8)) $a.out
+$dj = (& $txt $dt8) | ConvertFrom-Json
+Check 'r2. 詳細は別ファイルに、レポートの取得日時(作成日・承認日ではない)と一緒に残す。登録済みの再生リスト名は写さない' (@($dj.apiFetchedAt).Count -eq 1 -and $dj.apiFetchedAt[0] -eq $at1 -and @($dj.entries | Where-Object { $_.target.title -match '完全版' }).Count -eq 1 -and @($dj.entries | Where-Object { $_.key -like 's3|*' })[0].target.title -eq '')
+[void](& $runCli @('-Action', 'approve', '-Id', 's1')); [void](& $runCli @('-Action', 'reject', '-Id', 's3'))
+Check 'r3. 承認・却下しても詳細の取得日時は新しくならない' ((((& $txt $dt8) | ConvertFrom-Json).apiFetchedAt)[0] -eq $at1 -and (& $statusOf 's1').status -eq 'approved')
+& $age (& $day 27.9)
+$a = & $runCli @('-Action', 'check')
+Check 'r4. 28日未満の記録は使える' ($a.code -eq 0 -and $a.out -match '\[OK\] s1') $a.out
+# 28日
+& $age (& $day 28)
+$hs = (Get-FileHash -LiteralPath $st8).Hash
+$a = & $runCli @('-Action', 'check'); $b = & $runCli @('-Action', 'list'); $c = & $runCli @('-Action', 'approve', '-Id', 's9'); $d = & $runCli @('-Action', 'apply')
+Check 'r5. 28日に達した記録は、確認・承認・適用のどれにも使わない(名前も表示しない)。承認の記録は変えない' ($a.code -eq 1 -and $a.out -match '28日以上' -and $b.code -eq 0 -and $b.out -notmatch '完全版' -and $c.code -ne 0 -and $d.out -match '28日以上' -and (Get-FileHash -LiteralPath $st8).Hash -eq $hs -and (& $sameHash $h8 (& $hashOf $R8))) ($a.out + $b.out + $c.out + $d.out)
+$s8 = Read-MigrationState $st8; $c8 = @($s8.candidates | Where-Object { $_.standaloneId -eq 's1' })[0]
+$run = Invoke-MigrationApplyRun $s8 @($c8) @{ root = $R8; workDir = (Join-Path $tmpRoot 'w8'); now = [datetime]::UtcNow; apply = $true; getLive = { param($p) Get-MigrationLiveTarget $client $p } }
+Check 'r6. 承認済みのまま詳細が期限切れになった候補は、移行先を API で確認できても自動で登録しない' ($s8.details -eq 'expired' -and $run.appliedNow -eq 0 -and $null -eq $run.derived -and (& $sameHash $h8 (& $hashOf $R8))) (@($run.lines) -join ' / ')
+# 削除
+$prune = { param([string[]]$x) $ErrorActionPreference = 'Continue'; $o = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $R8 'prune-local-reports.ps1') @x 2>&1 | Out-String; @{ out = $o; code = $LASTEXITCODE } }
+& $putReport (& $day 1)
+$a = & $prune @('-Apply')
+Check 'r7. prune-local-reports.ps1 は期限切れの詳細だけを削除し、承認の記録・ログ・一覧・期限内のレポートは残す' ($a.code -eq 0 -and $a.out -match '削除 1件' -and -not (Test-Path $dt8) -and (Test-Path $st8) -and (Test-Path $log8) -and (Test-Path $md8) -and (Get-FileHash -LiteralPath $st8).Hash -eq $hs -and (Test-Path (Join-Path $R8 'reports\standalone-followups.json'))) $a.out
+$a = & $runCli @('-Action', 'init')
+Check 'r8. 作り直しても以前の承認は引き継がず pending(履歴は残る)。却下は却下のまま' ($a.code -eq 0 -and (& $statusOf 's1').status -eq 'pending' -and -not (& $statusOf 's1').approvedFingerprint -and @((& $statusOf 's1').history | ForEach-Object { $_.action }) -contains 'expired' -and @((& $statusOf 's1').history | ForEach-Object { $_.action }) -contains 'approve' -and (& $statusOf 's3').status -eq 'rejected') $a.out
+$a = & $runCli @('-Action', 'apply')
+Check 'r9. pending に戻った候補は適用の対象にならない' ($a.code -eq 0 -and $a.out -match '承認済み\(approved\)の候補がありません') $a.out
+$a = & $runCli @('-Action', 'approve', '-Id', 's1'); $b = & $runCli @('-Action', 'init')
+Check 'r10. 期限内なら、もう一度承認でき、作り直しても承認は残る' ($a.code -eq 0 -and $b.code -eq 0 -and (& $statusOf 's1').status -eq 'approved') ($a.out + $b.out)
+# 取得日時が不明
+$okDetails = & $txt $dt8; $okState = & $txt $st8
+$bad = 0; $why = ''
+foreach ($v in @('remove', 'none', 'entry')) {
+  $j = $okDetails | ConvertFrom-Json
+  if ($v -eq 'remove') { $j.PSObject.Properties.Remove('apiFetchedAt') } elseif ($v -eq 'none') { $j.apiFetchedAt = [object[]]@('2026-12-01') + @('x') } else { @($j.entries)[0].fetchedAt = $null }
+  [IO.File]::WriteAllText($dt8, ($j | ConvertTo-Json -Depth 8), $utf8)
+  $hd = (Get-FileHash -LiteralPath $dt8).Hash; $hs = (Get-FileHash -LiteralPath $st8).Hash
+  foreach ($act in @('list'), @('check'), @('apply'), @('init'), @('reject', '-Id', 's1')) { $a = & $runCli (@('-Action') + $act); if ($a.code -eq 0 -or $a.out -notmatch '取得日時が分からない' -or $a.out -match '完全版') { $bad++; $why += "[$v $act] " + $a.out } }
+  if ((Get-FileHash -LiteralPath $dt8).Hash -ne $hd -or (Get-FileHash -LiteralPath $st8).Hash -ne $hs) { $bad++; $why += "[$v changed]" }
+}
+Check 'r11. 詳細の取得日時が不明(無い・不正・候補の一部だけ無い)なら、どの操作も止まり、件数を出し、ファイルを変えない・消さない' ($bad -eq 0) $why
+[IO.File]::WriteAllText($dt8, $okDetails, $utf8)
+# API 由来データが混在した承認記録
+$bad = 0; $why = ''
+foreach ($v in @('target', 'nested', 'v1')) {
+  $j = $okState | ConvertFrom-Json; $x = @($j.candidates)[0]
+  if ($v -eq 'target') { $x | Add-Member -NotePropertyName target -NotePropertyValue ([pscustomobject]@{ title = '混在' }) } elseif ($v -eq 'nested') { $x | Add-Member -NotePropertyName appliedRecord -NotePropertyValue ([pscustomobject]@{ before = @([pscustomobject]@{ title = '混在' }) }) -Force } else { $j.version = 1 }
+  [IO.File]::WriteAllText($st8, ($j | ConvertTo-Json -Depth 10), $utf8); $hs = (Get-FileHash -LiteralPath $st8).Hash
+  $a = & $runCli @('-Action', 'apply'); $p = & $prune @('-Check'); $q = & $prune @('-Apply')
+  if ($a.code -eq 0 -or $a.out -notmatch '取得日時の分からない' -or $p.code -ne 1 -or $p.out -notmatch '不明 1件' -or $q.out -notmatch '削除 0件' -or (Get-FileHash -LiteralPath $st8).Hash -ne $hs) { $bad++; $why += "[$v] " + $a.out + $p.out + $q.out }
+}
+Check 'r12. 承認の記録に YouTube 由来の項目が混じっている・古い形式なら、使わず「不明」と数え、自動では削除しない' ($bad -eq 0) $why
+[IO.File]::WriteAllText($st8, $okState, $utf8)
+# 適用後に残るもの
+$s8 = Read-MigrationState $st8; $c8 = @($s8.candidates | Where-Object { $_.standaloneId -eq 's1' })[0]
+$opt8 = { param($fail) @{ root = $R8; workDir = $w8; now = [datetime]::UtcNow; apply = $true; getLive = { param($p) Get-MigrationLiveTarget $client $p }; stateFile = $st8; logFile = $log8; failAfterFirstWrite = $fail } }
+$run = Invoke-MigrationApplyRun $s8 @($c8) (& $opt8 $true)
+$left = { @('backups', 'staging' | Where-Object { Test-Path -LiteralPath (Join-Path $w8 $_) }).Count }
+Check 'r13. 適用に失敗して元に戻したとき、一時ファイルもバックアップも残さない(データは元のまま)' ($run.appliedNow -eq 0 -and (& $sameHash $h8 (& $hashOf $R8)) -and (& $left) -eq 0 -and (& $statusOf 's1').status -eq 'error' -and (& $statusOf 's1').error -notmatch '完全版') (@($run.lines) -join ' / ')
+$s8 = Read-MigrationState $st8; Update-MigrationChecks $s8 (Read-MigrationSiteData $R8); $c8 = @($s8.candidates | Where-Object { $_.standaloneId -eq 's1' })[0]
+[void](Set-MigrationDecision $s8 $c8.key 'approve' ([datetime]::UtcNow) '')
+$run = Invoke-MigrationApplyRun $s8 @($c8) (& $opt8 $false)
+$ap = & $statusOf 's1'
+Check 'r14. 適用できたら移行記録だけが残り、名前・動画数・バックアップは残らない。適用した候補の詳細も消える' ($run.appliedNow -eq 1 -and $ap.status -eq 'applied' -and $ap.appliedRecord.after.addedPlaylist.id -eq 'sa-s1' -and $ap.appliedRecord.before.standalone.videos[0].url -match 'youtube' -and (& $left) -eq 0 -and -not ((& $txt $st8) -match $apiWords) -and -not ((& $txt $log8) -match $apiWords) -and -not ((& $txt $dt8) -match '完全版') -and @((Read-MigrationSiteData $R8).playlists | Where-Object { $_.id -eq 'sa-s1' }).Count -eq 1) (@($run.lines) -join ' / ')
+$a = & $runCli @('-Action', 'list')
+Check 'r15. 適用後も list で移行記録を確認できる' ($a.code -eq 0 -and $a.out -match '移行前 単発実況 s1\(動画 1 本\)' -and $a.out -match 'sa-s1') $a.out
+# 誤削除の防止
+$sd = Join-Path $w8 'backups\keep'; New-Item -ItemType Directory -Path $sd -Force | Out-Null; [IO.File]::WriteAllText((Join-Path $sd 'data-playlists.js'), 'x', $utf8); [IO.File]::WriteAllText((Join-Path $sd 'memo.txt'), 'x', $utf8)
+Remove-MigrationCopy $w8 'backups' $sd @('data-playlists.js'); Remove-MigrationCopy $w8 'backups' $R8 @('data-playlists.js'); Remove-MigrationCopy $w8 'backups' $w8 @('approvals.json'); Remove-MigrationCopy $w8 'backups' (Join-Path $w8 'backups') @('x')
+Check 'r16. 一時フォルダの片付けは、決まった場所・決まった名前だけ(ほかのファイルがあるフォルダ・範囲外のフォルダは消さない)' ((Test-Path (Join-Path $sd 'data-playlists.js')) -and (Test-Path (Join-Path $sd 'memo.txt')) -and (Test-Path (Join-Path $R8 'data-playlists.js')) -and (Test-Path $st8))
+
 # ---- 後片付け・リポジトリのデータが変わっていないこと ----
 Remove-Item -LiteralPath $tmpRoot -Recurse -Force
 $repoAfter = @{}; foreach ($f in 'data-core.js', 'data-playlists.js', 'data-standalone.js') { $repoAfter[$f] = (Get-FileHash -LiteralPath (Join-Path $scriptDir $f) -Algorithm SHA256).Hash }
