@@ -11,12 +11,15 @@
  * - アクセス解析・広告の同意ではない。計測除外(vg_analytics_optout)・GA4・AdSense には触れない。
  * - 規約を実質的に変えたら CONSENT_VERSION を上げる(全員に再度同意を求める)。誤字の修正などでは上げない。
  *   terms.html・privacy.html の data-policy-version も同じ値にする(tests/test-consent.js で確認)。
+ *   ページに表示する日付(data-policy-date)は文面を変えた日で、版とは別。文面の日付だけが新しくなることがある。
+ * - 同意を取り消したら、「最近見た」の閲覧履歴(common.js)もすぐに消す。お気に入り・計測除外などは消さない。
  */
 (function () {
   "use strict";
   var CONSENT_VERSION = "2026-12-19";
   var KEY = "vg_consent_v1";             // localStorage: {"version","agreedAt"}
   var LATER_KEY = "vg_consent_later_v1"; // sessionStorage: 「今は同意しない」を選んだ版(タブを閉じるまで)
+  var HISTORY_KEY = "vgame_recently_viewed_v1"; // common.js の RECENTLY_VIEWED_KEY と同じ(旧形式も同じキー)
   if (window.vgConsent) return;
 
   // 同意の前に読めるようにするページ。パネルを自動では出さない(操作しようとしたときだけ出す)
@@ -76,8 +79,8 @@
   }
   function agree() {
     var record = { version: CONSENT_VERSION, agreedAt: today() };
-    memory = record;
-    try { window.localStorage.setItem(KEY, JSON.stringify(record)); } catch (e) { /* 保存できない環境 */ }
+    // 保存できたら memory は使わない(残すと、別のページで取り消した後も、戻る操作で開いたこのページだけ同意済みのままになる)
+    try { window.localStorage.setItem(KEY, JSON.stringify(record)); memory = null; } catch (e) { memory = record; }
     try { window.sessionStorage.removeItem(LATER_KEY); } catch (e) { /* 同上 */ }
     var el = returnFocus;
     returnFocus = null;
@@ -92,6 +95,7 @@
   function withdraw() {
     memory = null;
     try { window.localStorage.removeItem(KEY); } catch (e) { /* 保存されていない */ }
+    try { window.localStorage.removeItem(HISTORY_KEY); } catch (e) { /* 同上。開いているほかのページの表示は home.js が消す */ }
     refresh();
   }
 

@@ -2041,6 +2041,14 @@ html.consent-pending .consent-gate{display:block}
 }
 @media print{.consent-panel{display:none}}
 
+/* 「最近見た実況」の「履歴を消す」(QUALITY-23D-3B)。見出しの帯の右端に重ね、帯の高さと一覧の位置は変えない。押せる範囲は上下に広げる */
+.recent-viewed-head{position:relative}
+.recent-viewed-head h2{padding-right:96px}
+.recent-viewed-clear{position:absolute;top:0;right:0;bottom:0;padding:0 10px;font:inherit;font-size:.78rem;color:var(--accent-dark);text-decoration:underline;background:none;border:0;cursor:pointer}
+.recent-viewed-clear::after{content:"";position:absolute;inset:-4px 0}
+.recent-viewed-clear:hover{text-decoration:none}
+.recent-viewed-clear:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+
 /* ゲーム一覧のジャンル絞り込み(QUALITY-13C-2)。PC は常時表示のチップ、幅700px以下は折りたたみ(開くと2列) */
 .genre-filter { margin: 0 0 16px; }
 .genre-filter[hidden], .pagination[hidden], .index-list[hidden] { display: none; }

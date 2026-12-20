@@ -1752,6 +1752,8 @@ function calculatePopularity(item) {
  */
 const RECENTLY_VIEWED_KEY = "vgame_recently_viewed_v1";
 const RECENTLY_VIEWED_LIMIT = 20;
+const RECENTLY_VIEWED_MAX_AGE_MS = 28 * 24 * 60 * 60 * 1000; // 見てから28日で消す(閲覧日時から数える。YouTube の情報の取得日時とは関係ない)
+const RECENTLY_VIEWED_CLOCK_SKEW_MS = 5 * 60 * 1000;         // 端末の時計の小さなずれ。これより先の日時は「日時不明」として扱う
 const FAVORITES_KEY = "vgame_favorites_v1";
 
 function safeStorageGet(key) {
@@ -1789,30 +1791,112 @@ function loadJsonRecord(key, shape) {
 }
 
 /**
+ * 「最近見た」の保存形式(QUALITY-23D-3A)。YouTube から取得した情報(タイトル・再生リストID・URL・サムネイル)は保存しない。
+ *   game / streamer: { key: 名前, viewedAt }
+ *   playlist:        { key: サイト内の登録 id, streamer: VTuber名, game: ゲーム名, viewedAt }
+ * 表示する名前とリンクは、そのつど現在の登録データから作る(getRecentlyViewed / findRecentPlaylist)。
+ * cleanRecentItem は保存されている1件をこの形に直す。直せないもの・28日を過ぎたもの・閲覧日時が分からないものは null。
+ * 旧形式(label に YouTube のタイトル、url に YouTube の URL)は、sub の「VTuber名 ／ ゲーム名」が登録と一致するときだけ引き継ぐ。
+ */
+function cleanRecentItem(type, x, nowMs) {
+  if (!x || typeof x !== "object" || typeof x.key !== "string" || !x.key || x.key.length > 200) return null;
+  if (typeof x.viewedAt !== "number" || !(x.viewedAt > 0)) return null;
+  const age = nowMs - x.viewedAt;
+  if (!(age < RECENTLY_VIEWED_MAX_AGE_MS && age >= -RECENTLY_VIEWED_CLOCK_SKEW_MS)) return null;
+  if (type !== "playlist") return { key: x.key, viewedAt: x.viewedAt };
+
+  if (!/^[\w-]{1,64}$/.test(x.key) || /^PL[\w-]{16,}$/.test(x.key)) return null; // サイト内の id だけ(YouTube の再生リストIDは残さない)
+  const sub = typeof x.sub === "string" ? x.sub.split(" ／ ") : [];
+  const streamer = typeof x.streamer === "string" ? x.streamer : sub[0];
+  const game = typeof x.game === "string" ? x.game : sub.slice(1).join(" ／ ");
+  if (!Object.prototype.hasOwnProperty.call(streamerByName, streamer)) return null;
+  return { key: x.key, streamer: streamer, game: Object.prototype.hasOwnProperty.call(gameByName, game) ? game : "", viewedAt: x.viewedAt };
+}
+
+/** 保存内容(文字列)を現在の形式に直して返す。壊れていれば空。 */
+function cleanRecentlyViewed(raw, nowMs) {
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch (e) { /* 壊れた保存内容は空として扱う */ }
+  const data = { game: [], streamer: [], playlist: [] };
+  Object.keys(data).forEach((type) => {
+    const seen = new Set();
+    data[type] = (parsed && Array.isArray(parsed[type]) ? parsed[type] : [])
+      .map((x) => cleanRecentItem(type, x, nowMs))
+      .filter((x) => x && !seen.has(x.key) && seen.add(x.key))
+      .slice(0, RECENTLY_VIEWED_LIMIT);
+  });
+  return data;
+}
+
+/** 整理した内容を保存する。空、または書き込めないときは、古い内容を残さないよう項目ごと消す。 */
+function saveRecentlyViewed(data) {
+  const text = JSON.stringify(data);
+  if (Object.keys(data).some((k) => data[k].length) && safeStorageSet(RECENTLY_VIEWED_KEY, text)) return;
+  try { window.localStorage.removeItem(RECENTLY_VIEWED_KEY); } catch (e) { /* 保存領域が使えない */ }
+}
+
+/** 閲覧履歴をすべて消す(「履歴を消す」ボタン)。ほかの保存データには触れない。消えたことを確かめて true を返す。 */
+function clearRecentlyViewed() {
+  try {
+    window.localStorage.removeItem(RECENTLY_VIEWED_KEY);
+    return window.localStorage.getItem(RECENTLY_VIEWED_KEY) === null;
+  } catch (e) {
+    return false;
+  }
+}
+
+/** 期限切れ・旧形式・壊れた内容の整理。どのページでも、規約への同意前でも行う(消すだけで、新しい記録はしない)。 */
+function purgeRecentlyViewed(nowMs) {
+  const raw = safeStorageGet(RECENTLY_VIEWED_KEY);
+  if (raw === null || raw === undefined) return;
+  const data = cleanRecentlyViewed(raw, nowMs);
+  if (JSON.stringify(data) !== raw) saveRecentlyViewed(data);
+}
+purgeRecentlyViewed(Date.now());
+
+/**
  * 最近見たゲーム/VTuber/再生リストを記録する。type: "game" | "streamer" | "playlist"。
- * entry: { key(重複判定用の一意な値), label(表示名), url(リンク先), sub(補足、省略可) }
+ * entry: { key(重複判定用の一意な値), streamer・game(再生リストだけ) }。ほかの項目は渡されても保存しない。
  * 同じkeyが既にあれば先頭へ移動(重複を増やさない)。最大 RECENTLY_VIEWED_LIMIT 件。
  */
 function recordRecentlyViewed(type, entry) {
   if (!entry || !entry.key) return;
   if (window.vgConsent && !window.vgConsent.isAgreed()) return; // 規約に同意するまで記録しない(consent.js)
-  const data = loadJsonRecord(RECENTLY_VIEWED_KEY, { game: [], streamer: [], playlist: [] });
-  if (!data[type]) return;
-  const filtered = data[type].filter((x) => x.key !== entry.key);
-  filtered.unshift({ key: entry.key, label: entry.label, url: entry.url, sub: entry.sub || "", viewedAt: Date.now() });
-  data[type] = filtered.slice(0, RECENTLY_VIEWED_LIMIT);
-  safeStorageSet(RECENTLY_VIEWED_KEY, JSON.stringify(data));
+  const now = Date.now();
+  const data = cleanRecentlyViewed(safeStorageGet(RECENTLY_VIEWED_KEY), now);
+  const item = data[type] && cleanRecentItem(type, { key: entry.key, streamer: entry.streamer, game: entry.game, viewedAt: now }, now);
+  if (!item) return;
+  data[type] = [item].concat(data[type].filter((x) => x.key !== item.key)).slice(0, RECENTLY_VIEWED_LIMIT);
+  saveRecentlyViewed(data);
 }
 
-/** type別、または省略時は3種類を viewedAt 降順にまとめた配列を返す。 */
-function getRecentlyViewed(type) {
-  const data = loadJsonRecord(RECENTLY_VIEWED_KEY, { game: [], streamer: [], playlist: [] });
-  if (type) return data[type] || [];
+/**
+ * 3種類をまとめて、新しく見た順に返す。表示名とリンクは現在の登録データから作り、登録にないゲーム・VTuberは含めない。
+ * 再生リストの url は、YouTube の URL が分かるまで(または読み込めないとき)のための VTuber ページ。findRecentPlaylist で確かめる。
+ */
+function getRecentlyViewed() {
+  const data = cleanRecentlyViewed(safeStorageGet(RECENTLY_VIEWED_KEY), Date.now());
+  const known = (map, key) => Object.prototype.hasOwnProperty.call(map, key);
   return []
-    .concat(data.game.map((x) => Object.assign({ type: "game" }, x)))
-    .concat(data.streamer.map((x) => Object.assign({ type: "streamer" }, x)))
-    .concat(data.playlist.map((x) => Object.assign({ type: "playlist" }, x)))
+    .concat(data.game.filter((x) => known(gameByName, x.key))
+      .map((x) => ({ type: "game", key: x.key, label: gameDisplayName(x.key), url: gameUrl(x.key), sub: "", viewedAt: x.viewedAt })))
+    .concat(data.streamer.filter((x) => known(streamerByName, x.key))
+      .map((x) => ({ type: "streamer", key: x.key, label: x.key, url: streamerUrl(x.key), sub: "", viewedAt: x.viewedAt })))
+    .concat(data.playlist.map((x) => ({
+      type: "playlist", key: x.key, streamer: x.streamer, label: recentPlaylistLabel(x.game), url: streamerUrl(x.streamer), sub: x.streamer, viewedAt: x.viewedAt,
+    })))
     .sort((a, b) => b.viewedAt - a.viewedAt);
+}
+
+/** 「最近見た」での再生リストの表示名。YouTube のタイトルは使わない。 */
+function recentPlaylistLabel(game) {
+  return (game ? gameDisplayName(game) + " " : "") + "実況";
+}
+
+/** 「最近見た」の再生リストを、現在の登録データ(VTuber別の分割ファイル)から探す。登録が無くなっていれば null、読み込めなければ reject。 */
+function findRecentPlaylist(entry) {
+  return loadDetailEntry("streamers", entry.streamer)
+    .then((e) => ((e && e.playlists) || []).find((p) => p.id === entry.key) || null);
 }
 
 /** クリック/タップで実際にリンクへ遷移するタイミングでのみ記録する(表示だけでは記録しない)。 */
@@ -1822,12 +1906,7 @@ function attachRecentlyViewedTracking(el, type, entry) {
 
 /** 再生リスト(item)を「最近見た再生リスト」のentry形式に変換する共通ヘルパー。 */
 function playlistRecentEntry(item) {
-  return {
-    key: item.id || item.playlistId || item.title,
-    label: item.title,
-    url: playlistUrl(item),
-    sub: item.streamer + " ／ " + gameDisplayName(item.game),
-  };
+  return { key: item.id, streamer: item.streamer, game: item.game };
 }
 
 function loadFavorites() {

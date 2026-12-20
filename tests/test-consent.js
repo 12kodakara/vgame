@@ -36,11 +36,13 @@ for (const k of ['vg_consent_v1', 'vgame_favorites_v1', 'vgame_recently_viewed_v
 check('1i. ブラウザに保存する4種類を説明', ['お気に入り', '最近見た実況', '規約への同意', 'アクセス解析の除外設定'].every((w) => privacy.includes('<li><strong>' + w + '</strong>')) && privacy.includes('localStorage'));
 check('1j. 既存の GA4・AdSense・楽天の記載を維持', ['Google Analytics 4(GA4)', 'Google AdSense', '「楽天アフィリエイト」', 'https://optout.aboutads.info/'].every((w) => privacy.includes(w)));
 
-// 2. 版の一致(日付の表示も同じ日であること)
+// 2. 同意の版は3か所で一致。表示する日付(文面を変えた日)は版と別で、privacy.html だけが版より新しくなることがある(QUALITY-23D-3B)
 const version = (code.match(/CONSENT_VERSION = "(\d{4}-\d{2}-\d{2})"/) || [])[1];
 for (const [f, h] of [['terms.html', terms], ['privacy.html', privacy]]) {
-  const m = h.match(/data-policy-version="([^"]+)">(\d+)年(\d+)月(\d+)日</);
-  check('2. ' + f + ' の版と日付が consent.js と一致', !!version && !!m && m[1] === version && [m[2], m[3].padStart(2, '0'), m[4].padStart(2, '0')].join('-') === version, m && m.slice(1));
+  const v = h.match(/data-policy-version="([^"]+)"/g) || [];
+  const m = h.match(/data-policy-date="([^"]+)">(\d+)年(\d+)月(\d+)日</);
+  check('2. ' + f + ' の版が consent.js と一致', !!version && v.length === 1 && v[0] === 'data-policy-version="' + version + '"', v);
+  check('2b. ' + f + ' の日付は、表示と値が同じ', !!m && [m[2], m[3].padStart(2, '0'), m[4].padStart(2, '0')].join('-') === m[1], m && m.slice(1));
 }
 
 // 3. 全ページの導線と読み込み順
@@ -60,7 +62,7 @@ for (const f of ['index.html', 'game.html', 'genre.html', 'series.html', 'stream
   const imgs = h.match(new RegExp('<a href="https://www\\.youtube\\.com/"[^>]*><img src="' + LOGO + '" alt="Developed with YouTube" width="280" height="100"></a>', 'g')) || [];
   check('4b. ' + f + ' に YouTube へのリンク付きロゴと、独自情報の区別', imgs.length === 1 && /class="yt-source(?: api-content)?">[\s\S]*?YouTube のものではありません/.test(h), imgs.length);
 }
-for (const [f, n] of [['index.html', 2], ['game.html', 3], ['genre.html', 1], ['series.html', 2], ['streamer.html', 4], ['search.html', 2]]) {
+for (const [f, n] of [['index.html', 1], ['game.html', 3], ['genre.html', 1], ['series.html', 2], ['streamer.html', 4], ['search.html', 2]]) {
   check('4c. ' + f + ' は、ロゴの欄以外の YouTube 由来の欄にも出典', (read(f).match(/class="yt-source-note">出典: YouTube/g) || []).length === n);
 }
 check('4d. 検索候補の末尾にも出典', /search-suggest-source[\s\S]{0,200}出典: YouTube/.test(read('common.js')));

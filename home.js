@@ -230,19 +230,32 @@ function isUsableHomeSummary(summary) {
   const recentViewedList = document.getElementById("recent-viewed-list");
   if (recentViewedSection && recentViewedList) {
     const RECENT_VIEWED_ICON = { game: "🎮", streamer: "🎥", playlist: "📺" };
-    const recentViewed = getRecentlyViewed().slice(0, 10);
-    if (recentViewed.length) {
-      recentViewedSection.hidden = false;
+    const RECENT_VIEWED_SHOWN = 10;
+    let recentViewed = getRecentlyViewed();
+    const found = new Map(); // 再生リストの id → 現在の登録(null = 登録が無くなった / false = 読み込めなかった)
+    const setPlaylistLink = (a, entry) => {
+      const item = found.get(entry.key);
+      if (!item) return; // 読み込めないときは VTuber ページへのリンクのまま
+      a.href = playlistUrl(item);
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = RECENT_VIEWED_ICON.playlist + " " + recentPlaylistLabel(item.game);
+    };
+    const recentViewedClear = document.getElementById("recent-viewed-clear");
+    const renderRecentViewed = () => {
+      const shown = recentViewed.filter((entry) => entry.type !== "playlist" || found.get(entry.key) !== null).slice(0, RECENT_VIEWED_SHOWN);
+      recentViewedSection.hidden = !shown.length; // 0件なら「履歴を消す」ボタンも欄ごと出ない
       recentViewedList.innerHTML = "";
-      recentViewed.forEach((entry) => {
+      const waiting = [];
+      shown.forEach((entry) => {
         const li = document.createElement("li");
         const a = document.createElement("a");
         a.href = entry.url;
-        if (entry.type === "playlist") {
-          a.target = "_blank";
-          a.rel = "noopener";
-        }
         a.textContent = (RECENT_VIEWED_ICON[entry.type] || "") + " " + entry.label;
+        if (entry.type === "playlist") {
+          if (found.has(entry.key)) setPlaylistLink(a, entry);
+          else waiting.push({ a: a, entry: entry });
+        }
         li.appendChild(a);
         if (entry.sub) {
           const sub = document.createElement("span");
@@ -252,7 +265,33 @@ function isUsableHomeSummary(summary) {
         }
         recentViewedList.appendChild(li);
       });
+      if (!waiting.length) return;
+      // YouTube の URL は保存していないので、現在の登録データから補う。登録が無くなったものは外して、次の履歴を繰り上げる
+      Promise.all(waiting.map((w) => findRecentPlaylist(w.entry).catch(() => false).then((item) => { found.set(w.entry.key, item); }))).then(() => {
+        if (!recentViewed.length) return; // 読み込みを待つ間に消された
+        if (waiting.some((w) => found.get(w.entry.key) === null)) renderRecentViewed();
+        else waiting.forEach((w) => setPlaylistLink(w.a, w.entry));
+      });
+    };
+    if (recentViewed.length) renderRecentViewed();
+
+    const hideRecentViewed = () => { recentViewed = []; renderRecentViewed(); };
+    if (recentViewedClear) {
+      recentViewedClear.addEventListener("click", () => {
+        if (!window.confirm("「最近見た実況」の履歴をすべて消しますか？\n消した履歴は元に戻せません。")) return;
+        if (!clearRecentlyViewed()) { window.alert("履歴を消せませんでした。ブラウザの設定から、当サイトのデータを削除してください。"); return; }
+        hideRecentViewed();
+        const next = document.getElementById("home-search-title"); // 押したボタンが消えるので、キーボード操作の位置をすぐ上の見出しに移す
+        if (next) { next.tabIndex = -1; next.focus({ preventScroll: true }); }
+      });
     }
+    // 別のタブやページで消した(同意の取り消しを含む)ときは、この画面からも消す。key が null は保存データ全体の削除
+    window.addEventListener("storage", (e) => {
+      if (e.key === null || (e.key === RECENTLY_VIEWED_KEY && e.newValue === null)) hideRecentViewed();
+    });
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted && !getRecentlyViewed().length) hideRecentViewed(); // 「戻る」で前の画面がそのまま復元されたとき
+    });
   }
 
   // ⭐ お気に入り(localStorageのみ。未登録の場合はセクション自体を出さない)
