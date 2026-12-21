@@ -33,6 +33,16 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    # 権限は従来の2つに、API 使用量の確認(この workflow の実行とログの読み取り)の actions: read を加える(QUALITY-24B-9B-2B)。
+    permissions:
+      contents: write
+      pages: write
+      actions: read
+    # 古い世代の削除(prune-caches)に、今回保存したキーを渡す。保存ステップが成功しなかった種類は空にする。
+    outputs:
+      has_key: ${{ steps.secret.outputs.has_key }}
+      meta_key: ${{ steps.cache_save.outcome == 'success' && steps.cache_key.outputs.key || '' }}
+      state_key: ${{ steps.state_save.outcome == 'success' && steps.state_cache.outputs.cache-primary-key || '' }}
     steps:
       - name: リポジトリを取得
         uses: actions/checkout@v5
@@ -56,6 +66,17 @@ jobs:
           else
             echo "has_key=true" >> "$GITHUB_OUTPUT"
           fi
+
+      # 公開側の YouTube API の使用量を、直前24時間で 900 unit 以内に保つ(QUALITY-24B-9B-2B。DISCOVER 側は別枠 200)。
+      # この workflow の直前24時間の全実行・全 attempt のログから使用量を合計し、残りを記録する(api-usage-budget.js)。
+      # 確かめられないとき(一覧・ログを取得できない、実行中の別の実行など)は残り 0 として API を使わない。どの場合もこのステップは失敗にせず、
+      # 期限切れのデータの削除・検査は続ける。内訳の上限: 再生リスト 786 / アイコン 14 / 単発 100(合計 900)。
+      - name: API の使用量を確認(直前24時間で 900 unit 以内)
+        if: steps.secret.outputs.has_key == 'true'
+        id: usage
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node api-usage-budget.js check --budget "${RUNNER_TEMP}/api-budget.json" --limit 900 --workflow refresh-playlist-meta.yml
 
       # 復元と保存を分ける。保存は commit の後・取得結果の記録より前に行い、記録の保存に失敗してもキャッシュは残す。
       - name: 差分取得キャッシュを復元
@@ -95,16 +116,31 @@ jobs:
           if ! [[ "${headroom}" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then headroom=1.1; fi
           node plan-periodic-refresh.js --data data-playlists.js --state playlist-state-cache.json --out "${RUNNER_TEMP}/periodic-plan.json" --period-days 21 --headroom "${headroom}" --max-ids 750
 
-      - name: 再生リスト情報を更新
+      # 残りから、アイコン・単発の分(114)を除いた分を割り当てる(最大 786)。0 なら取得しない(期限切れの削除は下で行う)。
+      - name: API の残りを再生リストの取得に割り当てる
         if: steps.secret.outputs.has_key == 'true'
+        id: grant_pl
+        run: |
+          units=$(node api-usage-budget.js grant --budget "${RUNNER_TEMP}/api-budget.json" --step playlists --cap 786 --reserve 114)
+          [[ "${units}" =~ ^[0-9]+$ ]] || units=0
+          echo "units=${units}" >> "$GITHUB_OUTPUT"
+
+      - name: 再生リスト情報を更新
+        if: steps.secret.outputs.has_key == 'true' && steps.grant_pl.outputs.units != '' && steps.grant_pl.outputs.units != '0'
         id: refresh
         shell: pwsh
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: ./refresh-playlist-meta.ps1 -MaxUnits 2000 -ReportPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-report.json") -CommitSha (git rev-parse HEAD) -ResultPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-result.json") -TitlesPath (Join-Path $env:RUNNER_TEMP "playlist-titles.json") -PeriodicPlanPath (Join-Path $env:RUNNER_TEMP "periodic-plan.json") -PeriodicMaxUnits 900 -PeriodicReserveUnits 300
+        run: ./refresh-playlist-meta.ps1 -MaxUnits ${{ steps.grant_pl.outputs.units }} -ReportPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-report.json") -CommitSha (git rev-parse HEAD) -ResultPath (Join-Path $env:RUNNER_TEMP "playlist-refresh-result.json") -TitlesPath (Join-Path $env:RUNNER_TEMP "playlist-titles.json") -PeriodicPlanPath (Join-Path $env:RUNNER_TEMP "periodic-plan.json") -PeriodicMaxUnits 900 -PeriodicReserveUnits 300
 
+      # 実際の使用量(取得結果の記録の apiUnits)を残りから引き、ログに残す。読めなければ割り当てを全部使ったと数える。
+      - name: 再生リストの API 使用量を記録
+        if: ${{ !cancelled() && steps.grant_pl.outcome == 'success' }}
+        run: node api-usage-budget.js spend --budget "${RUNNER_TEMP}/api-budget.json" --step playlists --report "${RUNNER_TEMP}/playlist-refresh-report.json" || true
+
+      # 以下の差分の検査・アイコン・単発・期限切れの削除と検査・再生成・commit は、再生リストの取得が失敗・中止(使用量の上限)でも動かす(QUALITY-24B-9B-2B)。
       - name: 差分を検査
-        if: steps.secret.outputs.has_key == 'true'
+        if: ${{ !cancelled() && steps.secret.outputs.has_key == 'true' }}
         id: diff
         run: |
           if git diff --quiet -- data-playlists.js; then
@@ -145,53 +181,72 @@ jobs:
 
       # VTuber のアイコン画像の URL を channels.list(50件で1 unit)で取り直し、取得に成功した日とともに data-icons.js に記録する(QUALITY-23D-4A)。
       # 取得から14日たったものだけ(301名で1回7 unit、月に約15 unit)。28日たったものは、取得できなくても削除する。失敗してもデータ更新は止めない(画面は頭文字になる)。
+      # 使用量の残りが無ければ、取得せずに期限切れのアイコンの削除だけを行う(--purge-only)。
       - name: VTuberのアイコンを取り直す
-        if: steps.secret.outputs.has_key == 'true' && steps.refresh.outcome == 'success'
+        if: ${{ !cancelled() && steps.secret.outputs.has_key == 'true' }}
         id: icons
         continue-on-error: true
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
         run: |
+          set -o pipefail
           code=0
-          node refresh-channel-icons.js --max-units 14 --period-days 14 || code=$?
+          units=$(node api-usage-budget.js grant --budget "${RUNNER_TEMP}/api-budget.json" --step icons --cap 14)
+          [[ "${units}" =~ ^[0-9]+$ ]] || units=0
+          mode=""; if [ "${units}" = "0" ]; then mode="--purge-only"; fi
+          node refresh-channel-icons.js --max-units "${units}" --period-days 14 ${mode} | tee "${RUNNER_TEMP}/icons.out" || code=$?
+          node api-usage-budget.js spend --budget "${RUNNER_TEMP}/api-budget.json" --step icons --stdout "${RUNNER_TEMP}/icons.out" || true
           if git diff --quiet -- data-icons.js; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
           exit "${code}"
 
       # 単発・専用再生リストなし実況の動画タイトル・公開日を videos.list(50本で1 unit)で取り直し、取得に成功した日を data-fetched-s.js に記録する(DISCOVER-187F-T-1)。
       # 取得日時が不明・21日以上たった動画だけ(約1,600本=約32 unit)。失敗してもデータ更新は止めない(期限切れは次の検査が止める)。API キーはこのステップだけ。
       - name: 単発実況の動画を取り直す
-        if: steps.secret.outputs.has_key == 'true' && steps.refresh.outcome == 'success'
+        if: ${{ !cancelled() && steps.secret.outputs.has_key == 'true' }}
         id: standalone
         continue-on-error: true
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: node refresh-standalone-meta.js --data data-standalone.js --record data-fetched-s.js --max-units 100 --period-days 21
+        run: |
+          set -o pipefail
+          code=0
+          units=$(node api-usage-budget.js grant --budget "${RUNNER_TEMP}/api-budget.json" --step standalone --cap 100)
+          [[ "${units}" =~ ^[0-9]+$ ]] || units=0
+          node refresh-standalone-meta.js --data data-standalone.js --record data-fetched-s.js --max-units "${units}" --period-days 21 | tee "${RUNNER_TEMP}/standalone.out" || code=$?
+          node api-usage-budget.js spend --budget "${RUNNER_TEMP}/api-budget.json" --step standalone --stdout "${RUNNER_TEMP}/standalone.out" || true
+          exit "${code}"
 
       # 取得日時の記録(data-fetched.js)の更新と、期限の過ぎた API 由来の項目の削除(DISCOVER-187F-T)。
       # 対象は、取得から29日以上たった項目と、取得日時が不明のまま移行の猶予が終わった項目(QUALITY-23D-2B)。不明が上限を超えたら何も消さずに失敗し、次の検査で止まる。
       # 記録に入るのは「取得に成功した日」だけ(失敗・試行・単なる実行では延びない)。失敗してもデータ更新の commit は止めない(表示側の期限ガードが残る)。
       - name: 取得日時の記録を更新し、29日以上の API 由来の項目を削除
-        if: steps.secret.outputs.has_key == 'true' && steps.refresh.outcome == 'success'
+        if: ${{ !cancelled() && steps.secret.outputs.has_key == 'true' }}
         id: record
         continue-on-error: true
         env:
           MAX_UNKNOWN_INPUT: ${{ inputs.max_unknown }}
+          REFRESH_OUTCOME: ${{ steps.refresh.outcome }}
         run: |
           set -euo pipefail
           max_unknown="${MAX_UNKNOWN_INPUT:-200}"
           if ! [[ "${max_unknown}" =~ ^[0-9]{1,5}$ ]]; then max_unknown=200; fi
+          # 再生リストの取得が成功しなかった(失敗・使用量の上限で中止)ときは、取得日時の記録は変えず(延ばさず)、期限切れの削除だけを行う(QUALITY-24B-9B-2B)
+          if [ "${REFRESH_OUTCOME}" = "success" ]; then
           # 登録と異なるタイトルを最新に合わせる(追加の API なし。独自タイトルは対象外。QUALITY-23D-2A)。失敗しても取得日が進まないだけなので、後の記録・削除は続ける
           node apply-playlist-titles.js --titles "${RUNNER_TEMP}/playlist-titles.json" --result "${RUNNER_TEMP}/playlist-refresh-result.json" --data data-playlists.js || echo "::warning title=playlist titles::タイトルは更新していません(登録データと取得日はそのままです)。"
           # 今回の取得結果を状態に反映してから記録を作る(同じ結果の再処理は無視される。あとの「取得状態を更新」はそのまま)
           node update-playlist-state.js --result "${RUNNER_TEMP}/playlist-refresh-result.json" --state playlist-state-cache.json
           node export-fetch-record.js --state playlist-state-cache.json --data data-playlists.js --prev data-fetched.js --out data-fetched.js
+          else
+            echo "再生リストの取得が成功していない(${REFRESH_OUTCOME:-skipped})ため、取得日時の記録は更新せず、期限切れの削除だけを行います。"
+          fi
           node purge-expired-api-data.js --data data-playlists.js --record data-fetched.js --standalone data-standalone.js --standalone-record data-fetched-s.js --apply --max-unknown "${max_unknown}"
           if git diff --quiet -- data-fetched.js data-playlists.js data-fetched-s.js data-standalone.js; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
 
       # 期限の過ぎた API 由来の項目(取得から29日以上・猶予が終わった不明)が公開用データに残っていないことを確認する(DISCOVER-187F-T-1・QUALITY-23D-2B)。残っている(削除処理の失敗など)ときはここで止まり、
       # 派生データの再生成・commit・push・取得状態の保存を行わない(期限切れのデータを含む公開用データを公開しない・成功日時を進めない)。
       - name: 期限切れの API 由来データが残っていないことを確認
-        if: steps.secret.outputs.has_key == 'true' && steps.refresh.outcome == 'success'
+        if: ${{ !cancelled() && steps.secret.outputs.has_key == 'true' }}
         id: expiry_check
         run: node purge-expired-api-data.js --data data-playlists.js --record data-fetched.js --standalone data-standalone.js --standalone-record data-fetched-s.js --check
 
@@ -199,7 +254,7 @@ jobs:
       # (data-new.js)は data-playlists.js の代わりに派生データで表示するため、
       # 動画数・更新日・サムネイルが変わったら同じ commit で必ず作り直す。
       - name: 派生データ(トップ・詳細・ランキング・新着)を再生成
-        if: steps.expiry_check.outcome != 'failure' && (steps.diff.outputs.changed == 'true' || steps.record.outputs.changed == 'true')
+        if: ${{ !cancelled() && steps.expiry_check.outcome == 'success' && steps.diff.outcome == 'success' && (steps.diff.outputs.changed == 'true' || steps.record.outputs.changed == 'true') }}
         id: generate
         run: |
           node generate-home-data.js
@@ -212,7 +267,7 @@ jobs:
           node tests/test-genre-page.js
 
       - name: 差分があれば commit して push
-        if: steps.expiry_check.outcome != 'failure' && (steps.diff.outputs.changed == 'true' || steps.record.outputs.changed == 'true' || steps.icons.outputs.changed == 'true')
+        if: ${{ !cancelled() && steps.expiry_check.outcome == 'success' && steps.diff.outcome == 'success' && steps.generate.outcome != 'failure' && (steps.diff.outputs.changed == 'true' || steps.record.outputs.changed == 'true' || steps.icons.outputs.changed == 'true') }}
         id: commit
         run: |
           git config user.name "github-actions[bot]"
@@ -224,16 +279,24 @@ jobs:
 
       # ここまでのステップがすべて成功したときだけ保存する(取得の中断・差分検査や push の失敗では保存しない)。
       # 保存に失敗した場合はジョブを失敗にせず、このアクションが「Cache save failed」の警告を出す。
+      # 保存のキーに、中の値の最も古い取得日を入れる(playlist-meta-cache-o<YYYYMMDD>-<run>-<attempt>。QUALITY-24B-9B-2B)。
+      # 古い世代の削除のジョブが、この日付から28日に達した世代を(最新でも)削除する。取得日時の無い値があれば保存しない。
+      # 再生リストの取得をしなかった・失敗した実行では保存しない(復元したままのキャッシュを新しい世代として残さない)。
+      - name: 差分取得キャッシュの保存用のキーを作る
+        if: success() && steps.secret.outputs.has_key == 'true' && steps.refresh.outcome == 'success'
+        id: cache_key
+        run: node prune-refresh-caches.js oldest --cache playlist-meta-cache.json --run "${{ github.run_id }}" --attempt "${{ github.run_attempt }}"
+
       - name: 差分取得キャッシュを保存
-        if: success() && steps.secret.outputs.has_key == 'true'
+        if: success() && steps.secret.outputs.has_key == 'true' && steps.refresh.outcome == 'success' && steps.cache_key.outputs.ok == 'true'
         id: cache_save
         uses: actions/cache/save@v5
         with:
           path: playlist-meta-cache.json
-          key: ${{ steps.cache.outputs.cache-primary-key }}
+          key: ${{ steps.cache_key.outputs.key }}
 
       - name: GitHub Pages のビルドを要求
-        if: steps.diff.outputs.changed == 'true' || steps.record.outputs.changed == 'true' || steps.icons.outputs.changed == 'true'
+        if: ${{ !cancelled() && steps.commit.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -249,7 +312,7 @@ jobs:
 
       # 取得が途中で失敗した実行も状態に反映する。取得結果が無ければ何もしない。失敗しても反映済みの更新とキャッシュは変わらない。
       - name: 取得状態を更新
-        if: always() && steps.secret.outputs.has_key == 'true'
+        if: always() && steps.secret.outputs.has_key == 'true' && steps.refresh.outcome != 'skipped'
         id: state
         run: node update-playlist-state.js --result "${RUNNER_TEMP}/playlist-refresh-result.json" --state playlist-state-cache.json
 
@@ -269,7 +332,13 @@ jobs:
         if: always() && steps.secret.outputs.has_key == 'true'
         id: summary
         shell: pwsh
+        env:
+          REFRESH: ${{ steps.refresh.outcome }}
         run: |
+          if ($env:REFRESH -eq "skipped") {
+            Write-Output "::warning title=playlist refresh report::API の使用量の残りが無い(または確かめられない)ため、今回は再生リストを取得していません。期限切れのデータの削除・検査は行いました。"
+            exit 0
+          }
           $path = Join-Path $env:RUNNER_TEMP "playlist-refresh-report.json"
           if (-not (Test-Path $path)) {
             Write-Output "::error title=playlist refresh report::取得結果の記録がありません。"
@@ -322,6 +391,8 @@ jobs:
             data="変更なし"
           elif [ "${COMMIT}" = "success" ]; then
             data="反映済み(commit・push 成功)"
+          elif [ "${REFRESH}" = "skipped" ] && [ "${DIFF}" = "success" ] && [ "${COMMIT}" != "failure" ]; then
+            data="API の取得なし(使用量の上限)"
           else
             data="未反映"
           fi
@@ -329,6 +400,35 @@ jobs:
           if [ "${data}" = "未反映" ] || [ "${SUMMARY}" != "success" ]; then level="error"; fi
           line="データ更新=${data} | 取得日時の記録=${RECORD} | 単発実況の取り直し=${STANDALONE} | アイコンの取り直し=${ICONS} | 期限切れの検査=${EXPIRY} | キャッシュ保存ステップ=${CACHE} | 取得結果の要約=${SUMMARY} | 取得状態の更新=${STATE} | 取得状態の保存=${STATE_SAVE}"
           if [ "${level}" = "notice" ] && { [ "${STATE}" != "success" ] || [ "${STATE_SAVE}" != "success" ] || [ "${RECORD}" = "failure" ] || [ "${STANDALONE}" = "failure" ] || [ "${ICONS}" = "failure" ]; }; then level="warning"; fi
+          if [ "${level}" = "notice" ] && [ "${REFRESH}" = "skipped" ]; then level="warning"; fi
           if [ "${EXPIRY}" = "failure" ]; then level="error"; fi
           echo "::${level} title=playlist refresh result::${line}"
           printf '%s\n\n%s\n' "${line}" "キャッシュ保存ステップが success でも「Cache save failed」の警告があれば保存できていません。" >> "$GITHUB_STEP_SUMMARY"
+
+  # 更新用キャッシュの古い世代と期限切れの世代を削除する(QUALITY-24B-9B-2・9B-2B)。毎回動かす(保存の成否によらない)。
+  # 差分取得キャッシュは、キーの日付(中の値の最も古い取得日)から28日に達した世代を最新でも削除し、古い形式のキーも削除する。
+  # 期限内の古い世代は、今回の保存を GitHub 上で確かめられた種類だけ削除する。想定外の状態・20件を超えるときは何も削除しない(prune-refresh-caches.js)。
+  # setup-python など、ほかのキャッシュには触れない。API キーは渡さず、権限はキャッシュの一覧・削除(actions: write)と、
+  # このスクリプトの取得(contents: read)だけ。workflow 全体の concurrency により、ほかの実行と重ならない。
+  prune-caches:
+    needs: refresh
+    if: always() && needs.refresh.result != 'cancelled' && needs.refresh.outputs.has_key == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: 削除スクリプトを取得
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: prune-refresh-caches.js
+          sparse-checkout-cone-mode: false
+
+      - name: 古い世代のキャッシュを削除
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          KEEP_META: ${{ needs.refresh.outputs.meta_key }}
+          KEEP_STATE: ${{ needs.refresh.outputs.state_key }}
+        run: node prune-refresh-caches.js --keep-meta "${KEEP_META}" --keep-state "${KEEP_STATE}" --ref refs/heads/main

@@ -111,10 +111,15 @@ function verifyStandalone(before, after) {
   });
 }
 
+// 使用量(QUALITY-24B-9B-2): 再試行も含め、実際に送るたびに1 unit と数える(budget.used)。送る前に上限を確かめ、
+// 上限に達していれば送らずに { budget: true } を返す(呼び出し側は残りを翌日へ回す)。
 async function fetchBatch(base, key, ids, opts) {
   const url = `${base}/videos?part=snippet&maxResults=50&id=${ids.join(',')}&key=${encodeURIComponent(key)}`;
+  const budget = opts.budget || { used: 0, max: Infinity };
   let last = null;
   for (let attempt = 0; attempt <= opts.retries; attempt++) {
+    if (budget.used >= budget.max) return last ? Object.assign({}, last, { budget: true }) : { ok: false, status: 0, budget: true };
+    budget.used++;
     try {
       const res = await fetch(url);
       if (res.status === 403 || res.status === 429) { const body = await res.text().catch(() => ''); const quota = /quota/i.test(body) || res.status === 429; return { ok: false, quota, status: res.status }; }
@@ -143,15 +148,18 @@ async function run(opts) {
   const maxIds = Math.max(0, opts.maxUnits) * 50;
   const targets = plan.slice(0, maxIds);
   const unknown = videos.filter((v) => !record.items[v.id]).length;
-  const summary = { videos: videos.length, unknown, due: plan.length, targeted: targets.length, units: 0, ok: 0, missing: 0, failedBatches: 0, titleChanged: 0, dateChanged: 0, quota: false };
+  const summary = { videos: videos.length, unknown, due: plan.length, targeted: targets.length, units: 0, ok: 0, missing: 0, failedBatches: 0, carriedOver: 0, titleChanged: 0, dateChanged: 0, quota: false };
   if (opts.dryRun || targets.length === 0) return { summary, wrote: false, record };
   const key = process.env.YOUTUBE_API_KEY || '';
   if (!key) throw new Error('YOUTUBE_API_KEY が設定されていません');
   const returned = {};
+  const budget = { used: 0, max: Math.max(0, opts.maxUnits) };
   for (let i = 0; i < targets.length; i += 50) {
     const batch = targets.slice(i, i + 50);
-    summary.units++;
-    const r = await fetchBatch(opts.apiBase, key, batch, { retries: opts.retries, backoffMs: opts.backoffMs });
+    const r = await fetchBatch(opts.apiBase, key, batch, { retries: opts.retries, backoffMs: opts.backoffMs, budget });
+    summary.units = budget.used;
+    // 上限に達して送れなかった(再試行を含む)束と、それ以降の対象は翌日へ回す(取得日時は進めない)
+    if (r.budget) { summary.carriedOver = targets.length - i; break; }
     if (!r.ok) { summary.failedBatches++; if (r.quota) { summary.quota = true; break; } continue; }
     for (const it of r.items) {
       if (it && typeof it.id === 'string' && it.snippet && typeof it.snippet.title === 'string' && it.snippet.title.trim() && jstDate(it.snippet.publishedAt) !== null && batch.includes(it.id)) {
@@ -196,7 +204,7 @@ if (require.main === module) {
     try {
       const r = await run(opts);
       const s = r.summary;
-      console.log(`単発実況の動画: ${s.videos}本 | 取得日時が不明 ${s.unknown} / 期限(${opts.periodDays}日)に達した ${s.due} / 今回の対象 ${s.targeted} | API ${s.units} unit | 取得できた ${s.ok} 返らなかった ${s.missing} 失敗した束 ${s.failedBatches} | タイトル更新 ${s.titleChanged} 公開日更新 ${s.dateChanged} | ${r.wrote ? '記録を更新' : (opts.dryRun ? '確認のみ' : '変更なし')}`);
+      console.log(`単発実況の動画: ${s.videos}本 | 取得日時が不明 ${s.unknown} / 期限(${opts.periodDays}日)に達した ${s.due} / 今回の対象 ${s.targeted} | API ${s.units} unit | 取得できた ${s.ok} 返らなかった ${s.missing} 失敗した束 ${s.failedBatches} 翌日へ回した ${s.carriedOver} | タイトル更新 ${s.titleChanged} 公開日更新 ${s.dateChanged} | ${r.wrote ? '記録を更新' : (opts.dryRun ? '確認のみ' : '変更なし')}`);
       if (s.quota) { console.log('::error title=standalone refresh::API の利用枠(クォータ)の上限のため途中で止めました。取得できた分だけを記録しています。'); process.exit(2); }
       if (s.failedBatches > 0) console.log(`::warning title=standalone refresh::取得に失敗した束が ${s.failedBatches} 件あります(取得日時は進めていません。次回に再試行します)。`);
       if (s.missing > 0) console.log(`::warning title=standalone refresh::応答に無かった動画が ${s.missing} 本あります(非公開・削除の可能性。取得日時は進めていません)。`);

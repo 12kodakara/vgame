@@ -189,7 +189,7 @@ try {
   $r = Invoke-Refresh $c "no-videocount-line"
   Check "4c. videoCount の無いエントリには、取得できた本数の行を addedDate の前に追加する(期限切れで削除された動画数を戻せる。DISCOVER-187F-T-1)" ($r.text -match "videoCount: 22," -and $r.text -match "(?s)videoCount: 22,\s+addedDate:" -and ([regex]::Matches($r.text, "videoCount")).Count -eq 1)
   $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
-  '{"PLa":{"itemCount":22,"date":"2026-01-10"}}' | Set-Content -Path $c.cache -Encoding UTF8
+  ('{"PLa":{"itemCount":22,"countAt":"' + [datetime]::UtcNow.ToString("yyyy-MM-dd") + '","date":"2026-01-10"}}') | Set-Content -Path $c.cache -Encoding UTF8
   $r = Invoke-Refresh $c "drift-backfill"
   Check "4d. キャッシュは追随済みでデータだけ古い本数は、明細取得なしで反映" ((Counts $r.text) -eq "22" -and (Detail $r) -eq 0) $r.out
   $c = New-Case @((Entry "a" "PLa" 5 "2026-01-10" "")); Reset-Mock @{ PLa = (New-Detail 6) }
@@ -274,7 +274,7 @@ try {
   $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }
   $global:RM.errors["playlists"] = [System.Collections.ArrayList]@("network"); $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(500, "timeout")
   $r = Invoke-Reported $c "rep-recover"
-  Check "6i. 再試行で復旧: 失敗に数えず復旧件数だけ" ((Counts $r.text) -eq "22" -and $r.report.run.status -eq "completed" -and $r.report.summary.recordedIds -eq 0 -and $r.report.summary.recoveredByRetryRequests -eq 2 -and $r.report.summary.apiUnits -eq 2 -and $r.report.summary.httpAttempts -eq 5) $r.raw
+  Check "6i. 再試行で復旧: 失敗に数えず復旧件数だけ(再試行も unit に数える。QUALITY-24B-9B-2)" ((Counts $r.text) -eq "22" -and $r.report.run.status -eq "completed" -and $r.report.summary.recordedIds -eq 0 -and $r.report.summary.recoveredByRetryRequests -eq 2 -and $r.report.summary.apiUnits -eq 5 -and $r.report.summary.httpAttempts -eq 5) $r.raw
 
   $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 5)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 9) }
   $global:RM.errors["PLb"] = [System.Collections.ArrayList]@(500, 500, 500)
@@ -364,17 +364,18 @@ try {
 
   $wf = [IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) ".github/workflows/refresh-playlist-meta.yml")) -replace "`r", ""
   $steps = @{}; $order = @()
-  foreach ($part in ($wf -split "(?m)^      - name: " | Select-Object -Skip 1)) { $name = ($part -split "`n")[0].Trim(); $steps[$name] = ($part -replace "(?m)^\s*#.*$", ""); $order += $name }
+  # 手順の検査は refresh ジョブだけを対象にする(後ろの prune-caches ジョブは QUALITY-24B-9B-2 で追加。別のテストで検査)
+  foreach ($part in ((($wf -split "(?m)^  prune-caches:")[0]) -split "(?m)^      - name: " | Select-Object -Skip 1)) { $name = ($part -split "`n")[0].Trim(); $steps[$name] = ($part -replace "(?m)^\s*#.*$", ""); $order += $name }
   function At([string]$name) { return [array]::IndexOf($order, $name) }
   $save = $steps["差分取得キャッシュを保存"]; $restore = $steps["差分取得キャッシュを復元"]; $sum = $steps["取得結果を要約"]; $res = $steps["データ更新と記録保存の結果を表示"]
   Check "7d. キャッシュ保存は commit の後・取得結果の要約より前" ((At "差分があれば commit して push") -ge 0 -and (At "差分取得キャッシュを保存") -gt (At "差分があれば commit して push") -and (At "取得結果を要約") -gt (At "差分取得キャッシュを保存")) ($order -join " / ")
-  Check "7e. キャッシュは前の手順がすべて成功したときだけ保存(always を使わない)" ($save -match "if: success\(\) && steps\.secret\.outputs\.has_key == 'true'" -and $save -notmatch "always\(\)|failure\(\)" -and $save -match "actions/cache/save@v5" -and $save -match "steps\.cache\.outputs\.cache-primary-key" -and $wf -notmatch "uses: actions/cache@")
+  Check "7e. キャッシュは前の手順がすべて成功したときだけ保存(always を使わない)" ($save -match "if: success\(\) && steps\.secret\.outputs\.has_key == 'true'" -and $save -notmatch "always\(\)|failure\(\)" -and $save -match "actions/cache/save@v5" -and $save -match "steps\.cache_key\.outputs\.key" -and $wf -notmatch "uses: actions/cache@")
   Check "7f. 復元キーは実行ID+再実行番号、同じ接頭辞で過去分を復元" ($restore -match "actions/cache/restore@v5" -and $restore -match 'key: playlist-meta-cache-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}' -and $restore -match "restore-keys: playlist-meta-cache-")
   Check "7g. 記録を artifact に保存しない・要約は件数だけ(公開リポジトリに API 由来の個別データを残さない。QUALITY-24)・失敗時も要約する" ($wf -notmatch "upload-artifact|playlist-refresh-report-" -and $sum -match "if: always\(\)" -and $sum -match 'playlist-refresh-report\.json' -and $sum -notmatch "playlistId|VideoCount\b|Artifacts")
   Check "7j. 想定外の差分は行数だけを出す(差分の本文をログに出さない)" ($steps["差分を検査"] -match 'wc -l' -and $steps["差分を検査"] -notmatch 'unexpected\}" \| head')
   Check "7k. API 使用量の表記「API N unit」・workflow 名を維持(DISCOVER の集計が使う)" ($wf -match "(?m)^name: playlist metadata refresh$" -and $sum -match 'API \$\(\$s\.apiUnits\)unit')
-  Check "7h. 失敗を隠す設定は「取得日時の記録」「単発実況の取り直し」「アイコンの取り直し」の3か所だけ(失敗は結果の表示に出す。期限切れの検査は失敗を隠さない)で、結果の区別を表示する" (([regex]::Matches($wf, "continue-on-error")).Count -eq 3 -and $steps["VTuberのアイコンを取り直す"] -match "continue-on-error: true" -and $steps["VTuberのアイコンを取り直す"] -match "--max-units 14 --period-days 14 " -and $res -match "steps\.icons\.outcome" -and $steps["取得日時の記録を更新し、29日以上の API 由来の項目を削除"] -match "continue-on-error: true" -and $steps["単発実況の動画を取り直す"] -match "continue-on-error: true" -and $steps["期限切れの API 由来データが残っていないことを確認"] -notmatch "continue-on-error" -and $res -match "steps\.record\.outcome" -and $res -match "steps\.expiry_check\.outcome" -and (At "データ更新と記録保存の結果を表示") -eq ($order.Count - 1) -and $res -match "steps\.summary\.outcome" -and $wf -notmatch "steps\.upload\." -and $res -match "steps\.commit\.outcome")
-  Check "7i. 実行時刻・権限は従来のまま、commit と再生成は差分があるときだけ" ($wf -match 'cron: "0 19 \* \* \*"' -and $wf -match "permissions:\n  contents: write\n  pages: write\n\n" -and $steps["差分があれば commit して push"] -match "if: steps\.expiry_check\.outcome != 'failure' && \(steps\.diff\.outputs\.changed == 'true' \|\| steps\.record\.outputs\.changed == 'true' \|\| steps\.icons\.outputs\.changed == 'true'\)" -and $steps["差分があれば commit して push"] -match "git add [^\n]*\bdata-icons\.js\b" -and $steps["GitHub Pages のビルドを要求"] -match "if: steps\.diff\.outputs\.changed == 'true' \|\| steps\.record\.outputs\.changed == 'true' \|\| steps\.icons\.outputs\.changed == 'true'" -and $steps["差分があれば commit して push"] -notmatch "report")
+  Check "7h. 失敗を隠す設定は「取得日時の記録」「単発実況の取り直し」「アイコンの取り直し」の3か所だけ(失敗は結果の表示に出す。期限切れの検査は失敗を隠さない)で、結果の区別を表示する" (([regex]::Matches($wf, "continue-on-error")).Count -eq 3 -and $steps["VTuberのアイコンを取り直す"] -match "continue-on-error: true" -and $steps["VTuberのアイコンを取り直す"] -match "--step icons --cap 14" -and $steps["VTuberのアイコンを取り直す"] -match "--period-days 14 " -and $res -match "steps\.icons\.outcome" -and $steps["取得日時の記録を更新し、29日以上の API 由来の項目を削除"] -match "continue-on-error: true" -and $steps["単発実況の動画を取り直す"] -match "continue-on-error: true" -and $steps["期限切れの API 由来データが残っていないことを確認"] -notmatch "continue-on-error" -and $res -match "steps\.record\.outcome" -and $res -match "steps\.expiry_check\.outcome" -and (At "データ更新と記録保存の結果を表示") -eq ($order.Count - 1) -and $res -match "steps\.summary\.outcome" -and $wf -notmatch "steps\.upload\." -and $res -match "steps\.commit\.outcome")
+  Check "7i. 実行時刻・権限は従来のまま、commit と再生成は差分があるときだけ" ($wf -match 'cron: "0 19 \* \* \*"' -and $wf -match "permissions:\n  contents: write\n  pages: write\n\n" -and $steps["差分があれば commit して push"] -match "if: \$\{\{ !cancelled\(\) && steps\.expiry_check\.outcome == 'success' && steps\.diff\.outcome == 'success' && steps\.generate\.outcome != 'failure' && \(steps\.diff\.outputs\.changed == 'true' \|\| steps\.record\.outputs\.changed == 'true' \|\| steps\.icons\.outputs\.changed == 'true'\) \}\}" -and $steps["差分があれば commit して push"] -match "git add [^\n]*\bdata-icons\.js\b" -and $steps["GitHub Pages のビルドを要求"] -match "if: \$\{\{ !cancelled\(\) && steps\.commit\.outcome == 'success' \}\}" -and $steps["差分があれば commit して push"] -notmatch "report")
 
   Write-Output "8. 取得状態の入力(-ResultPath)"
   $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 9), (Entry "z" "PLz" 3)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 0) }
@@ -433,8 +434,8 @@ try {
   $cj = '{"PLa":{"itemCount":22,"checkedAt":"2020-01-01","date":"2020-01-01","playlistThumb":"https://i.ytimg.com/vi/old/mqdefault.jpg","playlistThumbAt":"2020-01-01"},"PLb":{"itemCount":22,"checkedAt":"' + $yest + '","date":"2026-01-10"},"PLc":{"itemCount":22}}'
   [IO.File]::WriteAllText($c.cache, $cj, $utf8)
   $r = Invoke-Refresh $c "cache-expiry"
-  Check "8h. 取得から29日以上たったキャッシュの値(a: 明細・サムネイルの2種類)は使わず取り除く" ($r.out -match "2 件分取り除き") $r.out
-  Check "8i. 取得日時が無い値(c)は現在日時で補完せず残し、件数を警告に出す。29日未満(b)は取り除かない" ($r.out -match "不明の値が 1 件分" -and $r.out -notmatch "3 件分取り除き") $r.out
+  Check "8h. 取得から28日以上たったキャッシュの値(a: 本数・明細・サムネイルの3種類)は使わず取り除く" ($r.out -match "28日以上たった API 由来の値を 3 件分取り除き") $r.out
+  Check "8i. 取得日時が無い値(c)は現在日時で補完せず取り除く。28日未満(b)は取り除かない(QUALITY-24B-9B-2)" ($r.out -match "取得日時が不明の値を 1 件分取り除き" -and $null -eq (CacheOf $c "PLc").date -and (CacheOf $c "PLb").checkedAt -eq $yest -and (CacheOf $c "PLb").date -eq "2026-01-10") $r.out
   Check "8j. 期限切れの値を取り除いたあとも、実行はエラーなく完了する" ($r.err -eq $null) $r.err
 
   Write-Output "10. 定期詳細再取得(-PeriodicPlanPath)"
@@ -471,7 +472,7 @@ try {
   Check "10e. 定期分の失敗: 既存値を保持して次へ進み、失敗に1件" ((($r.detail -join ",") -eq "PLa,PLb") -and $r.rep.summary.periodic.failedIds -eq 1 -and $r.rep.summary.periodic.succeededIds -eq 1 -and $r.rep.summary.detail.failedIds -eq 0 -and $r.text -ceq $c.before -and (CacheOf $c "PLa").checkedAt -eq $null) "$($r.detail -join ',') $($r.out)"
   $c = New-Case $three; Same3; $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(500)
   $r = Run-Periodic $c "p-retry" @("PLa")
-  Check "10f. 再試行で成功すれば成功1件(重複取得に数えない)" ($r.rep.summary.periodic.succeededIds -eq 1 -and $r.rep.summary.periodic.units -eq 1 -and $r.detail.Count -eq 2) "$($r.out)"
+  Check "10f. 再試行で成功すれば成功1件(重複取得に数えない)" ($r.rep.summary.periodic.succeededIds -eq 1 -and $r.rep.summary.periodic.units -eq 2 -and $r.detail.Count -eq 2) "$($r.out)"
   $c = New-Case $three; Same3; $global:RM.errors["PLa"] = [System.Collections.ArrayList]@("quota")
   $r = Run-Periodic $c "p-quota" @("PLa", "PLb")
   Check "10g. クォータ超過で止め、残りは失敗にしない" ($r.detail.Count -eq 1 -and $r.rep.summary.periodic.failedIds -eq 1 -and $r.rep.summary.periodic.notReachedIds -eq 1 -and @($r.res.problems | Where-Object { $_.playlistId -ceq "PLb" }).Count -eq 0 -and -not $r.err) "$($r.out)"
@@ -531,7 +532,7 @@ try {
   $c = New-Case @((Entry "a" "PLa" 120)); Reset-Mock @{ PLa = (New-Detail 120) }; $global:RM.pages["PLa"] = 3
   $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(503, 503)
   $r = Run-Periodic $c "u-retry" @("PLa")
-  Check "11f. 再試行は unit に数えない(HTTP 試行回数には数える)" ($r.rep.summary.apiUnits -eq 4 -and $r.rep.summary.httpAttempts -eq 6) "$($r.rep.summary.apiUnits) $($r.rep.summary.httpAttempts)"
+  Check "11f. 再試行も unit に数える(HTTP 試行回数と同じ。QUALITY-24B-9B-2)" ($r.rep.summary.apiUnits -eq 6 -and $r.rep.summary.httpAttempts -eq 6) "$($r.rep.summary.apiUnits) $($r.rep.summary.httpAttempts)"
 
   Write-Output "12. 最新動画のサムネイル(QUALITY-04B)"
   function Thumbs([string]$v, [bool]$maxres = $false) { $t = '{"medium":{"url":"https://i.ytimg.com/vi/' + $v + '/mqdefault.jpg"}'; if ($maxres) { $t += ',"maxres":{"url":"https://i.ytimg.com/vi/' + $v + '/maxresdefault.jpg"}' }; return $t + '}' }
@@ -599,6 +600,52 @@ finally {
   Remove-Item -Path Function:\global:Invoke-RestMethod, Function:\global:Start-Sleep -ErrorAction SilentlyContinue
   Remove-Variable -Name RM -Scope Global -ErrorAction SilentlyContinue
   Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
+  # ---- 13. QUALITY-24B-9B-2: キャッシュの期限(28日)・取得日時不明・登録外の除外、再試行込みの使用量上限 ----
+  Write-Output "13. キャッシュの期限管理と使用量上限(QUALITY-24B-9B-2)"
+  $d27 = [datetime]::UtcNow.AddDays(-27).ToString("yyyy-MM-dd"); $d28 = [datetime]::UtcNow.AddDays(-28).ToString("yyyy-MM-dd"); $d10 = [datetime]::UtcNow.AddDays(-10).ToString("yyyy-MM-dd")
+  $fut = [datetime]::UtcNow.AddDays(5).ToString("yyyy-MM-dd")
+  $c = New-Case @((Entry "a" "PLa" 22), (Entry "b" "PLb" 22)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 22) }
+  $cj = '{"PLa":{"itemCount":22,"countAt":"' + $d27 + '","checkedAt":"' + $d27 + '","date":"2026-01-10","videoThumb":"https://i.ytimg.com/vi/aaa/mqdefault.jpg"},"PLb":{"itemCount":22,"countAt":"' + $d28 + '","checkedAt":"' + $d28 + '","date":"2026-01-10","videoThumb":"https://i.ytimg.com/vi/bbb/mqdefault.jpg"}}'
+  [IO.File]::WriteAllText($c.cache, $cj, $utf8)
+  $r = Invoke-Refresh $c "c28-boundary"
+  $ca = CacheOf $c "PLa"; $cb = CacheOf $c "PLb"
+  Check "13a. 28日の境界: 取得から27日の値は残し、28日の値(本数・明細の2種類)は取り除く" ($r.out -match "28日以上たった API 由来の値を 2 件分取り除き" -and $ca.date -eq "2026-01-10" -and $ca.videoThumb -and $null -eq $cb.date -and $null -eq $cb.videoThumb -and $null -eq $cb.checkedAt) $r.out
+  Check "13b. 復元・再保存だけでは取得日時を延ばさない(明細の取得日 checkedAt は27日前のまま)" ($ca.checkedAt -eq $d27 -and (Detail $r) -eq 0) "$($ca.checkedAt)"
+  Check "13c. 期限切れの本数は使わず、登録データの本数と比べる(同数なら明細を取り直さない)" ((Detail $r) -eq 0 -and $r.text -ceq $c.before) $r.out
+  # 取得日時が不明・不正・未来の値は取り除き、比較には登録データを使う(大量の再取得にならない)
+  $c = New-Case @((Entry "a" "PLa" 22), (Entry "b" "PLb" 22), (Entry "c" "PLc" 22)); Reset-Mock @{ PLa = (New-Detail 22); PLb = (New-Detail 22); PLc = (New-Detail 22) }
+  $cj = '{"PLa":{"itemCount":22,"date":"2026-01-10"},"PLb":{"itemCount":22,"checkedAt":"bad","date":"2026-01-10"},"PLc":{"itemCount":22,"countAt":"' + $fut + '","checkedAt":"' + $fut + '","date":"2026-01-10"},"PLz":{"itemCount":3,"checkedAt":"' + $d10 + '"}}'
+  [IO.File]::WriteAllText($c.cache, $cj, $utf8)
+  $r = Invoke-Refresh $c "c-unknown"
+  $j = Get-Content -Raw -Encoding UTF8 $c.cache | ConvertFrom-Json
+  Check "13d. 取得日時の無い・読めない・未来の値は取り除く(現在日時で補完しない)" ($r.out -match "取得日時が不明の値を 6 件分取り除き" -and $null -eq $j.PLa.date -and $null -eq $j.PLb.date -and $null -eq $j.PLc.date -and $null -eq $j.PLb.checkedAt -and $null -eq $j.PLc.checkedAt) $r.out
+  Check "13e. 取得日時不明の値を除いても、登録データと同じ本数なら明細を取り直さない(大量再取得にならない)" ((Detail $r) -eq 0 -and $r.text -ceq $c.before -and $null -eq $r.err) $r.out
+  Check "13f. 登録にない再生リストの値は取り除き、保存したキャッシュにも残さない" ($r.out -match "登録にない再生リストの値を 1 件分取り除き" -and $null -eq $j.PLz) $r.out
+  Check "13g. 保存したキャッシュの本数には取得日時(countAt)が付く" ($j.PLa.countAt -and $j.PLa.itemCount -eq 22) ($j | ConvertTo-Json -Compress)
+  # 取得に失敗した場合は取得日時を進めない
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 22) }; $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(404)
+  [IO.File]::WriteAllText($c.cache, ('{"PLa":{"itemCount":5,"countAt":"' + $d10 + '","checkedAt":"' + $d10 + '","date":"2026-01-10"}}'), $utf8)
+  $r = Invoke-Refresh $c "c-apifail"
+  $ca = CacheOf $c "PLa"
+  Check "13h. 明細の取得に失敗したら checkedAt・本数・更新日を進めない" ($ca.checkedAt -eq $d10 -and $ca.itemCount -eq 5 -and $ca.date -eq "2026-01-10" -and $r.text -ceq $c.before) ($ca | ConvertTo-Json -Compress)
+  # 使用量の上限: 再試行も送るたびに数え、上限に達したら送らずに翌日へ回す(失敗にしない)
+  $src = [IO.File]::ReadAllText($ScriptPath)
+  Check "13i. 既定の上限は 786 unit(公開側 900 の再生リスト分。QUALITY-24B-9B-2B)" ($src -match '\[int\]\$MaxUnits = 786,')
+  $c = New-Case @((Entry "a" "PLa" 5), (Entry "b" "PLb" 5), (Entry "c" "PLc" 5)); Reset-Mock @{ PLa = (New-Detail 6); PLb = (New-Detail 6); PLc = (New-Detail 6) }
+  foreach ($k in @("PLa", "PLb", "PLc")) { $global:RM.errors[$k] = [System.Collections.ArrayList]@(503) }
+  $r = Invoke-Reported $c "u-boundary" @{ MaxUnits = 3 }; $s = $r.report.summary
+  Check "13j. 上限ちょうど(3)まで送り、超える分は送らない(概要1 + 最初の対象 2回[再試行1])" ($s.apiUnits -eq 3 -and $s.httpAttempts -eq 3 -and $global:RM.calls.Count -eq 3 -and @(($global:RM.calls | Select-Object -Skip 1) | Sort-Object -Unique).Count -eq 1 -and ((Counts $r.text).Split(",") | Where-Object { $_ -eq "6" }).Count -eq 1) "$($s.apiUnits) $($s.httpAttempts) $($global:RM.calls -join ';') $(Counts $r.text)"
+  Check "13k. 上限で送れなかった対象は持ち越し(失敗に数えない・翌日に回す)" ($s.detail.deferredIds -eq 2 -and $s.detail.failedIds -eq 0 -and @($r.report.records | Where-Object { (Cats $_) -eq "detail/carried_over_limit" }).Count -eq 2) $r.raw
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 6) }; $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(503, 503)
+  [IO.File]::WriteAllText($c.cache, ('{"PLa":{"itemCount":5,"countAt":"' + $d10 + '","checkedAt":"' + $d10 + '","date":"2026-01-10"}}'), $utf8)
+  $r = Invoke-Reported $c "u-retry-cut" @{ MaxUnits = 2 }; $s = $r.report.summary
+  Check "13l. 再試行の途中で上限に達したら、それ以上再試行せず持ち越し(取得日時・本数は進めない)" ($s.apiUnits -eq 2 -and $global:RM.calls.Count -eq 2 -and $s.detail.deferredIds -eq 1 -and $s.detail.failedIds -eq 0 -and (CacheOf $c "PLa").checkedAt -eq $d10 -and $r.text -ceq $c.before) "$($s.apiUnits) $($global:RM.calls.Count) $($s.detail.deferredIds) $($s.detail.failedIds)"
+  $c = New-Case @((Entry "a" "PLa" 5)); Reset-Mock @{ PLa = (New-Detail 6) }
+  $r = Invoke-Refresh $c "u-zero" @{ MaxUnits = 0 }
+  Check "13m. 上限0なら概要も送らずに止め、データを変えない" ($r.err -and $global:RM.calls.Count -eq 0 -and $r.text -ceq $c.before) "$($r.err)"
+  $c = New-Case $three; Same3; $global:RM.errors["PLa"] = [System.Collections.ArrayList]@(500, 500)
+  $r = Run-Periodic $c "p-budget" @("PLa", "PLb") 10 @{ MaxUnits = 3; PeriodicReserveUnits = 0 }
+  Check "13n. 定期再取得も再試行を数え、合計が上限を超えない" ($r.rep.summary.apiUnits -le 3 -and $r.calls.Count -le 3 -and $r.rep.summary.periodic.units -eq ($r.rep.summary.apiUnits - 1) -and $r.rep.summary.periodic.failedIds -eq 0) "$($r.rep.summary.apiUnits) $($r.rep.summary.periodic.units) $($r.rep.summary.periodic.failedIds)"
 }
 if ($CallsOut) { [IO.File]::WriteAllText($CallsOut, ($callLog | ConvertTo-Json -Depth 4), $utf8) }
 Write-Output "PASS: $pass  FAIL: $fail"

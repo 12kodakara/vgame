@@ -45,7 +45,9 @@
 .PARAMETER CachePath
   差分判定用キャッシュ。既定はスクリプトと同じフォルダの playlist-meta-cache.json。
 .PARAMETER MaxUnits
-  1回の実行で使うAPI unit の上限(既定 2000。無料枠は1日 10,000)。
+  1回の実行で使うAPI unit の上限(既定 786。再試行を含む実際の送信回数で数え、上限に達したら送らずに翌日へ回す。
+  workflow では、直前24時間の公開側の使用量 900 unit から残りを割り当てた値を渡す(api-usage-budget.js。
+  内訳は再生リスト 786・アイコン 14・単発 100。DISCOVER は別枠 200。QUALITY-24B-9B-2・9B-2B)。
 .PARAMETER PlanOnly
   概要フェーズ(132 unit)だけ実行し、明細フェーズの対象件数と予定 unit を表示します。
   ファイルは一切書き換えません。
@@ -98,7 +100,7 @@ param(
   [string]$ApiKey = $env:YOUTUBE_API_KEY,
   [string]$DataPath = (Join-Path $PSScriptRoot "data-playlists.js"),
   [string]$CachePath = (Join-Path $PSScriptRoot "playlist-meta-cache.json"),
-  [int]$MaxUnits = 2000,
+  [int]$MaxUnits = 786,
   [switch]$PlanOnly,
   [switch]$OnlyMissing,
   [switch]$ApplyOnly,
@@ -368,35 +370,59 @@ if (Test-Path $CachePath) {
   }
   Write-Output "既存キャッシュ: $($cache.Count) 件"
 }
-# 差分取得キャッシュの期限管理(DISCOVER-187F-U): 取得日時(checkedAt=明細の取得 / playlistThumbAt=概要の取得)から29日以上たった
-# API 由来の値(本数・更新日・サムネイル・最新動画ID)は、キャッシュを復元しても使わず取り除く。取得日時は復元しても延びない
-# (保存された日付のまま)。取得日時が読めない・無い値は、現在日時で補完せず残し、件数だけ警告に出す(次の取得の成功で記録される)。
-function Remove-ExpiredCacheValues {
-  $now = [datetime]::UtcNow; $dropped = 0; $unknown = 0
+# 差分取得キャッシュの期限管理(DISCOVER-187F-U・QUALITY-24B-9B-2): 取得日時(countAt=本数の取得 / checkedAt=明細の取得 /
+# playlistThumbAt=概要の取得)から28日以上たった API 由来の値(本数・更新日・サムネイル・最新動画ID)は、キャッシュを復元しても
+# 使わず取り除く。取得日時が読めない・無い値も使わない(現在日時で補完しない)。登録にない再生リストの値も残さない。
+# 取得日時は復元・再保存では延びない(保存された日付のまま。成功した取得のときだけ今日の日付になる)。
+# 本数(itemCount)の取得日時は countAt。古い形式(countAt なし)は checkedAt を使う。公開データの期限管理(28日で非表示・29日で削除)は別。
+$CacheMaxAgeDays = 28
+$registeredIds = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+foreach ($e in $entries) { [void]$registeredIds.Add([string]$e.PlaylistId) }
+function Remove-ExpiredCacheValues([switch]$Quiet) {
+  $now = [datetime]::UtcNow; $dropped = 0; $unknown = 0; $unregistered = 0
   $specs = @(
-    @{ at = "checkedAt"; fields = @("itemCount", "date", "videoThumb", "latestThumb", "latestVideoId") },
+    @{ at = "countAt"; fallback = "checkedAt"; fields = @("itemCount") },
+    @{ at = "checkedAt"; fields = @("date", "videoThumb", "latestThumb", "latestVideoId") },
     @{ at = "playlistThumbAt"; fields = @("playlistThumb") }
   )
   foreach ($k in @($cache.Keys)) {
+    if (-not $registeredIds.Contains([string]$k)) { [void]$cache.Remove($k); $unregistered++; continue }
     $c = $cache[$k]
     foreach ($s in $specs) {
       $has = $false; foreach ($f in $s.fields) { if ($c.ContainsKey($f)) { $has = $true } }
       if (-not $has) { continue }
+      $at = [string]$c[$s.at]
+      if (-not $at -and $s.fallback) { $at = [string]$c[$s.fallback] }
       $d = [datetime]::MinValue
-      $ok = [datetime]::TryParseExact([string]$c[$s.at], "yyyy-MM-dd", [System.Globalization.CultureInfo]::InvariantCulture, ([System.Globalization.DateTimeStyles]::AssumeUniversal -bor [System.Globalization.DateTimeStyles]::AdjustToUniversal), [ref]$d)
-      if (-not $ok) { $unknown++; continue }
-      if (($now - $d).TotalDays -ge 29) {
+      $ok = [datetime]::TryParseExact($at, "yyyy-MM-dd", [System.Globalization.CultureInfo]::InvariantCulture, ([System.Globalization.DateTimeStyles]::AssumeUniversal -bor [System.Globalization.DateTimeStyles]::AdjustToUniversal), [ref]$d)
+      $age = ($now - $d).TotalDays
+      if (-not $ok -or $age -lt -1) { foreach ($f in $s.fields) { [void]$c.Remove($f) }; if ($c.ContainsKey($s.at)) { [void]$c.Remove($s.at) }; $unknown++; continue }
+      if ($age -ge $CacheMaxAgeDays) {
         foreach ($f in $s.fields) { [void]$c.Remove($f) }
         [void]$c.Remove($s.at)
         $dropped++
       }
     }
   }
-  if ($dropped -gt 0) { Write-Output "差分取得キャッシュ: 取得から29日以上たった API 由来の値を $dropped 件分取り除きました。" }
-  if ($unknown -gt 0) { Write-Warning "差分取得キャッシュ: 取得日時が不明の値が $unknown 件分あります(現在日時で補完していません。次の取得の成功で記録されます)。" }
+  if (-not $Quiet) {
+    if ($dropped -gt 0) { Write-Output "差分取得キャッシュ: 取得から${CacheMaxAgeDays}日以上たった API 由来の値を $dropped 件分取り除きました。" }
+    if ($unknown -gt 0) { Write-Output "差分取得キャッシュ: 取得日時が不明の値を $unknown 件分取り除きました(現在日時で補完していません。比較には登録データを使います)。" }
+    if ($unregistered -gt 0) { Write-Output "差分取得キャッシュ: 登録にない再生リストの値を $unregistered 件分取り除きました。" }
+  }
+  $script:lastCachePurgeCount = $dropped + $unknown + $unregistered
+}
+# 保存してよいか(期限切れ・取得日時不明・登録外の値が1件も残っていないか)。Remove-ExpiredCacheValues の直後は必ず 0 件になる。
+function Test-CacheClean {
+  $copy = @{}; foreach ($k in $cache.Keys) { $h = @{}; foreach ($q in $cache[$k].Keys) { $h[$q] = $cache[$k][$q] }; $copy[$k] = $h }
+  $saved = $script:cache; $script:cache = $copy
+  try { Remove-ExpiredCacheValues -Quiet; $n = $script:lastCachePurgeCount } finally { $script:cache = $saved }
+  return ($n -eq 0)
 }
 Remove-ExpiredCacheValues
+# 保存の直前にも期限を確かめる。残っていれば保存しない(前回の保存のまま。値の期限は次の読み込みで再び確かめる)。
 function Save-Cache {
+  Remove-ExpiredCacheValues -Quiet
+  if (-not (Test-CacheClean)) { Write-Warning "差分取得キャッシュ: 期限の検査に合わない値が残っているため保存しません。"; return }
   ($cache | ConvertTo-Json -Depth 5 -Compress) | Set-Content -Path $CachePath -Encoding UTF8
 }
 
@@ -420,15 +446,20 @@ function Test-ListResponse($resp) {
 # HTTPステータスだけを返す。429 / 5xx / タイムアウト / ネットワーク障害のような
 # 一時的な失敗のみ、間隔を空けて最大3回試す(400/403/404は再試行しない)。
 # Windows PowerShell 5.1 と PowerShell 7 の両方で動くように例外の読み方を分けている。
+# 使用量(QUALITY-24B-9B-2): 再試行を含め、実際に送るたびに1 unit と数える。送る前に上限を確かめ、上限に達していれば送らない
+# (budget=$true。呼び出し側は翌日へ回す)。sent は実際に送った回数。
 function Invoke-YouTube([string]$url) {
   $attempt = 0
   while ($true) {
+    if ($script:units -ge $MaxUnits) { return @{ ok = $false; status = $null; quota = $false; budget = $true; attempts = $attempt; sent = $attempt; category = "unit_limit" } }
     $attempt++
+    $script:units++
+    $report.units = $script:units
     $report.httpAttempts++
     try {
       $got = Invoke-RestMethod -Uri $url -Method Get -TimeoutSec 60
       if ($attempt -gt 1) { $report.recoveredByRetry++ }
-      return @{ ok = $true; resp = $got; attempts = $attempt }
+      return @{ ok = $true; resp = $got; attempts = $attempt; sent = $attempt }
     } catch {
       $status = $null; $body = ""
       $resp = $_.Exception.Response
@@ -450,7 +481,7 @@ function Invoke-YouTube([string]$url) {
         continue
       }
       $category = if ($quota) { "quota_exceeded" } elseif ($null -ne $status) { "api_error" } elseif (Test-TimeoutError $_.Exception) { "timeout" } else { "network_error" }
-      return @{ ok = $false; status = $status; quota = $quota; retryable = $retryable; attempts = $attempt; category = $category }
+      return @{ ok = $false; status = $status; quota = $quota; retryable = $retryable; attempts = $attempt; sent = $attempt; category = $category }
     }
   }
 }
@@ -523,11 +554,10 @@ if (-not $ApplyOnly) {
     $batch = @($ids[$i..([Math]::Min($i + 49, $ids.Count - 1))])
     $url = "https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&maxResults=50&id=$($batch -join ',')&key=$ApiKey"
     $r = Invoke-YouTube $url
-    $units++
-    $report.units = $units
     if (-not $r.ok) {
       foreach ($id in $batch) { [void]$report.overviewNg.Add([string]$id); Add-Issue $id "overview" $r.category $r.status $r.attempts }
-      $report.abortReason = if ($r.quota) { "overview_quota" } else { "overview_failed" }
+      $report.abortReason = if ($r.quota) { "overview_quota" } elseif ($r.budget) { "overview_unit_limit" } else { "overview_failed" }
+      if ($r.budget) { throw "API の使用量の上限($MaxUnits unit)に達したため中断しました(概要フェーズ)。data-playlists.js は変更していません。" }
       if ($r.quota) { throw "APIクォータ上限のため中断しました(概要フェーズ)。data-playlists.js は変更していません。" }
       throw "playlists.list が HTTP $($r.status) で失敗しました。data-playlists.js は変更していません。"
     }
@@ -599,6 +629,7 @@ if (-not $ApplyOnly) {
       [void]$targets.Add([PSCustomObject]@{ PlaylistId = $pid_; ItemCount = $inf.itemCount; Reasons = ($reasons -join ","); Pri = $pri })
     } else {
       $c["itemCount"] = $inf.itemCount
+      $c["countAt"] = $today
     }
   }
   $targets = @($targets | Sort-Object Pri)
@@ -672,9 +703,9 @@ if (-not $ApplyOnly) {
       $url = "https://www.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=$([uri]::EscapeDataString($t.PlaylistId))&key=$ApiKey"
       if ($pageToken) { $url += "&pageToken=$([uri]::EscapeDataString($pageToken))" }
       $r = Invoke-YouTube $url
-      $units++
-      $report.units = $units
-      if ($isPeriodic) { $report.periodic.units++ }
+      if ($isPeriodic) { $report.periodic.units += [int]$r.sent }
+      # 上限で送れなかったときは失敗にせず、翌日へ回す(持ち越し)
+      if ($r.budget) { $ok = $false; $cut = $true; $stopped = $true; break }
       if ($r.ok -and -not (Test-ListResponse $r.resp)) { $r = @{ ok = $false; status = $null; quota = $false; attempts = $r.attempts; category = "invalid_response" } }
       if (-not $r.ok) {
         $ok = $false
@@ -699,6 +730,7 @@ if (-not $ApplyOnly) {
     if (-not $ok) { if (-not $isPeriodic) { $failed++ }; continue }
     $c = $cache[$t.PlaylistId]
     $c["itemCount"] = $t.ItemCount
+    $c["countAt"] = $today
     $c["checkedAt"] = $today
     # 日時を読めない項目があると最大値が確定しないため、その再生リストの更新日は変えない
     if ($badDate) { $report.invalidDateIds++ }

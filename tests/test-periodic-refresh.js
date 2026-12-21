@@ -70,7 +70,7 @@ try {
   const names = [...wf.matchAll(/^      - name: (.*)$/gm)].map((m) => m[1].trim());
   const at = (n) => names.indexOf(n);
   check('WF: 状態の復元→対象選定→取得の順', at('取得状態のキャッシュを復元') >= 0 && at('定期詳細再取得の対象を選定') > at('取得状態のキャッシュを復元') && at('定期詳細再取得の対象を選定') < at('再生リスト情報を更新'));
-  check('WF: 同じ計画ファイルを渡し、全体の上限は2000のまま', /--out "\$\{RUNNER_TEMP\}\/periodic-plan\.json"/.test(wf) && /-PeriodicPlanPath \(Join-Path \$env:RUNNER_TEMP "periodic-plan\.json"\)/.test(wf) && /-MaxUnits 2000 /.test(wf));
+  check('WF: 同じ計画ファイルを渡し、全体の上限は割り当て(最大 786。QUALITY-24B-9B-2B)', /--out "\$\{RUNNER_TEMP\}\/periodic-plan\.json"/.test(wf) && /-PeriodicPlanPath \(Join-Path \$env:RUNNER_TEMP "periodic-plan\.json"\)/.test(wf) && /-MaxUnits \$\{\{ steps\.grant_pl\.outputs\.units \}\} /.test(wf) && /--step playlists --cap 786 /.test(wf));
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }

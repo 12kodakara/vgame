@@ -20,11 +20,11 @@ try {
   const st = S.emptyState();
   const p = st.playlists;
   S.applyResult(st, result(1, { ok: [['a', 5], ['b', 9]] }));
-  check('全件成功', p.a.lastOverviewSuccessAt === T(1) && p.b.lastKnownVideoCount === 9 && p.a.lastOverviewResult === 'success');
+  check('全件成功', p.a.lastOverviewSuccessAt === T(1) && p.b.lastKnownVideoCount === null && p.a.lastOverviewResult === 'success');
   check('概要の成功は詳細の項目を変えない', p.a.lastDetailAttemptAt === null && p.a.lastDetailSuccessAt === null);
   S.applyResult(st, result(2, { ok: [['a', 6]], detail: ['a'], problems: [prob('b', 'overview', 'missing_in_response')] }));
   check('詳細成功', p.a.lastDetailSuccessAt === T(2) && p.a.consecutiveDetailFailures === 0);
-  check('個別の取得不能: 成功日時と本数を保持', p.b.lastOverviewSuccessAt === T(1) && p.b.lastKnownVideoCount === 9 && p.b.lastFailureAt === T(2) && p.b.lastFailureScope === 'item' && p.b.consecutiveOverviewFailures === 1);
+  check('個別の取得不能: 成功日時と本数を保持', p.b.lastOverviewSuccessAt === T(1) && p.b.lastKnownVideoCount === null && p.b.lastFailureAt === T(2) && p.b.lastFailureScope === 'item' && p.b.consecutiveOverviewFailures === 1);
   S.applyResult(st, result(3, { ok: [['a', 6]], problems: [prob('b', 'overview', 'missing_in_response')] }));
   check('連続失敗2回', p.b.consecutiveOverviewFailures === 2 && S.summarize(st, T(3)).overviewFailureStreak.twice === 1);
   const before = JSON.stringify(st);
@@ -32,12 +32,12 @@ try {
   check('古い実行で上書きしない', !S.applyResult(st, result(2, { ok: [['b', 1]] })).applied && JSON.stringify(st) === before);
   check('thumbOnly/planOnly は反映しない', !S.applyResult(st, result(4, { mode: 'planOnly', ok: [['b', 1]] })).applied && JSON.stringify(st) === before);
   S.applyResult(st, result(4, { ok: [['a', 6], ['b', 10]] }));
-  check('失敗後の成功で回数を0に戻す(失敗日時は残す)', p.b.consecutiveOverviewFailures === 0 && p.b.lastKnownVideoCount === 10 && p.b.lastFailureAt === T(3));
+  check('失敗後の成功で回数を0に戻す(失敗日時は残す)', p.b.consecutiveOverviewFailures === 0 && p.b.lastKnownVideoCount === null && p.b.lastFailureAt === T(3));
   // 再試行で復旧した実行は problems に現れず、成功として届く
   S.applyResult(st, result(5, { ok: [['a', 0], ['b', 10]], problems: [prob('a', 'overview', 'zero_count')] }));
-  check('0本: 失敗にせず直前の本数を保持', p.a.lastOverviewResult === 'zero_count' && p.a.lastKnownVideoCount === 6 && p.a.consecutiveOverviewFailures === 0);
+  check('0本: 失敗にしない(本数は保存しない)', p.a.lastOverviewResult === 'zero_count' && p.a.lastKnownVideoCount === null && p.a.consecutiveOverviewFailures === 0);
   S.applyResult(st, result(6, { ok: [['b', 10]], problems: [prob('a', 'overview', 'count_invalid')] }));
-  check('不正値', p.a.consecutiveOverviewFailures === 1 && p.a.lastKnownVideoCount === 6);
+  check('不正値', p.a.consecutiveOverviewFailures === 1 && p.a.lastKnownVideoCount === null);
   S.applyResult(st, result(7, { ok: [['a', 7], ['b', 11]], problems: [prob('a', 'detail', 'carried_over_limit'), prob('b', 'detail', 'quota_exceeded', 403)] }));
   check('持ち越し: 試行日時・失敗回数を変えない', p.a.lastDetailAttemptAt === T(2) && p.a.consecutiveDetailFailures === 0 && p.a.detailPending);
   check('明細のクォータ超過は全体障害', p.b.consecutiveDetailFailures === 1 && p.b.lastFailureScope === 'global' && p.b.lastOverviewSuccessAt === T(7));
@@ -71,6 +71,10 @@ try {
   S.saveState(file, st);
   const back = S.loadState(file);
   check('保存と読み込み・一時ファイルを残さない', back.origin === 'loaded' && JSON.stringify(back.state) === JSON.stringify(st) && !fs.existsSync(file + '.part'));
+  const old = JSON.parse(JSON.stringify(st)); old.playlists.a.lastKnownVideoCount = 6; old.playlists.b.lastKnownVideoCount = 11;
+  fs.writeFileSync(file, JSON.stringify(old));
+  const oldBack = S.loadState(file);
+  check('古い形式の本数(lastKnownVideoCount)は読み込み時に消し、項目は作り直さない(QUALITY-24B-9B-2)', oldBack.reset === 0 && oldBack.state.playlists.a.lastKnownVideoCount === null && oldBack.state.playlists.b.lastKnownVideoCount === null && oldBack.state.playlists.a.firstTrackedAt === st.playlists.a.firstTrackedAt);
   fs.writeFileSync(file, '{ broken');
   check('破損は退避して初期化', S.loadState(file).origin === 'recovered' && fs.existsSync(file + '.corrupt') && !fs.existsSync(file));
   const bad = JSON.parse(JSON.stringify(st)); bad.playlists.a.consecutiveOverviewFailures = -1; bad.playlists.b.lastOverviewSuccessAt = 'yesterday';

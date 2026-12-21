@@ -137,8 +137,8 @@ const core = (n, icon) => 'const GENRES = [];\nconst STREAMERS = [\n' + Array.fr
   check('6b. data-icons.js は、読めて、登録のある VTuber の正しい形の記録だけ', Object.keys(rec.items).every((n) => names.includes(n) && R.isUsable(rec.items[n], FA.parseUtc(rec.items[n].fetchedAt))));
   check('6c. 1回の使用量は上限14 unit に収まる(再試行を除く)', Math.ceil(names.length / 50) <= 14);
   const wf = read('.github/workflows/refresh-playlist-meta.yml'), step = /- name: VTuberのアイコンを取り直す\n([\s\S]*?)\n\n/.exec(wf)[1];
-  check('6d. 失敗しても更新を止めず、キーはこのステップだけに渡す', /continue-on-error: true/.test(step) && /YOUTUBE_API_KEY: \$\{\{ secrets/.test(step) && /steps\.refresh\.outcome == 'success'/.test(step) && /--max-units 14 --period-days 14/.test(step));
-  check('6e. アイコンだけが変わった日も commit と Pages の更新を行う', (wf.match(/steps\.icons\.outputs\.changed == 'true'/g) || []).length === 2 && /git add [^\n]*data-icons\.js/.test(wf));
+  check('6d. 失敗しても更新を止めず、キーはこのステップだけに渡す。再生リストの取得が失敗・中止の日も動く(期限切れの削除。QUALITY-24B-9B-2B)', /continue-on-error: true/.test(step) && /YOUTUBE_API_KEY: \$\{\{ secrets/.test(step) && /if: \$\{\{ !cancelled\(\) && steps\.secret\.outputs\.has_key == 'true' \}\}/.test(step) && /--step icons --cap 14\b/.test(step) && /--max-units "\$\{units\}" --period-days 14/.test(step));
+  check('6e. アイコンだけが変わった日も commit と Pages の更新を行う(Pages は commit の成功で要求)', (wf.match(/steps\.icons\.outputs\.changed == 'true'/g) || []).length === 1 && /git add [^\n]*data-icons\.js/.test(wf) && /if: \$\{\{ !cancelled\(\) && steps\.commit\.outcome == 'success' \}\}/.test(wf));
   check('6f. workflow 名・API の表記は従来どおり。Artifact・アイコンのキャッシュを作らない', /^name: playlist metadata refresh$/m.test(wf) && wf.includes('API $($s.apiUnits)unit') && !/upload-artifact/.test(wf) && !/path: .*icon/.test(wf));
   const src = read('refresh-channel-icons.js');
   check('6g. 使用量の表記は1行だけ(DISCOVER の合計に1回だけ入る)。ログに名前・ID・URL を出さない', (src.match(/API \$\{s\.units\} unit/g) || []).length === 1 && src.split('\n').filter((l) => /console\.(log|error)/.test(l)).every((l) => !/\.url|channelId|names\[|\bn\}/.test(l)));

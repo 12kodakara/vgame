@@ -54,7 +54,8 @@ function loadState(path, { quarantine = true } = {}) {
   const state = { ...emptyState(), historyStartedAt: raw.historyStartedAt || null, lastRun: raw.lastRun || null };
   let reset = 0;
   for (const [id, e] of Object.entries(raw.playlists)) {
-    if (validEntry(e)) state.playlists[id] = e;
+    // 本数(API 由来の値)は状態ファイルに保存しない(QUALITY-24B-9B-2)。古い形式の値は読み込み時に消す。
+    if (validEntry(e)) { e.lastKnownVideoCount = null; state.playlists[id] = e; }
     else reset++; // 不正な項目は捨て、登録中なら未取得として作り直す
   }
   return { state, origin: 'loaded', reset };
@@ -105,7 +106,7 @@ function applyResult(state, result) {
     e.lastOverviewAttemptAt = e.lastOverviewSuccessAt = at;
     e.lastOverviewResult = count === 0 ? 'zero_count' : 'success';
     e.consecutiveOverviewFailures = 0;
-    if (count > 0) e.lastKnownVideoCount = count; // 0本は保留し、直前の正常な本数を残す
+    // 本数は保存しない(API 由来の値の保存期限を状態ファイルで管理しないため。QUALITY-24B-9B-2)
   }
   for (const id of result.detailOk) {
     const e = entry(id);

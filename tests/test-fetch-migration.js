@@ -113,6 +113,11 @@ const ago = (d) => iso(NOW - d * DAY);
       r = await R.run(opts());
       check('2l-' + m + '. API が失敗(' + m + ')しても、データ・記録を変更しない(取得成功日を進めない)。再試行は設定回数まで', fs.readFileSync(dp, 'utf8') === sample && Object.keys(R.readRecord(fs.readFileSync(rp, 'utf8')).items).length === 0 && r.summary.failedBatches === 1 && r.wrote === false && (m === 'error' ? calls.length === 2 : calls.length === 1));
     }
+    // 使用量(QUALITY-24B-9B-2): 再試行も unit に数え、上限に達したら送らずに翌日へ回す
+    resetFiles(); mode = 'error'; calls.length = 0; r = await R.run(opts({ retries: 1 }));
+    check('2l2. 再試行も unit に数える(送った回数 = unit)', calls.length === 2 && r.summary.units === 2 && r.summary.failedBatches === 1);
+    resetFiles(); mode = 'error'; calls.length = 0; r = await R.run(opts({ retries: 2, maxUnits: 1 }));
+    check('2l3. 上限(1)に達したら再試行を送らず持ち越し(データ・記録は変えない)', calls.length === 1 && r.summary.units === 1 && r.summary.carriedOver === 3 && r.summary.failedBatches === 0 && fs.readFileSync(dp, 'utf8') === sample && Object.keys(R.readRecord(fs.readFileSync(rp, 'utf8')).items).length === 0);
     resetFiles(); mode = 'quota'; r = await R.run(opts());
     check('2m. クォータ上限: 途中で止まり(quota=true)、データ・記録は変えない', r.summary.quota === true && fs.readFileSync(dp, 'utf8') === sample && r.wrote === false);
     // --dry-run は API を呼ばない
@@ -182,9 +187,9 @@ const ago = (d) => iso(NOW - d * DAY);
 
   // ---- 4. 公開失敗時の取得日時・期限管理の失敗時の挙動(ワークフローの配線) ----
   const wf = read('.github/workflows/refresh-playlist-meta.yml').replace(/\r\n/g, '\n');
-  check('4a. 期限切れの検査(--check)は継続扱いにせず、失敗したら派生データの再生成・commit・取得状態の保存を行わない', /id: expiry_check\n\s+run: node purge-expired-api-data\.js[^\n]*--check/.test(wf) && !/id: expiry_check\n\s+continue-on-error/.test(wf) && /steps\.expiry_check\.outcome != 'failure' && \(steps\.diff\.outputs\.changed == 'true'/.test(wf) && /steps\.commit\.outcome != 'failure' && steps\.expiry_check\.outcome != 'failure'/.test(wf));
+  check('4a. 期限切れの検査(--check)は継続扱いにせず、失敗したら派生データの再生成・commit・取得状態の保存を行わない', /id: expiry_check\n\s+run: node purge-expired-api-data\.js[^\n]*--check/.test(wf) && !/id: expiry_check\n\s+continue-on-error/.test(wf) && /steps\.expiry_check\.outcome == 'success' && steps\.diff\.outcome == 'success' && \(steps\.diff\.outputs\.changed == 'true'/.test(wf) && /steps\.commit\.outcome != 'failure' && steps\.expiry_check\.outcome != 'failure'/.test(wf));
   check('4b. 検査は記録・削除のあと、再生成と commit の前にある', wf.indexOf('期限切れの API 由来データが残っていないことを確認') > wf.indexOf('取得日時の記録を更新し、29日以上') && wf.indexOf('期限切れの API 由来データが残っていないことを確認') < wf.indexOf('派生データ(トップ・詳細・ランキング・新着)を再生成'));
-  check('4c. 単発実況の取り直しと記録・削除に data-standalone.js / data-fetched-s.js を含め、commit にも含める。API キーは取り直しのステップ(再生リスト・単発実況・アイコン)だけ', /refresh-standalone-meta\.js --data data-standalone\.js --record data-fetched-s\.js --max-units 100/.test(wf) && /--standalone data-standalone\.js --standalone-record data-fetched-s\.js --apply/.test(wf) && /git add [^\n]*data-standalone\.js data-fetched-s\.js/.test(wf) && (wf.match(/YOUTUBE_API_KEY: \$\{\{ secrets/g) || []).length === 4);
+  check('4c. 単発実況の取り直しと記録・削除に data-standalone.js / data-fetched-s.js を含め、commit にも含める。API キーは取り直しのステップ(再生リスト・単発実況・アイコン)だけ', /refresh-standalone-meta\.js --data data-standalone\.js --record data-fetched-s\.js --max-units "\$\{units\}" --period-days 21/.test(wf) && /--step standalone --cap 100\b/.test(wf) && /--standalone data-standalone\.js --standalone-record data-fetched-s\.js --apply/.test(wf) && /git add [^\n]*data-standalone\.js data-fetched-s\.js/.test(wf) && (wf.match(/YOUTUBE_API_KEY: \$\{\{ secrets/g) || []).length === 4);
   check('4d. 移行期の取得量は手動実行の入力(periodic_headroom)で上げられ、数値以外は1.1に戻す(式の埋め込みをしない)', /periodic_headroom:/.test(wf) && /HEADROOM_INPUT: \$\{\{ inputs\.periodic_headroom \}\}/.test(wf) && /\^\[0-9\]\+\(\\\.\[0-9\]\+\)\?\$/.test(wf) && /--headroom "\$\{headroom\}"/.test(wf));
   // 検査モード(CLI): 期限切れが残っていれば終了コード3
   const t2 = fs.mkdtempSync(path.join(os.tmpdir(), 'fm2-'));
