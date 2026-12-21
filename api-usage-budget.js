@@ -20,6 +20,11 @@
 //
 // 期間は「直前24時間」: どの24時間でも 900 以下なら、YouTube API の割り当てがリセットされる太平洋時間の0時(日本時間 16時・夏は 17時)、
 // UTC、日本時間のどの区切りの「1日」でも 900 以下になる。終わった時刻(updated_at)が24時間より前の attempt は数えない。
+//
+// 漏れのない集計(QUALITY-24B-9B-2D): GitHub では、実行(run)の再実行は最初の実行から30日以内に限られる。そこで「作成から35日以内」の
+// 実行を、ページをたどって全部取得する(作成日時だけで絞り、再実行の日時は attempt ごとに確かめる)。古い実行の再実行も、この範囲に入る。
+// 実行の updated_at が24時間より前なら、その全 attempt は24時間より前に終わっている(attempt の終了は実行の updated_at 以前)。
+// 全件を取得できたと確かめられない(ページの上限・件数の不一致・応答の形の違い)ときは、API を使わない。実行・attempt は ID で重複を除く。
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -28,7 +33,9 @@ const cp = require('child_process');
 const LIMIT = 900;
 const WINDOW_MS = 24 * 3600 * 1000;
 const STEPS = ['playlists', 'icons', 'standalone'];
-const MAX_RUNS = 50;  // 1ページ。全部が期間内なら想定外として止める
+const LOOKBACK_MS = 35 * 24 * 3600 * 1000;   // 再実行できる30日+余裕
+const PER_PAGE = 100;
+const MAX_PAGES = 10;                          // 1,000件を超えるのは想定外として止める
 const GRANT_RE = /\[api-budget\] grant step=([a-z]+) units=(\d+)/g;
 const USED_RE = /\[api-usage\] step=([a-z]+) used=(\d+)/g;
 const LEGACY_RE = /API\s*(\d+)\s*unit/;
@@ -80,17 +87,23 @@ async function collectUsage(opts) {
   const fail = (reason) => ({ ok: false, used: limit, attempts: out.attempts, unknown: out.unknown, reason });
   if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo) || !token || !workflow || !/^[\w.-]+\.ya?ml$/.test(workflow)) return fail('missing_input');
   const since = nowMs - WINDOW_MS;
-  let runs;
+  const createdFrom = new Date(nowMs - LOOKBACK_MS).toISOString().replace(/\.\d+Z$/, 'Z');
+  const byId = new Map();
+  let total = null, complete = false;
   try {
-    const res = await fetchImpl(`${apiBase}/repos/${repo}/actions/workflows/${workflow}/runs?per_page=${MAX_RUNS}`, { headers: ghHeaders(token) });
-    if (!res.ok) return fail('list_failed');
-    const j = await res.json();
-    if (!j || !Array.isArray(j.workflow_runs)) return fail('list_invalid');
-    runs = j.workflow_runs;
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const res = await fetchImpl(`${apiBase}/repos/${repo}/actions/workflows/${workflow}/runs?per_page=${PER_PAGE}&page=${page}&created=${encodeURIComponent('>=' + createdFrom)}`, { headers: ghHeaders(token) });
+      if (!res.ok) return fail('list_failed');
+      const j = await res.json();
+      if (!j || !Array.isArray(j.workflow_runs) || !Number.isInteger(j.total_count)) return fail('list_invalid');
+      total = j.total_count;
+      for (const r of j.workflow_runs) { if (!r || !Number.isInteger(Number(r.id))) return fail('run_invalid'); byId.set(String(r.id), r); }   // ページの境目で重なっても1回
+      if (byId.size >= total || j.workflow_runs.length < PER_PAGE) { complete = true; break; }
+    }
   } catch { return fail('list_failed'); }
-  // 一覧は作成の新しい順。全件が期間内(さらに古い実行が期間内にあり得る)なら確かめられない
-  const recent = runs.filter((r) => { const u = Date.parse(r.updated_at); return !Number.isFinite(u) || u > since || r.status !== 'completed'; });
-  if (runs.length >= MAX_RUNS && recent.length >= MAX_RUNS) return fail('too_many_runs');
+  if (!complete) return fail('too_many_runs');
+  if (byId.size < total) return fail('list_incomplete');   // 取得中に一覧が変わった・欠けた
+  const recent = [...byId.values()].filter((r) => { const u = Date.parse(r.updated_at); return !Number.isFinite(u) || u > since || r.status !== 'completed'; });
   for (const r of recent) {
     const runId = Number(r.id), last = Number(r.run_attempt);
     if (!Number.isInteger(runId) || !Number.isInteger(last) || last < 1) return fail('run_invalid');

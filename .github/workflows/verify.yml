@@ -62,7 +62,8 @@ jobs:
           total=0; failed=()
           for f in tests/test-*.js; do
             total=$((total + 1)); name=$(basename "$f")
-            out=$(node "$f" 2>&1); code=$?
+            # bash の -e で、失敗したテストのところでループが止まらないようにする(全部の結果を出し、最後に1件でも失敗なら失敗にする。QUALITY-24B-9B-2D)
+            code=0; out=$(node "$f" 2>&1) || code=$?
             printf '%s\n' "$out" > "$RUNNER_TEMP/verify-logs/$name.log"
             n=$(printf '%s\n' "$out" | grep -oE 'FAIL[: ]+[0-9]+' | tail -1 | grep -oE '[0-9]+$' || true)
             if [ "$code" -ne 0 ] || [ "${n:-0}" -gt 0 ]; then

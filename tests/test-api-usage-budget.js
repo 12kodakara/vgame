@@ -17,14 +17,22 @@ const iso = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, 'Z');
 const TOKEN = 'ghs_FAKE_TOKEN_DO_NOT_LEAK_0123456789';
 const marked = (grants, used) => Object.entries(grants).map(([s, u]) => `2026-12-29T22:00:00.0Z [api-budget] grant step=${s} units=${u}`).concat(Object.entries(used).map(([s, u]) => `2026-12-29T22:03:00.0Z [api-usage] step=${s} used=${u}`)).join('\n');
 
-// 偽の GitHub API。runs: [{ id, attempts: [{ status, end(ms), log(text|null) }] }]
-function fakeGh(runs, { listStatus = 200, attemptStatus = {} } = {}) {
-  const st = { calls: [], auth: [] };
+// 偽の GitHub API。runs: [{ id, created(ms, 省略時は最初の attempt の終了の10分前), attempts: [{ status, end(ms), log(text|null) }] }]
+// 一覧は作成の新しい順・created>= で絞り・per_page/page でページ分け(GitHub と同じ形)。
+function fakeGh(runs, { listStatus = 200, attemptStatus = {}, pageStatus = {}, totalExtra = 0, dupFirstOnPage2 = false } = {}) {
+  const st = { calls: [], auth: [], urls: [] };
+  const created = (r) => (r.created !== undefined ? r.created : r.attempts[0].end - 600000);
   st.fetch = async (url, init = {}) => {
-    const u = new URL(url); st.calls.push(u.pathname); st.auth.push((init.headers || {}).authorization);
+    const u = new URL(url); st.calls.push(u.pathname); st.urls.push(url); st.auth.push((init.headers || {}).authorization);
     if (/\/actions\/workflows\/[^/]+\/runs$/.test(u.pathname)) {
-      if (listStatus !== 200) return { ok: false, status: listStatus, json: async () => ({}) };
-      return { ok: true, status: 200, json: async () => ({ workflow_runs: runs.map((r) => ({ id: r.id, run_attempt: r.attempts.length, status: r.attempts[r.attempts.length - 1].status, updated_at: iso(r.attempts[r.attempts.length - 1].end) })) }) };
+      const page = Number(u.searchParams.get('page') || 1), per = Number(u.searchParams.get('per_page') || 30);
+      if (listStatus !== 200 || (pageStatus[page] && pageStatus[page] !== 200)) return { ok: false, status: pageStatus[page] || listStatus, json: async () => ({}) };
+      const m = /^>=(.+)$/.exec(u.searchParams.get('created') || '');
+      const from = m ? Date.parse(m[1]) : -Infinity;
+      const all = runs.filter((r) => created(r) >= from).sort((a, b) => created(b) - created(a));
+      let items = all.slice((page - 1) * per, page * per);
+      if (dupFirstOnPage2 && page === 2) items = [all[per - 1]].concat(items);   // 前のページの最後と重なる
+      return { ok: true, status: 200, json: async () => ({ total_count: all.length + totalExtra, workflow_runs: items.map((r) => ({ id: r.id, run_attempt: r.attempts.length, status: r.attempts[r.attempts.length - 1].status, created_at: iso(created(r)), updated_at: iso(r.attempts[r.attempts.length - 1].end) })) }) };
     }
     const m = /\/actions\/runs\/(\d+)\/attempts\/(\d+)$/.exec(u.pathname);
     if (m) {
@@ -81,9 +89,29 @@ const usage = (gh, more = {}) => B.collectUsage({ fetchImpl: gh.fetch, readLog: 
     check('2f. attempt の情報を取得できなければ上限いっぱいと数える', u6.used === 900);
     const u7 = await usage(fakeGh([], { listStatus: 403 }));
     check('2g. 一覧を取得できなければ「確かめられない」(ok=false)', u7.ok === false && u7.reason === 'list_failed');
-    const many = []; for (let i = 0; i < 50; i++) many.push({ id: 1000 + i, attempts: [{ status: 'completed', end: NOW - H, log: marked({}, { playlists: 1 }) }] });
-    const u8 = await usage(fakeGh(many));
-    check('2h. 一覧の全件(50)が期間内なら、さらに古い実行を確かめられないため止める', u8.ok === false && u8.reason === 'too_many_runs');
+    // 50件を超える一覧・ページ分け: 120件(2ページ)をすべて見て、24時間以内の実行だけを数える
+    const many = []; for (let i = 0; i < 119; i++) many.push({ id: 1000 + i, created: NOW - 30 * H - i * H, attempts: [{ status: 'completed', end: NOW - 30 * H - i * H + 600000, log: marked({}, { playlists: 50 }) }] });
+    many.push({ id: 2000, created: NOW - 2 * H, attempts: [{ status: 'completed', end: NOW - H, log: marked({}, { playlists: 7 }) }] });
+    const g8 = fakeGh(many); const u8 = await usage(g8);
+    check('2h. 50件を超える一覧(120件・2ページ)もすべて取得し、24時間以内の実行だけを数える', u8.ok && u8.used === 7 && g8.urls.filter((x) => /\/runs\?/.test(x)).length === 2, JSON.stringify(u8));
+    check('2h2. 一覧は「作成から35日以内」で絞って取得する(再実行は最初の実行から30日以内に限られるため)', g8.urls.filter((x) => /\/runs\?/.test(x)).every((x) => decodeURIComponent(new URL(x).searchParams.get('created')) === '>=' + iso(NOW - 35 * 24 * H)));
+    // 古い実行の再実行: 20日前に作られた実行の attempt 2 が1時間前に終わった → 数える(attempt 1 は20日前に終了 → 数えない)
+    const old = { id: 3000, created: NOW - 20 * 24 * H, attempts: [{ status: 'completed', end: NOW - 20 * 24 * H + 600000, log: marked({}, { playlists: 500 }) }, { status: 'completed', end: NOW - H, log: marked({ playlists: 786 }, { playlists: 123 }) }] };
+    const fillers = []; for (let i = 0; i < 150; i++) fillers.push({ id: 4000 + i, created: NOW - 26 * H - i * 2 * H, attempts: [{ status: 'completed', end: NOW - 25 * H - i * 2 * H, log: marked({}, { playlists: 9 }) }] });
+    const u9b = await usage(fakeGh([old, ...fillers]));
+    check('2l. 古い実行(20日前に作成・その後に150件の実行)の再実行も漏れなく数える。最初の attempt は24時間より前なので数えない', u9b.ok && u9b.used === 123 && u9b.attempts === 1, JSON.stringify(u9b));
+    const tooOld = { id: 3100, created: NOW - 40 * 24 * H, attempts: [{ status: 'completed', end: NOW - H, log: marked({}, { playlists: 300 }) }] };
+    check('2m. 作成から35日を超える実行は一覧に入らない(GitHub では再実行できない)', (await usage(fakeGh([tooOld]))).used === 0);
+    const dupRuns = []; for (let i = 0; i < 101; i++) dupRuns.push({ id: 5000 + i, created: NOW - 2 * H - i * 60000, attempts: [{ status: 'completed', end: NOW - H, log: marked({}, { playlists: 1 }) }] });
+    const u10 = await usage(fakeGh(dupRuns, { dupFirstOnPage2: true }));
+    check('2n. ページの境目で同じ実行が重なって返っても1回だけ数える', u10.ok && u10.used === 101 && u10.attempts === 101, JSON.stringify(u10));
+    const u11 = await usage(fakeGh([{ id: 6000, attempts: [{ status: 'completed', end: NOW - H, log: marked({}, { playlists: 5 }) }] }], { totalExtra: 1 }));
+    check('2o. 件数(total_count)より少なくしか取得できなければ、確かめられないとして止める', u11.ok === false && u11.reason === 'list_incomplete');
+    const huge = []; for (let i = 0; i < 1001; i++) huge.push({ id: 10000 + i, created: NOW - 30 * H - i * 60000, attempts: [{ status: 'completed', end: NOW - 29 * H, log: '' }] });
+    const u12 = await usage(fakeGh(huge));
+    check('2p. 1,000件を超える(ページの上限)なら止める', u12.ok === false && u12.reason === 'too_many_runs');
+    const u13 = await usage(fakeGh(dupRuns, { pageStatus: { 2: 502 } }));
+    check('2q. 2ページ目の取得に失敗したら止める', u13.ok === false && u13.reason === 'list_failed');
     const g9 = fakeGh([{ id: 860, attempts: [{ status: 'queued', end: NOW, log: null }] }]);
     check('2i. まだ始まっていない(待機中)の実行は0', (await usage(g9)).used === 0);
     check('2j. トークンは認証ヘッダーにだけ使う', g.auth.every((a) => a === 'Bearer ' + TOKEN) && !g.calls.some((c) => c.includes(TOKEN)));

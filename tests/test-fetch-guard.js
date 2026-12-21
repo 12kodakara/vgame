@@ -224,8 +224,17 @@ const withNow = (ctx, ms, expr) => { ctx.__t = ms; return JSON.parse(JSON.string
   vm.runInContext('registerDetailShard("games", 0, DETAIL_DATA_VERSION, { G: { playlists: [{ id: "x", videoCount: 3, updatedDate: "2026-12-01", thumbnailUrl: "u", title: "t" }], related: [] } }, ' + JSON.stringify(marker) + ');', ctx);
   const sh = JSON.parse(JSON.stringify(vm.runInContext('_detailShardEntries["games:0"]', ctx)));
   check('3g. 詳細データ(shard)も、生成時に入れた期限を過ぎていれば API 由来の項目を外して登録する(関連ゲームなどの他の項目は残る)', sh.G.playlists[0].title === 't' && !('videoCount' in sh.G.playlists[0]) && !('thumbnailUrl' in sh.G.playlists[0]) && Array.isArray(sh.G.related));
-  const until = JSON.parse(JSON.stringify(vm.runInContext('computeApiValidUntil(Date.now())', loadCommon([guardJs, fetchedJs({ a: { o: ago(1), d: ago(20) } })]))));
-  check('3h. computeApiValidUntil: 記録があるときだけ期限(o,d)を返し、無ければ null(従来どおりの出力)', until && until.o && until.d && vm.runInContext('computeApiValidUntil(Date.now())', loadCommon([guardJs, fetchedJs({})])) === null && vm.runInContext('computeApiValidUntil(Date.now())', ctx) === null);
+  // 基準時刻はテストの固定値(NOW)に統一する。実際の現在時刻(Date.now)は使わない(QUALITY-24B-9B-2D。以前は 12-21 05:00 UTC 以降に失敗した)
+  const validAt = (stamps, now) => JSON.parse(JSON.stringify(vm.runInContext('computeApiValidUntil(' + now + ')', loadCommon([guardJs, fetchedJs(stamps)]))));
+  const until = validAt({ a: { o: ago(1), d: ago(20) } }, NOW);
+  check('3h. computeApiValidUntil: 記録があるときだけ期限(o,d=取得から28日)を返し、無ければ null(従来どおりの出力)', until && until.o === iso(NOW + 27 * DAY) && until.d === iso(NOW + 8 * DAY) && vm.runInContext('computeApiValidUntil(' + NOW + ')', loadCommon([guardJs, fetchedJs({})])) === null && vm.runInContext('computeApiValidUntil(' + NOW + ')', ctx) === null, JSON.stringify(until));
+  // 期限の直前・到達・超過(d の期限 = 取得から28日)。o はまだ期限内なので残る
+  const dEnd = NOW + 8 * DAY;
+  const before = validAt({ a: { o: ago(1), d: ago(20) } }, dEnd - 1000), at = validAt({ a: { o: ago(1), d: ago(20) } }, dEnd), after = validAt({ a: { o: ago(1), d: ago(20) } }, dEnd + DAY);
+  check('3h2. 期限の直前は残し、到達・超過では外す(緩めていない)', before.d === iso(dEnd) && at.d === null && after.d === null && at.o === iso(NOW + 27 * DAY) && validAt({ a: { o: ago(1), d: ago(20) } }, NOW + 27 * DAY) === null, JSON.stringify([before, at, after]));
+  // 基準日時を変えても同じ判定になる(実行日・タイムゾーンに依存しない)
+  const shifted = [400 * DAY, -1000 * DAY, 12345678].every((off) => { const u = validAt({ a: { o: iso(NOW + off - DAY), d: iso(NOW + off - 20 * DAY) } }, NOW + off); return u && u.o === iso(NOW + off + 27 * DAY) && u.d === iso(NOW + off + 8 * DAY); });
+  check('3h3. 基準日時をずらしても(400日後・1000日前・半端な時刻)同じ期限になる', shifted);
 }
 
 // ---- 4. 生成データへの期限の埋め込み(実データの記録は空=従来どおり。モックの記録を一時フォルダの複製で確認) ----
