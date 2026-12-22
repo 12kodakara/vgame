@@ -22,20 +22,20 @@ const sas = (q) => matches(q).filter((p) => p.sourceType === 'standalone');
 
 console.log('1. 総件数(打ち切りなし)');
 const apexPl = pls('Apex'), apexSa = sas('Apex');
-check('1a. 「Apex」の再生リストは20件・50件を超える全件(116)、単発も全件(12)が結果に含まれる', apexPl.length === 116 && apexSa.length === 12, apexPl.length + '/' + apexSa.length);
+check('1a. 「Apex」の再生リストは20件・50件を超える全件(115)、単発も全件(12)が結果に含まれる', apexPl.length === 115 && apexSa.length === 12, apexPl.length + '/' + apexSa.length);
 check('1b. 「Minecraft」の再生リスト368・単発36(従来の上限50を超える)', pls('Minecraft').length === 368 && sas('Minecraft').length === 36);
 check('1c. search.js に件数の打ち切り(slice(0, limit)・pagesize-select)が残っていない', !/const limit = pageSize\(\)/.test(read('search.js')) && !/pagesize-select/.test(read('search.html')) && !/pagesize-select/.test(read('search.js')));
 
-console.log('2. ページ分割(欠落・重複なし。0・1・10・11・100・101・116件)');
+console.log('2. ページ分割(欠落・重複なし。0・1・10・11・100・101・115件)');
 let splitOk = true;
-[0, 1, 10, 11, 100, 101, 116].forEach((n) => [10, 20, 50, 100].forEach((size) => {
+[0, 1, 10, 11, 100, 101, 115].forEach((n) => [10, 20, 50, 100].forEach((size) => {
   const items = Array.from({ length: n }, (_, i) => i);
   const seen = []; let page = 1, pages = 0;
   for (;;) { const r = run('pageRange(__n, __p, __s)', { __n: n, __p: page, __s: size }); seen.push(...items.slice(r.start, r.end)); pages++; if (page >= r.totalPages) break; page++; }
   const last = run('pageRange(__n, 9999, __s)', { __n: n, __s: size });
   if (!(seen.length === n && new Set(seen).size === n && last.page === last.totalPages && (n === 0 || last.end - last.start === (n % size || size)))) { splitOk = false; check('2. n=' + n + ' size=' + size, false, JSON.stringify({ seen: seen.length, last })); }
 }));
-check('2a. 0・1・10・11・100・101・116件×10/20/50/100件の全組み合わせで、全ページを通して欠落・重複がなく、範囲外ページは最終ページに収まり、最終ページの件数が正しい', splitOk);
+check('2a. 0・1・10・11・100・101・115件×10/20/50/100件の全組み合わせで、全ページを通して欠落・重複がなく、範囲外ページは最終ページに収まり、最終ページの件数が正しい', splitOk);
 check('2b. 検索結果のページ送りは種類ごとに独立した createResultPager(ゲーム・VTuber・再生リスト・単発)で、10/20/50/100件・初期10件',
   (read('search.js').match(/createResultPager\(\{/g) || []).length === 4 && /PAGE_SIZES = \[10, 20, 50, 100\]/.test(read('search.js')) && /initPagination\(/.test(read('search.js')));
 
@@ -45,7 +45,7 @@ const ids = (l) => l.map((p) => p.id + '|' + p.title);
 check('3a. 関連度順は渡された順のまま', JSON.stringify(ids(sorted(apexPl, 'relevance'))) === JSON.stringify(ids(apexPl)) && JSON.stringify(ids(sorted(apexPl, 'unknown-mode'))) === JSON.stringify(ids(apexPl)));
 const ud = sorted(apexPl, 'updated-desc'), ua = sorted(apexPl, 'updated-asc');
 const dt = (p) => new Date(String(p.updatedDate).replace(/\//g, '-')).getTime();
-check('3b. 更新日が新しい順(全116件が日付降順、件数・内容は同じ)', ud.length === 116 && ud.every((p, i) => i === 0 || dt(ud[i - 1]) >= dt(p)) && new Set(ids(ud)).size === 116, ud.slice(0, 3).map(upd));
+check('3b. 更新日が新しい順(全115件が日付降順、件数・内容は同じ)', ud.length === 115 && ud.every((p, i) => i === 0 || dt(ud[i - 1]) >= dt(p)) && new Set(ids(ud)).size === 115, ud.slice(0, 3).map(upd));
 check('3c. 更新日が古い順(全件が日付昇順)', ua.every((p, i) => i === 0 || dt(ua[i - 1]) <= dt(p)));
 const vd = sorted(apexPl, 'videos-desc');
 check('3d. 動画数が多い順(全件が降順)', vd.every((p, i) => i === 0 || vd[i - 1].videoCount >= p.videoCount) && vd[0].videoCount === Math.max(...apexPl.map((p) => p.videoCount)));

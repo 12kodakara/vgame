@@ -222,11 +222,11 @@ const ago = (d) => iso(NOW - d * DAY);
   const day0 = Date.parse('2026-12-14T00:00:00Z');
   const none = {};
   const s0 = count(day0, none, '2026-12-14');
-  check('5a. 移行開始前(全件不明・猶予中): 非表示 0 件(全 ' + PL.length + ' 件が表示のまま。取得日時を補完しない)', s0.hiddenO === 0 && s0.hiddenD === 0 && PL.length === 6803);
+  check('5a. 移行開始前(全件不明・猶予中): 非表示 0 件(全 ' + PL.length + ' 件が表示のまま。取得日時を補完しない)', s0.hiddenO === 0 && s0.hiddenD === 0 && PL.length === 6799);
   // 移行の途中(11日目): 半分が取得済み(10日前〜今日)、残りは不明のまま
   const half = {}; PL.forEach((p, i) => { if (i % 2 === 0) half[p.id] = { o: iso(day0 + 11 * DAY).slice(0, 10), d: iso(day0 + 10 * DAY).slice(0, 10) }; });
   const mid = count(day0 + 11 * DAY, half, '2026-12-14');
-  check('5b. 移行途中(11日目・半数取得済み): 非表示 0 件。猶予中の不明が約半数', mid.hiddenO === 0 && mid.hiddenD === 0 && PL.filter((p) => !half[p.id]).length === 3401);
+  check('5b. 移行途中(11日目・半数取得済み): 非表示 0 件。猶予中の不明が約半数', mid.hiddenO === 0 && mid.hiddenD === 0 && PL.filter((p) => !half[p.id]).length === 3399);
   // 完了後(猶予を過ぎても全件記録済み): 非表示 0
   const full = {}; PL.forEach((p) => { full[p.id] = { o: iso(day0 + 20 * DAY).slice(0, 10), d: iso(day0 + 19 * DAY).slice(0, 10) }; });
   const done = count(day0 + 22 * DAY, full, '2026-12-14');

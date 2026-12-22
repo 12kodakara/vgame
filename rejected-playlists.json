@@ -250,6 +250,46 @@
       "formerId": "gap730",
       "rejectedAt": "2026-11-22",
       "source": "DISCOVER-132/133/134"
+    },
+    {
+      "playlistId": "PLvUFsKzL141J-ttyYPcBmG6XGCVUQVG_9",
+      "scope": "playlist",
+      "reason": "運営者の目視(2026-12-20): 映画などの同時視聴のみでゲーム実況なし",
+      "streamer": "モイラ",
+      "game": "大神",
+      "formerId": "niji-280",
+      "rejectedAt": "2026-12-20",
+      "source": "DISCOVER-189I-10Q"
+    },
+    {
+      "playlistId": "PLasb3nb1M7tEg1zYWJAuM-oV2Wsoqtqyx",
+      "scope": "playlist",
+      "reason": "運営者の目視(2026-12-20): セリフ読みでゲーム実況なし",
+      "streamer": "ミン スゥーハ",
+      "game": "Apex Legends",
+      "formerId": "niji-054",
+      "rejectedAt": "2026-12-20",
+      "source": "DISCOVER-189I-10Q"
+    },
+    {
+      "playlistId": "PLasb3nb1M7tFNNLGfsjTi5F7r1ynwIlld",
+      "scope": "playlist",
+      "reason": "運営者の目視(2026-12-20): 歌でゲーム実況なし",
+      "streamer": "ミン スゥーハ",
+      "game": "あつまれ どうぶつの森",
+      "formerId": "niji-056",
+      "rejectedAt": "2026-12-20",
+      "source": "DISCOVER-189I-10Q"
+    },
+    {
+      "playlistId": "PLasb3nb1M7tE3-sxKVyDoDCpWcDRZ8VVh",
+      "scope": "playlist",
+      "reason": "運営者の目視(2026-12-20): ゲーム以外の内容でゲーム実況なし",
+      "streamer": "ミン スゥーハ",
+      "game": "League of Legends",
+      "formerId": "niji-053",
+      "rejectedAt": "2026-12-20",
+      "source": "DISCOVER-189I-10Q"
     }
   ]
 }

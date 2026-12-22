@@ -12,7 +12,7 @@ const GENRE_PAGES = {
  "genres": {
   "horror": {
    "stats": {
-    "games": 120,
+    "games": 121,
     "streamers": 166,
     "playlists": 630
    },
@@ -59,8 +59,8 @@ const GENRE_PAGES = {
     ],
     [
      "SILENT HILL 2",
-     18,
-     19
+     17,
+     18
     ],
     [
      "OUTLAST",
@@ -308,6 +308,11 @@ const GENRE_PAGES = {
      2
     ],
     [
+     "SILENT HILLシリーズ",
+     2,
+     2
+    ],
+    [
      "The Backrooms: 1998",
      2,
      2
@@ -340,11 +345,6 @@ const GENRE_PAGES = {
     [
      "迷宮校舎",
      2,
-     2
-    ],
-    [
-     "夜勤事件",
-     1,
      2
     ],
     [
@@ -443,11 +443,6 @@ const GENRE_PAGES = {
      1
     ],
     [
-     "SILENT HILLシリーズ",
-     1,
-     1
-    ],
-    [
      "THE QUARRY 悪魔のサマーキャンプ",
      1,
      1
@@ -528,12 +523,22 @@ const GENRE_PAGES = {
      1
     ],
     [
+     "夜勤事件",
+     1,
+     1
+    ],
+    [
      "夜勤清掃",
      1,
      1
     ],
     [
      "夜廻三",
+     1,
+     1
+    ],
+    [
+     "夜間警備",
      1,
      1
     ],
@@ -621,7 +626,7 @@ const GENRE_PAGES = {
    "streamers": [
     [
      "姫森ルーナ",
-     72,
+     73,
      75
     ],
     [
@@ -1551,7 +1556,7 @@ const GENRE_PAGES = {
      "id": "nijien-sonnybrisko-05",
      "title": "SILENT HILL",
      "streamer": "Sonny Brisko",
-     "game": "SILENT HILL 2",
+     "game": "SILENT HILLシリーズ",
      "genre": "horror",
      "playlistId": "PLpqGQe-iRfDS4qvq5PnTTsDbD4ykzyo0V",
      "thumbnailUrl": "https://i.ytimg.com/vi/pTXdGLtreYE/maxresdefault.jpg",

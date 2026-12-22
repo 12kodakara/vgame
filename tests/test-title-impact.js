@@ -12,7 +12,7 @@ const day0 = Date.parse('2026-12-14T00:00:00Z');
 const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
 const grace = { start: '2026-12-14', until: '' };
 const replaced = (nowMs, stamps, gr) => PL.filter((p) => FA.guardRecord(p, stamps[p.id], nowMs, gr || grace).record.title !== p.title).length;
-check('0. 前提: 実データの再生リストは ' + PL.length + ' 件・titleOrigin 付きは 0 件(根拠の無い付与をしていない)', PL.length === 6803 && PL.every((p) => !('titleOrigin' in p)));
+check('0. 前提: 実データの再生リストは ' + PL.length + ' 件・titleOrigin 付きは 0 件(根拠の無い付与をしていない)', PL.length === 6799 && PL.every((p) => !('titleOrigin' in p)));
 check('1. 移行開始前(全件不明・猶予中): タイトルの置き換え 0 件', replaced(day0 + 5 * DAY, {}) === 0);
 const half = {}; PL.forEach((p, i) => { if (i % 2 === 0) half[p.id] = { t: iso(day0 + 1 * DAY) }; });
 check('2. 取得確認が半数(猶予中): 置き換え 0 件', replaced(day0 + 11 * DAY, half) === 0);
