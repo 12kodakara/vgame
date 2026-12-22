@@ -10,64 +10,64 @@ const HOME_SUMMARY = {
   "streamerCount": 281,
   "recentUpdated": [
     {
+      "id": "vspo-tsunanekota-32",
+      "title": "APEX",
+      "streamer": "猫汰つな",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLAu9d4ZNkEX52vmwihd9CGubDazFNgbKv",
+      "thumbnailUrl": "https://i.ytimg.com/vi/iQcV1rSrPEE/maxresdefault.jpg?v=6b2967c5",
+      "videoCount": 303,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-22"
+    },
+    {
+      "id": "niji-levie2434-04",
+      "title": "ぽこ あ ポケモン",
+      "streamer": "レヴィ・エリファ",
+      "game": "ぽこ あ ポケモン",
+      "genre": "other",
+      "playlistId": "PLOzLuGbMLuwwjH7C81rHmyLAknCoH1Xee",
+      "thumbnailUrl": "https://i.ytimg.com/vi/SYxYyq67M4c/maxresdefault.jpg?v=6b29929a",
+      "videoCount": 26,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-22"
+    },
+    {
       "id": "niji-594",
       "title": "凛LIVE --- PathOfExile2 0.4&0.5",
       "streamer": "静凛",
       "game": "Path of Exile 2",
       "genre": "action",
       "playlistId": "PLPfPkJxD7xx4",
-      "thumbnailUrl": "https://i.ytimg.com/vi/cHkj4_VV8cU/maxresdefault.jpg",
-      "videoCount": 49,
+      "thumbnailUrl": "https://i.ytimg.com/vi/DzQNM9FGjxo/maxresdefault.jpg",
+      "videoCount": 50,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-20"
+      "updatedDate": "2026-12-21"
     },
     {
-      "id": "hd-0695",
-      "title": "めっちゃカメレオン",
-      "streamer": "姫森ルーナ",
-      "game": "めっちゃカメレオン",
-      "genre": "other",
-      "playlistId": "PLD6WrEzFOLOI",
-      "thumbnailUrl": "https://i.ytimg.com/vi/a_lVEpYiKvE/maxresdefault.jpg",
-      "videoCount": 2,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-20"
-    },
-    {
-      "id": "vspo-totokogara-16",
-      "title": "コラボ Apex",
+      "id": "vspo-totokogara-21",
+      "title": "DBD",
       "streamer": "小雀とと",
-      "game": "Apex Legends",
-      "genre": "fps",
-      "playlistId": "PLuXZStCIRGE1i-TXbmNjAwJ3F-Co-hV09",
-      "thumbnailUrl": "https://i.ytimg.com/vi/LwCVHl8w5PI/maxresdefault.jpg",
-      "videoCount": 98,
+      "game": "Dead by Daylight",
+      "genre": "horror",
+      "playlistId": "PLuXZStCIRGE32i_dmwvRlmUQ2eDfVG8t4",
+      "thumbnailUrl": "https://i.ytimg.com/vi/81y5oa4wZDE/maxresdefault.jpg",
+      "videoCount": 47,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-20"
+      "updatedDate": "2026-12-21"
     },
     {
-      "id": "vspo-hinanotachib-42",
-      "title": "APEX",
-      "streamer": "橘ひなの",
-      "game": "Apex Legends",
-      "genre": "fps",
-      "playlistId": "PLzzYMrfmt7TAn5WuFJVUaSLmftM31Pxsh",
-      "thumbnailUrl": "https://i.ytimg.com/vi/TgK3KkTykhw/maxresdefault.jpg",
-      "videoCount": 218,
+      "id": "vspo-emaaizawa-10",
+      "title": "スト6",
+      "streamer": "藍沢エマ",
+      "game": "ストリートファイター6",
+      "genre": "action",
+      "playlistId": "PLyqh3naVl78Gi4C504n43RNBJGjdx1lP9",
+      "thumbnailUrl": "https://i.ytimg.com/vi/sEslNU3000o/maxresdefault.jpg",
+      "videoCount": 230,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-20"
-    },
-    {
-      "id": "vspo-lisahanabusa-11",
-      "title": "APEX",
-      "streamer": "英リサ",
-      "game": "Apex Legends",
-      "genre": "fps",
-      "playlistId": "PLMbPsuw36kCglBhUr2Vx_mh_wv7QWl6j2",
-      "thumbnailUrl": "https://i.ytimg.com/vi/50amGkRxBuw/maxresdefault.jpg",
-      "videoCount": 397,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-20"
+      "updatedDate": "2026-12-21"
     }
   ],
   "streamerPicks": [

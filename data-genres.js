@@ -1458,10 +1458,10 @@ const GENRE_PAGES = {
      "game": "バイオハザード RE:2",
      "genre": "horror",
      "playlistId": "PLk80X4cmwUS-1qkZ5Imrg7CeyxQdfjmdl",
-     "thumbnailUrl": "https://i.ytimg.com/vi/QoIdff4CRzU/maxresdefault.jpg?v=6b2679cb",
-     "videoCount": 8,
+     "thumbnailUrl": "https://i.ytimg.com/vi/zbx6QzCDP0Y/maxresdefault.jpg",
+     "videoCount": 9,
      "addedDate": "2026-09-08",
-     "updatedDate": "2026-12-19"
+     "updatedDate": "2026-12-21"
     },
     {
      "id": "vspo-totokogara-21",
@@ -1470,10 +1470,10 @@ const GENRE_PAGES = {
      "game": "Dead by Daylight",
      "genre": "horror",
      "playlistId": "PLuXZStCIRGE32i_dmwvRlmUQ2eDfVG8t4",
-     "thumbnailUrl": "https://i.ytimg.com/vi/3TcHQx5ivPw/mqdefault.jpg",
-     "videoCount": 46,
+     "thumbnailUrl": "https://i.ytimg.com/vi/81y5oa4wZDE/maxresdefault.jpg",
+     "videoCount": 47,
      "addedDate": "2026-09-07",
-     "updatedDate": "2026-12-09"
+     "updatedDate": "2026-12-21"
     },
     {
      "id": "niji-kitamicoolgu-01",
