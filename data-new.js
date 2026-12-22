@@ -545,7 +545,7 @@ const NEW_LIST = {
    "game": "Minecraft",
    "genre": "sandbox",
    "playlistId": "PLgmRzcZ_EstcfkjON1HHMkOlGQkegHvUA",
-   "thumbnailUrl": "https://i.ytimg.com/vi/JjD6LsaB6Lw/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/FH6uHsdW194/maxresdefault.jpg",
    "videoCount": 5,
    "addedDate": "2026-11-21",
    "updatedDate": "2024-10-29"

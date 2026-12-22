@@ -1463,10 +1463,10 @@ const GENRE_PAGES = {
      "game": "バイオハザード RE:2",
      "genre": "horror",
      "playlistId": "PLk80X4cmwUS-1qkZ5Imrg7CeyxQdfjmdl",
-     "thumbnailUrl": "https://i.ytimg.com/vi/zbx6QzCDP0Y/maxresdefault.jpg",
-     "videoCount": 9,
+     "thumbnailUrl": "https://i.ytimg.com/vi/mi4KNinRriQ/maxresdefault.jpg",
+     "videoCount": 10,
      "addedDate": "2026-09-08",
-     "updatedDate": "2026-12-21"
+     "updatedDate": "2026-12-22"
     },
     {
      "id": "vspo-totokogara-21",
