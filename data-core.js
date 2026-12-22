@@ -528,7 +528,6 @@ const GAMES = [
   { name: "リトルナイトメア", kana: "りとるないとめあ", series: "", genre: "horror" },
   { name: "ルイージマンション2", kana: "るいーじまんしょんつー", series: "任天堂のゲーム", genre: "action" },
   { name: "清楚三姉妹と秘密のシャンデリア", kana: "せいそさんしまいとひみつのしゃんでりあ", series: "", genre: "other" },
-  { name: "牧場物語 Wanted! ふたごの街", kana: "ぼくじょうものがたりわんてっどふたごのまち", series: "牧場物語シリーズ", genre: "sim" },
   { name: "牧場物語 ワンダフルライフ", kana: "ぼくじょうものがたりわんだふるらいふ", series: "牧場物語シリーズ", genre: "sim" },
   { name: "牧場物語シリーズ", kana: "ぼくじょうものがたりしりーず", series: "", genre: "sim" },
   { name: "狂気山脈", kana: "きょうきさんみゃく", series: "", genre: "horror" },
