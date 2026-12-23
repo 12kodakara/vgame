@@ -10,52 +10,40 @@ const HOME_SUMMARY = {
   "streamerCount": 281,
   "recentUpdated": [
     {
-      "id": "vspo-hinanotachib-41",
-      "title": "マイクラ",
-      "streamer": "橘ひなの",
-      "game": "Minecraft",
-      "genre": "sandbox",
-      "playlistId": "PLzzYMrfmt7TB11MyOuTbYMPHwy2t0AQCw",
-      "thumbnailUrl": "https://i.ytimg.com/vi/tgIGhV91sRw/maxresdefault.jpg",
-      "videoCount": 74,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-23"
-    },
-    {
-      "id": "niji-1o46v-43",
-      "title": "【コミュニケーション】あつまれどうぶつの森",
-      "streamer": "弦月藤士郎",
-      "game": "あつまれ どうぶつの森",
-      "genre": "sim",
-      "playlistId": "PLt1c9byI2pESB411T9cxg-8Jo8EzDBUoQ",
-      "thumbnailUrl": "https://i.ytimg.com/vi/6c3YTrG0f7s/maxresdefault.jpg",
-      "videoCount": 22,
+      "id": "niji-fumivirtual-01",
+      "title": "アニメ『遊☆戯☆王5D's』同時視聴❣",
+      "streamer": "フミ",
+      "game": "遊戯王マスターデュエル",
+      "genre": "other",
+      "playlistId": "PLWRt-KFHLtpckDfLoiFjbnj02rGe9G5pB",
+      "thumbnailUrl": "https://i.ytimg.com/vi/8CbTs4w2_-w/maxresdefault.jpg?v=6b2c2264",
+      "videoCount": 57,
       "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-23"
+      "updatedDate": "2026-12-24"
     },
     {
-      "id": "vspoen-junoumezono-04",
-      "title": "Wuthering Waves - Juno Umezono",
-      "streamer": "梅園ジュノ",
-      "game": "鳴潮",
-      "genre": "rpg",
-      "playlistId": "PLXkBi_cYh4ExvOR-xI8z9Vqu-X8BltEza",
-      "thumbnailUrl": "https://i.ytimg.com/vi/cnrdF5JmdFs/maxresdefault.jpg?v=6b2adb20",
-      "videoCount": 30,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-23"
-    },
-    {
-      "id": "niji-072",
-      "title": "スプラ🦑",
-      "streamer": "東堂コハク",
-      "game": "スプラトゥーン",
+      "id": "vspoen-erissuzukami-01",
+      "title": "VALORANT",
+      "streamer": "涼上エリス",
+      "game": "VALORANT",
       "genre": "fps",
-      "playlistId": "PL7ALL1Q2z-BC0eVnVfQJuA2t8RJ-K63Vy",
-      "thumbnailUrl": "https://i.ytimg.com/vi/zWpBAf5QOlA/maxresdefault.jpg",
-      "videoCount": 113,
+      "playlistId": "PLlqDE7N6GfbRPVhEXA6OVoy1op0vqozMT",
+      "thumbnailUrl": "https://i.ytimg.com/vi/T00R1B2iPoc/maxresdefault.jpg?v=6b2be444",
+      "videoCount": 69,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-24"
+    },
+    {
+      "id": "holo-043",
+      "title": "ホロ７DTD",
+      "streamer": "大神ミオ",
+      "game": "7 Days to Die",
+      "genre": "sandbox",
+      "playlistId": "PLMUtkfkYDjAFrToqQ7H47tBSBaJ7QtAux",
+      "thumbnailUrl": "https://i.ytimg.com/vi/br9dUwGWzjk/maxresdefault.jpg",
+      "videoCount": 21,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-22"
+      "updatedDate": "2026-12-23"
     },
     {
       "id": "niji-434",
@@ -64,10 +52,22 @@ const HOME_SUMMARY = {
       "game": "Path of Exile 2",
       "genre": "action",
       "playlistId": "PLfeoyQHLFPySvPt5Vs8k4fSjj8yBUVckC",
-      "thumbnailUrl": "https://i.ytimg.com/vi/eNL69NVmULk/maxresdefault.jpg?v=6b2a4727",
-      "videoCount": 49,
+      "thumbnailUrl": "https://i.ytimg.com/vi/6HELZ_g8NRM/maxresdefault.jpg?v=6b2b9ea7",
+      "videoCount": 50,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-22"
+      "updatedDate": "2026-12-23"
+    },
+    {
+      "id": "niji-594",
+      "title": "凛LIVE --- PathOfExile2 0.4&0.5",
+      "streamer": "静凛",
+      "game": "Path of Exile 2",
+      "genre": "action",
+      "playlistId": "PLPfPkJxD7xx4",
+      "thumbnailUrl": "https://i.ytimg.com/vi/6Fn0NYmjMAY/maxresdefault.jpg",
+      "videoCount": 52,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-12-23"
     }
   ],
   "streamerPicks": [

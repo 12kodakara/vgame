@@ -401,7 +401,7 @@ const NEW_LIST = {
    "game": "クロノ・トリガー",
    "genre": "rpg",
    "playlistId": "PLgmRzcZ_EstexLSMzn2l8jhLNLF2NEzQ4",
-   "thumbnailUrl": "https://i.ytimg.com/vi/4RiESC55rXo/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/lJhBm7621nk/maxresdefault.jpg",
    "videoCount": 5,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-04-27"
@@ -569,7 +569,7 @@ const NEW_LIST = {
    "game": "TCG Card Shop Simulator",
    "genre": "sim",
    "playlistId": "PLNvxSJodVoAsNzPtvYcWL3JbKsv7wtQe1",
-   "thumbnailUrl": "https://i.ytimg.com/vi/g91tmqBYyAM/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/eghkE6LOpJM/maxresdefault.jpg",
    "videoCount": 2,
    "addedDate": "2026-11-21",
    "updatedDate": "2024-10-10"
