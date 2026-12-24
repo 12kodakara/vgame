@@ -17,10 +17,10 @@ const NEW_LIST = {
    "game": "魔法少女ノ魔女裁判",
    "genre": "horror",
    "playlistId": "PLNX4T_pPPqFU",
-   "thumbnailUrl": "https://i.ytimg.com/vi/LsbZadUXeBk/maxresdefault.jpg",
-   "videoCount": 10,
+   "thumbnailUrl": "https://i.ytimg.com/vi/GVkD3029G-I/maxresdefault.jpg",
+   "videoCount": 11,
    "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-20"
+   "updatedDate": "2026-12-24"
   },
   {
    "id": "gap1009",
@@ -245,7 +245,7 @@ const NEW_LIST = {
    "game": "Cities: Skylines",
    "genre": "sim",
    "playlistId": "PLNvxSJodVoAt67zks_T106CDT4yqh6dqQ",
-   "thumbnailUrl": "https://i.ytimg.com/vi/WXr_2UngYas/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/iI42tEidAQg/maxresdefault.jpg",
    "videoCount": 5,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-09-14"
@@ -329,7 +329,7 @@ const NEW_LIST = {
    "game": "ポケットモンスター ファイアレッド・リーフグリーン",
    "genre": "rpg",
    "playlistId": "PLNvxSJodVoAuRMfD4Hru3F9OtM4WQKzGI",
-   "thumbnailUrl": "https://i.ytimg.com/vi/TH5EJsrSeRo/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/F6j5Uy1ceD0/maxresdefault.jpg",
    "videoCount": 9,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-06-23"
@@ -365,7 +365,7 @@ const NEW_LIST = {
    "game": "ELDEN RING",
    "genre": "action",
    "playlistId": "PLNvxSJodVoAs9O9qkeoOWR9KaaKNSAQl1",
-   "thumbnailUrl": "https://i.ytimg.com/vi/1g3k_JWftC8/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/30TIPofLyt8/maxresdefault.jpg",
    "videoCount": 49,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-05-11"
@@ -413,7 +413,7 @@ const NEW_LIST = {
    "game": "Cult of the Lamb",
    "genre": "action",
    "playlistId": "PLgmRzcZ_EstdjwNa5oXvm69RuNNgJrvkp",
-   "thumbnailUrl": "https://i.ytimg.com/vi/pEdT0qQ0cVE/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/SWab29ko4sA/maxresdefault.jpg",
    "videoCount": 4,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-04-10"

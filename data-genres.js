@@ -1511,7 +1511,7 @@ const GENRE_PAGES = {
      "game": "Dead by Daylight",
      "genre": "horror",
      "playlistId": "PLbk25bH74T5aULeHeWg2n-4NeG5265gH-",
-     "thumbnailUrl": "https://i.ytimg.com/vi/bgJSh1ykE_Q/mqdefault.jpg",
+     "thumbnailUrl": "https://i.ytimg.com/vi/PzL6tWcDfRo/maxresdefault.jpg",
      "videoCount": 56,
      "addedDate": "2026-09-06",
      "updatedDate": "2026-12-03"

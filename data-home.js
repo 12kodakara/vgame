@@ -10,52 +10,16 @@ const HOME_SUMMARY = {
   "streamerCount": 281,
   "recentUpdated": [
     {
-      "id": "niji-fumivirtual-01",
-      "title": "アニメ『遊☆戯☆王5D's』同時視聴❣",
-      "streamer": "フミ",
-      "game": "遊戯王マスターデュエル",
-      "genre": "other",
-      "playlistId": "PLWRt-KFHLtpckDfLoiFjbnj02rGe9G5pB",
-      "thumbnailUrl": "https://i.ytimg.com/vi/8CbTs4w2_-w/maxresdefault.jpg?v=6b2c2264",
-      "videoCount": 57,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-24"
-    },
-    {
-      "id": "vspoen-erissuzukami-01",
-      "title": "VALORANT",
-      "streamer": "涼上エリス",
-      "game": "VALORANT",
+      "id": "niji-072",
+      "title": "スプラ🦑",
+      "streamer": "東堂コハク",
+      "game": "スプラトゥーン",
       "genre": "fps",
-      "playlistId": "PLlqDE7N6GfbRPVhEXA6OVoy1op0vqozMT",
-      "thumbnailUrl": "https://i.ytimg.com/vi/T00R1B2iPoc/maxresdefault.jpg?v=6b2be444",
-      "videoCount": 69,
-      "addedDate": "2026-09-08",
+      "playlistId": "PL7ALL1Q2z-BC0eVnVfQJuA2t8RJ-K63Vy",
+      "thumbnailUrl": "https://i.ytimg.com/vi/7d2MB8zjMxI/maxresdefault.jpg",
+      "videoCount": 114,
+      "addedDate": "2026-09-06",
       "updatedDate": "2026-12-24"
-    },
-    {
-      "id": "holo-043",
-      "title": "ホロ７DTD",
-      "streamer": "大神ミオ",
-      "game": "7 Days to Die",
-      "genre": "sandbox",
-      "playlistId": "PLMUtkfkYDjAFrToqQ7H47tBSBaJ7QtAux",
-      "thumbnailUrl": "https://i.ytimg.com/vi/br9dUwGWzjk/maxresdefault.jpg",
-      "videoCount": 21,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-23"
-    },
-    {
-      "id": "niji-434",
-      "title": "Path of Exile 2┊︎パスオブエグザイル 2",
-      "streamer": "葉山舞鈴",
-      "game": "Path of Exile 2",
-      "genre": "action",
-      "playlistId": "PLfeoyQHLFPySvPt5Vs8k4fSjj8yBUVckC",
-      "thumbnailUrl": "https://i.ytimg.com/vi/6HELZ_g8NRM/maxresdefault.jpg?v=6b2b9ea7",
-      "videoCount": 50,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-23"
     },
     {
       "id": "niji-594",
@@ -64,10 +28,46 @@ const HOME_SUMMARY = {
       "game": "Path of Exile 2",
       "genre": "action",
       "playlistId": "PLPfPkJxD7xx4",
-      "thumbnailUrl": "https://i.ytimg.com/vi/6Fn0NYmjMAY/maxresdefault.jpg",
-      "videoCount": 52,
+      "thumbnailUrl": "https://i.ytimg.com/vi/7WvvEUcjtBc/maxresdefault.jpg",
+      "videoCount": 53,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-23"
+      "updatedDate": "2026-12-24"
+    },
+    {
+      "id": "vspo-totokogara-08",
+      "title": "チームタルコフ",
+      "streamer": "小雀とと",
+      "game": "Escape from Tarkov",
+      "genre": "fps",
+      "playlistId": "PLuXZStCIRGE3W7JVT7FRbe7JG1lxAziIW",
+      "thumbnailUrl": "https://i.ytimg.com/vi/ilL6_IscgBM/maxresdefault.jpg",
+      "videoCount": 242,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-24"
+    },
+    {
+      "id": "vspo-tsunanekota-32",
+      "title": "APEX",
+      "streamer": "猫汰つな",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLAu9d4ZNkEX52vmwihd9CGubDazFNgbKv",
+      "thumbnailUrl": "https://i.ytimg.com/vi/xV45Yz6Jle0/maxresdefault.jpg",
+      "videoCount": 306,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-24"
+    },
+    {
+      "id": "vspo-kokagetsumug-13",
+      "title": "VALORANT",
+      "streamer": "紡木こかげ",
+      "game": "VALORANT",
+      "genre": "fps",
+      "playlistId": "PLsYH4NvRwnM2cqKLaoZ4mt5s6hSchl5WR",
+      "thumbnailUrl": "https://i.ytimg.com/vi/YHrgVuRCGd4/maxresdefault.jpg",
+      "videoCount": 429,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-24"
     }
   ],
   "streamerPicks": [
