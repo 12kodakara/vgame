@@ -11,28 +11,28 @@ const NEW_LIST = {
  },
  "items": [
   {
-   "id": "gap1011",
-   "title": "魔法少女ノ魔女裁判",
-   "streamer": "花畑チャイカ",
-   "game": "魔法少女ノ魔女裁判",
-   "genre": "horror",
-   "playlistId": "PLNX4T_pPPqFU",
-   "thumbnailUrl": "https://i.ytimg.com/vi/GVkD3029G-I/maxresdefault.jpg",
-   "videoCount": 11,
-   "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-24"
-  },
-  {
    "id": "gap1009",
    "title": "🌟魔法少女ノ魔女裁判",
    "streamer": "星川サラ",
    "game": "魔法少女ノ魔女裁判",
    "genre": "horror",
    "playlistId": "PLEneuhbtcye8",
-   "thumbnailUrl": "https://i.ytimg.com/vi/dquMPQHZ1CA/maxresdefault.jpg?v=6b2548c7",
-   "videoCount": 9,
+   "thumbnailUrl": "https://i.ytimg.com/vi/HHL3Pu1kHCk/maxresdefault.jpg?v=6b2e6e9d",
+   "videoCount": 10,
    "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-18"
+   "updatedDate": "2026-12-25"
+  },
+  {
+   "id": "gap1011",
+   "title": "魔法少女ノ魔女裁判",
+   "streamer": "花畑チャイカ",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLNX4T_pPPqFU",
+   "thumbnailUrl": "https://i.ytimg.com/vi/Bv0SY_gHI8Y/maxresdefault.jpg",
+   "videoCount": 12,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-25"
   },
   {
    "id": "gap1010",
