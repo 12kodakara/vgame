@@ -6,7 +6,7 @@ const GENRE_PAGES = {
  "version": 1,
  "apiValidUntil": {
   "o": "2027-01-07T00:00:00Z",
-  "d": "2027-01-02T00:00:00Z",
+  "d": "2027-01-03T00:00:00Z",
   "t": "2027-01-07T00:00:00Z"
  },
  "genres": {
@@ -1457,6 +1457,42 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "niji-kitamicoolgu-01",
+     "title": "パラノマサイト FILE38 伊勢人魚物語",
+     "streamer": "北見遊征",
+     "game": "パラノマサイト FILE38 伊勢人魚物語",
+     "genre": "horror",
+     "playlistId": "PLQGuvrqdUwkg",
+     "thumbnailUrl": "https://i.ytimg.com/vi/fUJeAJ41ieA/maxresdefault.jpg?v=6b2febe2",
+     "videoCount": 7,
+     "addedDate": "2026-09-08",
+     "updatedDate": "2026-12-27"
+    },
+    {
+     "id": "niji-chimamachita-02",
+     "title": "黒夢町",
+     "streamer": "町田ちま",
+     "game": "黒夢町",
+     "genre": "horror",
+     "playlistId": "PLz9E_XhmAFEEfhIlBj_MWrA0Zcf1DtQwb",
+     "thumbnailUrl": "https://i.ytimg.com/vi/84eempEbe7o/maxresdefault.jpg",
+     "videoCount": 112,
+     "addedDate": "2026-09-08",
+     "updatedDate": "2026-12-26"
+    },
+    {
+     "id": "niji-kakeruyumeoi-22",
+     "title": "黒夢町【にじさんじ/黒井しば/夢追翔/町田ちま/コラボ】",
+     "streamer": "夢追翔",
+     "game": "黒夢町",
+     "genre": "horror",
+     "playlistId": "PL-_4ze9jVHOEB-fbIH5BNHOdoMq9cnYd_",
+     "thumbnailUrl": "https://i.ytimg.com/vi/84eempEbe7o/maxresdefault.jpg",
+     "videoCount": 91,
+     "addedDate": "2026-09-08",
+     "updatedDate": "2026-12-26"
+    },
+    {
      "id": "niji-sophiav214-03",
      "title": "バイオハザードRE:2, RE:3, RE:4 / BIOHAZARD RE:2, RE:3, RE:4",
      "streamer": "ソフィア・ヴァレンタイン",
@@ -1481,25 +1517,13 @@ const GENRE_PAGES = {
      "updatedDate": "2026-12-21"
     },
     {
-     "id": "niji-kitamicoolgu-01",
-     "title": "パラノマサイト FILE38 伊勢人魚物語",
-     "streamer": "北見遊征",
-     "game": "パラノマサイト FILE38 伊勢人魚物語",
-     "genre": "horror",
-     "playlistId": "PLQGuvrqdUwkg",
-     "thumbnailUrl": "https://i.ytimg.com/vi/ixNSSOodC8E/mqdefault.jpg",
-     "videoCount": 6,
-     "addedDate": "2026-09-08",
-     "updatedDate": "2026-12-05"
-    },
-    {
      "id": "gap047",
      "title": "Dead By Daylight",
      "streamer": "Finana Ryugu",
      "game": "Dead by Daylight",
      "genre": "horror",
      "playlistId": "PL5XBGPMUTVBSKT2urLG6tTQs4Jdr3P_K3",
-     "thumbnailUrl": "https://i.ytimg.com/vi/PIxBRTRR5Bg/mqdefault.jpg",
+     "thumbnailUrl": "https://i.ytimg.com/vi/dI4rBXGCQCk/maxresdefault.jpg",
      "videoCount": 23,
      "addedDate": "2026-09-08",
      "updatedDate": "2026-12-04"
@@ -1551,30 +1575,6 @@ const GENRE_PAGES = {
      "videoCount": 29,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-11-26"
-    },
-    {
-     "id": "nijien-sonnybrisko-05",
-     "title": "SILENT HILL",
-     "streamer": "Sonny Brisko",
-     "game": "SILENT HILLシリーズ",
-     "genre": "horror",
-     "playlistId": "PLpqGQe-iRfDS4qvq5PnTTsDbD4ykzyo0V",
-     "thumbnailUrl": "https://i.ytimg.com/vi/pTXdGLtreYE/maxresdefault.jpg",
-     "videoCount": 18,
-     "addedDate": "2026-09-08",
-     "updatedDate": "2026-11-23"
-    },
-    {
-     "id": "hd-0613",
-     "title": "バイオハザード6🐏",
-     "streamer": "角巻わため",
-     "game": "バイオハザード6",
-     "genre": "horror",
-     "playlistId": "PLfPP-p3bNRP4",
-     "thumbnailUrl": "https://i.ytimg.com/vi/C5eoKaenEa0/maxresdefault.jpg",
-     "videoCount": 7,
-     "addedDate": "2026-09-07",
-     "updatedDate": "2026-11-22"
     }
    ]
   }

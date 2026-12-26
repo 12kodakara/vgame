@@ -6,7 +6,7 @@ const NEW_LIST = {
  "version": 1,
  "apiValidUntil": {
   "o": "2027-01-07T00:00:00Z",
-  "d": "2027-01-02T00:00:00Z",
+  "d": "2027-01-03T00:00:00Z",
   "t": "2027-01-07T00:00:00Z"
  },
  "items": [
@@ -17,10 +17,10 @@ const NEW_LIST = {
    "game": "魔法少女ノ魔女裁判",
    "genre": "horror",
    "playlistId": "PLEneuhbtcye8",
-   "thumbnailUrl": "https://i.ytimg.com/vi/HHL3Pu1kHCk/maxresdefault.jpg?v=6b2e6e9d",
-   "videoCount": 10,
+   "thumbnailUrl": "https://i.ytimg.com/vi/_BMGMe_yRS4/maxresdefault.jpg?v=6b2f8c6b",
+   "videoCount": 11,
    "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-25"
+   "updatedDate": "2026-12-26"
   },
   {
    "id": "gap1011",

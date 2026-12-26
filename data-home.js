@@ -10,64 +10,64 @@ const HOME_SUMMARY = {
   "streamerCount": 281,
   "recentUpdated": [
     {
-      "id": "hd-0174",
-      "title": "GettingOverIt",
-      "streamer": "白上フブキ",
-      "game": "Getting Over It",
-      "genre": "action",
-      "playlistId": "PL7LdRPp7xCkPk-M8hMH4WZvF2uVg9QwO0",
-      "thumbnailUrl": "https://i.ytimg.com/vi/GaiHvxutATs/maxresdefault.jpg",
-      "videoCount": 24,
-      "addedDate": "2026-09-07",
+      "id": "niji-fumivirtual-10",
+      "title": "ウマ娘プリティーダービー(アプリ)",
+      "streamer": "フミ",
+      "game": "ウマ娘 プリティーダービー",
+      "genre": "sim",
+      "playlistId": "PLWRt-KFHLtpdwV-Lx2ADVQE8HqMIoFfnR",
+      "thumbnailUrl": "https://i.ytimg.com/vi/oPJP8iifnN8/maxresdefault.jpg?v=6b2fe54a",
+      "videoCount": 49,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-27"
+    },
+    {
+      "id": "niji-kitamicoolgu-01",
+      "title": "パラノマサイト FILE38 伊勢人魚物語",
+      "streamer": "北見遊征",
+      "game": "パラノマサイト FILE38 伊勢人魚物語",
+      "genre": "horror",
+      "playlistId": "PLQGuvrqdUwkg",
+      "thumbnailUrl": "https://i.ytimg.com/vi/fUJeAJ41ieA/maxresdefault.jpg?v=6b2febe2",
+      "videoCount": 7,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-27"
+    },
+    {
+      "id": "holo-090",
+      "title": "いろはスマイクラ",
+      "streamer": "ラプラス・ダークネス",
+      "game": "Minecraft",
+      "genre": "sandbox",
+      "playlistId": "PL-ksV7rAwJHWWFmje0c5vqy9yhDZwalCM",
+      "thumbnailUrl": "https://i.ytimg.com/vi/4osAcFQei9g/maxresdefault.jpg",
+      "videoCount": 54,
+      "addedDate": "2026-09-06",
       "updatedDate": "2026-12-26"
     },
     {
-      "id": "niji-sumeragi0o-16",
+      "id": "holo-118",
+      "title": "鳴潮 Wuthering Waves",
+      "streamer": "姫森ルーナ",
+      "game": "鳴潮",
+      "genre": "rpg",
+      "playlistId": "PL6gUpTCMieF5tt-S0Yty858pGwr-JUz_0",
+      "thumbnailUrl": "https://i.ytimg.com/vi/O495sD4JkU4/maxresdefault.jpg?v=6b2fa11b",
+      "videoCount": 35,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-12-26"
+    },
+    {
+      "id": "holo-131",
       "title": "あつまれどうぶつの森",
-      "streamer": "皇れお",
+      "streamer": "轟はじめ",
       "game": "あつまれ どうぶつの森",
       "genre": "sim",
-      "playlistId": "PLxu10EeAImVP5fxsLfAVS9sbkQwcV4S5G",
-      "thumbnailUrl": "https://i.ytimg.com/vi/-XX9KBkV9bY/maxresdefault.jpg?v=6b2eafac",
-      "videoCount": 32,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-26"
-    },
-    {
-      "id": "gap841",
-      "title": "｢スイカゲーム｣です🍉",
-      "streamer": "篠宮ゆの",
-      "game": "スイカゲーム",
-      "genre": "puzzle",
-      "playlistId": "PLaC2-cpcpagw",
-      "thumbnailUrl": "https://i.ytimg.com/vi/chq2yzf3YTg/maxresdefault.jpg",
-      "videoCount": 29,
-      "addedDate": "2026-10-11",
-      "updatedDate": "2026-12-26"
-    },
-    {
-      "id": "niji-434",
-      "title": "Path of Exile 2┊︎パスオブエグザイル 2",
-      "streamer": "葉山舞鈴",
-      "game": "Path of Exile 2",
-      "genre": "action",
-      "playlistId": "PLfeoyQHLFPySvPt5Vs8k4fSjj8yBUVckC",
-      "thumbnailUrl": "https://i.ytimg.com/vi/x4lef-OjL1U/maxresdefault.jpg?v=6b2e5b29",
-      "videoCount": 51,
+      "playlistId": "PL2H2Dodieiz5Gu2HEJrlzkCq2Y5QipsBX",
+      "thumbnailUrl": "https://i.ytimg.com/vi/0RuooR9XvHk/maxresdefault.jpg",
+      "videoCount": 24,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-25"
-    },
-    {
-      "id": "niji-shizurin23-41",
-      "title": "凛LIVE --- FF14 (配信全て)",
-      "streamer": "静凛",
-      "game": "FINAL FANTASY XIV",
-      "genre": "rpg",
-      "playlistId": "PL0EE7SG9o_r9jWx7TQJ7rhRW7HFa-KH4G",
-      "thumbnailUrl": "https://i.ytimg.com/vi/fKxEp95lhv4/maxresdefault.jpg",
-      "videoCount": 214,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-25"
+      "updatedDate": "2026-12-26"
     }
   ],
   "streamerPicks": [
@@ -364,7 +364,7 @@ const HOME_SUMMARY = {
   ],
   "apiValidUntil": {
     "o": "2027-01-07T00:00:00Z",
-    "d": "2027-01-02T00:00:00Z",
+    "d": "2027-01-03T00:00:00Z",
     "t": "2027-01-07T00:00:00Z"
   }
 };
