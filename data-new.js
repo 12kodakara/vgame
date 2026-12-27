@@ -6,10 +6,34 @@ const NEW_LIST = {
  "version": 1,
  "apiValidUntil": {
   "o": "2027-01-07T00:00:00Z",
-  "d": "2027-01-03T00:00:00Z",
+  "d": "2027-01-04T00:00:00Z",
   "t": "2027-01-07T00:00:00Z"
  },
  "items": [
+  {
+   "id": "gap1008",
+   "title": "魔法少女ノ魔女裁判",
+   "streamer": "胡桃のあ",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLRB-MhaHRr84",
+   "thumbnailUrl": "https://i.ytimg.com/vi/XyHxki4af3k/maxresdefault.jpg",
+   "videoCount": 13,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-27"
+  },
+  {
+   "id": "gap1010",
+   "title": "魔法少女ノ魔女裁判",
+   "streamer": "水面まどか",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLedF0MGQNtNU",
+   "thumbnailUrl": "https://i.ytimg.com/vi/1EzhohpkxLY/maxresdefault.jpg",
+   "videoCount": 13,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2026-12-27"
+  },
   {
    "id": "gap1009",
    "title": "🌟魔法少女ノ魔女裁判",
@@ -35,30 +59,6 @@ const NEW_LIST = {
    "updatedDate": "2026-12-25"
   },
   {
-   "id": "gap1010",
-   "title": "魔法少女ノ魔女裁判",
-   "streamer": "水面まどか",
-   "game": "魔法少女ノ魔女裁判",
-   "genre": "horror",
-   "playlistId": "PLedF0MGQNtNU",
-   "thumbnailUrl": "https://i.ytimg.com/vi/_Qp9bumzY3U/maxresdefault.jpg",
-   "videoCount": 12,
-   "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-18"
-  },
-  {
-   "id": "gap1008",
-   "title": "魔法少女ノ魔女裁判",
-   "streamer": "胡桃のあ",
-   "game": "魔法少女ノ魔女裁判",
-   "genre": "horror",
-   "playlistId": "PLRB-MhaHRr84",
-   "thumbnailUrl": "https://i.ytimg.com/vi/F74yeYkKydc/maxresdefault.jpg?v=6b1b91b8",
-   "videoCount": 12,
-   "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-11"
-  },
-  {
    "id": "niji-shiinayuika-03",
    "title": "ペルソナ５",
    "streamer": "椎名唯華",
@@ -77,7 +77,7 @@ const NEW_LIST = {
    "game": "League of Legends",
    "genre": "other",
    "playlistId": "PLgmRzcZ_EstdM0mQCxAQMHgkaUPtRR6gU",
-   "thumbnailUrl": "https://i.ytimg.com/vi/c9y-KuyccYI/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/ff0ILIH8tFg/maxresdefault.jpg",
    "videoCount": 18,
    "addedDate": "2026-11-21",
    "updatedDate": "2026-12-05"

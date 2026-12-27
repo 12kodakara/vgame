@@ -6,7 +6,7 @@ const GENRE_PAGES = {
  "version": 1,
  "apiValidUntil": {
   "o": "2027-01-07T00:00:00Z",
-  "d": "2027-01-03T00:00:00Z",
+  "d": "2027-01-04T00:00:00Z",
   "t": "2027-01-07T00:00:00Z"
  },
  "genres": {
@@ -1469,6 +1469,18 @@ const GENRE_PAGES = {
      "updatedDate": "2026-12-27"
     },
     {
+     "id": "niji-sophiav214-03",
+     "title": "バイオハザードRE:2, RE:3, RE:4 / BIOHAZARD RE:2, RE:3, RE:4",
+     "streamer": "ソフィア・ヴァレンタイン",
+     "game": "バイオハザード RE:2",
+     "genre": "horror",
+     "playlistId": "PLk80X4cmwUS-1qkZ5Imrg7CeyxQdfjmdl",
+     "thumbnailUrl": "https://i.ytimg.com/vi/oRFti65FRxA/maxresdefault.jpg",
+     "videoCount": 11,
+     "addedDate": "2026-09-08",
+     "updatedDate": "2026-12-27"
+    },
+    {
      "id": "niji-chimamachita-02",
      "title": "黒夢町",
      "streamer": "町田ちま",
@@ -1491,18 +1503,6 @@ const GENRE_PAGES = {
      "videoCount": 91,
      "addedDate": "2026-09-08",
      "updatedDate": "2026-12-26"
-    },
-    {
-     "id": "niji-sophiav214-03",
-     "title": "バイオハザードRE:2, RE:3, RE:4 / BIOHAZARD RE:2, RE:3, RE:4",
-     "streamer": "ソフィア・ヴァレンタイン",
-     "game": "バイオハザード RE:2",
-     "genre": "horror",
-     "playlistId": "PLk80X4cmwUS-1qkZ5Imrg7CeyxQdfjmdl",
-     "thumbnailUrl": "https://i.ytimg.com/vi/mi4KNinRriQ/maxresdefault.jpg",
-     "videoCount": 10,
-     "addedDate": "2026-09-08",
-     "updatedDate": "2026-12-22"
     },
     {
      "id": "vspo-totokogara-21",

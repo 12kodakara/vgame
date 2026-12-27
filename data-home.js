@@ -10,64 +10,64 @@ const HOME_SUMMARY = {
   "streamerCount": 281,
   "recentUpdated": [
     {
-      "id": "niji-fumivirtual-10",
-      "title": "ウマ娘プリティーダービー(アプリ)",
-      "streamer": "フミ",
-      "game": "ウマ娘 プリティーダービー",
-      "genre": "sim",
-      "playlistId": "PLWRt-KFHLtpdwV-Lx2ADVQE8HqMIoFfnR",
-      "thumbnailUrl": "https://i.ytimg.com/vi/oPJP8iifnN8/maxresdefault.jpg?v=6b2fe54a",
-      "videoCount": 49,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-27"
-    },
-    {
-      "id": "niji-kitamicoolgu-01",
-      "title": "パラノマサイト FILE38 伊勢人魚物語",
-      "streamer": "北見遊征",
-      "game": "パラノマサイト FILE38 伊勢人魚物語",
-      "genre": "horror",
-      "playlistId": "PLQGuvrqdUwkg",
-      "thumbnailUrl": "https://i.ytimg.com/vi/fUJeAJ41ieA/maxresdefault.jpg?v=6b2febe2",
-      "videoCount": 7,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-27"
-    },
-    {
-      "id": "holo-090",
-      "title": "いろはスマイクラ",
-      "streamer": "ラプラス・ダークネス",
-      "game": "Minecraft",
-      "genre": "sandbox",
-      "playlistId": "PL-ksV7rAwJHWWFmje0c5vqy9yhDZwalCM",
-      "thumbnailUrl": "https://i.ytimg.com/vi/4osAcFQei9g/maxresdefault.jpg",
-      "videoCount": 54,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-26"
-    },
-    {
-      "id": "holo-118",
-      "title": "鳴潮 Wuthering Waves",
-      "streamer": "姫森ルーナ",
-      "game": "鳴潮",
+      "id": "niji-063",
+      "title": "スカイリム",
+      "streamer": "一橋綾人",
+      "game": "The Elder Scrolls V: Skyrim",
       "genre": "rpg",
-      "playlistId": "PL6gUpTCMieF5tt-S0Yty858pGwr-JUz_0",
-      "thumbnailUrl": "https://i.ytimg.com/vi/O495sD4JkU4/maxresdefault.jpg?v=6b2fa11b",
-      "videoCount": 35,
+      "playlistId": "PLjDz3XfQNeNb8hdz-kTRD-htxOg6PSXqo",
+      "thumbnailUrl": "https://i.ytimg.com/vi/i-l5U3eRN5w/maxresdefault.jpg?v=6b3132ee",
+      "videoCount": 16,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-26"
+      "updatedDate": "2026-12-28"
     },
     {
-      "id": "holo-131",
-      "title": "あつまれどうぶつの森",
-      "streamer": "轟はじめ",
-      "game": "あつまれ どうぶつの森",
-      "genre": "sim",
-      "playlistId": "PL2H2Dodieiz5Gu2HEJrlzkCq2Y5QipsBX",
-      "thumbnailUrl": "https://i.ytimg.com/vi/0RuooR9XvHk/maxresdefault.jpg",
-      "videoCount": 24,
+      "id": "niji-434",
+      "title": "Path of Exile 2┊︎パスオブエグザイル 2",
+      "streamer": "葉山舞鈴",
+      "game": "Path of Exile 2",
+      "genre": "action",
+      "playlistId": "PLfeoyQHLFPySvPt5Vs8k4fSjj8yBUVckC",
+      "thumbnailUrl": "https://i.ytimg.com/vi/o_1JCzrnouA/maxresdefault.jpg",
+      "videoCount": 53,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-26"
+      "updatedDate": "2026-12-27"
+    },
+    {
+      "id": "niji-558",
+      "title": "LoLだぞ！",
+      "streamer": "宇佐美リト",
+      "game": "League of Legends",
+      "genre": "other",
+      "playlistId": "PLudw-v3eSCjCvwtMFCfXY9-SPPtK9ZD0V",
+      "thumbnailUrl": "https://i.ytimg.com/vi/dnXycKuRWxw/maxresdefault.jpg",
+      "videoCount": 41,
+      "addedDate": "2026-09-06",
+      "updatedDate": "2026-12-27"
+    },
+    {
+      "id": "vspo-tsunanekota-32",
+      "title": "APEX",
+      "streamer": "猫汰つな",
+      "game": "Apex Legends",
+      "genre": "fps",
+      "playlistId": "PLAu9d4ZNkEX52vmwihd9CGubDazFNgbKv",
+      "thumbnailUrl": "https://i.ytimg.com/vi/z-P8VsTmA-0/maxresdefault.jpg",
+      "videoCount": 307,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-27"
+    },
+    {
+      "id": "vspo-amayuimoka-09",
+      "title": "ストリートファイター６！",
+      "streamer": "甘結もか",
+      "game": "ストリートファイター6",
+      "genre": "action",
+      "playlistId": "PLCfMG0B3GdeaRcBL8ok3CcAAgEXphXAmG",
+      "thumbnailUrl": "https://i.ytimg.com/vi/gWw282Q-SfM/maxresdefault.jpg",
+      "videoCount": 313,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2026-12-27"
     }
   ],
   "streamerPicks": [
@@ -364,7 +364,7 @@ const HOME_SUMMARY = {
   ],
   "apiValidUntil": {
     "o": "2027-01-07T00:00:00Z",
-    "d": "2027-01-03T00:00:00Z",
+    "d": "2027-01-04T00:00:00Z",
     "t": "2027-01-07T00:00:00Z"
   }
 };
