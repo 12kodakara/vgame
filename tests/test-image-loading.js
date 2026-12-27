@@ -89,24 +89,45 @@ cardImg.fire('error');
 check('2d. VTuberカード: アイコン読み込み失敗時は頭文字のプレースホルダーへ切り替わる',
   !card.find((e) => e.tagName === 'IMG') && !!card.find((e) => e.className === 'streamer-card-icon streamer-card-icon--placeholder' && e.textContent === iconStreamer.name.charAt(0)));
 
+// 再生リストのサムネイル。保存URLの形(mqdefault / maxresdefault)は毎日の更新で変わるため、判定は架空のURLで行い、
+// 実データの並び・先頭の1件の形に依存させない(QUALITY-UPDATE-01B)。実データは 2j で全件を確かめる。
 const playlists = run('PLAYLISTS');
-const withThumb = playlists.find((p) => run('getPlaylistThumbnailUrl(' + JSON.stringify(p) + ')') && STREAMERS.some((s) => s.name === p.streamer && s.icon));
-const thumbOpts = '{ width: 120, height: 68, containerClass: "row-thumb", placeholderClass: "row-thumb-placeholder" }';
-const thumb = run('createPlaylistThumbnail(' + JSON.stringify(withThumb) + ', ' + thumbOpts + ')');
-const tImg = thumb.children[0];
-check('2e. 再生リストサムネイル: src は従来どおり thumbnailUrl(mqdefault)で srcset なし', tImg.src === withThumb.thumbnailUrl && !tImg.srcset && /\/mqdefault(_live)?\.jpg$/.test(tImg.src), tImg.src);
-check('2f. 再生リストサムネイル: loading=lazy・decoding=async・width/height=120×68・alt=""',
-  tImg.loading === 'lazy' && tImg.decoding === 'async' && tImg.width === 120 && tImg.height === 68 && tImg.alt === '');
-tImg.fire('error');
-const fImg = thumb.children[0];
-const fSizes = sized(STREAMERS.find((s) => s.name === withThumb.streamer).icon, 120);
-check('2g. サムネイル失敗時のVTuberアイコン: 枠の幅(120px)向けの srcset・lazy・async・width/height を維持',
-  fImg && fImg.tagName === 'IMG' && fImg.srcset === fSizes.srcset && fImg.src === fSizes.src && fImg.loading === 'lazy' && fImg.decoding === 'async' && fImg.width === 120 && fImg.height === 68, fImg && fImg.srcset);
-fImg.fire('error');
-check('2h. アイコンも失敗したら頭文字のプレースホルダー(画像欠落の空枠にしない)', thumb.children.length === 1 && thumb.children[0].tagName === 'SPAN' && thumb.children[0].className === 'row-thumb-placeholder');
-const noThumb = Object.assign({}, withThumb, { thumbnailUrl: 'https://i.ytimg.com/img/no_thumbnail.jpg' });
-const nImg = run('createPlaylistThumbnail(' + JSON.stringify(noThumb) + ', ' + thumbOpts + ')').children[0];
-check('2i. サムネイル無しの再生リストは最初からVTuberアイコン(サイズ指定版)', nImg.tagName === 'IMG' && nImg.srcset === fSizes.srcset);
+const renderThumb = run('(p) => createPlaylistThumbnail(p, { width: 120, height: 68, containerClass: "row-thumb", placeholderClass: "row-thumb-placeholder" })');
+const withDpr = (dpr, fn) => { const before = ctx.window.devicePixelRatio; ctx.window.devicePixelRatio = dpr; try { return fn(); } finally { ctx.window.devicePixelRatio = before; } };
+const THUMB = 'https://i.ytimg.com/vi/AAAAAAAAAAA/';
+const fakeItem = (file) => ({ id: 'fake', playlistId: 'fake', game: 'fake', streamer: iconStreamer.name, thumbnailUrl: file && THUMB + file });
+// [保存されているファイル名, 120px の枠・解像度1倍で最初に読むファイル名]
+const THUMB_CASES = [
+  ['mqdefault.jpg', 'mqdefault.jpg'],
+  ['mqdefault_live.jpg', 'mqdefault_live.jpg'],
+  ['mqdefault.jpg?v=1', 'mqdefault.jpg?v=1'],
+  ['maxresdefault.jpg', 'mqdefault.jpg'],
+  ['maxresdefault.jpg?v=1', 'mqdefault.jpg?v=1'],
+];
+const thumbs = THUMB_CASES.map(([file, want]) => { const wrap = withDpr(1, () => renderThumb(fakeItem(file))); return { file, want: THUMB + want, wrap, img: wrap.children[0] }; });
+const badThumbs = (ok) => thumbs.filter((x) => !(x.img && x.img.tagName === 'IMG' && ok(x.img, x))).map((x) => x.file + ' → ' + (x.img && x.img.src)).join('\n');
+let bad = badThumbs((img, x) => img.src === x.want && !img.srcset);
+check('2e. 再生リストサムネイル: src は mqdefault の保存URLならそのまま・maxresdefault なら同じ動画の mqdefault(クエリは維持)で srcset なし', bad === '', bad);
+bad = badThumbs((img) => img.loading === 'lazy' && img.decoding === 'async' && img.width === 120 && img.height === 68 && img.alt === '');
+check('2f. 再生リストサムネイル: loading=lazy・decoding=async・width/height=120×68・alt=""', bad === '', bad);
+const fSizes = sized(iconStreamer.icon, 120);
+const isIconImg = (img) => !!img && img.tagName === 'IMG' && img.srcset === fSizes.srcset && img.src === fSizes.src && img.loading === 'lazy' && img.decoding === 'async' && img.width === 120 && img.height === 68;
+thumbs.forEach((x) => { x.img.fire('error'); x.icon = x.wrap.children[0]; });
+bad = thumbs.filter((x) => x.wrap.children.length !== 1 || !isIconImg(x.icon)).map((x) => x.file + ' → ' + (x.icon && x.icon.src)).join('\n');
+check('2g. サムネイル失敗時のVTuberアイコン: 枠の幅(120px)向けの srcset・lazy・async・width/height を維持', bad === '', bad);
+thumbs.forEach((x) => x.icon && x.icon.fire('error'));
+bad = thumbs.filter((x) => !(x.wrap.children.length === 1 && x.wrap.children[0].tagName === 'SPAN' && x.wrap.children[0].className === 'row-thumb-placeholder')).map((x) => x.file).join('\n');
+check('2h. アイコンも失敗したら頭文字のプレースホルダー(画像欠落の空枠にしない)', bad === '', bad);
+bad = ['', 'https://i.ytimg.com/img/no_thumbnail.jpg'].filter((url) => !isIconImg(renderThumb(Object.assign(fakeItem(''), { thumbnailUrl: url })).children[0])).join('\n');
+check('2i. サムネイル無しの再生リストは最初からVTuberアイコン(サイズ指定版)', bad === '', bad);
+// 実データ: 順番に関係なく、サムネイルのある再生リスト全件の src を規則と照合する(1件も無ければ不合格)
+const realThumbs = playlists.filter((p) => run('getPlaylistThumbnailUrl')(p));
+const wantSrc = (url) => url.replace(/\/maxresdefault\.jpg(?=$|[?#])/, '/mqdefault.jpg');
+bad = withDpr(1, () => realThumbs.filter((p) => { const img = renderThumb(p).children[0]; return !img || img.tagName !== 'IMG' || img.src !== wantSrc(p.thumbnailUrl) || !!img.srcset; }));
+check('2j. 実データの再生リスト全件(' + realThumbs.length + '件)で、src が 2e の規則どおり', realThumbs.length > 0 && bad.length === 0, bad.length + '件 ' + bad.slice(0, 3).map((p) => p.id).join(', '));
+const hiWrap = withDpr(3, () => renderThumb(fakeItem('maxresdefault.jpg'))), hiImg = hiWrap.children[0], hiFirst = hiImg.src;
+hiImg.fire('error'); const hiSecond = hiImg.src; hiImg.fire('error');
+check('2k. 高解像度の画面(3倍): maxresdefault → 失敗したら mqdefault → それも失敗したらアイコン', hiFirst === THUMB + 'maxresdefault.jpg' && hiSecond === THUMB + 'mqdefault.jpg' && isIconImg(hiWrap.children[0]), hiFirst + ' → ' + hiSecond);
 
 // ---- 3. 表示サイズとの一致・各ページの設定 ----
 const css = read('style.css');
