@@ -8,6 +8,8 @@
  *   2. ゲーム詳細・VTuber詳細(game.js / streamer.js)の単発実況の並び(同じゲーム×VTuberを1カードに集約した後の並び。集約そのものは test-standalone-groups.js)
  *      - 実データ: 複数カードのあるゲーム・VTuber(Apex Legends・湊あくあを含む)で、最新の公開日が新しい順
  *      - 合成データ: 格納順がばらばらの動画・不明な日付・同じ日付を正しく並べる
+ *   3. 期限切れの削除(purge-expired-api-data.js)で公開日が無くなった動画は正常な状態として扱い、その実況のカードは末尾に並ぶ。
+ *      削除の形になっていない公開日の欠落・不正な日付は異常として検出する(架空のデータで、削除→復旧まで確認する)
  * 失敗が1件でもあれば終了コード1。
  */
 'use strict';
@@ -111,19 +113,26 @@ const dctx = {}; vm.createContext(dctx);
 vm.runInContext(read('data-core.js'), dctx); vm.runInContext(read('data-standalone.js'), dctx);
 const PLAYS = vm.runInContext('STANDALONE_PLAYS', dctx);
 const STREAMER_NAMES = vm.runInContext('STREAMERS', dctx).map((x) => x.name);
-const lastDate = (p) => p.videos.map((v) => v.publishedDate).reduce((a, b) => (a > b ? a : b));
-// 期待値は実装の関数を使わずに作る: 集約単位(ゲーム詳細ではVTuber、VTuber詳細ではゲーム)ごとの最新の公開日が新しい順、同じ日は最初に登録された順
+const realDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
+// 動画の状態は2つだけが正常: 実在する公開日がある / 期限切れで削除済み(公開日の項目が無く、題名が「ゲーム名 実況」。purge-expired-api-data.js の結果)
+const isPurged = (p, v) => !('publishedDate' in v) && v.title === p.game + ' 実況';
+const videoProblems = (list) => list.flatMap((p) => (p.videos.length ? p.videos.flatMap((v, i) => (realDate(v.publishedDate) || isPurged(p, v) ? [] : [p.id + '#' + i])) : [p.id + ': 動画なし']));
+const lastDate = (p) => (p.videos.length && p.videos.every((v) => realDate(v.publishedDate)) ? p.videos.map((v) => v.publishedDate).reduce((a, b) => (a > b ? a : b)) : null);
+// 期待値は実装の関数を使わずに作る: 集約単位(ゲーム詳細ではVTuber、VTuber詳細ではゲーム)ごとの最新の公開日が新しい順、同じ日は最初に登録された順。
+// 公開日の無い動画が1本でもあれば、その集約単位の日付は不明(推測しない)で、末尾に登録順で並ぶ
 function expectedWho(list, kind) {
   const m = new Map();
-  list.forEach((p, i) => { const k = kind === 'game' ? p.streamer : p.game; const g = m.get(k) || { k, d: '', i }; if (lastDate(p) > g.d) g.d = lastDate(p); m.set(k, g); });
-  return [...m.values()].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : a.i - b.i)).map((g) => g.k);
+  list.forEach((p, i) => { const k = kind === 'game' ? p.streamer : p.game; const g = m.get(k) || { k, d: '', i }; const d = lastDate(p); if (d === null) g.unknown = true; else if (d > g.d) g.d = d; m.set(k, g); });
+  const known = [...m.values()].filter((g) => !g.unknown), unknown = [...m.values()].filter((g) => g.unknown);
+  return known.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : a.i - b.i)).concat(unknown.sort((a, b) => a.i - b.i)).map((g) => g.k);
 }
 const countBy = (key) => PLAYS.reduce((m, p) => ((m[p[key]] = (m[p[key]] || 0) + 1), m), {});
 const multiGames = Object.entries(countBy('game')).filter(([, n]) => n > 1).map(([g]) => g);
 const multiStreamers = Object.entries(countBy('streamer')).filter(([, n]) => n > 1).map(([s]) => s);
 
 {
-  check('2a. 実データは全動画に公開日がある前提(' + PLAYS.length + '件)', PLAYS.length > 0 && PLAYS.every((p) => p.videos.length > 0 && p.videos.every((v) => /^\d{4}-\d{2}-\d{2}$/.test(v.publishedDate))));
+  const bad = videoProblems(PLAYS);
+  check('2a. 実データの全動画に、実在する公開日があるか、期限切れの削除の形になっている(' + PLAYS.length + '件)', PLAYS.length > 0 && bad.length === 0, bad.length + '件 ' + bad.slice(0, 5).join(' / '));
   const problems = [];
   for (const game of multiGames) {
     const list = PLAYS.filter((p) => p.game === game);
@@ -173,6 +182,37 @@ const multiStreamers = Object.entries(countBy('streamer')).filter(([, n]) => n >
   ];
   const s = cardsOf(renderDetail('streamer', S[0], sfx)).map((c) => c.who);
   check('3c. VTuber詳細: 複数のゲームがゲームごとの1カードになり、最新の公開日の新しい順(不明は末尾)', s.join() === [games[1], games[3], games[0], games[2]].join(), s.join());
+}
+
+// ---- 期限切れの削除 → 復旧(架空のデータだけ。削除は本物の purge-expired-api-data.js の関数を、メモリ上の文字列に使う) ----
+{
+  const { purgeStandaloneText } = require('../purge-expired-api-data.js');
+  const S = STREAMER_NAMES, G = 'Apex Legends', NOW = Date.parse('2027-03-01T00:00:00Z');
+  const vid = (n) => 'fxpurge' + String(n).padStart(4, '0');
+  // [id, 配信者, [[動画番号, 公開日], ...]]。A〜D は公開日の新しい順
+  const src = [['fx-c', S[2], [[5, '2026-03-01']]], ['fx-a', S[0], [[1, '2026-01-01'], [2, '2026-06-01']]], ['fx-d', S[3], [[6, '2026-02-01']]], ['fx-b', S[1], [[3, '2026-05-01'], [4, '2026-01-02']]]];
+  const text = 'const STANDALONE_PLAYS = [\n' + src.map(([id, who, vs]) => '  {\n    id: "' + id + '",\n    title: "' + id + '",\n    streamer: ' + JSON.stringify(who) + ',\n    game: "' + G + '",\n    genre: "other",\n    format: "' + (vs.length > 1 ? 'multi' : 'single') + '",\n    addedDate: "2026-01-01",\n    videos: [\n'
+    + vs.map(([n, d]) => '      { title: "架空の題名' + n + '", url: "https://www.youtube.com/watch?v=' + vid(n) + '", publishedDate: "' + d + '" }').join(',\n') + '\n    ]\n  }').join(',\n') + '\n];\n';
+  const load = (t) => { const c = {}; vm.createContext(c); vm.runInContext(t, c); return JSON.parse(JSON.stringify(vm.runInContext('STANDALONE_PLAYS', c))); };
+  // expired は29日以上前に取得した動画、unknown は取得日時の記録が無い動画(猶予は終わっている)、それ以外は前日に取得した動画
+  const purge = (expired, unknown) => { const items = {}; for (let n = 1; n <= 6; n++) if (!unknown.includes(n)) items[vid(n)] = expired.includes(n) ? '2027-01-31' : '2027-02-28'; return purgeStandaloneText(text, { graceStart: '2026-12-13', items }, NOW); };
+  const order = (list) => cardsOf(renderDetail('game', G, list)).map((c) => c.who).join();
+  const who = (...n) => n.map((i) => S[i]).join();
+  const all = load(text), none = purge([], []);
+  check('4a. 期限内なら何も削除されず、公開日の新しい順のまま', none.text === text && none.removed === 0 && order(all) === who(0, 1, 2, 3) && order(all) === expectedWho(all, 'game').join() && videoProblems(all).length === 0, order(all));
+  const r = purge([2], [5]), cut = load(r.text);
+  check('4b. 期限切れの1本と取得日時が不明の1本を削除: 正常な状態と判定し、残りの公開日は変わらない', r.removed === 2 && r.unknown === 1 && videoProblems(cut).length === 0
+    && cut.flatMap((p) => p.videos).filter((v) => !('publishedDate' in v)).length === 2 && cut.flatMap((p) => p.videos).filter((v) => v.publishedDate).length === 4, JSON.stringify([r.removed, r.unknown, videoProblems(cut)]));
+  check('4c. 削除後: 一部でも公開日の無いカードは末尾(登録順)、ほかは新しい順。カードは減らず、期待値の計算とも一致する', order(cut) === who(1, 3, 2, 0) && order(cut) === expectedWho(cut, 'game').join(), order(cut));
+  const every = load(purge([1, 2, 3, 4, 5, 6], []).text);
+  check('4d. 全動画が期限切れでも、全カードが登録順で残る', videoProblems(every).length === 0 && order(every) === who(2, 0, 3, 1) && order(every) === expectedWho(every, 'game').join(), order(every));
+  const back = JSON.parse(JSON.stringify(cut)); back.forEach((p, i) => p.videos.forEach((v, k) => { v.publishedDate = all[i].videos[k].publishedDate; v.title = '取り直した題名'; }));
+  check('4e. 取り直しに成功して公開日が戻ると、元の順に戻る', videoProblems(back).length === 0 && order(back) === who(0, 1, 2, 3), order(back));
+  const broken = (f) => { const c = load(text); f(c[1].videos[1], c[1]); return videoProblems(c).length; };
+  const cases = [['題名が残ったまま公開日だけ無い', (v) => { delete v.publishedDate; }], ['空文字', (v) => { v.publishedDate = ''; v.title = G + ' 実況'; }], ['null', (v) => { v.publishedDate = null; v.title = G + ' 実況'; }], ['形式違い', (v) => { v.publishedDate = '2026/06/01'; }],
+    ['存在しない日付', (v) => { v.publishedDate = '2026-02-30'; }], ['別のゲーム名に置き換わった', (v) => { delete v.publishedDate; v.title = 'Minecraft 実況'; }], ['動画が消えた', (v, p) => { p.videos = []; }]];
+  const missed = cases.filter(([, f]) => broken(f) !== 1).map((x) => x[0]);
+  check('4f. 削除の形になっていない欠落・不正な日付・動画の消失(' + cases.length + '種類)は異常として検出する', missed.length === 0, missed.join(' / '));
 }
 
 console.log('\nPASS: ' + pass + '  FAIL: ' + fail);

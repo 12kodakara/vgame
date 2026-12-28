@@ -34,6 +34,8 @@ function loadContext() {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   }
   if (!vm.runInContext('getAllPlaylists().length', ctx)) throw new Error('PLAYLISTS が空です。data-playlists.js を確認してください。');
+  // 次の更新までに28日へ達する項目は、生成のときに除く(fetch-age.js の publishCutoffMs)。いまの期限(getAllPlaylists)と両方で判定する
+  ctx.PUBLISH_CUTOFF = vm.runInContext('FetchAge.publishCutoffMs(FETCHED.updatedAt, Date.now())', ctx);
   return ctx;
 }
 
@@ -41,8 +43,8 @@ const ctx = loadContext();
 const ids = JSON.parse(JSON.stringify(vm.runInContext('GENRE_PAGE_IDS', ctx)));
 const version = vm.runInContext('GENRE_PAGES_VERSION', ctx);
 const genres = {};
-for (const id of ids) genres[id] = JSON.parse(JSON.stringify(vm.runInContext('computeGenrePage(getAllPlaylists(), ' + JSON.stringify(id) + ')', ctx)));
-const apiUntil = JSON.parse(JSON.stringify(vm.runInContext('computeApiValidUntil(Date.now())', ctx)));
+for (const id of ids) genres[id] = JSON.parse(JSON.stringify(vm.runInContext('computeGenrePage(guardPlaylistRecords(getAllPlaylists(), PUBLISH_CUTOFF), ' + JSON.stringify(id) + ')', ctx)));
+const apiUntil = JSON.parse(JSON.stringify(vm.runInContext('computeApiValidUntil(PUBLISH_CUTOFF)', ctx)));
 
 const text = [
   '/**',

@@ -16,6 +16,7 @@ const path = require('path');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 
+const { publishable, readFetchedRecord } = require('./helpers/publishable.js');
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let pass = 0, fail = 0;
@@ -34,7 +35,8 @@ check('1. data-new.js が最新の data-playlists.js と一致する', !freshMsg
 const ctx = {}; vm.createContext(ctx);
 for (const f of ['data-core.js', 'data-playlists.js', 'data-new.js']) vm.runInContext(read(f), ctx, { filename: f });
 const J = (e) => JSON.parse(JSON.stringify(vm.runInContext(e, ctx)));
-const PLAYLISTS = J('PLAYLISTS'), NEWL = J('NEW_LIST');
+// 生成データに入るべきレコード(取得から28日以上・次の更新までに28日へ達する API 由来の項目を除いたもの。tests/helpers/publishable.js)
+const PLAYLISTS = publishable(J('PLAYLISTS'), readFetchedRecord(ROOT), Date.now()), NEWL = J('NEW_LIST');
 const common = read('common.js');
 // ---- 2. ランキング(廃止の確認) ----
 check('2a. 動画数の多い再生リストの生成物(data-ranking.js)が存在せず、generate-list-data.js も生成しない', !fs.existsSync(path.join(ROOT, 'data-ranking.js')) && !/file: 'data-ranking\.js'/.test(read('generate-list-data.js')) && !/computeRankingList|RANKING_LIST/.test(read('generate-list-data.js') + read('ranking.js') + read('ranking.html')) && !/<script src="data-ranking\.js"/.test(read('ranking.html')));
@@ -50,7 +52,7 @@ check('3b. 新着50件の並び順・レコードが全件からの追加日順�
 const newestAdded = PLAYLISTS.filter((p) => p.addedDate).map((p) => p.addedDate).sort().pop();
 check('3c. 新着の先頭が全体の最新追加日', NEWL.items[0].addedDate === newestAdded, NEWL.items[0].addedDate + ' / ' + newestAdded);
 const byId = new Map(PLAYLISTS.map((p) => [p.id, p]));
-check('3d. 新着の各レコードが元データと完全一致(表示・リンクに必要な項目の欠落なし)', NEWL.items.every((p) => JSON.stringify(byId.get(p.id)) === JSON.stringify(p)));
+check('3d. 新着の各レコードが元データと完全一致(期限で除く項目以外の欠落なし)', NEWL.items.every((p) => JSON.stringify(byId.get(p.id)) === JSON.stringify(p)));
 
 // ---- 4. ページの読み込み構成 ----
 for (const [page, data, js, variable] of [['new.html', 'data-new.js', 'new.js', 'NEW_LIST']]) {

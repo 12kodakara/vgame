@@ -141,6 +141,19 @@
     return { record: out, removed };
   }
 
+  // 生成データ(トップ・新着・ジャンル・詳細)から、期限に達する前に除いておく日数。更新の間隔(実績の最長 約32時間)より長くする
+  const PUBLISH_AHEAD_DAYS = 2;
+  /**
+   * 生成データに入れてよいかを判定する時刻(UTC ms)。この時刻までに28日へ達する項目は、生成のときに除く。
+   * 生成データの表示期限(validUntil)は全件で1つだけなので、1件でも次の更新までに28日へ達すると、全件の同じ項目が隠れてしまうため。
+   * 基準は取得日時の記録の更新日(updatedAt)。次の更新まで値が変わらないので、同じデータからは同じ生成物ができる。
+   * 現在より前には決してならない(記録の更新が止まっても、28日以上の項目を入れない)。未来の更新日は現在として扱う。
+   */
+  function publishCutoffMs(updatedAt, nowMs) {
+    const u = parseUtc(updatedAt);
+    return Math.max(nowMs, (u === null ? nowMs : Math.min(u, nowMs)) + PUBLISH_AHEAD_DAYS * DAY);
+  }
+
   /**
    * 「この日時を過ぎたら、その種類の項目を表示しない」という期限(UTC・ISO)を種類ごとに返す: { o, d }。
    * 取得日時のある項目のうち、いま表示してよい(28日未満)ものの最も早い期限。該当が無ければ null。
@@ -173,7 +186,7 @@
     return { record: out, hidden: true };
   }
 
-  const api = { fallbackTitle, DAY, POLICY, VOLATILE_FIELDS, STANDALONE_FIELDS, UNKNOWN_HARD_LIMIT, graceEndMs, guardStandalone, parseUtc, ageDays, classify, isVisible, schedule, applyAttempt, guardRecord, validUntil };
+  const api = { fallbackTitle, DAY, POLICY, VOLATILE_FIELDS, STANDALONE_FIELDS, UNKNOWN_HARD_LIMIT, graceEndMs, guardStandalone, parseUtc, ageDays, classify, isVisible, schedule, applyAttempt, guardRecord, validUntil, PUBLISH_AHEAD_DAYS, publishCutoffMs };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   globalThis.FetchAge = api;   // ブラウザでは window と同じ。生成スクリプトの vm でも同じ名前で参照できるようにする
 })();

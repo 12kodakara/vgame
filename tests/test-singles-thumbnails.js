@@ -113,19 +113,23 @@ for (const f of ['data-core.js', 'data-standalone.js', 'common.js']) {
 }
 const PLAYS = vm.runInContext('STANDALONE_PLAYS', dctx);
 // 期待値は実装の関数を使わずに作る
-const first = (p) => p.videos.map((v) => v.publishedDate).sort()[0];
-const last = (p) => p.videos.map((v) => v.publishedDate).sort().slice(-1)[0];
+// 期限切れの削除(purge-expired-api-data.js)で公開日が無くなった動画は正常。1本でも公開日が無い実況の日付は不明(null・表示は「—」)で、並びは昇順・降順とも末尾
+const realDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
+const isPurged = (p, v) => !('publishedDate' in v) && v.title === p.game + ' 実況';   // 削除の形(公開日の項目が無く、題名が「ゲーム名 実況」)
+const datesOf = (p) => (p.videos.length && p.videos.every((v) => realDate(v.publishedDate)) ? p.videos.map((v) => v.publishedDate).sort() : [null]);
+const first = (p) => datesOf(p)[0];
+const last = (p) => datesOf(p).slice(-1)[0];
 // 追加日の新しい順(同日は登録順)を土台に、指定の値で並べる
 const BASE = PLAYS.map((p, i) => ({ p, i }))
   .sort((a, b) => ((b.p.addedDate || '') > (a.p.addedDate || '') ? 1 : (b.p.addedDate || '') < (a.p.addedDate || '') ? -1 : a.i - b.i))
   .map((x) => x.p);
 const ordered = (value, dir) => BASE.map((p, i) => ({ p, i, v: value(p) }))
-  .sort((a, b) => (a.v === b.v ? a.i - b.i : (a.v < b.v ? -1 : 1) * dir)).map((x) => x.p);
+  .sort((a, b) => (a.v === null) - (b.v === null) || (a.v === b.v ? a.i - b.i : (a.v < b.v ? -1 : 1) * dir)).map((x) => x.p);
 const shownTitle = (p) => (p.format === 'single' && p.title === p.game + ' 実況' ? p.videos[0].title : p.title);   // 登録名がサイトの表記の単発は、動画タイトルを見出しにする(QUALITY-23D-5B)
 const SHOWN = ordered(last, -1);
 const FORMAT_BADGE = { single: '単発', multi: '複数回・PLなし', 'mixed-playlist': '雑多PL内' };
 const idFromData = (url) => { const m = /^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})$/.exec(url); return m ? m[1] : null; };
-const slash = (d) => d.replace(/-/g, '/');
+const slash = (d) => (realDate(d) ? d.replace(/-/g, '/') : '—');
 const keyOf = (row) => row.byClass('title-link')[0].href;
 const urlsOf = (list) => list.map((p) => p.videos[0].url).join();
 
@@ -161,6 +165,7 @@ const rows = r.rows();
     if (!agency.textContent || agency.href !== 'streamers.html?agency=' + encodeURIComponent(agency.textContent)) problems.push(item.id + ': 事務所');
     if (streamer.textContent !== item.streamer || streamer.href !== 'streamer.html?streamer=' + encodeURIComponent(item.streamer)) problems.push(item.id + ': 実況者');
     if (!td[5].textContent.startsWith(item.videos.length + '本')) problems.push(item.id + ': 動画数 ' + td[5].textContent);
+    if (item.videos.some((v) => !realDate(v.publishedDate) && !isPurged(item, v))) problems.push(item.id + ': 公開日が無い・不正(期限切れの削除の形ではない)');
     if (td[6].textContent !== slash(first(item)) || td[7].textContent !== slash(last(item))) problems.push(item.id + ': 日付 ' + td[6].textContent + ' ' + td[7].textContent);
   });
   check('1b〜4. 全行: 更新日(最新の動画投稿日)の新しい順で、サムネイル・タイトル・形式・ジャンル・ゲーム・事務所・実況者・動画数・投稿日(最古)・更新日(最新)', problems.length === 0, problems.slice(0, 6).join(' / '));
@@ -173,16 +178,26 @@ const rows = r.rows();
   const multi = SHOWN.filter((p) => p.format === 'multi' && p.videos.length >= 2);
   const details = s.details();
   const problems = [];
+  // 公開日のある動画は time 要素に日付、削除された動画は time を使わず「—」
+  const dateProblems = (d, item) => {
+    const dates = d.byClass('singles-video-date');
+    return dates.length !== item.videos.length || dates.some((t, k) => t.textContent !== slash(item.videos[k].publishedDate) || (t.tagName === 'TIME') !== realDate(item.videos[k].publishedDate)) ? [item.id + ': 公開日'] : [];
+  };
   details.forEach((d, i) => {
     const item = multi[i];
     if (!d.hidden || d.children[0].colSpan !== 8) problems.push(item.id + ': 初期状態・列結合');
     const links = d.byTag('a');
     if (links.length !== item.videos.length || links.some((a, k) => a.href !== item.videos[k].url || a.textContent !== item.videos[k].title || a.target !== '_blank' || a.rel !== 'noopener')) problems.push(item.id + ': リンク');
-    const times = d.byTag('time');
-    if (times.length !== item.videos.length || times.some((t, k) => t.textContent !== slash(item.videos[k].publishedDate))) problems.push(item.id + ': 公開日');
+    problems.push(...dateProblems(d, item));
   });
   check('10a. 複数回・PLなしの全 ' + multi.length + ' 件: 閉じた展開行に全動画(公開日・リンク)を登録順に並べる。単発には付けない',
     multi.length > 0 && details.length === multi.length && problems.length === 0 && s.rows().every((row, i) => row.byClass('singles-toggle').length === (SHOWN[i].format === 'multi' && SHOWN[i].videos.length >= 2 ? 1 : 0)), problems.slice(0, 5).join(' / '));
+  // 架空のデータ: 2本のうち1本が期限切れで削除された実況
+  const fxUrl = (n) => 'https://www.youtube.com/watch?v=' + 'fxcut' + String(n).padStart(6, '0');
+  const cut = Object.assign({}, multi[0], { id: 'fx-cut', title: '架空の企画', videos: [{ title: '残った題名', url: fxUrl(1), publishedDate: '2026-02-01' }, { title: multi[0].game + ' 実況', url: fxUrl(2) }] });
+  const fx = renderSingles([cut]), fd = fx.details()[0], ftd = fx.pageRows()[0].children;
+  check('10c. 一部の動画の公開日が削除された実況: 行の投稿日・更新日は「—」、展開行は残った日付と「—」、リンクは2本とも残る',
+    dateProblems(fd, cut).length === 0 && fd.byClass('singles-video-date').map((t) => t.textContent).join() === '2026/02/01,—' && ftd[6].textContent === '—' && ftd[7].textContent === '—' && fd.byTag('a').map((a) => a.href).join() === cut.videos.map((v) => v.url).join());
   const s2 = renderSingles([multi[0]]);
   const btn = s2.pageRows()[0].byClass('singles-toggle')[0], d = s2.grid.children[1];
   const closed = [d.hidden, btn.getAttribute('aria-expanded'), btn.textContent].join();

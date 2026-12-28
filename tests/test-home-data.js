@@ -16,6 +16,7 @@ const path = require('path');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 
+const { publishable, readFetchedRecord } = require('./helpers/publishable.js');
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let pass = 0, fail = 0;
@@ -34,7 +35,8 @@ check('1. data-home.js が最新の data-playlists.js と一致する', fresh, f
 // ---- 2. 整合性 ----
 const ctx = {}; vm.createContext(ctx);
 for (const f of ['data-core.js', 'data-playlists.js', 'data-home.js']) vm.runInContext(read(f), ctx, { filename: f });
-const playlists = vm.runInContext('PLAYLISTS', ctx);
+// 生成データに入るべきレコード(取得から28日以上・次の更新までに28日へ達する API 由来の項目を除いたもの。tests/helpers/publishable.js)
+const playlists = publishable(JSON.parse(JSON.stringify(vm.runInContext('PLAYLISTS', ctx))), readFetchedRecord(ROOT), Date.now());
 const s = JSON.parse(JSON.stringify(vm.runInContext('HOME_SUMMARY', ctx)));
 const popularity = (p) => (p && (p.popularity || p.videoCount)) || 0;   // common.js calculatePopularity と同じ定義であることは 5. で確認
 check('2a. version = 4(動画数の合算による topGames を廃止)', s.version === 4);
@@ -51,7 +53,7 @@ const newest = Math.max(...playlists.filter((p) => (p.updatedDate || p.addedDate
 check('2h. 最近更新は5件・日付降順・先頭が(除外するVTuberを除いた)最新日付', s.recentUpdated.length === 5 && s.recentUpdated.every((p, i) => i === 0 || dateOf(s.recentUpdated[i - 1]) >= dateOf(p)) && dateOf(s.recentUpdated[0]) === newest);
 check('2h2. 最近更新に博衣こよりの再生リストを含めない(完全一致の除外)。登録データの博衣こよりは減らない', s.recentUpdated.every((p) => !recentExcluded.has(p.streamer)) && playlists.some((p) => p.streamer === '博衣こより') && s.playlistCount === playlists.length);
 const byId = new Map(playlists.map((p) => [p.id, p]));
-check('2i. 最近更新の各項目は PLAYLISTS の該当レコードと完全一致(表示に必要な項目の欠落なし)', s.recentUpdated.every((p) => JSON.stringify(byId.get(p.id)) === JSON.stringify(p)));
+check('2i. 最近更新の各項目は PLAYLISTS の該当レコードと完全一致(期限で除く項目以外の欠落なし)', s.recentUpdated.every((p) => JSON.stringify(byId.get(p.id)) === JSON.stringify(p)));
 check('2j. data-home.js は 20KB 未満(軽量であること)', Buffer.byteLength(read('data-home.js')) < 20 * 1024, Buffer.byteLength(read('data-home.js')) + ' bytes');
 
 // ---- 3. index.html の読み込み構成 ----

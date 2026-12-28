@@ -65,8 +65,10 @@ function loadData() {
   const FA = require('./fetch-age.js');
   const fetched = pick('FETCHED');
   const now = Date.now();
-  const guarded = pick('PLAYLISTS').map((p) => FA.guardRecord(p, fetched.items[p.id], now, fetched.graceUntil).record);
-  const until = FA.validUntil(Object.keys(fetched.items).map((k) => fetched.items[k]), now);
+  // 次の更新までに28日へ達する項目も除く(fetch-age.js の publishCutoffMs)。取得日時が不明な項目の猶予は、ほかの生成データと同じく開始日(graceStart)から数える
+  const cutoff = FA.publishCutoffMs(fetched.updatedAt, now), grace = { start: fetched.graceStart || '', until: fetched.graceUntil || '' };
+  const guarded = pick('PLAYLISTS').map((p) => FA.guardRecord(FA.guardRecord(p, fetched.items[p.id], now, grace).record, fetched.items[p.id], cutoff, grace).record);
+  const until = FA.validUntil(Object.keys(fetched.items).map((k) => fetched.items[k]), cutoff);
   return { playlists: guarded, standalone: pick('STANDALONE_PLAYS'), relatedByGame, apiValidUntil: until.o || until.d || until.t ? until : null };
 }
 

@@ -4,7 +4,8 @@
  *   1. 分割データが data-playlists.js から生成した最新の内容と一致する(鮮度)
  *   2. ファイル構成(64 + 64 ファイル・形式バージョン・各ファイルの番号)
  *   3. 生成側と common.js の振り分け計算(detailShardIndex)・定数が一致する
- *   4. 全再生リストが、ゲーム側・VTuber側それぞれにちょうど1回ずつ、元のレコードのまま入っている
+ *   4. 全再生リストが、ゲーム側・VTuber側それぞれにちょうど1回ずつ、元のレコードのまま入っている。
+ *      ただし取得から28日以上たった項目と、次の更新までに28日へ達する項目(データの更新日の2日後まで)は、分割データに入れない(元のデータからの削除は29日。その間は元と違うのが正しい)
  *   5. 関連ゲーム(上位15)・同じゲームを実況しているVTuber(上位10)が、全件から集計した結果と
  *      全ゲーム・全VTuberで一致する(ブラウザと同じ比較関数で並べて確認)
  *   6. game.html / streamer.html は data-playlists.js を初期読み込みせず、分割データを使う
@@ -14,11 +15,13 @@
  */
 'use strict';
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const vm = require('vm');
 const zlib = require('zlib');
 const { execFileSync } = require('child_process');
 
+const { publishable, readFetchedRecord } = require('./helpers/publishable.js');
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let pass = 0, fail = 0;
@@ -49,17 +52,22 @@ const SHARD_COUNT = vm.runInContext('DETAIL_SHARD_COUNT', ctx), VERSION = vm.run
 
 // ---- 2. ファイル構成 ----
 const gen = read('generate-detail-data.js');
-const shards = { games: {}, streamers: {} };
 const badHeader = [];
+// 分割ファイル1つを読む。{ k: 種別, i: 番号, v: 形式, e: 中身 }
+function readShard(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  const box = {}; const sctx = { registerDetailShard: (k, i, v, e) => { Object.assign(box, { k, i, v, e }); } }; vm.createContext(sctx);
+  vm.runInContext(text, sctx);
+  return { box, text };
+}
+const shards = { games: {}, streamers: {} };
 for (const kind of ['games', 'streamers']) {
   const dir = path.join(ROOT, 'data', kind);
   const files = fs.existsSync(dir) ? fs.readdirSync(dir).sort() : [];
   const expected = Array.from({ length: SHARD_COUNT }, (_, i) => String(i).padStart(2, '0') + '.js');
   check('2a. data/' + kind + ' は ' + SHARD_COUNT + ' ファイル(00.js〜' + expected[expected.length - 1] + ')', JSON.stringify(files) === JSON.stringify(expected), files.length + ' files');
   for (const f of files) {
-    const text = fs.readFileSync(path.join(dir, f), 'utf8');
-    const box = {}; const sctx = { registerDetailShard: (k, i, v, e) => { Object.assign(box, { k, i, v, e }); } }; vm.createContext(sctx);
-    vm.runInContext(text, sctx);
+    const { box, text } = readShard(path.join(dir, f));
     if (box.k !== kind || box.i !== Number(f.slice(0, 2)) || box.v !== VERSION) badHeader.push(kind + '/' + f);
     shards[kind][Number(f.slice(0, 2))] = { entries: JSON.parse(JSON.stringify(box.e || {})), bytes: Buffer.byteLength(text), gz: zlib.gzipSync(text).length };
   }
@@ -78,16 +86,63 @@ for (const kind of ['games', 'streamers']) for (const [i, s] of Object.entries(s
 check('3b. すべてのエントリが、ブラウザ(common.js)が探しにいくファイルに入っている', misplaced.length === 0, misplaced.slice(0, 5).join(', '));
 
 // ---- 4. 再生リストの過不足 ----
-for (const [kind, field] of [['games', 'game'], ['streamers', 'streamer']]) {
+// 生成データに入るべきレコード(取得から28日以上・次の更新までに28日へ達する API 由来の項目を除いたもの。tests/helpers/publishable.js)
+/** 分割データの中身 entries({ 名前: { playlists } })が、期待するレコードと順序まで一致しない名前を返す。 */
+function shardMismatch(playlists, fetched, entries, field, now) {
   const expected = {};
-  PLAYLISTS.forEach((p) => { (expected[p[field]] = expected[p[field]] || []).push(p); });
-  const keysOk = JSON.stringify(Object.keys(expected).sort()) === JSON.stringify(Object.keys(all[kind]).filter((k) => all[kind][k].playlists.length).sort());
-  const mism = Object.keys(expected).filter((k) => !all[kind][k] || JSON.stringify(all[kind][k].playlists) !== JSON.stringify(expected[k]));
+  publishable(playlists, fetched, now).forEach((p) => { (expected[p[field]] = expected[p[field]] || []).push(p); });
+  const names = new Set([...Object.keys(expected), ...Object.keys(entries).filter((k) => entries[k].playlists.length)]);
+  return [...names].filter((k) => JSON.stringify((entries[k] || { playlists: [] }).playlists) !== JSON.stringify(expected[k] || []));
+}
+const FETCHED = readFetchedRecord(ROOT);
+const NOW = Date.now();
+for (const [kind, field] of [['games', 'game'], ['streamers', 'streamer']]) {
+  const mism = shardMismatch(PLAYLISTS, FETCHED, all[kind], field, NOW);
   const total = Object.values(all[kind]).reduce((s, e) => s + e.playlists.length, 0);
-  check('4. ' + kind + ': 全 ' + PLAYLISTS.length + ' 件がちょうど1回ずつ・元のレコードと順序のまま入っている', keysOk && mism.length === 0 && total === PLAYLISTS.length, 'total=' + total + ' mismatch=' + mism.slice(0, 5).join(', '));
+  check('4. ' + kind + ': 全 ' + PLAYLISTS.length + ' 件がちょうど1回ずつ・元のレコードと順序のまま入っている(取得から28日以上・次の更新までに28日へ達する API 由来の項目だけは除く)', mism.length === 0 && total === PLAYLISTS.length, 'total=' + total + ' mismatch=' + mism.slice(0, 5).join(', '));
 }
 const gamesWithoutData = GAMES.filter((g) => !PLAYLISTS.some((p) => p.game === g.name) && !STANDALONE.some((p) => p.game === g.name)).map((g) => g.name);
 check('4b. 再生リスト0件のゲームにはエントリが無い(ページは従来どおり noindex になる)', gamesWithoutData.every((n) => !all.games[n]), gamesWithoutData.filter((n) => all.games[n]).join(', '));
+
+// 期限の境界(架空のデータだけ)。一時フォルダで、本物の 削除 → 検査 → 生成 を、更新 workflow と同じ順に動かす
+{
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vgame-detail-'));
+  try {
+    const at = (days) => new Date(NOW - days * 86400000).toISOString().slice(0, 10);   // 本番の記録と同じ日付だけの値
+    // [id, 取得からの日数(null=記録なし), 分割データに出るか, 元のデータに残るか]
+    const rows = [['d0', 0, true, true], ['d25', 25, true, true], ['d28', 28, false, true], ['d29', 29, false, false], ['d30', 30, false, false], ['d45', 45, false, false], ['unk', null, false, false], ['d26', 26, false, true], ['d27', 27, false, true]];
+    const rec = (id) => ({ id, title: '架空の題名 ' + id, streamer: 'S-' + id, game: 'G', genre: 'other', playlistId: 'PL' + id, thumbnailUrl: 'https://example.invalid/' + id + '.jpg', videoCount: 7, addedDate: '2026-01-01', updatedDate: '2026-02-03' });
+    const dataText = (list) => 'const PLAYLISTS = [\n' + list.map((p) => '  {\n' + Object.entries(p).map(([k, v]) => '    ' + k + ': ' + JSON.stringify(v) + ',\n').join('') + '  }').join(',\n') + ',\n];\n';
+    const put = (f, t) => fs.writeFileSync(path.join(tmp, f), t);
+    const stamps = {}; rows.forEach(([id, days]) => { if (days !== null) stamps[id] = { o: at(days), d: at(days), t: at(days) }; });
+    const record = { version: 1, updatedAt: at(0), graceStart: at(40), graceUntil: '', items: stamps };
+    const putRecord = () => put('data-fetched.js', 'const FETCHED = ' + JSON.stringify(record) + ';\n');
+    for (const f of ['data-core.js', 'common.js', 'fetch-age.js', 'export-fetch-record.js', 'purge-expired-api-data.js', 'generate-detail-data.js']) fs.copyFileSync(path.join(ROOT, f), path.join(tmp, f));
+    put('data-standalone.js', 'const STANDALONE_PLAYS = [];\n'); put('data-playlists.js', dataText(rows.map((r) => rec(r[0])))); putRecord();
+    const run = (f, ...args) => { try { execFileSync(process.execPath, [path.join(tmp, f), ...args], { cwd: tmp, stdio: 'pipe' }); return 0; } catch (e) { return e.status; } };
+    const source = () => { const c = {}; vm.createContext(c); vm.runInContext(fs.readFileSync(path.join(tmp, 'data-playlists.js'), 'utf8') + '\nthis.P = PLAYLISTS;', c); return JSON.parse(JSON.stringify(c.P)); };
+    const entriesOf = (kind) => Object.assign({}, ...fs.readdirSync(path.join(tmp, 'data', kind)).map((f) => JSON.parse(JSON.stringify(readShard(path.join(tmp, 'data', kind, f)).box.e || {}))));
+    const cycle = () => [run('purge-expired-api-data.js', '--apply'), run('purge-expired-api-data.js', '--check'), run('generate-detail-data.js')].join();
+    const compare = (games) => shardMismatch(source(), record, games || entriesOf('games'), 'game', NOW).concat(shardMismatch(source(), record, entriesOf('streamers'), 'streamer', NOW));
+    const full = (p) => p.videoCount === 7 && p.updatedDate === '2026-02-03' && !!p.thumbnailUrl && p.title.startsWith('架空の題名');
+    const bare = (p) => !('videoCount' in p) && !('updatedDate' in p) && !('thumbnailUrl' in p) && p.title === 'G 実況';
+    const before = run('purge-expired-api-data.js', '--check'), codes = cycle(), src = source(), games = entriesOf('games');
+    const wrong = rows.filter(([, , shown, kept], i) => !(shown ? full : bare)(games.G.playlists[i]) || !(kept ? full : bare)(src[i])).map((r) => r[0]);
+    check('4c. 25日までは表示・26日から分割データに入れない(26・27日は次の更新までに28日へ達するため)・29日から元のデータでも削除・取得日の記録なし(猶予切れ)も削除。登録は1件も減らない', before === 3 && codes === '0,0,0' && src.length === rows.length && games.G.playlists.length === rows.length && wrong.length === 0, [before, codes, wrong.join()].join(' / '));
+    check('4d. 26日〜29日の間は元のデータと分割データが違うが、正常と判定する', JSON.stringify(src[2]) !== JSON.stringify(games.G.playlists[2]) && compare().length === 0, compare().join());
+    const tampered = (f) => { const g = JSON.parse(JSON.stringify(games)); f(g.G.playlists, g); return compare(g).length; };
+    const cases = [['26日の動画数が出ている', (l) => { l[7].videoCount = 7; }], ['27日の題名が出ている', (l) => { l[8].title = '架空の題名 d27'; }], ['28日の動画数が出ている', (l) => { l[2].videoCount = 7; }], ['28日の更新日が出ている', (l) => { l[2].updatedDate = '2026-02-03'; }], ['28日のサムネイルが出ている', (l) => { l[2].thumbnailUrl = 'x'; }], ['28日の題名が出ている', (l) => { l[2].title = '架空の題名 d28'; }],
+      ['29日の値が復活した', (l) => { l[3].videoCount = 7; }], ['25日の値が消えた', (l) => { delete l[1].videoCount; }], ['25日の題名が置き換わった', (l) => { l[1].title = 'G 実況'; }], ['1件消えた', (l) => { l.splice(1, 1); }], ['重複した', (l) => { l.push(l[0]); }], ['順序が違う', (l) => { l.reverse(); }], ['無いゲームが増えた', (l, g) => { g.X = { playlists: [l[0]] }; }]];
+    const missed = cases.filter(([, f]) => tampered(f) !== 1).map((x) => x[0]);
+    check('4e. 期限切れの表示・期限内の欠落・件数や順序の違い(' + cases.length + '種類)は検出する', missed.length === 0, missed.join(' / '));
+    // 削除すべき値が元のデータに残った(削除の失敗): 更新 workflow の検査が止める
+    put('data-playlists.js', dataText(src.map((p) => (p.id === 'd29' ? rec('d29') : p))));
+    check('4f. 29日以上の値が元のデータに残っていれば、期限切れの検査が終了コード3で止める', run('purge-expired-api-data.js', '--check') === 3);
+    // 取り直しに成功: 新しい値と取得日が入れば、また表示される
+    rows.forEach(([id]) => { stamps[id] = { o: at(0), d: at(0), t: at(0) }; }); putRecord(); put('data-playlists.js', dataText(rows.map((r) => rec(r[0]))));
+    check('4g. 取り直しに成功すると、全件が元のとおり表示される', cycle() === '0,0,0' && entriesOf('games').G.playlists.every(full) && compare().length === 0);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+}
 
 // ---- 5. 関連表示の一致(全件) ----
 const byCountThenName = (display) => (a, b) => b.count - a.count || display(a.name).localeCompare(display(b.name), 'ja');

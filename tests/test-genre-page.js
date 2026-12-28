@@ -16,6 +16,7 @@ const path = require('path');
 const vm = require('vm');
 const { execFileSync } = require('child_process');
 
+const { publishable, readFetchedRecord } = require('./helpers/publishable.js');
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let pass = 0, fail = 0;
@@ -34,7 +35,8 @@ check('1. data-genres.js が最新の data-playlists.js と一致する', !fresh
 const ctx = {}; vm.createContext(ctx);
 for (const f of ['data-core.js', 'data-playlists.js', 'data-genres.js']) vm.runInContext(read(f), ctx, { filename: f });
 const J = (e) => JSON.parse(JSON.stringify(vm.runInContext(e, ctx)));
-const PLAYLISTS = J('PLAYLISTS'), GAMES = J('GAMES'), STREAMERS = J('STREAMERS'), DATA = J('GENRE_PAGES');
+// 生成データに入るべきレコード(取得から28日以上・次の更新までに28日へ達する API 由来の項目を除いたもの。tests/helpers/publishable.js)
+const PLAYLISTS = publishable(J('PLAYLISTS'), readFetchedRecord(ROOT), Date.now()), GAMES = J('GAMES'), STREAMERS = J('STREAMERS'), DATA = J('GENRE_PAGES');
 const js = read('genre.js');
 
 // ---- 2. 公開ジャンル ----

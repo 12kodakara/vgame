@@ -17,7 +17,7 @@ const vm = require('vm');
 
 const ROOT = __dirname;
 const OUTPUTS = [
-  { file: 'data-new.js', variable: 'NEW_LIST', version: 1, compute: 'computeNewList(getAllPlaylists())',
+  { file: 'data-new.js', variable: 'NEW_LIST', version: 1, compute: 'computeNewList(guardPlaylistRecords(getAllPlaylists(), PUBLISH_CUTOFF))',
     title: '新着再生リスト(new.html)用の50件', source: 'new.js の computeNewList()' },
 ];
 
@@ -39,6 +39,8 @@ function loadContext() {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   }
   if (!vm.runInContext('getAllPlaylists().length', ctx)) throw new Error('PLAYLISTS が空です。data-playlists.js を確認してください。');
+  // 次の更新までに28日へ達する項目は、生成のときに除く(fetch-age.js の publishCutoffMs)。いまの期限(getAllPlaylists)と両方で判定する
+  ctx.PUBLISH_CUTOFF = vm.runInContext('FetchAge.publishCutoffMs(FETCHED.updatedAt, Date.now())', ctx);
   return ctx;
 }
 
@@ -59,7 +61,7 @@ const stale = [];
 for (const out of OUTPUTS) {
   // vm 内のオブジェクトを通常の JSON に落とす(プロトタイプを持ち込まない)
   const items = JSON.parse(JSON.stringify(vm.runInContext(out.compute, ctx)));
-  const until = JSON.parse(JSON.stringify(vm.runInContext('computeApiValidUntil(Date.now())', ctx)));
+  const until = JSON.parse(JSON.stringify(vm.runInContext('computeApiValidUntil(PUBLISH_CUTOFF)', ctx)));
   const text = render(out, items, until);
   const abs = path.join(ROOT, out.file);
   const cur = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8').replace(/\r\n/g, '\n') : null;

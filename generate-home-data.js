@@ -45,13 +45,15 @@ function computeSummary() {
   for (const f of ['data-core.js', 'data-playlists.js', 'data-standalone.js', 'fetch-age.js', 'data-fetched.js', 'common.js', 'home.js']) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), ctx, { filename: f });
   }
+  // 次の更新までに28日へ達する項目は、生成のときに除く(fetch-age.js の publishCutoffMs)。いまの期限(getAllPlaylists)と両方で判定する
+  ctx.PUBLISH_CUTOFF = vm.runInContext('FetchAge.publishCutoffMs(FETCHED.updatedAt, Date.now())', ctx);
   const playlists = vm.runInContext('getAllPlaylists()', ctx);
   if (!playlists.length) throw new Error('PLAYLISTS が空です。data-playlists.js を確認してください。');
-  const summary = vm.runInContext('computeHomeSummary(getAllPlaylists(), typeof STANDALONE_PLAYS === "undefined" ? [] : STANDALONE_PLAYS)', ctx);
+  const summary = vm.runInContext('computeHomeSummary(guardPlaylistRecords(getAllPlaylists(), PUBLISH_CUTOFF), typeof STANDALONE_PLAYS === "undefined" ? [] : STANDALONE_PLAYS)', ctx);
   // vm 内のオブジェクトを通常の JSON に落とす(プロトタイプを持ち込まない)
   const out = JSON.parse(JSON.stringify(summary));
   // 取得日時の記録があるときだけ、API 由来の項目を表示してよい期限を入れる(DISCOVER-187F-T。記録が無ければ従来と同じ出力)
-  const until = JSON.parse(JSON.stringify(vm.runInContext('computeApiValidUntil(Date.now())', ctx)));
+  const until = JSON.parse(JSON.stringify(vm.runInContext('computeApiValidUntil(PUBLISH_CUTOFF)', ctx)));
   if (until) out.apiValidUntil = until;
   return out;
 }

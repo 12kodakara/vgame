@@ -77,9 +77,15 @@ const PLAYS = vm.runInContext('STANDALONE_PLAYS', dctx);
 const SNAPSHOT = JSON.stringify(PLAYS);
 const STREAMERS = vm.runInContext('STREAMERS', dctx).map((x) => x.name);
 const idOf = (url) => (/^https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})$/.exec(url) || [])[1];
-const maxDate = (videos) => videos.map((v) => v.publishedDate).reduce((a, b) => (a > b ? a : b));
-const minDate = (videos) => videos.map((v) => v.publishedDate).reduce((a, b) => (a < b ? a : b));
-const slash = (d) => d.replace(/-/g, '/');
+// 期限切れの削除(purge-expired-api-data.js)で公開日が無くなった動画は正常。1本でも公開日が無い実況の日付は不明(null・表示は「—」)で、並びは昇順・降順とも末尾
+const realDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
+const knownDates = (videos) => videos.map((v) => v.publishedDate).filter(realDate).sort();
+const allKnown = (videos) => videos.length > 0 && knownDates(videos).length === videos.length;
+const maxDate = (videos) => (allKnown(videos) ? knownDates(videos).pop() : null);
+const minDate = (videos) => (allKnown(videos) ? knownDates(videos)[0] : null);
+const slash = (d) => (d === null || d === undefined ? '—' : d.replace(/-/g, '/'));
+// 代表の動画(サムネイル・リンク)の公開日: 公開日が分かる動画のうち最も新しい日。1本も分からなければ undefined
+const latestKnown = (videos) => knownDates(videos).pop();
 
 // ---- 共通関数 ----
 const cctx = { URL, URLSearchParams, document: { addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null } }; vm.createContext(cctx); // URL を使えるようにする。document は genreIdOf が参照する GAMES 索引まで common.js を読み込むための最小スタブ
@@ -131,10 +137,19 @@ const realGroups = group(PLAYS);
   check('2b. 集約の前後で動画が欠落・重複しない(' + entryUrls.length + ' 本。URL・動画IDとも一致)', groupUrls.length === entryUrls.length && new Set(groupUrls).size === groupUrls.length && entryUrls.every((u) => groupUrls.includes(u)) && new Set(groupUrls.map(idOf)).size === groupUrls.length);
   check('2c. 元の実況(企画)が1件も欠けない(' + PLAYS.length + ' 件)。各実況の動画は元と同じ並び・日付', realGroups.reduce((n, g) => n + g.sections.length, 0) === PLAYS.length &&
     PLAYS.every((p) => { const g = realGroups.find((x) => x.game === p.game && x.streamer === p.streamer); const s = g.sections.find((x) => x.entry.id === p.id); return s && JSON.stringify(s.videos) === JSON.stringify(p.videos); }));
-  check('2d. 各グループの動画数・投稿日・更新日が、元の実況の合計・最古・最新と一致する', realGroups.every((g) => {
-    const mine = PLAYS.filter((p) => p.game === g.game && p.streamer === g.streamer), vids = mine.flatMap((p) => p.videos), r = vm.runInContext('standaloneDateRange', cctx)(g);
-    return g.videos.length === vids.length && r.oldest === minDate(vids) && r.latest === maxDate(vids) && g.latestVideo.publishedDate === maxDate(vids);
-  }));
+  const rangeOk = (plays, groups) => groups.every((g) => {
+    const mine = plays.filter((p) => p.game === g.game && p.streamer === g.streamer), vids = mine.flatMap((p) => p.videos), r = vm.runInContext('standaloneDateRange', cctx)(g);
+    return g.videos.length === vids.length && r.oldest === minDate(vids) && r.latest === maxDate(vids) && g.latestVideo.publishedDate === latestKnown(vids) && (latestKnown(vids) !== undefined || g.latestVideo.url === g.videos[0].url);
+  });
+  const badDates = PLAYS.flatMap((p) => p.videos.filter((v) => !realDate(v.publishedDate) && !(!('publishedDate' in v) && v.title === p.game + ' 実況')).map(() => p.id));
+  check('2d. 各グループの動画数・投稿日・更新日が、元の実況の合計・最古・最新と一致する(公開日が期限切れで削除された動画を含むグループは不明)', rangeOk(PLAYS, realGroups) && badDates.length === 0, badDates.slice(0, 5).join(' / '));
+  // 架空のデータ: 1本だけ削除 / 全部削除 / 削除なし
+  const gone = (n) => { const v = V('', n); delete v.publishedDate; v.title = 'G 実況'; return v; };
+  const cut = [mk('p1', [V('2026-01-01', 21), gone(22)]), mk('p2', [V('2026-02-01', 23)]), mk('q1', [gone(24), gone(25)], { streamer: 'Q' }), mk('r1', [V('2026-03-01', 26), V('2026-03-05', 27)], { streamer: 'R' })];
+  const cg = group(cut), rng = cg.map((g) => { const r = vm.runInContext('standaloneDateRange', cctx)(g); return [g.streamer, g.videos.length, r.oldest, r.latest, g.latestVideo.url.slice(-2)].join(); });
+  check('2f. 一部の公開日が削除されたグループは日付が不明・代表は公開日の分かる最新の動画、全部削除なら先頭の動画。動画は減らない', rangeOk(cut, cg) && rng.join(' ') === 'S,3,,,23 Q,2,,,24 R,2,2026-03-01,2026-03-05,27', rng.join(' '));
+  const wrong = (f) => { const c = group(cut); f(c); return rangeOk(cut, c); };
+  check('2g. 日付の推測・動画の欠落・代表の動画の取り違えは検出する', !wrong((c) => { c[0].videos.forEach((v) => { v.publishedDate = v.publishedDate || '2026-01-15'; }); }) && !wrong((c) => { c[2].videos.pop(); }) && !wrong((c) => { c[2].latestVideo = c[2].videos[0]; }) && !wrong((c) => { c[1].latestVideo = c[1].videos[1]; }));
   check('2e. 登録データ(STANDALONE_PLAYS)は集約しても変わらない', JSON.stringify(PLAYS) === SNAPSHOT);
 }
 
@@ -158,7 +173,7 @@ const aquaApexVideos = aquaApex.flatMap((p) => p.videos);
   const heads = details.all().filter((e) => e.className === 'standalone-section-head').map((e) => e.textContent);
   check('3d. 展開部分: 全 ' + aquaApexVideos.length + ' 本のリンクが重複なく並び、元の企画名(' + aquaApex.length + ' 区分)が見出しとして残る。初期は閉じている', urls.length === aquaApexVideos.length && new Set(urls).size === urls.length && aquaApexVideos.every((v) => urls.includes(v.url)) &&
     heads.length === aquaApex.length && aquaApex.every((p) => heads.some((h) => h.startsWith(shownTitle(p)))) && details.open === false, heads.join(' | '));
-  const latest = aquaApexVideos.filter((v) => v.publishedDate === maxDate(aquaApexVideos)).pop();
+  const latest = latestKnown(aquaApexVideos) === undefined ? g.videos[0] : aquaApexVideos.filter((v) => v.publishedDate === latestKnown(aquaApexVideos)).pop();
   const thumb = find(card, 'a', 'playlist-card-thumb'), titleLink = find(card, 'a', 'title-link');
   check('3e. サムネイルとタイトルのリンクは最新の動画(YouTube・別タブ)。サムネイルの画像も最新の動画のもの', thumb.getAttribute('href') === latest.url && titleLink.getAttribute('href') === latest.url && thumb.target === '_blank' && /noopener/.test(thumb.rel) && /noopener/.test(titleLink.rel) &&
     find(thumb, 'img') && find(thumb, 'img').src === 'https://i.ytimg.com/vi/' + idOf(latest.url) + '/mqdefault.jpg', thumb.getAttribute('href'));
@@ -186,8 +201,9 @@ const aquaApexVideos = aquaApex.flatMap((p) => p.videos);
   const mcard = cardsNow(renderDetail('game', multi.game)).find((c) => textOf(c, 'playlist-card-streamer') === multi.streamer);
   const mdet = find(mcard, 'details');
   check('4d. 企画が1つの複数動画: 展開すると全動画が並ぶ(企画の見出しは付けない)・形式は「複数回・PLなし」', !!mdet && !mdet.all().some((e) => e.className === 'standalone-section-head') && mdet.all().filter((e) => e.tagName === 'A').length === multi.videos.length && textOf(mcard, 'format-badge') === '複数回・PLなし');
-  const dates = mdet.all().filter((e) => e.tagName === 'TIME').map((e) => e.textContent);
-  check('4e. 展開した各動画に公開日(YYYY/MM/DD)を出す', dates.length === multi.videos.length && dates.every((t) => /^\d{4}\/\d{2}\/\d{2}$/.test(t)));
+  const datesOf = (det) => det.all().filter((e) => e.tagName === 'LI').map((li) => li.children[0].tagName + li.children[0].textContent).join();
+  const wantDates = (videos) => videos.map((v) => (realDate(v.publishedDate) ? 'TIME' + slash(v.publishedDate) : 'SPAN—')).join();
+  check('4e. 展開した各動画に公開日(YYYY/MM/DD)を出す(削除された動画は「—」)', mdet.all().filter((e) => e.tagName === 'LI').length === multi.videos.length && datesOf(mdet) === wantDates(multi.videos), datesOf(mdet));
 }
 
 {

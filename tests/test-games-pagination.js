@@ -217,8 +217,17 @@ check('3i. 結果が24件以下ならページ切り替えを出さない', p.do
 // ---- 5. 単発実況の一覧(singles.html) ----
 const SA = (() => { const c = {}; vm.createContext(c); vm.runInContext(read('data-standalone.js'), c); return JSON.parse(JSON.stringify(vm.runInContext('STANDALONE_PLAYS', c))); })();
 // 初期表示は更新日(最新の動画の公開日)の新しい順。同じ日は追加日の新しい順・登録順
-const posted = (x) => x.videos.map((v) => v.publishedDate).sort().slice(-1)[0];
-const shownIds = SA.map((x, i) => ({ x, i })).sort((a, b) => posted(b.x).localeCompare(posted(a.x)) || (b.x.addedDate || '').localeCompare(a.x.addedDate || '') || a.i - b.i).map((o) => o.x.id);
+// 期限切れの削除(purge-expired-api-data.js)で公開日が無くなった動画は正常。1本でも公開日が無い実況の日付は不明(null・表示は「—」)で、並びは昇順・降順とも末尾
+const realDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d;
+const posted = (x) => (x.videos.length && x.videos.every((v) => realDate(v.publishedDate)) ? x.videos.map((v) => v.publishedDate).sort().slice(-1)[0] : null);
+const orderOf = (list) => list.map((x, i) => ({ x, i, d: posted(x) })).sort((a, b) => (a.d === null) - (b.d === null) || (a.d === null ? 0 : b.d.localeCompare(a.d)) || (b.x.addedDate || '').localeCompare(a.x.addedDate || '') || a.i - b.i).map((o) => o.x.id);
+{
+  // 期待値の計算そのものの確認(架空のデータ): 新しい順 → 公開日の無いもの(追加日の新しい順・登録順)
+  const x = (id, dates, addedDate) => ({ id, addedDate, videos: dates.map((d) => (d ? { publishedDate: d } : {})) });
+  const order = orderOf([x('none', [null], '2026-01-01'), x('old', ['2025-01-01'], '2026-01-09'), x('part', ['2026-09-09', null], '2026-01-05'), x('new', ['2026-01-01', '2026-05-05'], '2026-01-01'), x('bad', ['2026-02-30'], '2026-01-01')]).join();
+  check('5z. 期待する並び: 公開日が1本でも無い・不正な実況は末尾(追加日の新しい順・登録順)', order === 'new,old,part,none,bad', order);
+}
+const shownIds = orderOf(SA);
 const sPages = Math.ceil(SA.length / 20);
 p = openPage('singles.html', 'singles.js', 'https://vgame-navi.jp/singles.html', ['data-standalone.js']);
 const rowsOnPage = () => p.doc.getElementById('grid').children.flatMap((c) => (c.tagName === '#FRAGMENT' ? c.children : [c])).filter((c) => /\bsingles-row\b/.test(c.className));

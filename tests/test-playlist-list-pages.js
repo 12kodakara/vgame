@@ -14,6 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
+const { publishable, readFetchedRecord } = require('./helpers/publishable.js');
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let pass = 0, fail = 0;
@@ -73,8 +74,10 @@ check('3b. 並び順は渡した順のまま(ページ送りの前に外す)', J
 
 // ---- 4. 新着 ----
 const NEWL = JSON.parse(JSON.stringify(run('NEW_LIST')));
-check('4a. computeNewList の既定は50件で data-new.js と同じ(生成仕様は変えていない)', JSON.stringify(run('computeNewList(PLAYLISTS)')) === JSON.stringify(NEWL.items));
-const full = JSON.parse(JSON.stringify(run('computeNewList(PLAYLISTS, Infinity)')));
+// 生成データに入るべきレコード(取得から28日以上・次の更新までに28日へ達する API 由来の項目を除いたもの。tests/helpers/publishable.js)
+ctx.PUBLISHABLE = publishable(ALL, readFetchedRecord(ROOT), Date.now());
+check('4a. computeNewList の既定は50件で data-new.js と同じ(生成仕様は変えていない)', JSON.stringify(run('computeNewList(PUBLISHABLE)')) === JSON.stringify(NEWL.items));
+const full = JSON.parse(JSON.stringify(run('computeNewList(PUBLISHABLE, Infinity)')));
 check('4b. computeNewList(全件, Infinity) は追加日のある全件を同じ順で返す(先頭50件は新着と一致)',
   full.length === ALL.filter((p) => p.addedDate).length && JSON.stringify(full.slice(0, 50)) === JSON.stringify(NEWL.items));
 

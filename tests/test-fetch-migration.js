@@ -207,7 +207,11 @@ const ago = (d) => iso(NOW - d * DAY);
   // ---- 5. 実データの規模での影響の試算(読むだけ。合成した取得日時で件数を数える) ----
   const pctx = {}; vm.createContext(pctx);
   vm.runInContext(read('data-core.js') + '\n' + read('data-playlists.js') + '\n' + read('data-standalone.js'), pctx);
-  const PL = JSON.parse(JSON.stringify(vm.runInContext('PLAYLISTS', pctx)));
+  const REAL = JSON.parse(JSON.stringify(vm.runInContext('PLAYLISTS', pctx)));
+  // 実データの API 由来の項目は、期限切れの削除で無くなることがある(正常)。試算が実データの状態に左右されないよう、登録だけ実データを使い、API 由来の項目は架空の値にそろえる
+  const PL = REAL.map((p, i) => { const q = Object.assign({}, p, { title: '架空の題名 ' + i, videoCount: 1, updatedDate: '2026-12-01', thumbnailUrl: 'https://example.invalid/' + i + '.jpg' }); delete q.titleOrigin; return q; });
+  // 実データで項目が無いのは、取得日の記録が無い・不正、または取得から29日以上のときだけ(期限内の値が消えていれば異常)
+  const lostFields = (list, items, now) => list.filter((p) => [['o', 'videoCount'], ['d', 'updatedDate'], ['d', 'thumbnailUrl']].some(([k, f]) => { if (f in p) return false; const age = (now - Date.parse((items[p.id] || {})[k] || '')) / DAY; return age >= -1 && age < 29; })).map((p) => p.id);
   const SA = JSON.parse(JSON.stringify(vm.runInContext('STANDALONE_PLAYS', pctx)));
   const count = (now, stamps, gs) => {
     let hiddenO = 0, hiddenD = 0, unknownShown = 0;
@@ -239,6 +243,13 @@ const ago = (d) => iso(NOW - d * DAY);
   const lost = Object.assign({}, full); PL.slice(0, 40).forEach((p) => { delete lost[p.id]; });
   const grace = count(day0 + 22 * DAY, lost, '2026-12-14');
   check('5e. 猶予の終了時に不明のまま残った40件だけが API 由来の項目を非表示にする(残りは影響なし)', grace.hiddenO === 40 && grace.hiddenD === 40);
+  const lostReal = lostFields(REAL, E.readFetched(read('data-fetched.js')).items, Date.now());
+  check('5g. 実データで動画数・最近更新日・サムネイルが無い再生リストは、期限切れ(29日以上)か取得日の記録が無いものだけ', lostReal.length === 0, lostReal.length + '件 ' + lostReal.slice(0, 5).join(' / '));
+  {
+    const base = { id: 'a', videoCount: 1, updatedDate: '2026-01-01', thumbnailUrl: 'u' }, t = Date.parse('2027-03-01T12:00:00Z'), at = (n) => iso(t - n * DAY);
+    const lack = (f, stamp) => { const p = Object.assign({}, base); delete p[f]; return lostFields([p], stamp ? { a: stamp } : {}, t).length; };
+    check('5h. 欠落の判定: 29日以上・記録なしの欠落は正常、期限内(28日を含む)の欠落は3項目とも異常として検出する', ['videoCount', 'updatedDate', 'thumbnailUrl'].every((f) => lack(f, { o: at(29), d: at(29) }) === 0 && lack(f, null) === 0 && lack(f, { o: at(1), d: at(1) }) === 1 && lack(f, { o: at(28.5), d: at(28.5) }) === 1) && lostFields([base], { a: { o: at(1), d: at(1) } }, t).length === 0);
+  }
   // 単発実況
   const saStamps = (n, ago_) => { const m = {}; let k = 0; SA.forEach((e) => (e.videos || []).forEach((v) => { if (k++ < n) { const id = (/[?&]v=([\w-]{11})/.exec(v.url) || [])[1]; if (id) m[id] = ago_; } })); return m; };
   const saCtx = {}; vm.createContext(saCtx);
