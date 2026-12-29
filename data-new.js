@@ -173,7 +173,7 @@ const NEW_LIST = {
    "game": "Minecraft",
    "genre": "sandbox",
    "playlistId": "PLNvxSJodVoAttrd4K0eQ9bjWK-1ne1EUV",
-   "thumbnailUrl": "https://i.ytimg.com/vi/QcedeUQ-GZQ/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/mZnHP4Dc5ec/maxresdefault.jpg",
    "videoCount": 3,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-12-20"
@@ -197,7 +197,7 @@ const NEW_LIST = {
    "game": "ドラゴンボールZ カカロット",
    "genre": "rpg",
    "playlistId": "PLgmRzcZ_EstfLSmexgApxsomFovFkUI7Z",
-   "thumbnailUrl": "https://i.ytimg.com/vi/yyVppm1u5U8/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/MC15R0K8whQ/maxresdefault.jpg",
    "videoCount": 8,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-11-16"
@@ -233,7 +233,7 @@ const NEW_LIST = {
    "game": "METAL GEAR SOLID Δ: SNAKE EATER",
    "genre": "action",
    "playlistId": "PLNvxSJodVoAsQ_sGAnnuTy8vt-3EEH2iO",
-   "thumbnailUrl": "https://i.ytimg.com/vi/_r-2oGZ72mI/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/Jisrxs_o6qk/maxresdefault.jpg",
    "videoCount": 3,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-10-10"
@@ -257,7 +257,7 @@ const NEW_LIST = {
    "game": "ELDEN RING NIGHTREIGN",
    "genre": "action",
    "playlistId": "PLNvxSJodVoAvNcrcCKmg43jmv3Q9yEDUl",
-   "thumbnailUrl": "https://i.ytimg.com/vi/Kf957IwM8y8/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/cS4AezuijHM/maxresdefault.jpg",
    "videoCount": 8,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-09-05"
@@ -533,7 +533,7 @@ const NEW_LIST = {
    "game": "パワフルプロ野球",
    "genre": "sports",
    "playlistId": "PLNvxSJodVoAsNWY_BIABVFP3UmMyLUYfR",
-   "thumbnailUrl": "https://i.ytimg.com/vi/UQTe87QNfFg/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/UQTe87QNfFg/maxresdefault.jpg",
    "videoCount": 10,
    "addedDate": "2026-11-21",
    "updatedDate": "2024-11-19"

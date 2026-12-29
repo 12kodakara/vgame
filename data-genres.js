@@ -1571,7 +1571,7 @@ const GENRE_PAGES = {
      "game": "R.E.P.O.",
      "genre": "horror",
      "playlistId": "PLBoFNGFmekcOCZrdDMt2FfhIcNfIflyF2",
-     "thumbnailUrl": "https://i.ytimg.com/vi/j4AvE2ucY8Y/mqdefault.jpg",
+     "thumbnailUrl": "https://i.ytimg.com/vi/f7BZb-iA2AA/maxresdefault.jpg",
      "videoCount": 29,
      "addedDate": "2026-09-07",
      "updatedDate": "2026-11-26"
