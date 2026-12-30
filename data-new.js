@@ -17,10 +17,10 @@ const NEW_LIST = {
    "game": "魔法少女ノ魔女裁判",
    "genre": "horror",
    "playlistId": "PLRB-MhaHRr84",
-   "thumbnailUrl": "https://i.ytimg.com/vi/XyHxki4af3k/maxresdefault.jpg",
-   "videoCount": 13,
+   "thumbnailUrl": "https://i.ytimg.com/vi/JeGvbtyi87g/maxresdefault.jpg",
+   "videoCount": 14,
    "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-27"
+   "updatedDate": "2026-12-29"
   },
   {
    "id": "gap1010",
@@ -341,7 +341,7 @@ const NEW_LIST = {
    "game": "ゼルダの伝説 時のオカリナ",
    "genre": "action",
    "playlistId": "PLgmRzcZ_Estd9bzMeTfMvf_x7InlDCuZl",
-   "thumbnailUrl": "https://i.ytimg.com/vi/g_aj8wF-kwo/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/CLnyZwuxmEU/maxresdefault.jpg",
    "videoCount": 7,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-05-16"
@@ -509,7 +509,7 @@ const NEW_LIST = {
    "game": "Grand Theft Auto V",
    "genre": "action",
    "playlistId": "PL1oImi9d0AXoPSkXgD07VveuLW2jzFNke",
-   "thumbnailUrl": "https://i.ytimg.com/vi/TFt_uZFQCZo/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/iPmbMNAlOUo/maxresdefault.jpg",
    "videoCount": 12,
    "addedDate": "2026-11-21",
    "updatedDate": "2024-12-12"
