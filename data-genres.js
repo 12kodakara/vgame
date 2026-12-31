@@ -1457,6 +1457,18 @@ const GENRE_PAGES = {
    ],
    "recent": [
     {
+     "id": "vspo-totokogara-21",
+     "title": "DBD",
+     "streamer": "小雀とと",
+     "game": "Dead by Daylight",
+     "genre": "horror",
+     "playlistId": "PLuXZStCIRGE32i_dmwvRlmUQ2eDfVG8t4",
+     "thumbnailUrl": "https://i.ytimg.com/vi/wL1u1wfrTmU/maxresdefault.jpg",
+     "videoCount": 48,
+     "addedDate": "2026-09-07",
+     "updatedDate": "2026-12-30"
+    },
+    {
      "id": "niji-kitamicoolgu-01",
      "title": "パラノマサイト FILE38 伊勢人魚物語",
      "streamer": "北見遊征",
@@ -1503,18 +1515,6 @@ const GENRE_PAGES = {
      "videoCount": 91,
      "addedDate": "2026-09-08",
      "updatedDate": "2026-12-26"
-    },
-    {
-     "id": "vspo-totokogara-21",
-     "title": "DBD",
-     "streamer": "小雀とと",
-     "game": "Dead by Daylight",
-     "genre": "horror",
-     "playlistId": "PLuXZStCIRGE32i_dmwvRlmUQ2eDfVG8t4",
-     "thumbnailUrl": "https://i.ytimg.com/vi/81y5oa4wZDE/maxresdefault.jpg",
-     "videoCount": 47,
-     "addedDate": "2026-09-07",
-     "updatedDate": "2026-12-21"
     },
     {
      "id": "gap047",

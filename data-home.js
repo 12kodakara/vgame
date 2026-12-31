@@ -10,28 +10,28 @@ const HOME_SUMMARY = {
   "streamerCount": 281,
   "recentUpdated": [
     {
-      "id": "niji-063",
-      "title": "スカイリム",
-      "streamer": "一橋綾人",
-      "game": "The Elder Scrolls V: Skyrim",
+      "id": "niji-chigusa24zon-13",
+      "title": "⟡ 原神",
+      "streamer": "西園チグサ",
+      "game": "原神",
       "genre": "rpg",
-      "playlistId": "PLjDz3XfQNeNb8hdz-kTRD-htxOg6PSXqo",
-      "thumbnailUrl": "https://i.ytimg.com/vi/i-l5U3eRN5w/maxresdefault.jpg",
-      "videoCount": 17,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-29"
+      "playlistId": "PLYqQxMpsjrWsACCzSgFfJJG-T1BKbuuMl",
+      "thumbnailUrl": "https://i.ytimg.com/vi/IZ66WAJg-hQ/maxresdefault.jpg?v=6b353920",
+      "videoCount": 218,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-31"
     },
     {
-      "id": "niji-434",
-      "title": "Path of Exile 2┊︎パスオブエグザイル 2",
-      "streamer": "葉山舞鈴",
-      "game": "Path of Exile 2",
-      "genre": "action",
-      "playlistId": "PLfeoyQHLFPySvPt5Vs8k4fSjj8yBUVckC",
-      "thumbnailUrl": "https://i.ytimg.com/vi/iALdH6qhIdY/maxresdefault.jpg",
-      "videoCount": 55,
+      "id": "niji-558",
+      "title": "LoLだぞ！",
+      "streamer": "宇佐美リト",
+      "game": "League of Legends",
+      "genre": "other",
+      "playlistId": "PLudw-v3eSCjCvwtMFCfXY9-SPPtK9ZD0V",
+      "thumbnailUrl": "https://i.ytimg.com/vi/uW8llO41mH8/maxresdefault.jpg",
+      "videoCount": 42,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-29"
+      "updatedDate": "2026-12-30"
     },
     {
       "id": "niji-594",
@@ -40,34 +40,34 @@ const HOME_SUMMARY = {
       "game": "Path of Exile 2",
       "genre": "action",
       "playlistId": "PLPfPkJxD7xx4",
-      "thumbnailUrl": "https://i.ytimg.com/vi/BwZlLJ-BL10/maxresdefault.jpg",
-      "videoCount": 56,
+      "thumbnailUrl": "https://i.ytimg.com/vi/Fo27WyYHw3M/maxresdefault.jpg",
+      "videoCount": 57,
       "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-29"
+      "updatedDate": "2026-12-30"
     },
     {
-      "id": "hd-0018",
-      "title": "🎮麻雀",
-      "streamer": "ロボ子さん",
-      "game": "雀魂",
-      "genre": "other",
-      "playlistId": "PLF54qiUa9cTuXP5YY9aMbElVoicOK8exS",
-      "thumbnailUrl": "https://i.ytimg.com/vi/vNQodbcvt9A/maxresdefault.jpg",
-      "videoCount": 38,
+      "id": "hd-0024",
+      "title": "Vampire Survivors",
+      "streamer": "ときのそら",
+      "game": "Vampire Survivors",
+      "genre": "action",
+      "playlistId": "PL_0A0t0-Y0AN7Jpt_nde3dN52DRCFzQVc",
+      "thumbnailUrl": "https://i.ytimg.com/vi/YqapM-Y1K4U/maxresdefault.jpg",
+      "videoCount": 13,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-29"
+      "updatedDate": "2026-12-30"
     },
     {
-      "id": "vspo-totokogara-08",
-      "title": "チームタルコフ",
+      "id": "vspo-totokogara-21",
+      "title": "DBD",
       "streamer": "小雀とと",
-      "game": "Escape from Tarkov",
-      "genre": "fps",
-      "playlistId": "PLuXZStCIRGE3W7JVT7FRbe7JG1lxAziIW",
-      "thumbnailUrl": "https://i.ytimg.com/vi/UzdD20cZA6s/maxresdefault.jpg",
-      "videoCount": 243,
+      "game": "Dead by Daylight",
+      "genre": "horror",
+      "playlistId": "PLuXZStCIRGE32i_dmwvRlmUQ2eDfVG8t4",
+      "thumbnailUrl": "https://i.ytimg.com/vi/wL1u1wfrTmU/maxresdefault.jpg",
+      "videoCount": 48,
       "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-29"
+      "updatedDate": "2026-12-30"
     }
   ],
   "streamerPicks": [

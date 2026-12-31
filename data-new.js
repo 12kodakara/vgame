@@ -389,7 +389,7 @@ const NEW_LIST = {
    "game": "Rust",
    "genre": "sandbox",
    "playlistId": "PLNvxSJodVoAu_XCN75ft2AR9p7XZzHBPj",
-   "thumbnailUrl": "https://i.ytimg.com/vi/snCZALpaWCY/mqdefault.jpg",
+   "thumbnailUrl": "https://i.ytimg.com/vi/zkk5nD2EPv8/maxresdefault.jpg",
    "videoCount": 5,
    "addedDate": "2026-11-21",
    "updatedDate": "2025-05-03"
