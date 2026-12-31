@@ -10,6 +10,30 @@ const HOME_SUMMARY = {
   "streamerCount": 281,
   "recentUpdated": [
     {
+      "id": "niji-shikinagi243-10",
+      "title": "minecraft",
+      "streamer": "四季凪アキラ",
+      "game": "Minecraft",
+      "genre": "sandbox",
+      "playlistId": "PLlsCHuefWlqWtCwonM-M9Hk9A2zcaPKj6",
+      "thumbnailUrl": "https://i.ytimg.com/vi/dgEkOz4nw_Q/maxresdefault.jpg?v=6b367772",
+      "videoCount": 32,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2027-01-01"
+    },
+    {
+      "id": "niji-harusakiair2-04",
+      "title": "遊戯王マスターデュエル",
+      "streamer": "春崎エアル",
+      "game": "遊戯王マスターデュエル",
+      "genre": "other",
+      "playlistId": "PL3-3wrITUsadb9lrxEjX0nWptyQ9gHaiO",
+      "thumbnailUrl": "https://i.ytimg.com/vi/oo19I-N_Ibw/maxresdefault.jpg",
+      "videoCount": 41,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-31"
+    },
+    {
       "id": "niji-chigusa24zon-13",
       "title": "⟡ 原神",
       "streamer": "西園チグサ",
@@ -22,52 +46,28 @@ const HOME_SUMMARY = {
       "updatedDate": "2026-12-31"
     },
     {
-      "id": "niji-558",
-      "title": "LoLだぞ！",
-      "streamer": "宇佐美リト",
-      "game": "League of Legends",
-      "genre": "other",
-      "playlistId": "PLudw-v3eSCjCvwtMFCfXY9-SPPtK9ZD0V",
-      "thumbnailUrl": "https://i.ytimg.com/vi/uW8llO41mH8/maxresdefault.jpg",
-      "videoCount": 42,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-30"
+      "id": "niji-leosvincent-31",
+      "title": "テトリス",
+      "streamer": "レオス・ヴィンセント",
+      "game": "テトリス",
+      "genre": "puzzle",
+      "playlistId": "PLSDyBBpsLuL6vWnDn8qkLGXiCwk0zIucm",
+      "thumbnailUrl": "https://i.ytimg.com/vi/ilYoQsg_CmQ/maxresdefault.jpg?v=6b363393",
+      "videoCount": 8,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-31"
     },
     {
-      "id": "niji-594",
-      "title": "凛LIVE --- PathOfExile2 0.4&0.5",
-      "streamer": "静凛",
-      "game": "Path of Exile 2",
-      "genre": "action",
-      "playlistId": "PLPfPkJxD7xx4",
-      "thumbnailUrl": "https://i.ytimg.com/vi/Fo27WyYHw3M/maxresdefault.jpg",
-      "videoCount": 57,
-      "addedDate": "2026-09-06",
-      "updatedDate": "2026-12-30"
-    },
-    {
-      "id": "hd-0024",
-      "title": "Vampire Survivors",
-      "streamer": "ときのそら",
-      "game": "Vampire Survivors",
-      "genre": "action",
-      "playlistId": "PL_0A0t0-Y0AN7Jpt_nde3dN52DRCFzQVc",
-      "thumbnailUrl": "https://i.ytimg.com/vi/YqapM-Y1K4U/maxresdefault.jpg",
-      "videoCount": 13,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-30"
-    },
-    {
-      "id": "vspo-totokogara-21",
-      "title": "DBD",
-      "streamer": "小雀とと",
-      "game": "Dead by Daylight",
-      "genre": "horror",
-      "playlistId": "PLuXZStCIRGE32i_dmwvRlmUQ2eDfVG8t4",
-      "thumbnailUrl": "https://i.ytimg.com/vi/wL1u1wfrTmU/maxresdefault.jpg",
-      "videoCount": 48,
-      "addedDate": "2026-09-07",
-      "updatedDate": "2026-12-30"
+      "id": "nijien-zealginjoka-01",
+      "title": "Animal Crossing: New Horizons",
+      "streamer": "Zeal Ginjoka",
+      "game": "あつまれ どうぶつの森",
+      "genre": "sim",
+      "playlistId": "PL1e1TLuiga-yuUrzxe35qaEdq3q26qdPK",
+      "thumbnailUrl": "https://i.ytimg.com/vi/61q5AYjsKyA/maxresdefault.jpg",
+      "videoCount": 32,
+      "addedDate": "2026-09-08",
+      "updatedDate": "2026-12-31"
     }
   ],
   "streamerPicks": [
