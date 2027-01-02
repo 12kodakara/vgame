@@ -6,10 +6,22 @@ const NEW_LIST = {
  "version": 1,
  "apiValidUntil": {
   "o": "2027-01-07T00:00:00Z",
-  "d": "2027-01-04T00:00:00Z",
+  "d": "2027-01-05T00:00:00Z",
   "t": "2027-01-07T00:00:00Z"
  },
  "items": [
+  {
+   "id": "gap1009",
+   "title": "🌟魔法少女ノ魔女裁判",
+   "streamer": "星川サラ",
+   "game": "魔法少女ノ魔女裁判",
+   "genre": "horror",
+   "playlistId": "PLEneuhbtcye8",
+   "thumbnailUrl": "https://i.ytimg.com/vi/Jhf18PmREG8/maxresdefault.jpg?v=6b3788cf",
+   "videoCount": 12,
+   "addedDate": "2026-12-10",
+   "updatedDate": "2027-01-01"
+  },
   {
    "id": "gap1008",
    "title": "魔法少女ノ魔女裁判",
@@ -33,18 +45,6 @@ const NEW_LIST = {
    "videoCount": 13,
    "addedDate": "2026-12-10",
    "updatedDate": "2026-12-27"
-  },
-  {
-   "id": "gap1009",
-   "title": "🌟魔法少女ノ魔女裁判",
-   "streamer": "星川サラ",
-   "game": "魔法少女ノ魔女裁判",
-   "genre": "horror",
-   "playlistId": "PLEneuhbtcye8",
-   "thumbnailUrl": "https://i.ytimg.com/vi/_BMGMe_yRS4/maxresdefault.jpg?v=6b2f8c6b",
-   "videoCount": 11,
-   "addedDate": "2026-12-10",
-   "updatedDate": "2026-12-26"
   },
   {
    "id": "gap1011",

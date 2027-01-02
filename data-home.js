@@ -10,64 +10,64 @@ const HOME_SUMMARY = {
   "streamerCount": 281,
   "recentUpdated": [
     {
-      "id": "niji-shikinagi243-10",
-      "title": "minecraft",
-      "streamer": "四季凪アキラ",
-      "game": "Minecraft",
-      "genre": "sandbox",
-      "playlistId": "PLlsCHuefWlqWtCwonM-M9Hk9A2zcaPKj6",
-      "thumbnailUrl": "https://i.ytimg.com/vi/dgEkOz4nw_Q/maxresdefault.jpg?v=6b367772",
-      "videoCount": 32,
-      "addedDate": "2026-09-08",
+      "id": "niji-594",
+      "title": "凛LIVE --- PathOfExile2 0.4&0.5",
+      "streamer": "静凛",
+      "game": "Path of Exile 2",
+      "genre": "action",
+      "playlistId": "PLPfPkJxD7xx4",
+      "thumbnailUrl": "https://i.ytimg.com/vi/ttxpEap-n8E/maxresdefault.jpg",
+      "videoCount": 58,
+      "addedDate": "2026-09-06",
       "updatedDate": "2027-01-01"
     },
     {
-      "id": "niji-harusakiair2-04",
-      "title": "遊戯王マスターデュエル",
-      "streamer": "春崎エアル",
-      "game": "遊戯王マスターデュエル",
-      "genre": "other",
-      "playlistId": "PL3-3wrITUsadb9lrxEjX0nWptyQ9gHaiO",
-      "thumbnailUrl": "https://i.ytimg.com/vi/oo19I-N_Ibw/maxresdefault.jpg",
-      "videoCount": 41,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-31"
+      "id": "vspo-emaaizawa-10",
+      "title": "スト6",
+      "streamer": "藍沢エマ",
+      "game": "ストリートファイター6",
+      "genre": "action",
+      "playlistId": "PLyqh3naVl78Gi4C504n43RNBJGjdx1lP9",
+      "thumbnailUrl": "https://i.ytimg.com/vi/7x14Rr72UUM/maxresdefault.jpg",
+      "videoCount": 231,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2027-01-01"
     },
     {
-      "id": "niji-chigusa24zon-13",
-      "title": "⟡ 原神",
-      "streamer": "西園チグサ",
-      "game": "原神",
+      "id": "vspo-kokagetsumug-01",
+      "title": "パワプロ2026 栄冠ナイン",
+      "streamer": "紡木こかげ",
+      "game": "パワフルプロ野球",
+      "genre": "sports",
+      "playlistId": "PLbvcnj2I22vg",
+      "thumbnailUrl": "https://i.ytimg.com/vi/Y9ZUYybSDzQ/maxresdefault.jpg",
+      "videoCount": 3,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2027-01-01"
+    },
+    {
+      "id": "vspo-amayuimoka-09",
+      "title": "ストリートファイター６！",
+      "streamer": "甘結もか",
+      "game": "ストリートファイター6",
+      "genre": "action",
+      "playlistId": "PLCfMG0B3GdeaRcBL8ok3CcAAgEXphXAmG",
+      "thumbnailUrl": "https://i.ytimg.com/vi/AZmHzY75HnU/maxresdefault.jpg",
+      "videoCount": 315,
+      "addedDate": "2026-09-07",
+      "updatedDate": "2027-01-01"
+    },
+    {
+      "id": "niji-eluworld-18",
+      "title": "ゼンレスゾーンゼロ",
+      "streamer": "える",
+      "game": "ゼンレスゾーンゼロ",
       "genre": "rpg",
-      "playlistId": "PLYqQxMpsjrWsACCzSgFfJJG-T1BKbuuMl",
-      "thumbnailUrl": "https://i.ytimg.com/vi/IZ66WAJg-hQ/maxresdefault.jpg?v=6b353920",
-      "videoCount": 218,
+      "playlistId": "PLlKNHmvM5HaD4QxIrTljumRzG_5zaAt5w",
+      "thumbnailUrl": "https://i.ytimg.com/vi/KQFKTc2ozxg/maxresdefault.jpg",
+      "videoCount": 33,
       "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-31"
-    },
-    {
-      "id": "niji-leosvincent-31",
-      "title": "テトリス",
-      "streamer": "レオス・ヴィンセント",
-      "game": "テトリス",
-      "genre": "puzzle",
-      "playlistId": "PLSDyBBpsLuL6vWnDn8qkLGXiCwk0zIucm",
-      "thumbnailUrl": "https://i.ytimg.com/vi/ilYoQsg_CmQ/maxresdefault.jpg?v=6b363393",
-      "videoCount": 8,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-31"
-    },
-    {
-      "id": "nijien-zealginjoka-01",
-      "title": "Animal Crossing: New Horizons",
-      "streamer": "Zeal Ginjoka",
-      "game": "あつまれ どうぶつの森",
-      "genre": "sim",
-      "playlistId": "PL1e1TLuiga-yuUrzxe35qaEdq3q26qdPK",
-      "thumbnailUrl": "https://i.ytimg.com/vi/61q5AYjsKyA/maxresdefault.jpg",
-      "videoCount": 32,
-      "addedDate": "2026-09-08",
-      "updatedDate": "2026-12-31"
+      "updatedDate": "2027-01-01"
     }
   ],
   "streamerPicks": [
@@ -364,7 +364,7 @@ const HOME_SUMMARY = {
   ],
   "apiValidUntil": {
     "o": "2027-01-07T00:00:00Z",
-    "d": "2027-01-04T00:00:00Z",
+    "d": "2027-01-05T00:00:00Z",
     "t": "2027-01-07T00:00:00Z"
   }
 };
